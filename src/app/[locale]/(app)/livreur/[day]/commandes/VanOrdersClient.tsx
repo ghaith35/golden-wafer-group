@@ -21,9 +21,11 @@ import { cn } from "@/lib/utils";
 import { useSyncedState } from "@/lib/data-sync";
 
 import { ErrText } from "@/components/ui/ErrText";
-type Row = {
+import { ReadyOrders } from "./ReadyOrders";
+
+export type Row = {
   id: string; number: string; status: string; total: unknown; paid: unknown; date: unknown;
-  client: { id: string; name: string; code: string; gpsLat?: number | string | null; gpsLng?: number | string | null } | null;
+  client: { id: string; name: string; code: string; phone?: string | null; gpsLat?: number | string | null; gpsLng?: number | string | null } | null;
   _count: { lines: number };
 };
 
@@ -54,6 +56,7 @@ export function VanOrdersClient({
   day,
   vanId,
   role,
+  readyOnly,
   rows: initial,
   doneRows: initialDone,
   labels,
@@ -65,6 +68,7 @@ export function VanOrdersClient({
   day: string;
   vanId: string;
   role: string;
+  readyOnly: boolean;
   rows: Row[];
   doneRows: Row[];
   labels: Record<string, string>;
@@ -97,9 +101,11 @@ export function VanOrdersClient({
       getUnsyncedDocKeys().then((s) => {
         if (on) setQueuedIds((prev) => [...new Set([...prev, ...s])]);
       }).catch(() => {});
-      getPendingDocs().then((d) => {
-        if (on) setPending(d.filter((x) => x.kind === "order"));
-      }).catch(() => {});
+      if (!readyOnly) {
+        getPendingDocs().then((d) => {
+          if (on) setPending(d.filter((x) => x.kind === "order"));
+        }).catch(() => {});
+      }
     };
     load();
     window.addEventListener("online", load);
@@ -109,7 +115,7 @@ export function VanOrdersClient({
       window.removeEventListener("online", load);
       window.removeEventListener("focus", load);
     };
-  }, []);
+  }, [readyOnly]);
   const [notice, setNotice] = useState<string | null>(null);
 
   async function openDetail(r: Row) {
@@ -566,38 +572,50 @@ export function VanOrdersClient({
   );
 
   return (
-    <div className="space-y-3 p-4 pb-8 md:p-5">
-      <div className="flex items-center gap-2">
-        <button
-          aria-label="back"
-          onClick={() => goPage(router, `/${locale}/livreur/${day}/dashboard`)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border-default)"
-        >
-          <ArrowLeft size={18} className="rtl:rotate-180" />
-        </button>
-        <h1 className="text-lg font-black">{labels.title ?? labels.commandes} ({rows.length + pending.length})</h1>
-      </div>
-      <div className="space-y-1.5">
-        {pending.map((doc) =>
-          rowCard(
-            {
-              id: `pending:${doc.opId}`,
-              number: "…",
-              status: "DRAFT",
-              total: null,
-              paid: doc.paid,
-              date: new Date(doc.ts).toISOString(),
-              client: doc.clientId
-                ? { id: doc.clientId, name: doc.clientName ?? "…", code: doc.clientCode ?? "" }
-                : null,
-              _count: { lines: doc.lines.length },
-            },
-            false
-          )
-        )}
-        {rows.map((r) => rowCard(r, false))}
-        {rows.length + pending.length === 0 && <p className="text-center text-sm opacity-60">{labels.empty}</p>}
-      </div>
+    <div className={cn("space-y-3 p-4 md:p-5", readyOnly ? "mx-auto max-w-3xl pb-[calc(2rem+var(--bottom-chrome)+var(--safe-floor))]" : "pb-8")}>
+      {readyOnly ? (
+        <ReadyOrders
+          rows={rows}
+          queuedIds={queuedIds}
+          onBack={() => goPage(router, `/${locale}/livreur/${day}/dashboard`)}
+          onOpen={(row) => void openDetail(row)}
+          onDeliver={openDeliver}
+        />
+      ) : (
+        <>
+          <div className="flex items-center gap-2">
+            <button
+              aria-label="back"
+              onClick={() => goPage(router, `/${locale}/livreur/${day}/dashboard`)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border-default)"
+            >
+              <ArrowLeft size={18} className="rtl:rotate-180" />
+            </button>
+            <h1 className="text-lg font-black">{labels.title ?? labels.commandes} ({rows.length + pending.length})</h1>
+          </div>
+          <div className="space-y-1.5">
+            {pending.map((doc) =>
+              rowCard(
+                {
+                  id: `pending:${doc.opId}`,
+                  number: "…",
+                  status: "DRAFT",
+                  total: null,
+                  paid: doc.paid,
+                  date: new Date(doc.ts).toISOString(),
+                  client: doc.clientId
+                    ? { id: doc.clientId, name: doc.clientName ?? "…", code: doc.clientCode ?? "" }
+                    : null,
+                  _count: { lines: doc.lines.length },
+                },
+                false
+              )
+            )}
+            {rows.map((r) => rowCard(r, false))}
+            {rows.length + pending.length === 0 && <p className="text-center text-sm opacity-60">{labels.empty}</p>}
+          </div>
+        </>
+      )}
       {notice && <p className="rounded-xl bg-emerald-500/10 p-2.5 text-xs font-bold text-emerald-600">{notice}</p>}
       {error && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
       {doneRows.length > 0 && (

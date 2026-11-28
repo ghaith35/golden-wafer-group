@@ -42,11 +42,11 @@ export default async function LivreurOrdersPage({
       status: readyOnly ? "CONFIRMED" : { in: ["DRAFT", "CONFIRMED"] },
     },
     include: {
-      client: { select: { id: true, name: true, code: true, gpsLat: true, gpsLng: true } },
+      client: { select: { id: true, name: true, code: true, phone: readyOnly, gpsLat: true, gpsLng: true } },
       _count: { select: { lines: true } },
     },
     orderBy: { createdAt: "desc" },
-    take: 100,
+    take: readyOnly ? undefined : 100,
   });
   // Delivered ones stay visible below so the livreur can toggle an order
   // back to "still to be delivered" (reopen) when needed.
@@ -66,6 +66,7 @@ export default async function LivreurOrdersPage({
       day={day}
       vanId={van.id}
       role={session.role}
+      readyOnly={readyOnly}
       rows={JSON.parse(JSON.stringify(rows))}
       doneRows={JSON.parse(JSON.stringify(doneRows))}
       labels={{
