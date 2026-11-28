@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Package, X } from "lucide-react";
 import { getVanSnapshot } from "@/lib/sync/client";
 import { cn } from "@/lib/utils";
@@ -44,19 +45,30 @@ export function ProductThumb({
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [broken, setBroken] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   const list = images ?? [];
   const url = list[0];
 
+  const hide = useCallback(() => {
+    setOpen(false);
+    // Wait for ModalGuard to release the parent dialog from inert.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+    });
+  }, []);
+
   useEffect(() => {
     if (!open) return;
+    close.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") hide();
       if (e.key === "ArrowRight") setI((x) => (x + 1) % list.length);
       if (e.key === "ArrowLeft") setI((x) => (x - 1 + list.length) % list.length);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, list.length]);
+  }, [open, hide, list.length]);
 
   if (!url || broken) {
     return (
@@ -69,6 +81,7 @@ export function ProductThumb({
     <>
       <button
         type="button"
+        ref={trigger}
         aria-label={name}
         onClick={(e) => {
           e.stopPropagation();
@@ -81,20 +94,22 @@ export function ProductThumb({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt={name} loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-cover" />
       </button>
-      {open && (
+      {open && createPortal(
         <div
           className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-black/85 p-4"
           onClick={(e) => {
             e.stopPropagation();
-            setOpen(false);
+            hide();
           }}
           role="dialog"
+          aria-modal
           aria-label={name}
+          data-nested-popup
         >
           <button
             type="button"
+            ref={close}
             aria-label="close"
-            onClick={() => setOpen(false)}
             className="absolute end-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white"
           >
             <X size={20} />
@@ -120,7 +135,8 @@ export function ProductThumb({
               </button>
             </div>
           )}
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

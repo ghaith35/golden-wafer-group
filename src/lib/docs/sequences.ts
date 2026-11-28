@@ -69,10 +69,10 @@ export async function nextDocNumber(
   return allocate(tx, companyId, type, keyYear, year, prefix);
 }
 
-export async function ensureSeasonFor(companyId: string, date: Date) {
+export async function ensureSeasonFor(companyId: string, date: Date, db: TransactionClient = prisma) {
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
-  return prisma.season.upsert({
+  return db.season.upsert({
     where: { companyId_year_month: { companyId, year, month } },
     update: {},
     create: { companyId, year, month, status: "open" },

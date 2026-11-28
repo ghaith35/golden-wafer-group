@@ -72,10 +72,10 @@ export default async function LivreurOrdersPage({
       labels={{
         title: readyOnly ? t("ready") : t("commandes"),
         commandes: t("commandes"), empty: t("empty"), total: t("total"),
-        deliver: ts("deliver"), paid: t("paid"), cancel: t("cancel"), confirm: t("confirm"), sell: t("newSale"),
+        deliver: ts("deliver"), cancel: t("cancel"), sell: t("newSale"),
         print: t("print"), cancelOrder: ts("cancelOrder"), delivered: ts("delivered"),
         queuedOk: t("queuedOk"), offline: tc("offline"),
-        discarded: t("discarded"), syncFirst: t("syncFirst"),
+        discarded: t("discarded"),
         errForbidden: t("errForbidden"), staleData: t("staleData"),
       }}
       ticketLabels={{

@@ -8,6 +8,7 @@ import { applyThreePack } from "@/lib/threepack/service";
 import { orderSchema, ticketSchema, deliverSchema, clientReturnSchema } from "@/lib/sales/validation";
 import { algiersDayKey, algiersDayRange } from "@/lib/tournees/days";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
+import { lockOrderForStatus } from "@/lib/sales/order-load";
 
 type OrderInput = z.infer<typeof orderSchema>;
 type TicketInput = z.infer<typeof ticketSchema>;
@@ -215,7 +216,8 @@ export async function createOrder(
 export async function updateOrder(companyId: string, saleId: string, input: OrderInput) {
   const order = await prisma.sale.findFirst({ where: { id: saleId, companyId, kind: "ORDER" } });
   if (!order) throw Object.assign(new Error("not_found"), { status: 404 });
-  if (order.status !== "DRAFT" && order.status !== "CONFIRMED") throw Object.assign(new Error("bad_status"), { status: 400 });
+  const status = order.status;
+  if (status !== "DRAFT" && status !== "CONFIRMED") throw Object.assign(new Error("bad_status"), { status: 400 });
   const settings = await getOrCreateSettings(companyId);
   const client = await prisma.customer.findFirst({ where: { id: input.clientId, companyId } });
   if (!client) throw Object.assign(new Error("bad_client"), { status: 400 });
@@ -226,6 +228,11 @@ export async function updateOrder(companyId: string, saleId: string, input: Orde
   const paid = input.paid ?? Number(order.paid ?? 0);
   if (isOverpaid(paid, total)) throw Object.assign(new Error("overpaid"), { status: 400 });
   return prisma.$transaction(async (tx) => {
+    if (!await lockOrderForStatus(tx, companyId, saleId, status)) {
+      throw Object.assign(new Error("bad_status"), { status: 409 });
+    }
+    const current = await tx.sale.findUniqueOrThrow({ where: { id: saleId }, select: { updatedAt: true } });
+    if (+current.updatedAt !== +order.updatedAt) throw Object.assign(new Error("order_changed"), { status: 409 });
     await tx.saleLine.deleteMany({ where: { saleId } });
     return tx.sale.update({
       where: { id: saleId },
@@ -311,6 +318,11 @@ export async function deliverOrder(companyId: string, saleId: string, locationId
   const date = opts?.at && !Number.isNaN(opts.at.getTime()) ? opts.at : new Date();
   const season = await ensureSeasonFor(companyId, date);
   return prisma.$transaction(async (tx) => {
+    if (!await lockOrderForStatus(tx, companyId, order.id, "CONFIRMED")) {
+      throw Object.assign(new Error("bad_status"), { status: 409 });
+    }
+    const current = await tx.sale.findUniqueOrThrow({ where: { id: order.id }, select: { updatedAt: true } });
+    if (+current.updatedAt !== +order.updatedAt) throw Object.assign(new Error("order_changed"), { status: 409 });
     const number = await nextDocNumber(tx, companyId, "sale_delivery", date.getFullYear(), SERIES.DELIVERY);
 
     // Consume stock per line (oversell → negative batch on vans when allowed).
@@ -323,13 +335,14 @@ export async function deliverOrder(companyId: string, saleId: string, locationId
           productId: l.productId,
           qty: Number(l.baseQty),
           fefo: settings.expiryEnabled,
+          orderId: order.id,
         });
         costs.push(weightedCost(consumed));
       } catch (e) {
-        if ((e as Error).message === "insufficient_stock" && settings.oversellAllowed && location.kind === "VAN") {
+        if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && location.kind === "VAN") {
           const avail = (e as Error & { available?: number }).available ?? 0;
           if (avail > 1e-9) {
-            const consumed = await consumeStock(tx, { companyId, locationId, productId: l.productId, qty: avail, fefo: settings.expiryEnabled });
+            const consumed = await consumeStock(tx, { companyId, locationId, productId: l.productId, qty: avail, fefo: settings.expiryEnabled, orderId: order.id });
             costs.push(weightedCost(consumed));
           } else {
             costs.push(0);
@@ -510,7 +523,7 @@ export async function createTicket(
         const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: l.baseQty, fefo: settings.expiryEnabled });
         costs.push(weightedCost(consumed));
       } catch (e) {
-        if ((e as Error).message === "insufficient_stock" && settings.oversellAllowed && location.kind === "VAN") {
+        if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && location.kind === "VAN") {
           const avail = (e as Error & { available?: number }).available ?? 0;
           if (avail > 1e-9) {
             const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled });
@@ -685,7 +698,7 @@ export async function updateTicket(
         const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: l.baseQty, fefo: settings.expiryEnabled });
         costs.push(weightedCost(consumed));
       } catch (e) {
-        if ((e as Error).message === "insufficient_stock" && settings.oversellAllowed && location.kind === "VAN") {
+        if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && location.kind === "VAN") {
           const avail = (e as Error & { available?: number }).available ?? 0;
           if (avail > 1e-9) {
             const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled });
@@ -902,7 +915,7 @@ export async function uncancelDelivery(companyId: string, saleId: string) {
         });
         costs.push(weightedCost(consumed));
       } catch (e) {
-        if ((e as Error).message === "insufficient_stock" && settings.oversellAllowed && location.kind === "VAN") {
+        if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && location.kind === "VAN") {
           const avail = (e as Error & { available?: number }).available ?? 0;
           if (avail > 1e-9) {
             const consumed = await consumeStock(tx, { companyId, locationId: sale.locationId!, productId: l.productId, qty: avail, fefo: settings.expiryEnabled });
@@ -961,7 +974,7 @@ export async function moveSale(companyId: string, saleId: string, newLocationId:
         });
         newCosts.push(weightedCost(consumed));
       } catch (e) {
-        if ((e as Error).message === "insufficient_stock" && settings.oversellAllowed && target.kind === "VAN") {
+        if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && target.kind === "VAN") {
           const avail = (e as Error & { available?: number }).available ?? 0;
           if (avail > 1e-9) {
             const consumed = await consumeStock(tx, { companyId, locationId: target.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled });
@@ -987,82 +1000,6 @@ export async function moveSale(companyId: string, saleId: string, newLocationId:
   });
 }
 
-/// Confirm + load: accept a DRAFT commande onto ANY van (not necessarily
-/// the one that took it). Assigns the van, confirms, and transfers the
-/// lines depot → van in one step. The moved stock is LOCKED: confirmed
-/// lines count as held for that van, so the livreur can only deliver them —
-/// never sell them (vente caps at free stock).
-export async function confirmAndLoadOrder(
-  companyId: string,
-  userId: string,
-  saleId: string,
-  vanId: string
-) {
-  const order = await prisma.sale.findFirst({
-    where: { id: saleId, companyId, kind: "ORDER" },
-    include: { lines: true },
-  });
-  if (!order) throw Object.assign(new Error("not_found"), { status: 404 });
-  if (order.status !== "DRAFT") throw Object.assign(new Error("bad_status"), { status: 400 });
-  if (!order.lines.length) throw Object.assign(new Error("empty_order"), { status: 400 });
-  const van = await prisma.store.findFirst({ where: { id: vanId, companyId, kind: "VAN" } });
-  if (!van) throw Object.assign(new Error("bad_van"), { status: 400 });
-  const depot = await prisma.store.findFirst({
-    where: { companyId, kind: "DEPOT" },
-    orderBy: { createdAt: "asc" },
-  });
-
-  // Pre-check depot stock BEFORE touching the order (assign/confirm must not
-  // be left half-applied). The depot row only exists after the first
-  // purchase, so "no depot" simply means "nothing in stock".
-  const need = new Map<string, number>();
-  for (const l of order.lines) need.set(l.productId, (need.get(l.productId) ?? 0) + Number(l.baseQty));
-  const have = new Map<string, number>();
-  if (depot) {
-    const grouped = await prisma.stockBatch.groupBy({
-      by: ["productId"],
-      where: { companyId, storeId: depot.id, transferId: null, qty: { gt: 0 }, productId: { in: [...need.keys()] } },
-      _sum: { qty: true },
-    });
-    for (const g of grouped) have.set(g.productId, Number(g._sum.qty ?? 0));
-  }
-  const shortIds = [...need].filter(([pid, n]) => (have.get(pid) ?? 0) + 1e-9 < n).map(([pid]) => pid);
-  if (shortIds.length) {
-    const names = await prisma.product.findMany({ where: { id: { in: shortIds }, companyId }, select: { id: true, name: true } });
-    const label = names.map((p) => `${p.name} (${have.get(p.id) ?? 0}/${need.get(p.id)})`).join(", ");
-    throw Object.assign(new Error(`insufficient_stock: ${label}`), { status: 400 });
-  }
-  if (!depot) throw Object.assign(new Error("no_depot"), { status: 400 });
-
-  // 1. Assign + confirm (confirmOrder verifies global availability).
-  await assignOrder(companyId, order.id, van.id);
-  await confirmOrder(companyId, order.id);
-
-  // 2. Move depot → van. declareTransfer consumes depot FIFO (throws
-  // insufficient_stock when the depot is short); resolve immediately so the
-  // van physically holds it. Held, not sellable — see vanHolds().
-  const { declareTransfer, resolveTransfer } = await import("@/lib/inventory/service");
-  const transfer = await declareTransfer(companyId, userId, {
-    fromLocationId: depot.id,
-    toLocationId: van.id,
-    notes: `Commande ${order.number}`,
-    lines: order.lines.map((l) => ({ productId: l.productId, qty: Number(l.baseQty) })),
-  });
-  const fresh = await prisma.transfer.findFirst({
-    where: { id: transfer.id },
-    select: { status: true, lines: { select: { id: true, declaredQty: true } } },
-  });
-  if (fresh?.status === "DECLARED") {
-    await resolveTransfer(companyId, userId, transfer.id, {
-      action: "confirm",
-      lines: (fresh.lines ?? []).map((l) => ({ lineId: l.id, confirmedQty: Number(l.declaredQty) })),
-    });
-  }
-  return prisma.sale.findFirstOrThrow({
-    where: { id: order.id },
-    include: { client: true, location: true, lines: { include: { product: true } } },
-  });
-}
 export async function assignOrder(companyId: string, saleId: string, locationId: string) {
   const order = await prisma.sale.findFirst({ where: { id: saleId, companyId, kind: "ORDER" } });
   if (!order) throw Object.assign(new Error("not_found"), { status: 404 });

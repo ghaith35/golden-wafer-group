@@ -4,21 +4,43 @@ type Tx = Prisma.TransactionClient;
 
 export type Consumed = { batchId: string; qty: number; unitCost: number };
 
+/// Serialize reservation checks with stock consumption on both database backends.
+export async function lockStockProducts(tx: Tx, companyId: string, productIds: string[]) {
+  for (const id of [...new Set(productIds)].sort()) {
+    await tx.$executeRaw`UPDATE "products" SET "stockQty" = "stockQty" WHERE "companyId" = ${companyId} AND "id" = ${id}`;
+  }
+}
+
+export function heldVanLines(companyId: string, locationId: string, exceptOrderId?: string) {
+  return {
+    sale: { companyId, locationId, kind: "ORDER", status: "CONFIRMED", location: { kind: "VAN" }, id: exceptOrderId ? { not: exceptOrderId } : undefined },
+  } satisfies Prisma.SaleLineWhereInput;
+}
+
 /// Consume qty from location batches: FIFO (createdAt) or FEFO (earliest expiry first).
 /// Throws insufficient_stock. Holding batches (transferId set) are never touched.
 export async function consumeStock(
   tx: Tx,
-  opts: { companyId: string; locationId: string; productId: string; qty: number; fefo: boolean },
+  opts: { companyId: string; locationId: string; productId: string; qty: number; fefo: boolean; orderId?: string; physicalAdjustment?: boolean },
 ): Promise<Consumed[]> {
+  await lockStockProducts(tx, opts.companyId, [opts.productId]);
+  const held = opts.physicalAdjustment ? null : await tx.saleLine.aggregate({
+    where: { ...heldVanLines(opts.companyId, opts.locationId, opts.orderId), productId: opts.productId },
+    _sum: { baseQty: true },
+  });
+  const reserved = Number(held?._sum.baseQty ?? 0);
   const batches = await tx.stockBatch.findMany({
     where: { companyId: opts.companyId, productId: opts.productId, storeId: opts.locationId, transferId: null, qty: { gt: 0 } },
     orderBy: opts.fefo
       ? [{ expiryDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }]
       : { createdAt: "asc" },
   });
-  const available = batches.reduce((s, b) => s + Number(b.qty), 0);
+  const positiveQty = batches.reduce((s, b) => s + Number(b.qty), 0);
+  const available = reserved > 0
+    ? Math.max(0, Math.min(positiveQty, await locationQty(tx, opts.companyId, opts.locationId, opts.productId) - reserved))
+    : positiveQty;
   if (available < opts.qty - 1e-9) {
-    throw Object.assign(new Error("insufficient_stock"), { status: 400, available });
+    throw Object.assign(new Error("insufficient_stock"), { status: 400, available, reserved });
   }
   const out: Consumed[] = [];
   let remaining = opts.qty;

@@ -21,13 +21,11 @@ export function ReadyOrders({
   queuedIds,
   onBack,
   onOpen,
-  onDeliver,
 }: {
   rows: Row[];
   queuedIds: string[];
   onBack: () => void;
   onOpen: (row: Row) => void;
-  onDeliver: (row: Row) => void;
 }) {
   const locale = useLocale();
   const t = useTranslations("livreur");
@@ -176,7 +174,7 @@ export function ReadyOrders({
                       <Navigation size={16} className="shrink-0" aria-hidden /> GPS
                     </button>
                   )}
-                  <button type="button" onClick={() => onDeliver(row)} className={cn(ACTION, "bg-(--bg-sunken) hover:bg-emerald-500/15")}>
+                  <button type="button" onClick={() => onOpen(row)} className={cn(ACTION, "bg-(--bg-sunken) hover:bg-emerald-500/15")}>
                     <Truck size={16} className="shrink-0" aria-hidden /> {ts("deliver")}
                   </button>
                 </div>

@@ -3,13 +3,25 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
 import { deliverSchema, orderSchema, ticketSchema } from "@/lib/sales/validation";
-import { confirmOrder, deliverOrder, createInvoice, cancelSale, uncancelDelivery, reopenOrder, moveSale, assignOrder, confirmAndLoadOrder, updateTicket, updateOrder, deleteOrder, confirmTicket } from "@/lib/sales/service";
+import { confirmOrder, deliverOrder, createInvoice, cancelSale, uncancelDelivery, reopenOrder, moveSale, assignOrder, updateTicket, updateOrder, deleteOrder, confirmTicket } from "@/lib/sales/service";
+import { confirmAndLoadOrder, previewOrderLoad } from "@/lib/sales/order-load";
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const { id } = await params;
+  const loadFor = new URL(req.url).searchParams.get("loadFor");
+  if (loadFor !== null) {
+    if (session.role !== "Admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    try {
+      return NextResponse.json(await previewOrderLoad(session.companyId, id, loadFor));
+    } catch (e) {
+      const err = e as Error & { status?: number };
+      return NextResponse.json({ error: err.message }, { status: err.status ?? 500 });
+    }
+  }
   const row = await prisma.sale.findFirst({
-    where: { id: (await params).id, companyId: session.companyId },
+    where: { id, companyId: session.companyId },
     include: {
       lines: { include: { product: { include: { images: { orderBy: { sortOrder: "asc" } }, conversions: { include: { unit: true } }, baseUnit: true } } } },
       client: true,
@@ -95,9 +107,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (action === "confirm-load") {
       // Admin only: moves depot stock — livreurs never call this.
       if (session.role !== "Admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
-      const parsed = z.object({ locationId: z.string().min(1) }).safeParse(body);
+      const parsed = z.object({
+        locationId: z.string().min(1),
+        fromVan: z.record(z.string(), z.number().finite().nonnegative()).optional(),
+        orderVersion: z.iso.datetime().optional(),
+      }).safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
-      return NextResponse.json(await confirmAndLoadOrder(session.companyId, session.userId, id, parsed.data.locationId));
+      return NextResponse.json(await confirmAndLoadOrder(session.companyId, session.userId, id, parsed.data.locationId, parsed.data.fromVan, parsed.data.orderVersion));
     }
     if (action === "edit") {
       // Admin always. Staff (vendeur/livreur) may edit tickets on their OWN

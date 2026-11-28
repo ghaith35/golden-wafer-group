@@ -1,11 +1,11 @@
 "use client";
 
 import { ClientName } from "@/components/clients/ClientName";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ClipboardList, Printer, RotateCcw, Share2, Truck, X } from "lucide-react";
+import { ArrowLeft, ClipboardList, LoaderCircle, Printer, RotateCcw, Share2, Truck, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -16,41 +16,24 @@ import { canSell } from "@/lib/staff-permissions";
 import { PdfViewer } from "@/components/sales/PdfViewer";
 import { printTicketNative } from "@/lib/print-ticket";
 
-import { dz, dzMoney, fmtDT } from "@/lib/format";
+import { dzMoney, fmtDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useSyncedState } from "@/lib/data-sync";
 
 import { ErrText } from "@/components/ui/ErrText";
 import { ReadyOrders } from "./ReadyOrders";
+import { OrderDetails, type OrderDetail as Detail } from "./OrderDetails";
 
 export type Row = {
-  id: string; number: string; status: string; total: unknown; paid: unknown; date: unknown;
+  id: string; number: string; status: string; total: Detail["total"]; paid: Detail["paid"]; date: string;
   client: { id: string; name: string; code: string; phone?: string | null; gpsLat?: number | string | null; gpsLng?: number | string | null } | null;
   _count: { lines: number };
-};
-
-type Detail = {
-  id: string; number: string; status: string;
-  total: unknown; paid: unknown;
-  date: unknown;
-  client: { id: string; name: string; code: string; phone: string | null; gpsLat?: number | string | null; gpsLng?: number | string | null } | null;
-  location: { id: string; name: string } | null;
-  lines: Array<{
-    id: string; qty: unknown; baseQty: unknown; unitPrice: unknown; lineTotal: unknown;
-    /// 3pack gift line.
-    isBonus?: boolean;
-    product: {
-      name: string;
-      images?: Array<{ url: string }>;
-      conversions?: Array<{ unitId: string; factor: unknown; unit: { name: string } }>;
-    } | null;
-  }>;
 };
 
 /// Livreur commandes: his van's open orders. Tapping a card opens its
 /// detail form right here (lines, client, totals + sell/deliver actions) —
 /// never a redirect, never the admin sales page (blocked for staff).
-/// CONFIRMED (ready) orders also get an inline deliver button.
+/// The truck button on ready orders opens the same detail form.
 export function VanOrdersClient({
   locale,
   day,
@@ -78,12 +61,15 @@ export function VanOrdersClient({
   driver?: { fullName: string; phone: string | null } | null;
 }) {
   const router = useRouter();
-  const t3 = useTranslations("threepack");
+  const t = useTranslations("livreur");
+  const tc = useTranslations("common");
   const [rows, setRows] = useSyncedState(initial);
   const [doneRows, setDoneRows] = useSyncedState(initialDone);
   const [reopenArmed, setReopenArmed] = useState<string | null>(null);
-  const [delivering, setDelivering] = useState<Row | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [detailRow, setDetailRow] = useState<Row | null>(null);
+  const [detailSource, setDetailSource] = useState<"full" | "cached" | "summary">("full");
+  const detailRequest = useRef<AbortController | null>(null);
   const [paid, setPaid] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -118,7 +104,22 @@ export function VanOrdersClient({
   }, [readyOnly]);
   const [notice, setNotice] = useState<string | null>(null);
 
+  useEffect(() => () => detailRequest.current?.abort(), []);
+
+  function closeDetail() {
+    detailRequest.current?.abort();
+    setDetail(null);
+    setDetailRow(null);
+    setDetailSource("full");
+    setError(null);
+    setRevokeArmed(false);
+  }
+
   async function openDetail(r: Row) {
+    detailRequest.current?.abort();
+    setDetailRow(r);
+    setDetail(null);
+    setDetailSource("full");
     setRevokeArmed(false);
     setError(null);
     // Offline-created order: open from the outbox payload, no server needed.
@@ -139,48 +140,58 @@ export function VanOrdersClient({
           location: null,
           lines: doc.lines.map((l, i) => ({
             id: `pending:${doc.opId}:${i}`,
+            productId: l.productId,
             qty: l.qty,
             baseQty: null,
-            unitPrice: 0,
-            lineTotal: 0,
+            unitPrice: l.bonus ? 0 : null,
+            lineTotal: l.bonus ? 0 : null,
             isBonus: !!l.bonus,
             product: { name: l.name },
           })),
         });
         setPaid(String(doc.paid ?? 0));
-        return;
+      } else {
+        setError("not_found");
       }
+      return;
     }
+    const request = new AbortController();
+    detailRequest.current = request;
+    const showCached = () => {
+      const cached = getCachedDetail<Detail>(r.id);
+      if (cached?.id !== r.id || !Array.isArray(cached.lines)) return false;
+      setDetail(cached);
+      setPaid(String(Number(cached.total ?? 0)));
+      setDetailSource("cached");
+      return true;
+    };
     try {
-      const res = await fetch(`/api/sales/${r.id}`, { cache: "no-store" });
+      const res = await fetch(`/api/sales/${r.id}`, { cache: "no-store", signal: request.signal });
       const d = await res.json().catch(() => null);
-      if (res.ok && d?.id) {
+      if (request.signal.aborted) return;
+      if (res.ok && d?.id === r.id && Array.isArray(d.lines)) {
         setDetail(d);
         setPaid(String(Number(d.total ?? 0)));
         void saveCachedDetail(r.id, d);
-      } else {
+      } else if (res.status < 500 || !showCached()) {
         setError(d?.error ?? "failed");
       }
     } catch {
-      // Offline: serve the last online copy when there is one (stale
-      // banner) — deliver/print resolve against the real server id.
-      const cached = getCachedDetail<Detail>(r.id);
-      if (cached) {
-        setDetail(cached);
-        setPaid(String(Number((cached as { total?: unknown }).total ?? 0)));
-        setNotice(labels.staleData ?? null);
+      if (request.signal.aborted || showCached()) return;
+      if (r.status !== "CONFIRMED") {
+        setError(labels.offline ?? "offline");
         return;
       }
-      setError(labels.offline ?? "offline");
+      // The list retains enough information to queue a delivery offline.
+      setDetail({
+        id: r.id, number: r.number, status: r.status, total: r.total, paid: r.paid, date: r.date,
+        client: r.client ? { ...r.client, phone: r.client.phone ?? null } : null,
+        location: null,
+        lines: [],
+      });
+      setPaid(String(Number(r.total ?? 0)));
+      setDetailSource("summary");
     }
-  }
-
-  function packOfLine(l: Detail["lines"][number]): number {
-    const q = Number(l.qty);
-    const b = Number((l as { baseQty?: unknown }).baseQty ?? 0);
-    if (!q || !b) return 1;
-    const f = Math.round((b / q) * 1000) / 1000;
-    return f > 1 ? f : 1;
   }
 
   const [printing, setPrinting] = useState(false);
@@ -226,21 +237,21 @@ export function VanOrdersClient({
     return {
       number: src.number,
       date: String(src.date ?? new Date().toISOString()),
-      total: src.total as number | string,
-      paid: Number((src as { paid?: unknown }).paid ?? 0),
-      remise: 0,
+      total: src.total ?? 0,
+      paid: Number(src.paid ?? 0),
+      remise: Number(src.remise ?? 0),
       oldDebt: null,
       newDebt: null,
-      client: src.client ? { name: src.client.name, code: src.client.code, phone: src.client.phone, tierName: null } : null,
+      client: src.client ? { name: src.client.name, code: src.client.code, phone: src.client.phone, tierName: src.tier?.name ?? null } : null,
       location: src.location ? { name: src.location.name } : null,
       seller: driver?.fullName ?? null,
       sellerPhone: driver?.phone ?? null,
       lines: src.lines.map((l) => ({
         name: l.product?.name ?? "",
-        qty: l.qty as number | string,
-        baseQty: (l as { baseQty?: unknown }).baseQty as number | string | null,
-        unitPrice: (l as { unitPrice?: unknown }).unitPrice as number | string,
-        lineTotal: (l as { lineTotal?: unknown }).lineTotal as number | string,
+        qty: l.qty ?? 0,
+        baseQty: l.baseQty,
+        unitPrice: l.unitPrice ?? 0,
+        lineTotal: l.lineTotal ?? 0,
         bonus: !!l.isBonus,
       })),
     };
@@ -283,69 +294,6 @@ export function VanOrdersClient({
   const [pdfView, setPdfView] = useState(false);
 
 
-  function openDeliver(r: Row) {
-    setDelivering(r);
-    // Prefill the FULL amount. What is typed means "total collected so far"
-    // (converted to extra below) — never prefill 0 on a prepaid order.
-    setPaid(String(Number(r.total ?? 0)));
-    setError(null);
-  }
-
-  /// Extra payment implied by the typed total-collected, clamped at zero so
-  /// re-confirming a prepaid order can never trip the overpaid guard.
-  function extraFor(total: unknown, alreadyPaid: unknown, typed: string): number {
-    if (typed === "") return 0;
-    return Math.max(0, Number(typed) - Number(alreadyPaid ?? 0));
-  }
-
-  async function confirmDeliver() {
-    if (!delivering || busy) return;
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    const extra = extraFor(delivering.total, delivering.paid, paid);
-    try {
-      const res = await fetch(`/api/sales/${delivering.id}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "deliver", locationId: vanId, paid: extra }),
-      });
-      const d = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(d?.error ?? "failed");
-        return;
-      }
-      const doneId = delivering.id;
-      setDelivering(null);
-      setRows((prev) => prev.filter((x) => x.id !== doneId));
-      router.refresh();
-      // Sale-like workflow: show the facture popup right after delivering.
-      try {
-        const r2 = await fetch(`/api/sales/${doneId}`, { cache: "no-store" });
-        const d2 = await r2.json().catch(() => null);
-        if (r2.ok && d2?.id) {
-          setDetail(d2);
-          setPaid(String(Number(d2.total ?? 0)));
-          await openPrint(d2);
-        }
-      } catch { /* list already updated */ }
-    } catch {
-      // Offline: queue the delivery (+ cash), move it to done locally.
-      try {
-        await queueOp("order-deliver", { saleId: delivering.id, locationId: vanId, paid: extra });
-        const doneId = delivering.id;
-        setDelivering(null);
-        setRows((prev) => prev.filter((x) => x.id !== doneId));
-        setQueuedIds((prev) => (prev.includes(doneId) ? prev : [...prev, doneId]));
-        setNotice(labels.queuedOk ?? "queued");
-      } catch (e) {
-        setError(queueErrText(labels, e));
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function revokeOrder() {
     if (!detail || busy) return;
     // Role gate (buttons already hide this): Vendeur may only discard his
@@ -364,8 +312,7 @@ export function VanOrdersClient({
       try {
         await discardOutboxOp(detail.id.slice("pending:".length));
         const goneId = detail.id;
-        setDetail(null);
-        setRevokeArmed(false);
+        closeDetail();
         setPending((prev) => prev.filter((x) => `pending:${x.opId}` !== goneId));
         setNotice(labels.discarded ?? "deleted ✓");
       } catch {
@@ -387,8 +334,7 @@ export function VanOrdersClient({
         return;
       }
       const goneId = detail.id;
-      setDetail(null);
-      setRevokeArmed(false);
+      closeDetail();
       setRows((prev) => prev.filter((x) => x.id !== goneId));
       router.refresh();
     } catch {
@@ -396,8 +342,7 @@ export function VanOrdersClient({
       try {
         await queueOp("sale-cancel", { saleId: detail.id });
         const goneId = detail.id;
-        setDetail(null);
-        setRevokeArmed(false);
+        closeDetail();
         setRows((prev) => prev.filter((x) => x.id !== goneId));
         setQueuedIds((prev) => (prev.includes(goneId) ? prev : [...prev, goneId]));
         setNotice(labels.queuedOk ?? "queued");
@@ -409,18 +354,14 @@ export function VanOrdersClient({
     }
   }
 
-  async function confirmDeliverDetail() {
-    if (!detail || busy) return;
-    // Offline-created order: delivering needs the server-side id, which only
-    // exists after the next sync — say so instead of queueing a dead op.
-    if (detail.id.startsWith("pending:")) {
-      setNotice(labels.syncFirst ?? "sync first");
-      return;
-    }
+  async function confirmDelivery() {
+    if (detail?.status !== "CONFIRMED" || busy) return;
     setBusy(true);
     setError(null);
     setNotice(null);
-    const extra = extraFor(detail.total, (detail as { paid?: unknown }).paid, paid);
+    // The input includes any advance. The API takes only the new payment.
+    const alreadyPaid = Number(detail.paid ?? 0);
+    const extra = Math.max(0, Number(paid) - alreadyPaid);
     try {
       const res = await fetch(`/api/sales/${detail.id}`, {
         method: "POST",
@@ -437,24 +378,29 @@ export function VanOrdersClient({
         return;
       }
       setRows((prev) => prev.filter((x) => x.id !== detail.id));
-      // Refresh detail with the posted payment, then show the facture popup.
+      let delivered: Detail = { ...detail, status: "DELIVERED", paid: alreadyPaid + extra };
+      let hasLines = detailSource !== "summary";
       try {
-        const r2 = await fetch(`/api/sales/${detail.id}`, { cache: "no-store" });
-        const d2 = await r2.json().catch(() => null);
-        if (r2.ok && d2?.id) {
-          setDetail(d2);
-          await openPrint(d2);
-          router.refresh();
-          return;
+        const response = await fetch(`/api/sales/${detail.id}`, { cache: "no-store" });
+        const updated = await response.json().catch(() => null);
+        if (response.ok && updated?.id === detail.id && Array.isArray(updated.lines)) {
+          delivered = updated;
+          hasLines = true;
         }
-      } catch { /* keep current detail */ }
-      await openPrint();
+      } catch { /* display the confirmed delivery using the current order data */ }
+      setDetail(delivered);
+      router.refresh();
+      if (hasLines) {
+        setDetailSource("full");
+        void saveCachedDetail(delivered.id, delivered);
+        await openPrint(delivered);
+      }
     } catch {
       // Offline: queue the delivery (+ cash), no facture popup until sync.
       try {
         await queueOp("order-deliver", { saleId: detail.id, locationId: vanId, paid: extra });
         const doneId = detail.id;
-        setDetail(null);
+        closeDetail();
         setRows((prev) => prev.filter((x) => x.id !== doneId));
         setQueuedIds((prev) => (prev.includes(doneId) ? prev : [...prev, doneId]));
         setNotice(labels.queuedOk ?? "queued");
@@ -547,7 +493,7 @@ export function VanOrdersClient({
         <button
           type="button"
           aria-label={labels.deliver}
-          onClick={() => openDeliver(r)}
+          onClick={() => void openDetail(r)}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600"
         >
           <Truck size={17} />
@@ -579,7 +525,6 @@ export function VanOrdersClient({
           queuedIds={queuedIds}
           onBack={() => goPage(router, `/${locale}/livreur/${day}/dashboard`)}
           onOpen={(row) => void openDetail(row)}
-          onDeliver={openDeliver}
         />
       ) : (
         <>
@@ -617,7 +562,7 @@ export function VanOrdersClient({
         </>
       )}
       {notice && <p className="rounded-xl bg-emerald-500/10 p-2.5 text-xs font-bold text-emerald-600">{notice}</p>}
-      {error && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
+      {error && !detailRow && !detail && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
       {doneRows.length > 0 && (
         <>
           <h2 className="pt-2 text-sm font-black opacity-60">{labels.delivered} ({doneRows.length})</h2>
@@ -626,124 +571,75 @@ export function VanOrdersClient({
           </div>
         </>
       )}
-      <Modal open={delivering !== null} onClose={() => setDelivering(null)} title={labels.deliver} icon={<Truck size={18} />} width="sm">
-        <div className="space-y-3">
-          <div className="rounded-xl bg-(--bg-sunken) px-3 py-2 text-sm font-bold">
-            {delivering?.number} · {delivering?.client?.name ?? ""} · <span dir="ltr">{dzMoney(Number(delivering?.total ?? 0))}</span>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.paid}</label>
-            <Input
-              type="number" min={0} step="any" value={paid}
-              onChange={(e) => setPaid(e.target.value)} dir="ltr"
-              className="text-center font-black tabular-nums"
-            />
-            <div className="mt-1 text-[11px] font-bold opacity-60" dir="ltr">
-              {dzMoney(Number(delivering?.total ?? 0))} − {dzMoney(Number(delivering?.paid ?? 0))} = {dzMoney(Math.max(0, Number(delivering?.total ?? 0) - Number(delivering?.paid ?? 0)))}
-            </div>
-          </div>
-          {error && <p className="rounded-lg bg-red-500/10 p-2 text-xs font-bold text-red-500" dir="ltr">{error}</p>}
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => setDelivering(null)} className="flex-1">{labels.cancel}</Button>
-            <Button onClick={() => void confirmDeliver()} disabled={busy} className="flex-[2]">
-              {busy ? "…" : labels.confirm}
-            </Button>
-          </div>
-        </div>
-      </Modal>
-      {/* ── Order detail form (no redirect) ── */}
-      <Modal open={detail !== null} onClose={() => setDetail(null)} title={detail ? detail.number : ""} subtitle={detail?.client?.name ?? ""} icon={<ClipboardList size={18} />} width="lg">
-        {detail && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className={cn(
-                "rounded-full px-2 py-1 font-black",
-                detail.status === "DRAFT" ? "bg-amber-500/10 text-amber-600" : "bg-sky-500/15 text-sky-600"
-              )}>
-                {detail.status}
-              </span>
-              {detail.location && <span className="font-bold opacity-60">{detail.location.name}</span>}
-            </div>
-            {detail.client && (
-              <div className="rounded-xl bg-(--bg-sunken) px-3 py-2 text-sm">
-                <div className="flex font-black"><ClientName name={detail.client.name} lat={detail.client.gpsLat} lng={detail.client.gpsLng} /></div>
-                <div className="font-mono text-[11px] opacity-60" dir="ltr">
-                  {detail.client.code}{detail.client.phone ? ` · ${detail.client.phone}` : ""}
-                </div>
-              </div>
+      <Modal
+        open={detailRow !== null || detail !== null}
+        onClose={closeDetail}
+        title={detail?.number ?? detailRow?.number ?? ""}
+        subtitle={!detail ? detailRow?.client?.name : undefined}
+        icon={<ClipboardList size={18} />}
+        width="lg"
+        locked={busy && detail !== null}
+        footer={detail && (
+          <div className="space-y-2">
+            {error && (
+              <p role="alert" className="rounded-lg bg-red-500/10 p-2 text-xs font-bold text-red-700 dark:text-red-300">
+                <ErrText code={error} />
+              </p>
             )}
-            {/* Lines: 5-column table like the sale ticket */}
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-0 overflow-hidden rounded-xl bg-(--bg-sunken) text-[11px] tabular-nums">
-              <span className="border-b border-dashed border-black/10 px-1.5 py-1 text-start text-[9px] font-black opacity-60">{ticketLabels.design}</span>
-              <span className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-1 py-1 text-center text-[9px] font-black opacity-60" dir="ltr">{ticketLabels.unitPrice}</span>
-              <span className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-1 py-1 text-center text-[9px] font-black opacity-60">{ticketLabels.qty}</span>
-              <span className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-1 py-1 text-center text-[9px] font-black opacity-60" dir="ltr">{ticketLabels.price}</span>
-              <span className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-1 py-1 text-end text-[9px] font-black opacity-60" dir="ltr">{ticketLabels.total}</span>
-              {detail.lines.map((l) => {
-                const f = packOfLine(l);
-                const b = Number((l as { baseQty?: unknown }).baseQty ?? 0);
-                const perPiece = b > 0 ? Number((l as { lineTotal?: unknown }).lineTotal ?? 0) / b : 0;
-                const img = l.product?.images?.[0]?.url ?? null;
-                return (
-                  <Fragment key={l.id}>
-                    <span className="flex min-w-0 items-center gap-1.5 border-b border-dotted border-black/10 px-1.5 py-1.5 text-start font-bold">
-                      {img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover" loading="lazy" />
-                      ) : (
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--bg-overlay) text-sm">📦</span>
-                      )}
-                      <span className="min-w-0 break-words">
-                        {l.product?.name ?? ""}
-                        {l.isBonus && <span className="ms-1 block text-[9px] font-black uppercase text-emerald-700">★ {t3("free")}</span>}
-                      </span>
-                    </span>
-                    <span className="whitespace-nowrap border-b border-dotted border-black/10 border-s px-1 py-1.5 text-center" dir="ltr">{f > 1 && perPiece > 0 ? dzMoney(perPiece) : "—"}</span>
-                    <span className="whitespace-nowrap border-b border-dotted border-black/10 border-s px-1 py-1.5 text-center" dir="ltr">{dz(Number(l.qty))}{f > 1 ? ` × [${f % 1 === 0 ? f : f.toFixed(2)}]` : ""}</span>
-                    <span className="whitespace-nowrap border-b border-dotted border-black/10 border-s px-1 py-1.5 text-center" dir="ltr">{dzMoney(Number((l as { unitPrice?: unknown }).unitPrice ?? 0))}</span>
-                    <span className="whitespace-nowrap border-b border-dotted border-black/10 border-s px-1 py-1.5 text-end font-black" dir="ltr">{dzMoney(Number((l as { lineTotal?: unknown }).lineTotal ?? 0))}</span>
-                  </Fragment>
-                );
-              })}
-            </div>
-            <div className="flex items-center justify-between rounded-xl bg-(--brand-500)/10 px-3 py-2 text-sm font-black">
-              <span>{labels.total}</span>
-              <span dir="ltr">{dzMoney(Number(detail.total))}</span>
-            </div>
             {detail.status === "CONFIRMED" && (
-              <div>
-                <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.paid}</label>
+              <label className="flex items-center justify-between gap-3 text-xs leading-tight font-bold text-(--text-secondary)">
+                <span>{t("orderCollectedTotal")}</span>
                 <Input
                   type="number" min={0} step="any" value={paid}
                   onChange={(e) => setPaid(e.target.value)} dir="ltr"
-                  className="text-center font-black tabular-nums"
+                  className="w-28 shrink-0 text-center font-black tabular-nums sm:w-36"
                 />
-              </div>
+              </label>
             )}
-            {error && detail && <p className="rounded-lg bg-red-500/10 p-2 text-xs font-bold text-red-500" dir="ltr">{error}</p>}
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => { setDetail(null); setError(null); setRevokeArmed(false); }} className="flex-1">{labels.cancel}</Button>
-              {/* Vendeur has no facture actions on synced docs — but discarding
-                  his OWN not-yet-synced order is local-only and always safe. */}
+            <div className="flex flex-wrap gap-2">
               {(detail.status === "DRAFT" || detail.status === "CONFIRMED") && (canSell(role) || detail.id.startsWith("pending:")) && (
                 <Button
-                  variant="secondary"
+                  variant={revokeArmed ? "destructive" : "ghost"}
                   onClick={() => void revokeOrder()}
                   disabled={busy}
-                  className={revokeArmed ? "flex-1 text-red-500" : "flex-1 opacity-70"}
+                  className="px-2 text-xs"
                 >
                   {revokeArmed ? `؟ ${labels.cancelOrder}` : labels.cancelOrder}
                 </Button>
               )}
-              <Button variant="secondary" onClick={() => void openPrint()} data-testid="pv-print" className="flex-1" aria-label={labels.print}>
-                <Printer size={16} />
+              <Button variant="secondary" onClick={() => void openPrint()} disabled={busy || detailSource === "summary"} data-testid="pv-print" className="gap-2">
+                <Printer size={16} aria-hidden /> {labels.print}
               </Button>
               {detail.status === "CONFIRMED" && (
-                <Button onClick={() => void confirmDeliverDetail()} disabled={busy} className="flex-[2]">
-                  {busy ? "…" : labels.deliver}
+                <Button onClick={() => void confirmDelivery()} disabled={busy} className="ms-auto min-w-max grow gap-2 sm:grow-0">
+                  <Truck size={17} aria-hidden /> {busy ? "…" : labels.deliver}
                 </Button>
               )}
             </div>
+          </div>
+        )}
+      >
+        {detail ? (
+          <div className="space-y-3">
+            {detailSource !== "full" && (
+              <p role="status" className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-800 dark:text-amber-300">
+                {detailSource === "cached" ? labels.staleData : t("orderOfflineSummary")}
+              </p>
+            )}
+            <OrderDetails detail={detail} showLines={detailSource !== "summary"} />
+          </div>
+        ) : detailRow && (
+          <div className="grid min-h-32 justify-items-center content-center gap-3 text-center">
+            {error ? (
+              <>
+                <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300"><ErrText code={error} /></p>
+                <Button variant="secondary" onClick={() => void openDetail(detailRow)}>{t("orderRetry")}</Button>
+              </>
+            ) : (
+              <p role="status" className="flex items-center gap-2 text-sm font-semibold text-(--text-secondary)">
+                <LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden /> {tc("loading")}
+              </p>
+            )}
           </div>
         )}
       </Modal>

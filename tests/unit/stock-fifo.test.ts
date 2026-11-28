@@ -6,6 +6,8 @@ function txWithBatches(batches: Array<{ id: string; qty: number; unitCost: numbe
   return {
     updates,
     tx: {
+      $executeRaw: vi.fn(async () => 1),
+      saleLine: { aggregate: vi.fn(async () => ({ _sum: { baseQty: 0 } })) },
       stockBatch: {
         findMany: vi.fn(async () => batches.map((b) => ({ ...b, qty: String(b.qty), unitCost: String(b.unitCost) }))),
         update: vi.fn(async (a: any) => {

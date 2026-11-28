@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import { SaleDocForm } from "../SaleDocForm";
+import { OrderLoadPicker } from "./OrderLoadPicker";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PackInfo, factorOf, normFactor, LinePriceSummary } from "@/components/products/UnitQty";
 import { dz, dzMoney, BUSINESS_TZ } from "@/lib/format";
@@ -210,17 +211,9 @@ export function SaleActions({
   const [bdrOpen, setBdrOpen] = useState(false);
   const [bcOpen, setBcOpen] = useState(false);
   const [zoom, setZoom] = useState<{ src: string; name: string } | null>(null);
-  /// Depot availability for the load preview (fetched when opening it).
-  const [depotMap, setDepotMap] = useState<Record<string, number> | null>(null);
-
   function openLoad() {
-    setAssignTo(sale.locationId ?? "");
-    setDepotMap(null);
+    setError(null);
     setModal("load");
-    fetch("/api/stock/depot", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d && typeof d === "object") setDepotMap(d); })
-      .catch(() => {});
   }
 
   async function act(action: string, body: Record<string, unknown> = {}) {
@@ -245,6 +238,8 @@ export function SaleActions({
         else router.refresh();
       }
       setModal(null);
+    } catch {
+      setError("failed");
     } finally {
       setBusy(false);
     }
@@ -552,59 +547,24 @@ export function SaleActions({
       )}
 
       {/* ── Popup forms (no more JS confirm) ── */}
-      <Modal open={modal === "load"} onClose={() => setModal(null)} title={labels.confirmLoadT ?? labels.confirmLoad ?? labels.confirm} icon="📦" width="sm">
-        <div className="space-y-3">
-          <div className="rounded-xl bg-(--bg-sunken) px-3 py-2 text-sm font-bold">
-            {sale.number} · {sale.client?.name ?? ""} · {num(total)}
-          </div>
-          <p className="text-xs font-bold opacity-60">{labels.confirmLoadM ?? ""}</p>
-          <div>
-            <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.van ?? labels.location}</label>
-            <select
-              value={assignTo}
-              onChange={(e) => setAssignTo(e.target.value)}
-              className="h-11 w-full rounded-lg border border-(--border-default) bg-(--bg-surface) px-2 text-sm outline-none focus:border-(--brand-500)"
-            >
-              <option value="">—</option>
-              {locations.filter((l) => l.kind === "VAN" && !l.noStock).map((l) => (
-                <option key={l.id} value={l.id}>{l.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1">
-            {(sale.lines ?? []).map((l) => {
-              const p = l.product;
-              if (!p) return null;
-              const firstPack = (p.conversions ?? []).filter((c) => Number(c.factor) > 1).sort((a, b) => Number(a.factor) - Number(b.factor))[0];
-              const packF = firstPack ? normFactor(Number(firstPack.factor)) : 0;
-              const need = Number(l.baseQty ?? l.qty);
-              const depotQty = depotMap?.[l.productId] ?? null;
-              const short = depotQty != null && depotQty + 1e-9 < need;
-              return (
-                <div key={l.id} className={cn("flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs tabular-nums", short ? "bg-red-500/10 text-red-500" : "bg-(--bg-sunken)")}>
-                  <span className="min-w-0 flex-1 truncate font-bold">
-                    {short && "⚠ "}{p.name} · <bdi>{packF > 0 ? `${dz(Math.round((need / packF) * 100) / 100)} ${firstPack!.unit.name}` : `${dz(need)}`}</bdi>
-                    {short && depotQty != null && <span className="ms-1 rounded-full bg-red-500/20 px-1.5 text-[11px] font-black">− <bdi>{packF > 0 ? dz(Math.round(((need - depotQty) / packF) * 100) / 100) : dz(need - depotQty)}</bdi></span>}
-                  </span>
-                  <span className="shrink-0 font-black">
-                    🏭 {depotQty == null ? "…" : (<><bdi>{packF > 0 ? dz(Math.round((depotQty / packF) * 100) / 100) : dz(depotQty)}</bdi> {packF > 0 ? firstPack!.unit.name : (p.baseUnit?.name ?? "")}</>)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          {error && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => setModal(null)} className="flex-1">{labels.cancel}</Button>
-            <Button
-              onClick={() => void act("confirm-load", { locationId: assignTo })}
-              disabled={busy || !assignTo || (sale.lines ?? []).some((l) => depotMap != null && (depotMap[l.productId] ?? 0) + 1e-9 < Number(l.baseQty ?? l.qty))}
-              className="flex-[2]"
-            >
-              {busy ? "…" : (labels.confirmLoad ?? labels.confirm)}
-            </Button>
-          </div>
-        </div>
+      <Modal
+        open={modal === "load"} onClose={() => setModal(null)}
+        title={labels.confirmLoadT ?? labels.confirmLoad ?? labels.confirm}
+        subtitle={`${sale.number} · ${sale.client?.name ?? ""}`}
+        icon={<Package size={18} />} width="lg" locked={busy && modal === "load"}
+      >
+        {modal === "load" && (
+          <OrderLoadPicker
+            orderId={sale.id}
+            initialVan={sale.locationId}
+            vans={locations.filter((l) => l.kind === "VAN" && !l.noStock)}
+            busy={busy}
+            error={error}
+            clearError={() => setError(null)}
+            onCancel={() => setModal(null)}
+            onConfirm={(vanId, fromVan, orderVersion) => void act("confirm-load", { locationId: vanId, fromVan, orderVersion })}
+          />
+        )}
       </Modal>
       <ConfirmDialog
         open={modal === "cancel"}

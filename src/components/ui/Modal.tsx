@@ -15,6 +15,7 @@ export function Modal({
   subtitle,
   icon,
   children,
+  footer,
   width = "md",
   wide,
   locked = false,
@@ -25,6 +26,7 @@ export function Modal({
   subtitle?: string;
   icon?: React.ReactNode;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   width?: "sm" | "md" | "lg" | "xl" | "2xl";
   /** @deprecated use width="xl" instead */
   wide?: boolean;
@@ -135,6 +137,11 @@ export function Modal({
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        {footer && (
+          <div className="shrink-0 border-t border-(--border-default) bg-(--bg-overlay) px-4 py-3">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 import { getOrCreateSettings } from "@/lib/settings/helpers";
 import { nextDocNumber, ensureSeasonFor } from "@/lib/docs/sequences";
-import { consumeStock, addStock, weightedCost, locationQty } from "@/lib/inventory/stock";
+import { consumeStock, addStock, weightedCost, locationQty, lockStockProducts } from "@/lib/inventory/stock";
 import { z } from "zod";
 import { transferSchema, transferConfirmSchema, countSchema, lossSchema } from "@/lib/inventory/validation";
 
@@ -10,9 +10,9 @@ type Tx = Prisma.TransactionClient;
 
 type TransferInput = z.infer<typeof transferSchema>;
 
-async function locationsOrThrow(companyId: string, fromId: string, toId: string) {
+async function locationsOrThrow(db: Tx, companyId: string, fromId: string, toId: string) {
   if (fromId === toId) throw Object.assign(new Error("same_location"), { status: 400 });
-  const locs = await prisma.store.findMany({
+  const locs = await db.store.findMany({
     where: { id: { in: [fromId, toId] }, companyId, isActive: true },
     include: { user: { select: { role: true } } },
   });
@@ -35,12 +35,13 @@ export async function declareTransfer(
   companyId: string,
   userId: string,
   input: TransferInput,
-  opts?: { opId?: string | null; occurredAt?: Date | null },
+  opts?: { opId?: string | null; occurredAt?: Date | null; tx?: Tx },
 ) {
-  const settings = await getOrCreateSettings(companyId);
-  const { from, to } = await locationsOrThrow(companyId, input.fromLocationId, input.toLocationId);
+  const db = opts?.tx ?? prisma;
+  const settings = await getOrCreateSettings(companyId, db);
+  const { from, to } = await locationsOrThrow(db, companyId, input.fromLocationId, input.toLocationId);
   // Vendeurs in LOCKED mode move stock only out of their own van.
-  const actor = await prisma.user.findFirst({ where: { id: userId, companyId }, include: { assignedVans: { select: { id: true } } } });
+  const actor = await db.user.findFirst({ where: { id: userId, companyId }, include: { assignedVans: { select: { id: true } } } });
   if (actor && actor.role === "Vendeur" && settings.vanBindingMode === "LOCKED") {
     // Every VAN side of the move must be owned (source and destination).
     const owned = new Set(actor.assignedVans.map((v) => v.id));
@@ -55,13 +56,13 @@ export async function declareTransfer(
   }
 
   const productIds = [...new Set(input.lines.map((l) => l.productId))];
-  const products = await prisma.product.findMany({ where: { id: { in: productIds }, companyId } });
+  const products = await db.product.findMany({ where: { id: { in: productIds }, companyId } });
   if (products.length !== productIds.length) throw Object.assign(new Error("bad_product"), { status: 400 });
 
   // Colisage-only rule (pieceSalesEnabled OFF): packed products move between
   // locations in whole packs only — no loose leftovers in either direction.
   if (!settings.pieceSalesEnabled) {
-    const convs = await prisma.productUnitConversion.findMany({ where: { productId: { in: productIds } } });
+    const convs = await db.productUnitConversion.findMany({ where: { productId: { in: productIds } } });
     for (const l of input.lines) {
       const packs = convs
         .filter((x) => x.productId === l.productId && Number(x.factor) > 1)
@@ -76,8 +77,9 @@ export async function declareTransfer(
   }
 
   const date = opts?.occurredAt ?? new Date();
-  const season = await ensureSeasonFor(companyId, date);
-  return prisma.$transaction(async (tx) => {
+  const season = await ensureSeasonFor(companyId, date, db);
+  const declare = async (tx: Tx) => {
+    await lockStockProducts(tx, companyId, productIds);
     const number = await nextDocNumber(tx, companyId, "transfer", date.getFullYear(), "TRF");
     const transfer = await tx.transfer.create({
       data: {
@@ -147,7 +149,8 @@ export async function declareTransfer(
       where: { id: transfer.id },
       include: { lines: { include: { product: true } }, fromLocation: true, toLocation: true },
     });
-  });
+  };
+  return opts?.tx ? declare(opts.tx) : prisma.$transaction(declare);
 }
 
 /// Move in-transit holding → destination (possibly adjusted); leftovers go
@@ -347,7 +350,7 @@ export async function validateCount(companyId: string, countId: string) {
         await addStock(tx, { companyId, locationId: count.locationId, productId: l.productId, qty: diff, unitCost: Number(p.costPrice) });
         await tx.product.update({ where: { id: l.productId }, data: { stockQty: { increment: diff } } });
       } else {
-        await consumeStock(tx, { companyId, locationId: count.locationId, productId: l.productId, qty: -diff, fefo: settings.expiryEnabled });
+        await consumeStock(tx, { companyId, locationId: count.locationId, productId: l.productId, qty: -diff, fefo: settings.expiryEnabled, physicalAdjustment: true });
         await tx.product.update({ where: { id: l.productId }, data: { stockQty: { decrement: -diff } } });
       }
     }
@@ -372,7 +375,7 @@ export async function createLoss(companyId: string, input: LossInput) {
 
   const season = await ensureSeasonFor(companyId, new Date());
   return prisma.$transaction(async (tx) => {
-    await consumeStock(tx, { companyId, locationId: loc.id, productId: product.id, qty: input.baseQty, fefo: settings.expiryEnabled });
+    await consumeStock(tx, { companyId, locationId: loc.id, productId: product.id, qty: input.baseQty, fefo: settings.expiryEnabled, physicalAdjustment: true });
     await tx.product.update({ where: { id: product.id }, data: { stockQty: { decrement: input.baseQty } } });
     return tx.stockLoss.create({
       data: {
