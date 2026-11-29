@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
-import { allocateFifo, computeNet, money2 } from "./payroll";
+import { allocateFifo, computeNet, computeObjective, money2, payrollMonthRange, type Compensation } from "./payroll";
 
 /// Payroll service. Every call is company-scoped. Money always flows through
 /// the regular `Expense` table (type "Salaires") so cash and reports stay right.
@@ -8,7 +8,7 @@ import { allocateFifo, computeNet, money2 } from "./payroll";
 export const SALARY_TYPE_NAME = "Salaires";
 
 export class EmployeeError extends Error {
-  constructor(public code: "not_found" | "already_paid" | "already_employee" | "bad_user" | "inactive") {
+  constructor(public code: "not_found" | "already_paid" | "already_employee" | "bad_user" | "inactive" | "payroll_changed") {
     super(code);
   }
 }
@@ -16,6 +16,109 @@ export class EmployeeError extends Error {
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
 const num = (d: unknown) => Number(d ?? 0);
+
+const assignedVans = { where: { kind: "VAN" as const }, select: { id: true, name: true } };
+type Van = { id: string; name: string };
+type CompensationFields = {
+  salary: unknown;
+  disciplineEnabled: boolean; disciplineAmount: unknown;
+  responsibilityEnabled: boolean; responsibilityAmount: unknown;
+  seniorityEnabled: boolean; seniorityAmount: unknown;
+  objectiveEnabled: boolean;
+};
+
+function profileOf(e: CompensationFields): Compensation {
+  return {
+    discipline: { enabled: e.disciplineEnabled, amount: num(e.disciplineAmount) },
+    responsibility: { enabled: e.responsibilityEnabled, amount: num(e.responsibilityAmount) },
+    seniority: { enabled: e.seniorityEnabled, amount: num(e.seniorityAmount) },
+    objectiveEnabled: e.objectiveEnabled,
+  };
+}
+
+function profileData(p: Compensation | undefined) {
+  if (!p) return {};
+  return {
+    disciplineEnabled: p.discipline.enabled, disciplineAmount: money2(p.discipline.amount),
+    responsibilityEnabled: p.responsibility.enabled, responsibilityAmount: money2(p.responsibility.amount),
+    seniorityEnabled: p.seniority.enabled, seniorityAmount: money2(p.seniority.amount),
+    objectiveEnabled: p.objectiveEnabled,
+  };
+}
+
+async function salesForVans(db: Pick<Tx, "sale">, companyId: string, vanIds: string[], year: number, month: number) {
+  if (!vanIds.length) return new Map<string, number>();
+  const rows = await db.sale.groupBy({
+    by: ["locationId"],
+    where: {
+      companyId,
+      locationId: { in: vanIds },
+      date: payrollMonthRange(year, month),
+      OR: [
+        { kind: "TICKET", status: "DELIVERED" },
+        { kind: "DELIVERY", status: { in: ["DELIVERED", "INVOICED"] } },
+      ],
+    },
+    _sum: { total: true },
+  });
+  return new Map(rows.flatMap((row) => row.locationId ? [[row.locationId, money2(num(row._sum.total))] as const] : []));
+}
+
+function monthlyComponents(e: CompensationFields, van: Van | undefined, sales: number) {
+  const objective = computeObjective(sales);
+  return {
+    baseSalary: num(e.salary),
+    discipline: e.disciplineEnabled ? num(e.disciplineAmount) : 0,
+    responsibility: e.responsibilityEnabled ? num(e.responsibilityAmount) : 0,
+    seniority: e.seniorityEnabled ? num(e.seniorityAmount) : 0,
+    objectiveSales: sales,
+    objectiveRateBps: e.objectiveEnabled ? objective.rateBps : 0,
+    objectiveBonus: e.objectiveEnabled ? objective.bonus : 0,
+    objectiveVanName: e.objectiveEnabled ? van?.name ?? null : null,
+  };
+}
+
+type Components = ReturnType<typeof monthlyComponents>;
+
+function fixedMonthly(c: Components) {
+  return money2(c.baseSalary + c.discipline + c.responsibility + c.seniority + c.objectiveBonus);
+}
+
+function paidComponents(slip: {
+  baseSalary: unknown; discipline: unknown; responsibility: unknown; seniority: unknown;
+  objectiveSales: unknown; objectiveRateBps: number; objectiveBonus: unknown; objectiveVanName: string | null;
+}): Components {
+  return {
+    baseSalary: num(slip.baseSalary), discipline: num(slip.discipline), responsibility: num(slip.responsibility), seniority: num(slip.seniority),
+    objectiveSales: num(slip.objectiveSales), objectiveRateBps: slip.objectiveRateBps, objectiveBonus: num(slip.objectiveBonus), objectiveVanName: slip.objectiveVanName,
+  };
+}
+
+export async function monthlyPayrollByUser(companyId: string, year: number, month: number) {
+  const range = payrollMonthRange(year, month);
+  const employees = await prisma.employee.findMany({
+    where: {
+      companyId,
+      OR: [
+        { isActive: true, hireDate: { lt: range.lt }, OR: [{ endDate: null }, { endDate: { gte: range.gte } }] },
+        { payslips: { some: { year, month } } },
+      ],
+    },
+    include: {
+      user: { select: { assignedVans } },
+      payslips: { where: { year, month }, take: 1 },
+    },
+  });
+  const sales = await salesForVans(prisma, companyId, employees.flatMap((e) => e.payslips.length || !e.objectiveEnabled ? [] : e.user.assignedVans.map((v) => v.id)), year, month);
+  return new Map(employees.map((e) => {
+    const van = e.user.assignedVans[0];
+    const slip = e.payslips[0];
+    const total = slip
+      ? computeNet({ base: fixedMonthly(paidComponents(slip)), bonus: num(slip.bonus), deduction: num(slip.deduction), outstandingAdvances: 0 }).gross
+      : fixedMonthly(monthlyComponents(e, van, van ? sales.get(van.id) ?? 0 : 0));
+    return [e.userId, total] as const;
+  }));
+}
 
 async function salaryTypeId(tx: Tx, companyId: string): Promise<string> {
   const found = await tx.expenseType.findFirst({ where: { companyId, name: SALARY_TYPE_NAME } });
@@ -26,10 +129,10 @@ async function salaryTypeId(tx: Tx, companyId: string): Promise<string> {
   return (await tx.expenseType.create({ data: { companyId, name: SALARY_TYPE_NAME } })).id;
 }
 
-async function ownedEmployee(companyId: string, employeeId: string) {
-  const emp = await prisma.employee.findFirst({
+async function ownedEmployee(companyId: string, employeeId: string, db: Pick<Tx, "employee"> = prisma) {
+  const emp = await db.employee.findFirst({
     where: { id: employeeId, companyId },
-    include: { user: { select: { id: true, fullName: true, username: true } } },
+    include: { user: { select: { id: true, fullName: true, username: true, assignedVans } } },
   });
   if (!emp) throw new EmployeeError("not_found");
   return emp;
@@ -52,9 +155,11 @@ export type EmployeeRow = {
   phone: string | null;
   role: string;
   userActive: boolean;
+  vanName: string | null;
+  monthlyPay: number;
   employee: null | {
     id: string; salary: number; hireDate: string; endDate: string | null; position: string | null;
-    nationalId: string | null; notes: string | null; isActive: boolean;
+    nationalId: string | null; notes: string | null; isActive: boolean; compensation: Compensation;
   };
   outstanding: number;
   paid: null | { id: string; net: number; paidAt: string; advancesDeducted: number };
@@ -67,6 +172,7 @@ export async function listEmployeeRows(companyId: string, year: number, month: n
     where: { companyId, role: { in: ["Livreur", "Vendeur"] } },
     orderBy: { fullName: "asc" },
     include: {
+      assignedVans,
       employee: {
         include: {
           advances: { where: { remaining: { gt: 0 } }, select: { remaining: true } },
@@ -75,6 +181,7 @@ export async function listEmployeeRows(companyId: string, year: number, month: n
       },
     },
   });
+  const payroll = await monthlyPayrollByUser(companyId, year, month);
   return users.map((u) => {
     const e = u.employee;
     const ps = e?.payslips[0];
@@ -85,10 +192,12 @@ export async function listEmployeeRows(companyId: string, year: number, month: n
       phone: u.phone,
       role: u.role,
       userActive: u.isActive,
+      vanName: u.assignedVans[0]?.name ?? null,
+      monthlyPay: payroll.get(u.id) ?? 0,
       employee: e
         ? {
             id: e.id, salary: num(e.salary), hireDate: e.hireDate.toISOString(), endDate: e.endDate?.toISOString() ?? null,
-            position: e.position, nationalId: e.nationalId, notes: e.notes, isActive: e.isActive,
+            position: e.position, nationalId: e.nationalId, notes: e.notes, isActive: e.isActive, compensation: profileOf(e),
           }
         : null,
       outstanding: money2((e?.advances ?? []).reduce((s, a) => s + num(a.remaining), 0)),
@@ -97,7 +206,7 @@ export async function listEmployeeRows(companyId: string, year: number, month: n
   });
 }
 
-type CreateInput = { userId: string; salary: number; hireDate?: string | null; position?: string | null; nationalId?: string | null; notes?: string | null };
+type CreateInput = { userId: string; salary: number; compensation?: Compensation; hireDate?: string | null; position?: string | null; nationalId?: string | null; notes?: string | null };
 
 /// The "Employee" toggle: creates the record, or re-activates a former one.
 export async function enableEmployee(companyId: string, input: CreateInput) {
@@ -106,6 +215,7 @@ export async function enableEmployee(companyId: string, input: CreateInput) {
   const existing = await prisma.employee.findUnique({ where: { userId: user.id } });
   const data = {
     salary: money2(input.salary),
+    ...profileData(input.compensation),
     ...(input.hireDate ? { hireDate: new Date(input.hireDate) } : {}),
     position: input.position?.trim() || null,
     nationalId: input.nationalId?.trim() || null,
@@ -119,7 +229,7 @@ export async function enableEmployee(companyId: string, input: CreateInput) {
 }
 
 type PatchInput = {
-  salary?: number; hireDate?: string | null; endDate?: string | null; position?: string | null;
+  salary?: number; compensation?: Compensation; hireDate?: string | null; endDate?: string | null; position?: string | null;
   nationalId?: string | null; notes?: string | null; isActive?: boolean;
 };
 
@@ -129,6 +239,7 @@ export async function updateEmployee(companyId: string, employeeId: string, p: P
     where: { id: employeeId },
     data: {
       ...(p.salary !== undefined ? { salary: money2(p.salary) } : {}),
+      ...profileData(p.compensation),
       ...(p.hireDate !== undefined ? { hireDate: p.hireDate ? new Date(p.hireDate) : new Date() } : {}),
       ...(p.endDate !== undefined ? { endDate: p.endDate ? new Date(p.endDate) : null } : {}),
       ...(p.position !== undefined ? { position: p.position?.trim() || null } : {}),
@@ -176,7 +287,13 @@ export async function giveAdvance(companyId: string, employeeId: string, input: 
   });
 }
 
-type SlipInput = { year: number; month: number; bonus?: number; deduction?: number; deductionNote?: string | null };
+type SlipInput = { year: number; month: number; bonus?: number; deduction?: number; deductionNote?: string | null; expectedNet?: number };
+
+async function earnedComponents(db: Pick<Tx, "sale">, companyId: string, emp: Awaited<ReturnType<typeof ownedEmployee>>, { year, month }: SlipInput) {
+  const van = emp.user.assignedVans[0];
+  const totals = await salesForVans(db, companyId, van && emp.objectiveEnabled ? [van.id] : [], year, month);
+  return monthlyComponents(emp, van, van ? totals.get(van.id) ?? 0 : 0);
+}
 
 /// Live preview — nothing is stored.
 export async function previewPayslip(companyId: string, employeeId: string, input: SlipInput) {
@@ -185,10 +302,15 @@ export async function previewPayslip(companyId: string, employeeId: string, inpu
     where: { employeeId_year_month: { employeeId, year: input.year, month: input.month } },
   });
   const { total } = await outstandingOf(prisma, employeeId);
-  const calc = computeNet({ base: num(emp.salary), bonus: input.bonus, deduction: input.deduction, outstandingAdvances: total });
+  const components = paid ? paidComponents(paid) : await earnedComponents(prisma, companyId, emp, input);
+  const bonus = paid ? num(paid.bonus) : money2(input.bonus ?? 0);
+  const deduction = paid ? num(paid.deduction) : money2(input.deduction ?? 0);
+  const calc = computeNet({ base: fixedMonthly(components), bonus, deduction, outstandingAdvances: total });
   return {
-    base: num(emp.salary), bonus: input.bonus ?? 0, deduction: input.deduction ?? 0,
+    ...components, base: components.baseSalary, bonus, deduction, objectiveEnabled: emp.objectiveEnabled,
+    objectiveNextTarget: computeObjective(components.objectiveSales).nextTarget,
     outstanding: total, ...calc,
+    ...(paid ? { advancesDeducted: num(paid.advancesDeducted), advancesCarried: 0, net: num(paid.net) } : {}),
     paid: paid ? { id: paid.id, net: num(paid.net), paidAt: paid.paidAt.toISOString() } : null,
   };
 }
@@ -196,11 +318,14 @@ export async function previewPayslip(companyId: string, employeeId: string, inpu
 /// Pays a month: payslip row + FIFO advance recovery + Expense, atomically.
 /// The (employee, year, month) unique index makes a double payment impossible.
 export async function payPayslip(companyId: string, employeeId: string, input: SlipInput) {
-  const emp = await ownedEmployee(companyId, employeeId);
-  if (!emp.isActive) throw new EmployeeError("inactive");
   const now = new Date();
+  const owned = await ownedEmployee(companyId, employeeId);
+  if (!owned.isActive) throw new EmployeeError("inactive");
   const season = await ensureSeasonFor(companyId, now);
   return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`UPDATE "employees" SET "salary" = "salary" WHERE "id" = ${employeeId} AND "companyId" = ${companyId}`;
+    const emp = await ownedEmployee(companyId, employeeId, tx);
+    if (!emp.isActive) throw new EmployeeError("inactive");
     const dup = await tx.payslip.findUnique({
       where: { employeeId_year_month: { employeeId, year: input.year, month: input.month } },
     });
@@ -208,7 +333,9 @@ export async function payPayslip(companyId: string, employeeId: string, input: S
     const { list, total } = await outstandingOf(tx, employeeId);
     const bonus = money2(input.bonus ?? 0);
     const deduction = money2(input.deduction ?? 0);
-    const calc = computeNet({ base: num(emp.salary), bonus, deduction, outstandingAdvances: total });
+    const components = await earnedComponents(tx, companyId, emp, input);
+    const calc = computeNet({ base: fixedMonthly(components), bonus, deduction, outstandingAdvances: total });
+    if (input.expectedNet !== undefined && money2(input.expectedNet) !== calc.net) throw new EmployeeError("payroll_changed");
     for (const a of allocateFifo(list, calc.advancesDeducted)) {
       await tx.employeeAdvance.update({ where: { id: a.id }, data: { remaining: a.remaining } });
     }
@@ -227,7 +354,7 @@ export async function payPayslip(companyId: string, employeeId: string, input: S
     return tx.payslip.create({
       data: {
         companyId, employeeId, year: input.year, month: input.month,
-        baseSalary: money2(num(emp.salary)), bonus, deduction,
+        ...components, bonus, deduction,
         deductionNote: input.deductionNote?.trim() || null,
         advancesDeducted: calc.advancesDeducted, net: calc.net, expenseId: expense?.id ?? null,
       },
@@ -239,7 +366,7 @@ export async function listPayslips(companyId: string, employeeId: string) {
   await ownedEmployee(companyId, employeeId);
   const rows = await prisma.payslip.findMany({ where: { employeeId }, orderBy: [{ year: "desc" }, { month: "desc" }], take: 36 });
   return rows.map((p) => ({
-    id: p.id, year: p.year, month: p.month, baseSalary: num(p.baseSalary), bonus: num(p.bonus), deduction: num(p.deduction),
+    ...paidComponents(p), id: p.id, year: p.year, month: p.month, bonus: num(p.bonus), deduction: num(p.deduction),
     advancesDeducted: num(p.advancesDeducted), net: num(p.net), paidAt: p.paidAt.toISOString(),
   }));
 }

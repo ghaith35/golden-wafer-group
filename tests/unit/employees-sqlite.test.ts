@@ -116,4 +116,40 @@ describe("employees (SQLite e2e)", () => {
     expect(again.endDate).toBeNull();
     expect(Number(again.salary)).toBe(60000);
   });
+
+  it("adds selected allowances and the assigned van objective exactly once, then keeps the paid breakdown", async () => {
+    const van = await prisma.store.create({ data: { companyId: ids.co, name: "Sales van", kind: "VAN", userId: ids.seller } });
+    const otherVan = await prisma.store.create({ data: { companyId: ids.co, name: "Another van", kind: "VAN" } });
+    const employee = await svc.enableEmployee(ids.co, { userId: ids.seller, salary: 50_000, hireDate: "2026-11-01" });
+    expect(employee).toMatchObject({ disciplineEnabled: false, responsibilityEnabled: false, seniorityEnabled: false, objectiveEnabled: true });
+    expect([employee.disciplineAmount, employee.responsibilityAmount, employee.seniorityAmount].map(Number)).toEqual([6000, 2000, 1000]);
+    await svc.updateEmployee(ids.co, employee.id, { compensation: {
+      discipline: { enabled: true, amount: 6000 },
+      responsibility: { enabled: true, amount: 2500 },
+      seniority: { enabled: false, amount: 1000 },
+      objectiveEnabled: true,
+    } });
+    const january = { year: 2027, month: 1 };
+    const sales = [
+      { number: "A", kind: "TICKET", status: "DELIVERED", total: 2_000_000, date: new Date("2026-12-31T23:00:00Z"), locationId: van.id },
+      { number: "B", kind: "DELIVERY", status: "INVOICED", total: 1_000_000, date: new Date("2027-01-15"), locationId: van.id },
+      { number: "C", kind: "INVOICE", status: "INVOICED", total: 1_000_000, date: new Date("2027-01-15"), locationId: van.id },
+      { number: "D", kind: "ORDER", status: "CONFIRMED", total: 2_000_000, date: new Date("2027-01-15"), locationId: van.id },
+      { number: "E", kind: "TICKET", status: "CANCELLED", total: 1_000_000, date: new Date("2027-01-15"), locationId: van.id },
+      { number: "F", kind: "TICKET", status: "DELIVERED", total: 1_000_000, date: new Date("2027-01-31T23:00:00Z"), locationId: van.id },
+      { number: "G", kind: "TICKET", status: "DELIVERED", total: 1_000_000, date: new Date("2027-01-15"), locationId: otherVan.id },
+    ] as const;
+    await prisma.sale.createMany({ data: sales.map((sale) => ({ ...sale, companyId: ids.co, channel: "VAN" })) });
+    const input = { ...january, bonus: 1000, deduction: 500 };
+    const preview = await svc.previewPayslip(ids.co, employee.id, input);
+    expect(preview).toMatchObject({ base: 50_000, discipline: 6000, responsibility: 2500, seniority: 0, objectiveSales: 3_000_000, objectiveRateBps: 150, objectiveBonus: 45_000, net: 104_000 });
+    expect((await svc.monthlyPayrollByUser(ids.co, 2027, 1)).get(ids.seller)).toBe(103_500);
+    await expect(svc.payPayslip(ids.co, employee.id, { ...input, expectedNet: 100_000 })).rejects.toMatchObject({ code: "payroll_changed" });
+    await svc.payPayslip(ids.co, employee.id, { ...input, expectedNet: preview.net });
+    await svc.updateEmployee(ids.co, employee.id, { salary: 60_000 });
+    await prisma.sale.updateMany({ where: { number: "A", companyId: ids.co }, data: { total: 5_000_000 } });
+    const [slip] = await svc.listPayslips(ids.co, employee.id);
+    expect(slip).toMatchObject({ baseSalary: 50_000, objectiveSales: 3_000_000, objectiveBonus: 45_000, net: 104_000 });
+    expect((await svc.monthlyPayrollByUser(ids.co, 2027, 1)).get(ids.seller)).toBe(104_000);
+  });
 });

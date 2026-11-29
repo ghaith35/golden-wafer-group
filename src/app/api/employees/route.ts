@@ -1,3 +1,4 @@
+import { algiersDayKey } from "@/lib/tournees/days";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/settings/helpers";
 import { employeeCreateSchema } from "@/lib/employees/validation";
@@ -8,9 +9,9 @@ export async function GET(req: Request) {
   const auth = await requireAdmin();
   if (!auth.ok) return auth.response;
   const sp = new URL(req.url).searchParams;
-  const now = new Date();
-  const year = Number(sp.get("year")) || now.getFullYear();
-  const month = Number(sp.get("month")) || now.getMonth() + 1;
+  const [currentYear, currentMonth] = algiersDayKey(new Date()).split("-").map(Number);
+  const year = Number(sp.get("year")) || currentYear;
+  const month = Number(sp.get("month")) || currentMonth;
   return NextResponse.json(await listEmployeeRows(auth.session.companyId, year, month));
 }
 

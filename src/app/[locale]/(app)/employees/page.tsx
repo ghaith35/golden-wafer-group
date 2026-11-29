@@ -1,3 +1,4 @@
+import { algiersDayKey } from "@/lib/tournees/days";
 import { setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
@@ -12,9 +13,7 @@ export default async function EmployeesPage({ params }: { params: Promise<{ loca
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
   if (session.role !== "Admin") redirect(`/${locale}/dashboard`);
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
+  const [year, month] = algiersDayKey(new Date()).split("-").map(Number);
   const rows = await listEmployeeRows(session.companyId, year, month);
   return <EmployeesClient locale={locale} initialRows={rows} initialYear={year} initialMonth={month} />;
 }

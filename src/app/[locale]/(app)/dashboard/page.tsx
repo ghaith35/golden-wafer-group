@@ -12,6 +12,8 @@ import {
 import { cn } from "@/lib/utils";
 import { DashboardClient, type DashAction } from "@/components/dashboard/DashboardClient";
 import { buildDashboard, dashboardSince } from "@/lib/dashboard/stats";
+import { monthlyPayrollByUser } from "@/lib/employees/service";
+import { algiersDayKey } from "@/lib/tournees/days";
 
 const fmt = (v: number) => dzMoney(v);
 
@@ -40,8 +42,7 @@ export default async function DashboardPage({ params, searchParams }: { params: 
       if (days <= 366) custom = { from: sp.from!, to: sp.to! };
     }
     const since = dashboardSince(now, custom);
-    const payrollMonth = { year: now.getFullYear(), month: now.getMonth() + 1 };
-    const nextMonthStart = new Date(payrollMonth.year, payrollMonth.month, 1);
+    const [payrollYear, payrollMonth] = algiersDayKey(now).split("-").map(Number);
     const KINDS = ["DELIVERY", "TICKET"] as ["DELIVERY", "TICKET"];
     const allVans = await prisma.store.findMany({
       where: { companyId, kind: "VAN" },
@@ -53,7 +54,7 @@ export default async function DashboardPage({ params, searchParams }: { params: 
     const vanIds = selectedVans.map((v) => v.id);
     const locationFilter = vanIds.length ? { locationId: { in: vanIds } } : {};
     const vans = vanIds.length ? selectedVans : allVans;
-    const [sales, expenses, clientDebts, supplierDebts, products, employees] = await Promise.all([
+    const [sales, expenses, clientDebts, supplierDebts, products, salaryByUser] = await Promise.all([
       prisma.sale.findMany({
         where: { companyId, kind: { in: KINDS }, status: "DELIVERED", date: { gte: since }, ...locationFilter },
         select: {
@@ -72,29 +73,11 @@ export default async function DashboardPage({ params, searchParams }: { params: 
       prisma.customer.aggregate({ where: { companyId, balance: { gt: 0 } }, _sum: { balance: true } }),
       prisma.supplier.aggregate({ where: { companyId, balance: { gt: 0 } }, _sum: { balance: true } }),
       prisma.product.findMany({ where: { companyId, isActive: true }, select: { name: true, stockQty: true, minStock: true } }),
-      prisma.employee.findMany({
-        where: {
-          companyId,
-          OR: [
-            {
-              isActive: true,
-              hireDate: { lt: nextMonthStart },
-              OR: [{ endDate: null }, { endDate: { gte: monthStart } }],
-            },
-            { payslips: { some: payrollMonth } },
-          ],
-        },
-        select: {
-          userId: true,
-          salary: true,
-          payslips: { where: payrollMonth, select: { baseSalary: true } },
-        },
-      }),
+      monthlyPayrollByUser(companyId, payrollYear, payrollMonth),
     ]);
     const low = products
       .filter((p) => Number(p.stockQty) <= Number(p.minStock))
       .sort((a, b) => Number(a.stockQty) - Number(b.stockQty));
-    const salaryByUser = new Map(employees.map((e) => [e.userId, Number(e.payslips[0]?.baseSalary ?? e.salary)]));
     const selectedDrivers = new Set(selectedVans.map((v) => v.userId));
     const monthlySalary = [...salaryByUser].reduce((sum, [userId, salary]) =>
       sum + (!vanIds.length || selectedDrivers.has(userId) ? salary : 0), 0);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BadgeCheck, Banknote, HandCoins, Inbox, Users, Wallet } from "lucide-react";
@@ -32,10 +32,15 @@ export function EmployeesClient({
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<{ userId: string; tab: SheetTab } | null>(null);
   const [offTarget, setOffTarget] = useState<EmployeeRow | null>(null);
+  const loadVersion = useRef(0);
 
   const load = useCallback(async (y: number, m: number) => {
+    const version = ++loadVersion.current;
     const res = await fetch(`/api/employees?year=${y}&month=${m}`, { cache: "no-store" });
-    if (res.ok) setRows(await res.json());
+    if (res.ok) {
+      const result = await res.json();
+      if (version === loadVersion.current) setRows(result);
+    }
   }, []);
 
   const years = useMemo(() => [initialYear - 2, initialYear - 1, initialYear, initialYear + 1], [initialYear]);
@@ -50,7 +55,7 @@ export function EmployeesClient({
   const active = rows.filter((r) => r.employee?.isActive);
   const kpi = {
     count: active.length,
-    payroll: active.reduce((s, r) => s + (r.employee?.salary ?? 0), 0),
+    payroll: rows.reduce((s, r) => s + r.monthlyPay, 0),
     advances: active.reduce((s, r) => s + r.outstanding, 0),
     paid: active.reduce((s, r) => s + (r.paid?.net ?? 0), 0),
   };
@@ -102,7 +107,8 @@ export function EmployeesClient({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold text-(--text-tertiary)">
                 <span>{roleName(r.role)}</span>
                 {e?.position && <span>· {e.position}</span>}
-                {on && <span className="tabular-nums" dir="ltr">· {dzMoney(e!.salary)}</span>}
+                {on && <span className="tabular-nums" dir="ltr">· {dzMoney(r.monthlyPay, 2)}</span>}
+                {r.vanName && <span>· <bdi>{r.vanName}</bdi></span>}
               </div>
               {on && r.outstanding > 0 && (
                 <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-black text-amber-600">
@@ -188,7 +194,7 @@ export function EmployeesClient({
 
       {current && open && (
         <EmployeeSheet
-          key={current.userId}
+          key={`${current.userId}:${year}:${month}`}
           row={current}
           year={year}
           month={month}

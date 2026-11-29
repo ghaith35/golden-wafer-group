@@ -15,9 +15,9 @@ const SCHEMA = resolve(ROOT, "prisma/schema.sqlite.prisma");
 const OUT = resolve(ROOT, "prisma/sqlite-init.sql");
 
 execFileSync(
-  "npx",
-  ["prisma", "migrate", "diff", "--from-empty", "--to-schema", SCHEMA, "--script", "-o", OUT],
-  { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"], shell: true },
+  process.execPath,
+  [resolve(ROOT, "node_modules/prisma/build/index.js"), "migrate", "diff", "--from-empty", "--to-schema", SCHEMA, "--script", "-o", OUT],
+  { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"] },
 );
 
 let sql = readFileSync(OUT, "utf8");

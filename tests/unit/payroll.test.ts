@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { allocateFifo, computeNet } from "@/lib/employees/payroll";
+import { allocateFifo, computeNet, computeObjective, payrollMonthRange } from "@/lib/employees/payroll";
+
+describe("monthly van objective", () => {
+  it.each([
+    [1_999_999.99, 0, 0, 2_000_000],
+    [2_000_000, 100, 20_000, 3_000_000],
+    [2_500_000, 100, 25_000, 3_000_000],
+    [3_000_000, 150, 45_000, 4_000_000],
+    [4_200_000, 200, 84_000, 5_000_000],
+  ])("uses the highest achieved rate at %d DA", (sales, rateBps, bonus, nextTarget) => {
+    expect(computeObjective(sales)).toEqual({ rateBps, bonus, nextTarget });
+  });
+  it("begins the next payroll month at midnight in Algiers", () => {
+    expect(payrollMonthRange(2027, 1)).toEqual({
+      gte: new Date("2026-12-31T23:00:00Z"),
+      lt: new Date("2027-01-31T23:00:00Z"),
+    });
+  });
+});
 
 describe("computeNet", () => {
   it("plain salary", () => {

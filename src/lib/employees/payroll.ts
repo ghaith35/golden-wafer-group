@@ -4,6 +4,32 @@
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 export const money2 = r2;
 
+export const ALLOWANCE_DEFAULTS = { discipline: 6000, responsibility: 2000, seniority: 1000 } as const;
+export const ALLOWANCES = ["discipline", "responsibility", "seniority"] as const;
+export const OBJECTIVE_FIRST = 2_000_000;
+export const OBJECTIVE_STEP = 1_000_000;
+
+export type Allowance = (typeof ALLOWANCES)[number];
+export type Compensation = Record<Allowance, { enabled: boolean; amount: number }> & { objectiveEnabled: boolean };
+
+export function computeObjective(sales: number) {
+  const level = Math.floor(r2(Math.max(0, sales)) / OBJECTIVE_STEP);
+  const rateBps = level < 2 ? 0 : level * 50;
+  return {
+    rateBps,
+    bonus: r2(sales * rateBps / 10_000),
+    nextTarget: Math.max(OBJECTIVE_FIRST, (level + 1) * OBJECTIVE_STEP),
+  };
+}
+
+/// Algiers is UTC+1. Use half-open bounds so a sale belongs to exactly one month.
+export function payrollMonthRange(year: number, month: number) {
+  return {
+    gte: new Date(Date.UTC(year, month - 1, 1) - 3_600_000),
+    lt: new Date(Date.UTC(year, month, 1) - 3_600_000),
+  };
+}
+
 export type NetInput = {
   base: number;
   bonus?: number;

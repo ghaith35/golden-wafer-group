@@ -1224,8 +1224,15 @@ model Employee {
   company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   userId     String    @unique
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Fixed monthly salary.
+  /// Fixed monthly salary before allowances and bonuses.
   salary     Decimal   @default(0)
+  disciplineEnabled     Boolean @default(false)
+  disciplineAmount      Decimal @default(6000)
+  responsibilityEnabled Boolean @default(false)
+  responsibilityAmount  Decimal @default(2000)
+  seniorityEnabled      Boolean @default(false)
+  seniorityAmount       Decimal @default(1000)
+  objectiveEnabled      Boolean @default(true)
   hireDate   DateTime  @default(now())
   endDate    DateTime?
   position   String?
@@ -1271,6 +1278,13 @@ model Payslip {
   year             Int
   month            Int
   baseSalary       Decimal
+  discipline       Decimal  @default(0)
+  responsibility   Decimal  @default(0)
+  seniority        Decimal  @default(0)
+  objectiveSales   Decimal  @default(0)
+  objectiveRateBps Int      @default(0)
+  objectiveBonus   Decimal  @default(0)
+  objectiveVanName String?
   bonus            Decimal  @default(0)
   deduction        Decimal  @default(0)
   deductionNote    String?

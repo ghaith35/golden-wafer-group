@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
-import { BadgeCheck, Banknote, HandCoins, UserRound } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { BadgeCheck, Banknote, HandCoins, Target, Truck, UserRound } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -13,28 +13,41 @@ import { haptic } from "@/lib/motion";
 import { dzMoney, fmtDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EmployeeRow } from "@/lib/employees/service";
+import { ALLOWANCES, ALLOWANCE_DEFAULTS, computeObjective, money2, type Compensation } from "@/lib/employees/payroll";
 
 export type SheetTab = "payslip" | "advances" | "profile";
 
 type Preview = {
   base: number; bonus: number; deduction: number; outstanding: number;
   gross: number; advancesDeducted: number; advancesCarried: number; net: number;
+  discipline: number; responsibility: number; seniority: number;
+  objectiveEnabled: boolean; objectiveSales: number; objectiveRateBps: number; objectiveBonus: number;
+  objectiveVanName: string | null; objectiveNextTarget: number;
   paid: { id: string; net: number; paidAt: string } | null;
 };
 type Advance = { id: string; amount: number; remaining: number; date: string; note: string | null };
 type Slip = { id: string; year: number; month: number; net: number; paidAt: string };
 
 /// Text boxes keep what you type (no clamping mid-keystroke); parse on use.
+const amountValue = (s: string) => Number(s.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) % 16)).replace(/[,٫]/, ".").replace(/[\s٬]/g, ""));
 const num = (s: string) => {
-  const n = Number(s.replace(",", ".").replace(/\s/g, ""));
+  const n = amountValue(s);
   return Number.isFinite(n) && n > 0 ? n : 0;
+};
+const validAmount = (s: string) => {
+  const amount = amountValue(s);
+  return Number.isFinite(amount) && amount >= 0 && amount <= 100_000_000;
 };
 const inputCls = "h-11 w-full rounded-lg border border-(--border-default) bg-(--bg-surface) px-3 text-sm font-bold tabular-nums outline-none focus:border-(--brand-500)";
 
 async function send(url: string, method: string, body: unknown) {
-  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, error: (data as { error?: string }).error };
+  try {
+    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, error: (data as { error?: string }).error };
+  } catch {
+    return { ok: false };
+  }
 }
 
 export function EmployeeSheet({
@@ -44,15 +57,22 @@ export function EmployeeSheet({
   onClose: () => void; onChanged: () => Promise<void>;
 }) {
   const t = useTranslations("employees");
+  const locale = useLocale();
   const e = row.employee;
   const on = !!e?.isActive;
   const [tab, setTab] = useState<SheetTab>(on ? initialTab : "profile");
   const [busy, setBusy] = useState(false);
 
-  const errMsg = (code?: string) => (code === "already_paid" ? t("errAlreadyPaid") : code === "inactive" ? t("errInactive") : t("errGeneric"));
+  const errMsg = (code?: string) => (code === "already_paid" ? t("errAlreadyPaid") : code === "inactive" ? t("errInactive") : code === "payroll_changed" ? t("errPayrollChanged") : t("errGeneric"));
 
   // ── profile (also the "put on payroll" form) ──
   const [salary, setSalary] = useState(e ? String(e.salary) : "");
+  const [compensation, setCompensation] = useState(() => ({
+    discipline: { enabled: e?.compensation.discipline.enabled ?? false, amount: String(e?.compensation.discipline.amount ?? ALLOWANCE_DEFAULTS.discipline) },
+    responsibility: { enabled: e?.compensation.responsibility.enabled ?? false, amount: String(e?.compensation.responsibility.amount ?? ALLOWANCE_DEFAULTS.responsibility) },
+    seniority: { enabled: e?.compensation.seniority.enabled ?? false, amount: String(e?.compensation.seniority.amount ?? ALLOWANCE_DEFAULTS.seniority) },
+    objectiveEnabled: e?.compensation.objectiveEnabled ?? true,
+  }));
   const [position, setPosition] = useState(e?.position ?? "");
   const [nationalId, setNationalId] = useState(e?.nationalId ?? "");
   const [hireDate, setHireDate] = useState((e?.hireDate ?? new Date().toISOString()).slice(0, 10));
@@ -61,7 +81,13 @@ export function EmployeeSheet({
   async function saveProfile() {
     setBusy(true);
     try {
-      const body = { salary: num(salary), position: position || null, nationalId: nationalId || null, notes: notes || null, hireDate };
+      const payPlan: Compensation = {
+        discipline: { ...compensation.discipline, amount: num(compensation.discipline.amount) },
+        responsibility: { ...compensation.responsibility, amount: num(compensation.responsibility.amount) },
+        seniority: { ...compensation.seniority, amount: num(compensation.seniority.amount) },
+        objectiveEnabled: compensation.objectiveEnabled,
+      };
+      const body = { salary: num(salary), compensation: payPlan, position: position || null, nationalId: nationalId || null, notes: notes || null, hireDate };
       const r = e
         ? await send(`/api/employees/${e.id}`, "PATCH", { ...body, ...(on ? {} : { isActive: true }) })
         : await send("/api/employees", "POST", { ...body, userId: row.userId });
@@ -77,6 +103,7 @@ export function EmployeeSheet({
   const [deduction, setDeduction] = useState("");
   const [reason, setReason] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [previewError, setPreviewError] = useState(false);
   const [slips, setSlips] = useState<Slip[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -86,7 +113,11 @@ export function EmployeeSheet({
     const id = window.setTimeout(async () => {
       const qs = new URLSearchParams({ year: String(year), month: String(month), bonus: String(num(bonus)), deduction: String(num(deduction)) });
       const res = await fetch(`/api/employees/${e.id}/payslips?${qs}`, { signal: ctl.signal, cache: "no-store" }).catch(() => null);
-      if (res?.ok) setPreview(await res.json());
+      const data = res?.ok ? await res.json().catch(() => null) : null;
+      if (!ctl.signal.aborted) {
+        setPreview(data);
+        setPreviewError(!data);
+      }
     }, 200);
     return () => { window.clearTimeout(id); ctl.abort(); };
   }, [e, on, year, month, bonus, deduction, reloadKey]);
@@ -105,9 +136,9 @@ export function EmployeeSheet({
     setBusy(true);
     try {
       const r = await send(`/api/employees/${e.id}/payslips`, "POST", {
-        year, month, bonus: num(bonus), deduction: num(deduction), deductionNote: reason || null,
+        year, month, bonus: num(bonus), deduction: num(deduction), deductionNote: reason || null, expectedNet: preview.net,
       });
-      if (!r.ok) { toast.error(errMsg(r.error)); return; }
+      if (!r.ok) { setReloadKey((k) => k + 1); toast.error(errMsg(r.error)); return; }
       celebrate();
       haptic("success");
       toast.success(t("paidToast"));
@@ -148,6 +179,11 @@ export function EmployeeSheet({
     { key: "advances", label: t("advances"), icon: <HandCoins size={14} /> },
     { key: "profile", label: t("edit"), icon: <UserRound size={14} /> },
   ];
+  const rate = (bps: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(bps / 10_000);
+  const fixedPay = ALLOWANCES.reduce((total, key) => total + (compensation[key].enabled ? num(compensation[key].amount) : 0), num(salary));
+  const payPlanValid = validAmount(salary) && ALLOWANCES.every((key) => validAmount(compensation[key].amount));
+  const adjustmentsValid = validAmount(bonus) && validAmount(deduction);
+  const previewReady = adjustmentsValid && preview && preview.bonus === money2(num(bonus)) && preview.deduction === money2(num(deduction));
 
   return (
     <Modal open onClose={onClose} title={row.fullName} subtitle={on ? monthLabel : t("toggleOn")} icon={<Banknote size={18} />} width="lg">
@@ -172,6 +208,38 @@ export function EmployeeSheet({
         {/* ── Payslip ── */}
         {on && tab === "payslip" && (
           <div className="space-y-3">
+            {previewError && (
+              <div role="alert" className="flex items-center justify-between gap-2 rounded-xl bg-red-500/10 p-2.5 text-sm">
+                {t("errGeneric")}
+                <Button variant="secondary" onClick={() => setReloadKey((k) => k + 1)}>{t("retryPreview")}</Button>
+              </div>
+            )}
+            {preview?.objectiveVanName && (preview.paid || preview.objectiveEnabled) && (
+              <section className="rounded-2xl border border-emerald-500/25 bg-linear-to-br from-emerald-500/12 to-(--bg-overlay) p-3.5 sm:p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid size-10 place-items-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"><Target size={19} aria-hidden /></span>
+                    <div><h3 className="text-sm font-black">{t("objective")}</h3><p className="inline-flex items-center gap-1 text-xs text-(--text-secondary)"><Truck size={13} aria-hidden /> <bdi>{preview.objectiveVanName}</bdi></p></div>
+                  </div>
+                  <bdi className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-black text-emerald-800 dark:text-emerald-300">{rate(preview.objectiveRateBps)}</bdi>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-(--bg-overlay) p-2.5"><p className="text-xs text-(--text-secondary)">{t("objectiveSales")}</p><bdi className="text-sm font-black">{dzMoney(preview.objectiveSales, 2)}</bdi></div>
+                  <div className="rounded-xl bg-(--bg-overlay) p-2.5"><p className="text-xs text-(--text-secondary)">{t("objectiveBonus")}</p><bdi className="text-sm font-black">{dzMoney(preview.objectiveBonus, 2)}</bdi></div>
+                </div>
+                {!preview.paid && (
+                  <div className="mt-3 space-y-1.5">
+                    <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold text-(--text-secondary)">
+                      <span>{t("nextObjective")}</span><bdi>{dzMoney(preview.objectiveNextTarget)} · {rate(computeObjective(preview.objectiveNextTarget).rateBps)}</bdi>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-emerald-500/15" aria-hidden>
+                      <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.min(100, Math.max(0, preview.objectiveSales / preview.objectiveNextTarget * 100))}%` }} />
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+            {preview && !preview.paid && preview.objectiveEnabled && !preview.objectiveVanName && <p className="rounded-xl bg-(--bg-sunken) p-2.5 text-xs text-(--text-secondary)">{t("objectiveNoVan")}</p>}
             {preview?.paid ? (
               <div className="gw-bump flex items-center gap-3 rounded-2xl bg-emerald-500/10 p-4 text-emerald-600">
                 <BadgeCheck size={26} />
@@ -191,8 +259,11 @@ export function EmployeeSheet({
                   </label>
                 </div>
                 {num(deduction) > 0 && <Input placeholder={t("deductionNote")} value={reason} onChange={(ev) => setReason(ev.target.value)} />}
+                {!adjustmentsValid && <p className="text-xs font-bold text-(--semantic-danger)">{t("invalidAmount")}</p>}
                 <div className="space-y-1.5 rounded-2xl bg-(--bg-sunken) p-3 text-sm font-bold">
                   <Line label={t("base")} value={preview?.base ?? e?.salary ?? 0} />
+                  {preview && ALLOWANCES.map((key) => preview[key] > 0 && <Line key={key} label={t(key)} value={preview[key]} sign="+" />)}
+                  {(preview?.objectiveBonus ?? 0) > 0 && <Line label={t("objectiveBonus")} value={preview!.objectiveBonus} sign="+" />}
                   {(preview?.bonus ?? 0) > 0 && <Line label={t("bonus")} value={preview!.bonus} sign="+" />}
                   {(preview?.deduction ?? 0) > 0 && <Line label={t("deduction")} value={preview!.deduction} sign="−" />}
                   {(preview?.advancesDeducted ?? 0) > 0 && <Line label={t("advancesRecovered")} value={preview!.advancesDeducted} sign="−" />}
@@ -207,11 +278,21 @@ export function EmployeeSheet({
                   </div>
                 </div>
                 <p className="text-[11px] font-bold text-(--text-tertiary)">{t("booked")}</p>
-                <Button className="w-full" disabled={busy || !preview || (e?.salary ?? 0) <= 0} onClick={pay}>
+                <Button className="w-full" disabled={busy || !previewReady || (e?.salary ?? 0) <= 0} onClick={pay}>
                   <Banknote size={16} className="me-2" />{t("markPaid")}
                 </Button>
                 {(e?.salary ?? 0) <= 0 && <p className="text-[11px] font-bold text-red-500">{t("salaryZero")}</p>}
               </>
+            )}
+            {preview?.paid && (
+              <div className="space-y-1.5 rounded-2xl bg-(--bg-sunken) p-3 text-sm font-bold">
+                <Line label={t("base")} value={preview.base} />
+                {ALLOWANCES.map((key) => preview[key] > 0 && <Line key={key} label={t(key)} value={preview[key]} sign="+" />)}
+                {preview.objectiveBonus > 0 && <Line label={t("objectiveBonus")} value={preview.objectiveBonus} sign="+" />}
+                {preview.bonus > 0 && <Line label={t("bonus")} value={preview.bonus} sign="+" />}
+                {preview.deduction > 0 && <Line label={t("deduction")} value={preview.deduction} sign="−" />}
+                {preview.advancesDeducted > 0 && <Line label={t("advancesRecovered")} value={preview.advancesDeducted} sign="−" />}
+              </div>
             )}
             {slips.length > 0 && (
               <div className="space-y-1">
@@ -261,9 +342,37 @@ export function EmployeeSheet({
         {/* ── Profile / put on payroll ── */}
         {tab === "profile" && (
           <div className="space-y-3">
-            <label className="block space-y-1 text-[11px] font-black text-(--text-tertiary)">{t("salary")}
+            <label className="block space-y-1 text-[11px] font-black text-(--text-tertiary)">{t("base")}
               <input className={inputCls} dir="ltr" inputMode="decimal" value={salary} onChange={(ev) => setSalary(ev.target.value)} placeholder="0" autoFocus={!on} />
             </label>
+            <section className="space-y-2 rounded-2xl border border-(--border-default) p-3">
+              <h3 className="text-sm font-black">{t("allowances")}</h3>
+              {ALLOWANCES.map((key) => (
+                <div key={key} className={cn("flex items-center justify-between gap-3 rounded-xl border p-2", compensation[key].enabled ? "border-(--brand-500)/40 bg-(--brand-500)/8" : "border-(--border-default)")}>
+                  <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm font-bold">
+                    <input className="size-5 shrink-0 accent-(--brand-500)" type="checkbox" checked={compensation[key].enabled}
+                      onChange={(ev) => setCompensation((c) => ({ ...c, [key]: { ...c[key], enabled: ev.target.checked } }))} />
+                    <span>{t(key)}</span>
+                  </label>
+                  <Input aria-label={t("allowanceAmount", { name: t(key) })} aria-invalid={!validAmount(compensation[key].amount)} dir="ltr" inputMode="decimal"
+                    value={compensation[key].amount} disabled={!compensation[key].enabled}
+                    onChange={(ev) => setCompensation((c) => ({ ...c, [key]: { ...c[key], amount: ev.target.value } }))}
+                    className="w-24 shrink-0 text-end font-bold tabular-nums disabled:opacity-50 sm:w-32" />
+                </div>
+              ))}
+              <div className="flex items-center justify-between gap-2 border-t border-(--border-default) pt-2 text-sm font-black">
+                <span>{t("fixedPay")}</span><bdi>{dzMoney(fixedPay, 2)}</bdi>
+              </div>
+            </section>
+            <section className="rounded-2xl border border-emerald-500/20 bg-emerald-500/8 p-3">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-black">
+                <input className="size-5 shrink-0 accent-emerald-600" type="checkbox" checked={compensation.objectiveEnabled}
+                  onChange={(ev) => setCompensation((c) => ({ ...c, objectiveEnabled: ev.target.checked }))} />
+                {t("objective")}
+              </label>
+              <p className="text-xs text-(--text-secondary)">{t("objectiveRule")}</p>
+              {row.vanName && <p className="mt-1 flex items-center gap-1.5 text-xs font-bold"><Truck size={14} aria-hidden /> <bdi>{row.vanName}</bdi></p>}
+            </section>
             <div className="grid grid-cols-2 gap-2">
               <label className="space-y-1 text-[11px] font-black text-(--text-tertiary)">{t("position")}
                 <Input value={position} onChange={(ev) => setPosition(ev.target.value)} />
@@ -278,9 +387,10 @@ export function EmployeeSheet({
             <label className="block space-y-1 text-[11px] font-black text-(--text-tertiary)">{t("notes")}
               <Input value={notes} onChange={(ev) => setNotes(ev.target.value)} />
             </label>
+            {!payPlanValid && <p className="text-xs font-bold text-(--semantic-danger)">{t("invalidAmount")}</p>}
             <div className="flex gap-2">
               <Button variant="outline" className="flex-1" onClick={onClose}>{t("cancel")}</Button>
-              <Button className="flex-1" disabled={busy || num(salary) <= 0} onClick={saveProfile}>{on ? t("save") : t("toggleOn")}</Button>
+              <Button className="flex-1" disabled={busy || !payPlanValid || num(salary) <= 0} onClick={saveProfile}>{on ? t("save") : t("toggleOn")}</Button>
             </div>
           </div>
         )}
@@ -293,7 +403,7 @@ function Line({ label, value, sign }: { label: string; value: number; sign?: "+"
   return (
     <div className="flex items-center justify-between">
       <span className="text-(--text-secondary)">{label}</span>
-      <span className="tabular-nums" dir="ltr">{sign ? `${sign} ` : ""}{dzMoney(value)}</span>
+      <span className="tabular-nums" dir="ltr">{sign ? `${sign} ` : ""}{dzMoney(value, 2)}</span>
     </div>
   );
 }

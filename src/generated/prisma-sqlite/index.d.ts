@@ -67676,10 +67676,16 @@ export namespace Prisma {
 
   export type EmployeeAvgAggregateOutputType = {
     salary: Decimal | null
+    disciplineAmount: Decimal | null
+    responsibilityAmount: Decimal | null
+    seniorityAmount: Decimal | null
   }
 
   export type EmployeeSumAggregateOutputType = {
     salary: Decimal | null
+    disciplineAmount: Decimal | null
+    responsibilityAmount: Decimal | null
+    seniorityAmount: Decimal | null
   }
 
   export type EmployeeMinAggregateOutputType = {
@@ -67687,6 +67693,13 @@ export namespace Prisma {
     companyId: string | null
     userId: string | null
     salary: Decimal | null
+    disciplineEnabled: boolean | null
+    disciplineAmount: Decimal | null
+    responsibilityEnabled: boolean | null
+    responsibilityAmount: Decimal | null
+    seniorityEnabled: boolean | null
+    seniorityAmount: Decimal | null
+    objectiveEnabled: boolean | null
     hireDate: Date | null
     endDate: Date | null
     position: string | null
@@ -67702,6 +67715,13 @@ export namespace Prisma {
     companyId: string | null
     userId: string | null
     salary: Decimal | null
+    disciplineEnabled: boolean | null
+    disciplineAmount: Decimal | null
+    responsibilityEnabled: boolean | null
+    responsibilityAmount: Decimal | null
+    seniorityEnabled: boolean | null
+    seniorityAmount: Decimal | null
+    objectiveEnabled: boolean | null
     hireDate: Date | null
     endDate: Date | null
     position: string | null
@@ -67717,6 +67737,13 @@ export namespace Prisma {
     companyId: number
     userId: number
     salary: number
+    disciplineEnabled: number
+    disciplineAmount: number
+    responsibilityEnabled: number
+    responsibilityAmount: number
+    seniorityEnabled: number
+    seniorityAmount: number
+    objectiveEnabled: number
     hireDate: number
     endDate: number
     position: number
@@ -67731,10 +67758,16 @@ export namespace Prisma {
 
   export type EmployeeAvgAggregateInputType = {
     salary?: true
+    disciplineAmount?: true
+    responsibilityAmount?: true
+    seniorityAmount?: true
   }
 
   export type EmployeeSumAggregateInputType = {
     salary?: true
+    disciplineAmount?: true
+    responsibilityAmount?: true
+    seniorityAmount?: true
   }
 
   export type EmployeeMinAggregateInputType = {
@@ -67742,6 +67775,13 @@ export namespace Prisma {
     companyId?: true
     userId?: true
     salary?: true
+    disciplineEnabled?: true
+    disciplineAmount?: true
+    responsibilityEnabled?: true
+    responsibilityAmount?: true
+    seniorityEnabled?: true
+    seniorityAmount?: true
+    objectiveEnabled?: true
     hireDate?: true
     endDate?: true
     position?: true
@@ -67757,6 +67797,13 @@ export namespace Prisma {
     companyId?: true
     userId?: true
     salary?: true
+    disciplineEnabled?: true
+    disciplineAmount?: true
+    responsibilityEnabled?: true
+    responsibilityAmount?: true
+    seniorityEnabled?: true
+    seniorityAmount?: true
+    objectiveEnabled?: true
     hireDate?: true
     endDate?: true
     position?: true
@@ -67772,6 +67819,13 @@ export namespace Prisma {
     companyId?: true
     userId?: true
     salary?: true
+    disciplineEnabled?: true
+    disciplineAmount?: true
+    responsibilityEnabled?: true
+    responsibilityAmount?: true
+    seniorityEnabled?: true
+    seniorityAmount?: true
+    objectiveEnabled?: true
     hireDate?: true
     endDate?: true
     position?: true
@@ -67874,6 +67928,13 @@ export namespace Prisma {
     companyId: string
     userId: string
     salary: Decimal
+    disciplineEnabled: boolean
+    disciplineAmount: Decimal
+    responsibilityEnabled: boolean
+    responsibilityAmount: Decimal
+    seniorityEnabled: boolean
+    seniorityAmount: Decimal
+    objectiveEnabled: boolean
     hireDate: Date
     endDate: Date | null
     position: string | null
@@ -67908,6 +67969,13 @@ export namespace Prisma {
     companyId?: boolean
     userId?: boolean
     salary?: boolean
+    disciplineEnabled?: boolean
+    disciplineAmount?: boolean
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: boolean
+    seniorityEnabled?: boolean
+    seniorityAmount?: boolean
+    objectiveEnabled?: boolean
     hireDate?: boolean
     endDate?: boolean
     position?: boolean
@@ -67928,6 +67996,13 @@ export namespace Prisma {
     companyId?: boolean
     userId?: boolean
     salary?: boolean
+    disciplineEnabled?: boolean
+    disciplineAmount?: boolean
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: boolean
+    seniorityEnabled?: boolean
+    seniorityAmount?: boolean
+    objectiveEnabled?: boolean
     hireDate?: boolean
     endDate?: boolean
     position?: boolean
@@ -67945,6 +68020,13 @@ export namespace Prisma {
     companyId?: boolean
     userId?: boolean
     salary?: boolean
+    disciplineEnabled?: boolean
+    disciplineAmount?: boolean
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: boolean
+    seniorityEnabled?: boolean
+    seniorityAmount?: boolean
+    objectiveEnabled?: boolean
     hireDate?: boolean
     endDate?: boolean
     position?: boolean
@@ -67962,6 +68044,13 @@ export namespace Prisma {
     companyId?: boolean
     userId?: boolean
     salary?: boolean
+    disciplineEnabled?: boolean
+    disciplineAmount?: boolean
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: boolean
+    seniorityEnabled?: boolean
+    seniorityAmount?: boolean
+    objectiveEnabled?: boolean
     hireDate?: boolean
     endDate?: boolean
     position?: boolean
@@ -67972,7 +68061,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type EmployeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "userId" | "salary" | "hireDate" | "endDate" | "position" | "nationalId" | "notes" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
+  export type EmployeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "userId" | "salary" | "disciplineEnabled" | "disciplineAmount" | "responsibilityEnabled" | "responsibilityAmount" | "seniorityEnabled" | "seniorityAmount" | "objectiveEnabled" | "hireDate" | "endDate" | "position" | "nationalId" | "notes" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
   export type EmployeeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -68002,9 +68091,16 @@ export namespace Prisma {
       companyId: string
       userId: string
       /**
-       * Fixed monthly salary.
+       * Fixed monthly salary before allowances and bonuses.
        */
       salary: Prisma.Decimal
+      disciplineEnabled: boolean
+      disciplineAmount: Prisma.Decimal
+      responsibilityEnabled: boolean
+      responsibilityAmount: Prisma.Decimal
+      seniorityEnabled: boolean
+      seniorityAmount: Prisma.Decimal
+      objectiveEnabled: boolean
       hireDate: Date
       endDate: Date | null
       position: string | null
@@ -68444,6 +68540,13 @@ export namespace Prisma {
     readonly companyId: FieldRef<"Employee", 'String'>
     readonly userId: FieldRef<"Employee", 'String'>
     readonly salary: FieldRef<"Employee", 'Decimal'>
+    readonly disciplineEnabled: FieldRef<"Employee", 'Boolean'>
+    readonly disciplineAmount: FieldRef<"Employee", 'Decimal'>
+    readonly responsibilityEnabled: FieldRef<"Employee", 'Boolean'>
+    readonly responsibilityAmount: FieldRef<"Employee", 'Decimal'>
+    readonly seniorityEnabled: FieldRef<"Employee", 'Boolean'>
+    readonly seniorityAmount: FieldRef<"Employee", 'Decimal'>
+    readonly objectiveEnabled: FieldRef<"Employee", 'Boolean'>
     readonly hireDate: FieldRef<"Employee", 'DateTime'>
     readonly endDate: FieldRef<"Employee", 'DateTime'>
     readonly position: FieldRef<"Employee", 'String'>
@@ -70084,6 +70187,12 @@ export namespace Prisma {
     year: number | null
     month: number | null
     baseSalary: Decimal | null
+    discipline: Decimal | null
+    responsibility: Decimal | null
+    seniority: Decimal | null
+    objectiveSales: Decimal | null
+    objectiveRateBps: number | null
+    objectiveBonus: Decimal | null
     bonus: Decimal | null
     deduction: Decimal | null
     advancesDeducted: Decimal | null
@@ -70094,6 +70203,12 @@ export namespace Prisma {
     year: number | null
     month: number | null
     baseSalary: Decimal | null
+    discipline: Decimal | null
+    responsibility: Decimal | null
+    seniority: Decimal | null
+    objectiveSales: Decimal | null
+    objectiveRateBps: number | null
+    objectiveBonus: Decimal | null
     bonus: Decimal | null
     deduction: Decimal | null
     advancesDeducted: Decimal | null
@@ -70107,6 +70222,13 @@ export namespace Prisma {
     year: number | null
     month: number | null
     baseSalary: Decimal | null
+    discipline: Decimal | null
+    responsibility: Decimal | null
+    seniority: Decimal | null
+    objectiveSales: Decimal | null
+    objectiveRateBps: number | null
+    objectiveBonus: Decimal | null
+    objectiveVanName: string | null
     bonus: Decimal | null
     deduction: Decimal | null
     deductionNote: string | null
@@ -70124,6 +70246,13 @@ export namespace Prisma {
     year: number | null
     month: number | null
     baseSalary: Decimal | null
+    discipline: Decimal | null
+    responsibility: Decimal | null
+    seniority: Decimal | null
+    objectiveSales: Decimal | null
+    objectiveRateBps: number | null
+    objectiveBonus: Decimal | null
+    objectiveVanName: string | null
     bonus: Decimal | null
     deduction: Decimal | null
     deductionNote: string | null
@@ -70141,6 +70270,13 @@ export namespace Prisma {
     year: number
     month: number
     baseSalary: number
+    discipline: number
+    responsibility: number
+    seniority: number
+    objectiveSales: number
+    objectiveRateBps: number
+    objectiveBonus: number
+    objectiveVanName: number
     bonus: number
     deduction: number
     deductionNote: number
@@ -70157,6 +70293,12 @@ export namespace Prisma {
     year?: true
     month?: true
     baseSalary?: true
+    discipline?: true
+    responsibility?: true
+    seniority?: true
+    objectiveSales?: true
+    objectiveRateBps?: true
+    objectiveBonus?: true
     bonus?: true
     deduction?: true
     advancesDeducted?: true
@@ -70167,6 +70309,12 @@ export namespace Prisma {
     year?: true
     month?: true
     baseSalary?: true
+    discipline?: true
+    responsibility?: true
+    seniority?: true
+    objectiveSales?: true
+    objectiveRateBps?: true
+    objectiveBonus?: true
     bonus?: true
     deduction?: true
     advancesDeducted?: true
@@ -70180,6 +70328,13 @@ export namespace Prisma {
     year?: true
     month?: true
     baseSalary?: true
+    discipline?: true
+    responsibility?: true
+    seniority?: true
+    objectiveSales?: true
+    objectiveRateBps?: true
+    objectiveBonus?: true
+    objectiveVanName?: true
     bonus?: true
     deduction?: true
     deductionNote?: true
@@ -70197,6 +70352,13 @@ export namespace Prisma {
     year?: true
     month?: true
     baseSalary?: true
+    discipline?: true
+    responsibility?: true
+    seniority?: true
+    objectiveSales?: true
+    objectiveRateBps?: true
+    objectiveBonus?: true
+    objectiveVanName?: true
     bonus?: true
     deduction?: true
     deductionNote?: true
@@ -70214,6 +70376,13 @@ export namespace Prisma {
     year?: true
     month?: true
     baseSalary?: true
+    discipline?: true
+    responsibility?: true
+    seniority?: true
+    objectiveSales?: true
+    objectiveRateBps?: true
+    objectiveBonus?: true
+    objectiveVanName?: true
     bonus?: true
     deduction?: true
     deductionNote?: true
@@ -70318,6 +70487,13 @@ export namespace Prisma {
     year: number
     month: number
     baseSalary: Decimal
+    discipline: Decimal
+    responsibility: Decimal
+    seniority: Decimal
+    objectiveSales: Decimal
+    objectiveRateBps: number
+    objectiveBonus: Decimal
+    objectiveVanName: string | null
     bonus: Decimal
     deduction: Decimal
     deductionNote: string | null
@@ -70354,6 +70530,13 @@ export namespace Prisma {
     year?: boolean
     month?: boolean
     baseSalary?: boolean
+    discipline?: boolean
+    responsibility?: boolean
+    seniority?: boolean
+    objectiveSales?: boolean
+    objectiveRateBps?: boolean
+    objectiveBonus?: boolean
+    objectiveVanName?: boolean
     bonus?: boolean
     deduction?: boolean
     deductionNote?: boolean
@@ -70372,6 +70555,13 @@ export namespace Prisma {
     year?: boolean
     month?: boolean
     baseSalary?: boolean
+    discipline?: boolean
+    responsibility?: boolean
+    seniority?: boolean
+    objectiveSales?: boolean
+    objectiveRateBps?: boolean
+    objectiveBonus?: boolean
+    objectiveVanName?: boolean
     bonus?: boolean
     deduction?: boolean
     deductionNote?: boolean
@@ -70390,6 +70580,13 @@ export namespace Prisma {
     year?: boolean
     month?: boolean
     baseSalary?: boolean
+    discipline?: boolean
+    responsibility?: boolean
+    seniority?: boolean
+    objectiveSales?: boolean
+    objectiveRateBps?: boolean
+    objectiveBonus?: boolean
+    objectiveVanName?: boolean
     bonus?: boolean
     deduction?: boolean
     deductionNote?: boolean
@@ -70408,6 +70605,13 @@ export namespace Prisma {
     year?: boolean
     month?: boolean
     baseSalary?: boolean
+    discipline?: boolean
+    responsibility?: boolean
+    seniority?: boolean
+    objectiveSales?: boolean
+    objectiveRateBps?: boolean
+    objectiveBonus?: boolean
+    objectiveVanName?: boolean
     bonus?: boolean
     deduction?: boolean
     deductionNote?: boolean
@@ -70418,7 +70622,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type PayslipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "employeeId" | "year" | "month" | "baseSalary" | "bonus" | "deduction" | "deductionNote" | "advancesDeducted" | "net" | "paidAt" | "expenseId" | "createdAt", ExtArgs["result"]["payslip"]>
+  export type PayslipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "employeeId" | "year" | "month" | "baseSalary" | "discipline" | "responsibility" | "seniority" | "objectiveSales" | "objectiveRateBps" | "objectiveBonus" | "objectiveVanName" | "bonus" | "deduction" | "deductionNote" | "advancesDeducted" | "net" | "paidAt" | "expenseId" | "createdAt", ExtArgs["result"]["payslip"]>
   export type PayslipInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
   }
@@ -70441,6 +70645,13 @@ export namespace Prisma {
       year: number
       month: number
       baseSalary: Prisma.Decimal
+      discipline: Prisma.Decimal
+      responsibility: Prisma.Decimal
+      seniority: Prisma.Decimal
+      objectiveSales: Prisma.Decimal
+      objectiveRateBps: number
+      objectiveBonus: Prisma.Decimal
+      objectiveVanName: string | null
       bonus: Prisma.Decimal
       deduction: Prisma.Decimal
       deductionNote: string | null
@@ -70879,6 +71090,13 @@ export namespace Prisma {
     readonly year: FieldRef<"Payslip", 'Int'>
     readonly month: FieldRef<"Payslip", 'Int'>
     readonly baseSalary: FieldRef<"Payslip", 'Decimal'>
+    readonly discipline: FieldRef<"Payslip", 'Decimal'>
+    readonly responsibility: FieldRef<"Payslip", 'Decimal'>
+    readonly seniority: FieldRef<"Payslip", 'Decimal'>
+    readonly objectiveSales: FieldRef<"Payslip", 'Decimal'>
+    readonly objectiveRateBps: FieldRef<"Payslip", 'Int'>
+    readonly objectiveBonus: FieldRef<"Payslip", 'Decimal'>
+    readonly objectiveVanName: FieldRef<"Payslip", 'String'>
     readonly bonus: FieldRef<"Payslip", 'Decimal'>
     readonly deduction: FieldRef<"Payslip", 'Decimal'>
     readonly deductionNote: FieldRef<"Payslip", 'String'>
@@ -85313,6 +85531,13 @@ export namespace Prisma {
     companyId: 'companyId',
     userId: 'userId',
     salary: 'salary',
+    disciplineEnabled: 'disciplineEnabled',
+    disciplineAmount: 'disciplineAmount',
+    responsibilityEnabled: 'responsibilityEnabled',
+    responsibilityAmount: 'responsibilityAmount',
+    seniorityEnabled: 'seniorityEnabled',
+    seniorityAmount: 'seniorityAmount',
+    objectiveEnabled: 'objectiveEnabled',
     hireDate: 'hireDate',
     endDate: 'endDate',
     position: 'position',
@@ -85348,6 +85573,13 @@ export namespace Prisma {
     year: 'year',
     month: 'month',
     baseSalary: 'baseSalary',
+    discipline: 'discipline',
+    responsibility: 'responsibility',
+    seniority: 'seniority',
+    objectiveSales: 'objectiveSales',
+    objectiveRateBps: 'objectiveRateBps',
+    objectiveBonus: 'objectiveBonus',
+    objectiveVanName: 'objectiveVanName',
     bonus: 'bonus',
     deduction: 'deduction',
     deductionNote: 'deductionNote',
@@ -90139,6 +90371,13 @@ export namespace Prisma {
     companyId?: StringFilter<"Employee"> | string
     userId?: StringFilter<"Employee"> | string
     salary?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFilter<"Employee"> | boolean
+    disciplineAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFilter<"Employee"> | boolean
+    responsibilityAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFilter<"Employee"> | boolean
+    seniorityAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFilter<"Employee"> | boolean
     hireDate?: DateTimeFilter<"Employee"> | Date | string
     endDate?: DateTimeNullableFilter<"Employee"> | Date | string | null
     position?: StringNullableFilter<"Employee"> | string | null
@@ -90158,6 +90397,13 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrder
     salary?: SortOrder
+    disciplineEnabled?: SortOrder
+    disciplineAmount?: SortOrder
+    responsibilityEnabled?: SortOrder
+    responsibilityAmount?: SortOrder
+    seniorityEnabled?: SortOrder
+    seniorityAmount?: SortOrder
+    objectiveEnabled?: SortOrder
     hireDate?: SortOrder
     endDate?: SortOrderInput | SortOrder
     position?: SortOrderInput | SortOrder
@@ -90180,6 +90426,13 @@ export namespace Prisma {
     NOT?: EmployeeWhereInput | EmployeeWhereInput[]
     companyId?: StringFilter<"Employee"> | string
     salary?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFilter<"Employee"> | boolean
+    disciplineAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFilter<"Employee"> | boolean
+    responsibilityAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFilter<"Employee"> | boolean
+    seniorityAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFilter<"Employee"> | boolean
     hireDate?: DateTimeFilter<"Employee"> | Date | string
     endDate?: DateTimeNullableFilter<"Employee"> | Date | string | null
     position?: StringNullableFilter<"Employee"> | string | null
@@ -90199,6 +90452,13 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrder
     salary?: SortOrder
+    disciplineEnabled?: SortOrder
+    disciplineAmount?: SortOrder
+    responsibilityEnabled?: SortOrder
+    responsibilityAmount?: SortOrder
+    seniorityEnabled?: SortOrder
+    seniorityAmount?: SortOrder
+    objectiveEnabled?: SortOrder
     hireDate?: SortOrder
     endDate?: SortOrderInput | SortOrder
     position?: SortOrderInput | SortOrder
@@ -90222,6 +90482,13 @@ export namespace Prisma {
     companyId?: StringWithAggregatesFilter<"Employee"> | string
     userId?: StringWithAggregatesFilter<"Employee"> | string
     salary?: DecimalWithAggregatesFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolWithAggregatesFilter<"Employee"> | boolean
+    disciplineAmount?: DecimalWithAggregatesFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolWithAggregatesFilter<"Employee"> | boolean
+    responsibilityAmount?: DecimalWithAggregatesFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolWithAggregatesFilter<"Employee"> | boolean
+    seniorityAmount?: DecimalWithAggregatesFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolWithAggregatesFilter<"Employee"> | boolean
     hireDate?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
     endDate?: DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
     position?: StringNullableWithAggregatesFilter<"Employee"> | string | null
@@ -90319,6 +90586,13 @@ export namespace Prisma {
     year?: IntFilter<"Payslip"> | number
     month?: IntFilter<"Payslip"> | number
     baseSalary?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFilter<"Payslip"> | number
+    objectiveBonus?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: StringNullableFilter<"Payslip"> | string | null
     bonus?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
     deductionNote?: StringNullableFilter<"Payslip"> | string | null
@@ -90337,6 +90611,13 @@ export namespace Prisma {
     year?: SortOrder
     month?: SortOrder
     baseSalary?: SortOrder
+    discipline?: SortOrder
+    responsibility?: SortOrder
+    seniority?: SortOrder
+    objectiveSales?: SortOrder
+    objectiveRateBps?: SortOrder
+    objectiveBonus?: SortOrder
+    objectiveVanName?: SortOrderInput | SortOrder
     bonus?: SortOrder
     deduction?: SortOrder
     deductionNote?: SortOrderInput | SortOrder
@@ -90359,6 +90640,13 @@ export namespace Prisma {
     year?: IntFilter<"Payslip"> | number
     month?: IntFilter<"Payslip"> | number
     baseSalary?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFilter<"Payslip"> | number
+    objectiveBonus?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: StringNullableFilter<"Payslip"> | string | null
     bonus?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
     deductionNote?: StringNullableFilter<"Payslip"> | string | null
@@ -90377,6 +90665,13 @@ export namespace Prisma {
     year?: SortOrder
     month?: SortOrder
     baseSalary?: SortOrder
+    discipline?: SortOrder
+    responsibility?: SortOrder
+    seniority?: SortOrder
+    objectiveSales?: SortOrder
+    objectiveRateBps?: SortOrder
+    objectiveBonus?: SortOrder
+    objectiveVanName?: SortOrderInput | SortOrder
     bonus?: SortOrder
     deduction?: SortOrder
     deductionNote?: SortOrderInput | SortOrder
@@ -90402,6 +90697,13 @@ export namespace Prisma {
     year?: IntWithAggregatesFilter<"Payslip"> | number
     month?: IntWithAggregatesFilter<"Payslip"> | number
     baseSalary?: DecimalWithAggregatesFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalWithAggregatesFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalWithAggregatesFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalWithAggregatesFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalWithAggregatesFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntWithAggregatesFilter<"Payslip"> | number
+    objectiveBonus?: DecimalWithAggregatesFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: StringNullableWithAggregatesFilter<"Payslip"> | string | null
     bonus?: DecimalWithAggregatesFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
     deduction?: DecimalWithAggregatesFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
     deductionNote?: StringNullableWithAggregatesFilter<"Payslip"> | string | null
@@ -96232,6 +96534,13 @@ export namespace Prisma {
   export type EmployeeCreateInput = {
     id?: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -96251,6 +96560,13 @@ export namespace Prisma {
     companyId: string
     userId: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -96266,6 +96582,13 @@ export namespace Prisma {
   export type EmployeeUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -96285,6 +96608,13 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -96302,6 +96632,13 @@ export namespace Prisma {
     companyId: string
     userId: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -96315,6 +96652,13 @@ export namespace Prisma {
   export type EmployeeUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -96330,6 +96674,13 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -96429,6 +96780,13 @@ export namespace Prisma {
     year: number
     month: number
     baseSalary: Decimal | DecimalJsLike | number | string
+    discipline?: Decimal | DecimalJsLike | number | string
+    responsibility?: Decimal | DecimalJsLike | number | string
+    seniority?: Decimal | DecimalJsLike | number | string
+    objectiveSales?: Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: number
+    objectiveBonus?: Decimal | DecimalJsLike | number | string
+    objectiveVanName?: string | null
     bonus?: Decimal | DecimalJsLike | number | string
     deduction?: Decimal | DecimalJsLike | number | string
     deductionNote?: string | null
@@ -96447,6 +96805,13 @@ export namespace Prisma {
     year: number
     month: number
     baseSalary: Decimal | DecimalJsLike | number | string
+    discipline?: Decimal | DecimalJsLike | number | string
+    responsibility?: Decimal | DecimalJsLike | number | string
+    seniority?: Decimal | DecimalJsLike | number | string
+    objectiveSales?: Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: number
+    objectiveBonus?: Decimal | DecimalJsLike | number | string
+    objectiveVanName?: string | null
     bonus?: Decimal | DecimalJsLike | number | string
     deduction?: Decimal | DecimalJsLike | number | string
     deductionNote?: string | null
@@ -96463,6 +96828,13 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     month?: IntFieldUpdateOperationsInput | number
     baseSalary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFieldUpdateOperationsInput | number
+    objectiveBonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: NullableStringFieldUpdateOperationsInput | string | null
     bonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deductionNote?: NullableStringFieldUpdateOperationsInput | string | null
@@ -96481,6 +96853,13 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     month?: IntFieldUpdateOperationsInput | number
     baseSalary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFieldUpdateOperationsInput | number
+    objectiveBonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: NullableStringFieldUpdateOperationsInput | string | null
     bonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deductionNote?: NullableStringFieldUpdateOperationsInput | string | null
@@ -96498,6 +96877,13 @@ export namespace Prisma {
     year: number
     month: number
     baseSalary: Decimal | DecimalJsLike | number | string
+    discipline?: Decimal | DecimalJsLike | number | string
+    responsibility?: Decimal | DecimalJsLike | number | string
+    seniority?: Decimal | DecimalJsLike | number | string
+    objectiveSales?: Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: number
+    objectiveBonus?: Decimal | DecimalJsLike | number | string
+    objectiveVanName?: string | null
     bonus?: Decimal | DecimalJsLike | number | string
     deduction?: Decimal | DecimalJsLike | number | string
     deductionNote?: string | null
@@ -96514,6 +96900,13 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     month?: IntFieldUpdateOperationsInput | number
     baseSalary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFieldUpdateOperationsInput | number
+    objectiveBonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: NullableStringFieldUpdateOperationsInput | string | null
     bonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deductionNote?: NullableStringFieldUpdateOperationsInput | string | null
@@ -96531,6 +96924,13 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     month?: IntFieldUpdateOperationsInput | number
     baseSalary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFieldUpdateOperationsInput | number
+    objectiveBonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: NullableStringFieldUpdateOperationsInput | string | null
     bonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deductionNote?: NullableStringFieldUpdateOperationsInput | string | null
@@ -100929,6 +101329,13 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrder
     salary?: SortOrder
+    disciplineEnabled?: SortOrder
+    disciplineAmount?: SortOrder
+    responsibilityEnabled?: SortOrder
+    responsibilityAmount?: SortOrder
+    seniorityEnabled?: SortOrder
+    seniorityAmount?: SortOrder
+    objectiveEnabled?: SortOrder
     hireDate?: SortOrder
     endDate?: SortOrder
     position?: SortOrder
@@ -100941,6 +101348,9 @@ export namespace Prisma {
 
   export type EmployeeAvgOrderByAggregateInput = {
     salary?: SortOrder
+    disciplineAmount?: SortOrder
+    responsibilityAmount?: SortOrder
+    seniorityAmount?: SortOrder
   }
 
   export type EmployeeMaxOrderByAggregateInput = {
@@ -100948,6 +101358,13 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrder
     salary?: SortOrder
+    disciplineEnabled?: SortOrder
+    disciplineAmount?: SortOrder
+    responsibilityEnabled?: SortOrder
+    responsibilityAmount?: SortOrder
+    seniorityEnabled?: SortOrder
+    seniorityAmount?: SortOrder
+    objectiveEnabled?: SortOrder
     hireDate?: SortOrder
     endDate?: SortOrder
     position?: SortOrder
@@ -100963,6 +101380,13 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrder
     salary?: SortOrder
+    disciplineEnabled?: SortOrder
+    disciplineAmount?: SortOrder
+    responsibilityEnabled?: SortOrder
+    responsibilityAmount?: SortOrder
+    seniorityEnabled?: SortOrder
+    seniorityAmount?: SortOrder
+    objectiveEnabled?: SortOrder
     hireDate?: SortOrder
     endDate?: SortOrder
     position?: SortOrder
@@ -100975,6 +101399,9 @@ export namespace Prisma {
 
   export type EmployeeSumOrderByAggregateInput = {
     salary?: SortOrder
+    disciplineAmount?: SortOrder
+    responsibilityAmount?: SortOrder
+    seniorityAmount?: SortOrder
   }
 
   export type EmployeeScalarRelationFilter = {
@@ -101041,6 +101468,13 @@ export namespace Prisma {
     year?: SortOrder
     month?: SortOrder
     baseSalary?: SortOrder
+    discipline?: SortOrder
+    responsibility?: SortOrder
+    seniority?: SortOrder
+    objectiveSales?: SortOrder
+    objectiveRateBps?: SortOrder
+    objectiveBonus?: SortOrder
+    objectiveVanName?: SortOrder
     bonus?: SortOrder
     deduction?: SortOrder
     deductionNote?: SortOrder
@@ -101055,6 +101489,12 @@ export namespace Prisma {
     year?: SortOrder
     month?: SortOrder
     baseSalary?: SortOrder
+    discipline?: SortOrder
+    responsibility?: SortOrder
+    seniority?: SortOrder
+    objectiveSales?: SortOrder
+    objectiveRateBps?: SortOrder
+    objectiveBonus?: SortOrder
     bonus?: SortOrder
     deduction?: SortOrder
     advancesDeducted?: SortOrder
@@ -101068,6 +101508,13 @@ export namespace Prisma {
     year?: SortOrder
     month?: SortOrder
     baseSalary?: SortOrder
+    discipline?: SortOrder
+    responsibility?: SortOrder
+    seniority?: SortOrder
+    objectiveSales?: SortOrder
+    objectiveRateBps?: SortOrder
+    objectiveBonus?: SortOrder
+    objectiveVanName?: SortOrder
     bonus?: SortOrder
     deduction?: SortOrder
     deductionNote?: SortOrder
@@ -101085,6 +101532,13 @@ export namespace Prisma {
     year?: SortOrder
     month?: SortOrder
     baseSalary?: SortOrder
+    discipline?: SortOrder
+    responsibility?: SortOrder
+    seniority?: SortOrder
+    objectiveSales?: SortOrder
+    objectiveRateBps?: SortOrder
+    objectiveBonus?: SortOrder
+    objectiveVanName?: SortOrder
     bonus?: SortOrder
     deduction?: SortOrder
     deductionNote?: SortOrder
@@ -101099,6 +101553,12 @@ export namespace Prisma {
     year?: SortOrder
     month?: SortOrder
     baseSalary?: SortOrder
+    discipline?: SortOrder
+    responsibility?: SortOrder
+    seniority?: SortOrder
+    objectiveSales?: SortOrder
+    objectiveRateBps?: SortOrder
+    objectiveBonus?: SortOrder
     bonus?: SortOrder
     deduction?: SortOrder
     advancesDeducted?: SortOrder
@@ -109918,6 +110378,13 @@ export namespace Prisma {
   export type EmployeeCreateWithoutCompanyInput = {
     id?: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -109935,6 +110402,13 @@ export namespace Prisma {
     id?: string
     userId: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -111070,6 +111544,13 @@ export namespace Prisma {
     companyId?: StringFilter<"Employee"> | string
     userId?: StringFilter<"Employee"> | string
     salary?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFilter<"Employee"> | boolean
+    disciplineAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFilter<"Employee"> | boolean
+    responsibilityAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFilter<"Employee"> | boolean
+    seniorityAmount?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFilter<"Employee"> | boolean
     hireDate?: DateTimeFilter<"Employee"> | Date | string
     endDate?: DateTimeNullableFilter<"Employee"> | Date | string | null
     position?: StringNullableFilter<"Employee"> | string | null
@@ -114036,6 +114517,13 @@ export namespace Prisma {
   export type EmployeeCreateWithoutUserInput = {
     id?: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -114053,6 +114541,13 @@ export namespace Prisma {
     id?: string
     companyId: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -114289,6 +114784,13 @@ export namespace Prisma {
   export type EmployeeUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -114306,6 +114808,13 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -128706,6 +129215,13 @@ export namespace Prisma {
     year: number
     month: number
     baseSalary: Decimal | DecimalJsLike | number | string
+    discipline?: Decimal | DecimalJsLike | number | string
+    responsibility?: Decimal | DecimalJsLike | number | string
+    seniority?: Decimal | DecimalJsLike | number | string
+    objectiveSales?: Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: number
+    objectiveBonus?: Decimal | DecimalJsLike | number | string
+    objectiveVanName?: string | null
     bonus?: Decimal | DecimalJsLike | number | string
     deduction?: Decimal | DecimalJsLike | number | string
     deductionNote?: string | null
@@ -128722,6 +129238,13 @@ export namespace Prisma {
     year: number
     month: number
     baseSalary: Decimal | DecimalJsLike | number | string
+    discipline?: Decimal | DecimalJsLike | number | string
+    responsibility?: Decimal | DecimalJsLike | number | string
+    seniority?: Decimal | DecimalJsLike | number | string
+    objectiveSales?: Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: number
+    objectiveBonus?: Decimal | DecimalJsLike | number | string
+    objectiveVanName?: string | null
     bonus?: Decimal | DecimalJsLike | number | string
     deduction?: Decimal | DecimalJsLike | number | string
     deductionNote?: string | null
@@ -128962,6 +129485,13 @@ export namespace Prisma {
     year?: IntFilter<"Payslip"> | number
     month?: IntFilter<"Payslip"> | number
     baseSalary?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFilter<"Payslip"> | number
+    objectiveBonus?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: StringNullableFilter<"Payslip"> | string | null
     bonus?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFilter<"Payslip"> | Decimal | DecimalJsLike | number | string
     deductionNote?: StringNullableFilter<"Payslip"> | string | null
@@ -128975,6 +129505,13 @@ export namespace Prisma {
   export type EmployeeCreateWithoutAdvancesInput = {
     id?: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -128993,6 +129530,13 @@ export namespace Prisma {
     companyId: string
     userId: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -129023,6 +129567,13 @@ export namespace Prisma {
   export type EmployeeUpdateWithoutAdvancesInput = {
     id?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129041,6 +129592,13 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129055,6 +129613,13 @@ export namespace Prisma {
   export type EmployeeCreateWithoutPayslipsInput = {
     id?: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -129073,6 +129638,13 @@ export namespace Prisma {
     companyId: string
     userId: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -129103,6 +129675,13 @@ export namespace Prisma {
   export type EmployeeUpdateWithoutPayslipsInput = {
     id?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129121,6 +129700,13 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -133216,6 +133802,13 @@ export namespace Prisma {
     id?: string
     userId: string
     salary?: Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: boolean
+    disciplineAmount?: Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: boolean
+    responsibilityAmount?: Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: boolean
+    seniorityAmount?: Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: boolean
     hireDate?: Date | string
     endDate?: Date | string | null
     position?: string | null
@@ -134478,6 +135071,13 @@ export namespace Prisma {
   export type EmployeeUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134495,6 +135095,13 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134511,6 +135118,13 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     salary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    disciplineEnabled?: BoolFieldUpdateOperationsInput | boolean
+    disciplineAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibilityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    responsibilityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniorityEnabled?: BoolFieldUpdateOperationsInput | boolean
+    seniorityAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveEnabled?: BoolFieldUpdateOperationsInput | boolean
     hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     position?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139760,6 +140374,13 @@ export namespace Prisma {
     year: number
     month: number
     baseSalary: Decimal | DecimalJsLike | number | string
+    discipline?: Decimal | DecimalJsLike | number | string
+    responsibility?: Decimal | DecimalJsLike | number | string
+    seniority?: Decimal | DecimalJsLike | number | string
+    objectiveSales?: Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: number
+    objectiveBonus?: Decimal | DecimalJsLike | number | string
+    objectiveVanName?: string | null
     bonus?: Decimal | DecimalJsLike | number | string
     deduction?: Decimal | DecimalJsLike | number | string
     deductionNote?: string | null
@@ -139809,6 +140430,13 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     month?: IntFieldUpdateOperationsInput | number
     baseSalary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFieldUpdateOperationsInput | number
+    objectiveBonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: NullableStringFieldUpdateOperationsInput | string | null
     bonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deductionNote?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139825,6 +140453,13 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     month?: IntFieldUpdateOperationsInput | number
     baseSalary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFieldUpdateOperationsInput | number
+    objectiveBonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: NullableStringFieldUpdateOperationsInput | string | null
     bonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deductionNote?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139841,6 +140476,13 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     month?: IntFieldUpdateOperationsInput | number
     baseSalary?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discipline?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    responsibility?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    seniority?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveSales?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveRateBps?: IntFieldUpdateOperationsInput | number
+    objectiveBonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    objectiveVanName?: NullableStringFieldUpdateOperationsInput | string | null
     bonus?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deduction?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     deductionNote?: NullableStringFieldUpdateOperationsInput | string | null
