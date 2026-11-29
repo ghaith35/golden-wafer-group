@@ -18,8 +18,8 @@ import { Modal } from "@/components/ui/Modal";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import { CameraBox } from "@/components/scan/CameraBox";
 import { TicketView, type TicketLabels, type TicketVM } from "@/components/sales/TicketView";
-import { factorOf, normFactor, priceForUnit, saleUnits } from "@/components/products/UnitQty";
-import { ladderLine, mergeTiers, resolveTierPrice } from "@/lib/pricing";
+import { factorOf, normFactor, saleUnits } from "@/components/products/UnitQty";
+import { ladderLine, mergeTiers } from "@/lib/pricing";
 import { beepAdd, beepConfirm } from "@/lib/beep";
 import { dzMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -69,10 +69,6 @@ function NumberBox({ value, max, onChange, label }: { value: number; max: number
       className="h-11 w-16 rounded-xl bg-(--bg-overlay) text-center text-xl font-black tabular-nums outline-none focus:ring-2 focus:ring-(--brand-500)"
     />
   );
-}
-
-function priceFor(p: Prod, tierId: string | null): number {
-  return resolveTierPrice(p.tierPrices, p.salePrice, tierId);
 }
 
 /// Step 4 — Vente as a PAGE: scan popup → products → qty sheet → facture → print.
@@ -141,14 +137,10 @@ export function VenteClient({
   /// wins over the possibly stale synced snapshot copy in every check.
   const [liveQr, setLiveQr] = useState<boolean | null>(null);
   const [client, setClient] = useState<Client | null>(initialClient);
-  /// Price-tier toggle: which category NEW lines take. Defaults to the
-  /// client's own category (each client opens on his prices); switching
-  /// never rewrites lines already in the facture — a sale can mix tiers.
-  const [selTier, setSelTier] = useState<string | null>(initialClient?.tierId ?? null);
-  useEffect(() => {
-    setSelTier(client?.tierId ?? null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [client?.id]);
+  // Undefined enables quantity pricing. Null explicitly selects retail.
+  const [manualTierId, setManualTierId] = useState<string | null>();
+  const clientTierId = client?.tierId ?? null;
+  const saleTierId = manualTierId === undefined ? clientTierId : manualTierId;
   /// Category filter removed from the UI (the sale screen is one long list).
   const cat = "";
   const [searchOpen, setSearchOpen] = useState(false);
@@ -203,13 +195,14 @@ export function VenteClient({
     try {
       const raw = sessionStorage.getItem(draftKey);
       if (!raw) return;
-      const d = JSON.parse(raw) as { t?: number; lines?: Line[]; paid?: string; paidTouched?: boolean };
+      const d = JSON.parse(raw) as { t?: number; lines?: Line[]; paid?: string; paidTouched?: boolean; manualTierId?: string | null };
       if (!d.t || Date.now() - d.t > 6 * 3600_000 || !Array.isArray(d.lines) || !d.lines.length) {
         sessionStorage.removeItem(draftKey);
         return;
       }
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore on mount
       setLines(d.lines);
+      if (d.manualTierId === null || typeof d.manualTierId === "string") setManualTierId(d.manualTierId);
       if (typeof d.paid === "string") setPaid(d.paid);
       if (d.paidTouched) setPaidTouched(true);
     } catch { /* corrupt draft: ignore */ }
@@ -218,10 +211,10 @@ export function VenteClient({
   useEffect(() => {
     if (editingTicket) return;
     try {
-      if (lines.length) sessionStorage.setItem(draftKey, JSON.stringify({ t: Date.now(), lines, paid, paidTouched }));
+      if (lines.length) sessionStorage.setItem(draftKey, JSON.stringify({ t: Date.now(), lines, paid, paidTouched, manualTierId }));
       else sessionStorage.removeItem(draftKey);
     } catch { /* storage full / private mode */ }
-  }, [lines, paid, paidTouched, draftKey, editingTicket]);
+  }, [lines, paid, paidTouched, draftKey, editingTicket, manualTierId]);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -392,23 +385,20 @@ export function VenteClient({
   const giftLines = useMemo(() => giftBodyLines(gifts), [gifts]);
   // % off / new-price deals: the cart is re-priced here (same function as the
   // server) so an offline sale shows and queues the final prices.
-  // Quantity ladder (per colisage): the line's unit price follows its quantity.
-  // Derived, never stored — so +/− and typed quantities re-tier instantly, online
-  // and offline. Editing an existing ticket keeps its recorded prices.
-  const laddered = useMemo<Line[]>(
-    () =>
-      editingTicket
-        ? lines
-        : lines.map((l) => {
-            const lp = effProducts.find((x) => x.id === l.productId) ?? products.find((x) => x.id === l.productId);
-            if (!lp) return l;
-            const r = ladderLine(lp, l.unitId, l.qty, l.tierId);
-            return r.hasLadder ? { ...l, unitPrice: r.unitPrice, tierId: r.tierId } : l;
-          }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lines, effProducts, products, editingTicket],
+  // The same per-unit pricing feeds the cart, ticket preview and sync payload.
+  // A saved ticket keeps its recorded prices until the driver selects a tier.
+  const pricedLines = useMemo<Line[]>(
+    () => editingTicket && manualTierId === undefined
+      ? lines
+      : lines.map((line) => {
+          const product = effProducts.find((p) => p.id === line.productId);
+          if (!product) return line;
+          const { unitPrice, tierId } = ladderLine(product, line.unitId, line.qty, clientTierId, manualTierId);
+          return { ...line, unitPrice, tierId };
+        }),
+    [lines, effProducts, editingTicket, clientTierId, manualTierId],
   );
-  const effLines = useDealLines(tpRules, giftProducts, laddered, !editingTicket);
+  const effLines = useDealLines(tpRules, giftProducts, pricedLines, !editingTicket);
   const snapStock = (() => {
     if (!snap) return null;
     const m: Record<string, number> = {};
@@ -542,24 +532,19 @@ export function VenteClient({
     const packs = f ? Math.min(qtyPacks, Math.floor(avail / f)) : 0;
     const units = Math.min(qtyUnits, Math.floor(avail));
     const opts = saleUnits({ ...p, conversions: p.conversions.map((c) => ({ ...c, factor: Number(c.factor) })) } as never, allowPieces);
-    // New lines take the TOGGLED tier (fallback: base sell). Lines already
-    // in the facture keep theirs — the toggle never rewrites them.
-    const base = priceFor(p, selTier);
-    const packLad = pack && packs > 0 ? ladderLine(p, pack.unitId, packs, selTier) : null;
-    const row =
-      pack && packs > 0
-        ? { productId: p.id, unitId: pack.unitId, qty: packs, unitPrice: packLad ? packLad.unitPrice : priceForUnit(base, f), tierId: packLad ? packLad.tierId : selTier }
-        : units > 0 && opts.some((o) => o.id === (p.baseUnitId ?? ""))
-          ? { productId: p.id, unitId: p.baseUnitId, qty: units, unitPrice: base, tierId: selTier }
-          : units > 0
-            ? { productId: p.id, unitId: null, qty: units, unitPrice: base, tierId: selTier }
-            : null;
-    if (!row) {
+    const usePack = pack != null && packs > 0;
+    const unitId = usePack ? pack.unitId : opts.some((option) => option.id === (p.baseUnitId ?? "")) ? p.baseUnitId : null;
+    const qty = usePack ? packs : units;
+    if (qty <= 0) {
       // Zeroed while editing: drop the line instead of keeping a 0 line.
       if (editingIdx != null) setLines((prev) => prev.filter((_, j) => j !== editingIdx));
       closeQty();
       return;
     }
+    const { unitPrice, tierId } = editingTicket && cur?.unitId === unitId
+      ? cur
+      : ladderLine(p, unitId, qty, clientTierId);
+    const row = { productId: p.id, unitId, qty, unitPrice, tierId };
     if (editingIdx != null) {
       setLines((prev) => prev.map((l, j) => (j === editingIdx ? row : l)));
     } else {
@@ -684,7 +669,7 @@ export function VenteClient({
               action: "edit",
               clientId: client?.id ?? null,
               locationId: vanId,
-              tierId: client?.tierId ?? null,
+              tierId: saleTierId,
               paid: paidNow,
               notes: editingTicket.notes,
               lines: [...effLines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, remise: 0, tierId: l.tierId ?? null })), ...giftLines],
@@ -734,7 +719,7 @@ export function VenteClient({
       const body = {
         clientId: client?.id ?? null,
         locationId: vanId,
-        tierId: client?.tierId ?? null,
+        tierId: saleTierId,
         channel: "VAN",
         tourneeId,
         listTourneeId,
@@ -891,6 +876,7 @@ export function VenteClient({
   /// customer. The ticket preview keeps its own copy of the client.
   function endClientSelection() {
     setClient(null);
+    setManualTierId(undefined);
     setScanned(false);
     setScanError(null);
     setClientQ("");
@@ -911,8 +897,7 @@ export function VenteClient({
   }
 
   /// Top toolbar: row 1 = back · scan client QR · search; row 2 = price buttons.
-  /// Tier = which price NEW lines take (default: the client's own tier, else the
-  /// regular sell price); lines already added keep their price — a sale can mix tiers.
+  /// The selected pricing mode applies to the entire current sale.
   /// Rendered twice: the real one is FIXED to the screen top (never scrolls); an
   /// invisible copy stays in the flow so the products start right below it.
   const renderToolbar = (ghost: boolean) => (
@@ -958,17 +943,18 @@ export function VenteClient({
         )}
         {effTiers.length > 0 && (
           <div role="radiogroup" aria-label={labels.tierBase} className="no-scrollbar flex gap-1.5 overflow-x-auto" data-testid={ghost ? undefined : "tier-buttons"}>
-            {[{ id: null as string | null, name: labels.tierBaseBtn ?? labels.tierBase ?? "" },
+            {[{ id: undefined, name: labels.tierByQuantity },
+              { id: null, name: labels.tierBaseBtn ?? labels.tierBase ?? "" },
               ...[...effTiers].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })).map((t) => ({ id: t.id as string | null, name: t.name }))].map((t) => {
-              const on = selTier === t.id;
+              const on = manualTierId === t.id;
               return (
                 <button
-                  key={t.id ?? "base"}
+                  key={t.id === undefined ? "auto" : t.id ?? "base"}
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  data-testid={ghost ? undefined : t.id ? `tier-${t.id}` : "tier-base"}
-                  onClick={() => setSelTier(t.id)}
+                  data-testid={ghost ? undefined : t.id === undefined ? "tier-auto" : t.id ? `tier-${t.id}` : "tier-base"}
+                  onClick={() => setManualTierId(t.id)}
                   className={cn(
                     "h-8 shrink-0 grow whitespace-nowrap rounded-lg border px-3 text-xs font-black shadow-sm transition-colors active:scale-[0.98]",
                     on
@@ -1010,14 +996,14 @@ export function VenteClient({
           <div className="grid grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-2">
             {filteredProducts.map((p) => {
               const img = p.images[0]?.url;
-              const base = priceFor(p, selTier);
+              const base = ladderLine(p, p.baseUnitId, 1, clientTierId, manualTierId).unitPrice;
               const pack = p.conversions.filter((c) => Number(c.factor) > 1).sort((a, b) => Number(a.factor) - Number(b.factor))[0];
               const stock = freeOf(p.id);
               const held = heldMap[p.id] ?? 0;
               const f = pack ? normFactor(Number(pack.factor)) : 0;
               const whole = f ? Math.floor(stock / f) : 0;
               const rest = f ? Math.round((stock - whole * f) * 1000) / 1000 : 0;
-              const packPrice = pack ? base * f : 0;
+              const packPrice = pack ? ladderLine(p, pack.unitId, 1, clientTierId, manualTierId).unitPrice : 0;
               const inSale = lines.find((l) => l.productId === p.id);
               return (
                 <div
@@ -1150,7 +1136,7 @@ export function VenteClient({
                       <div className="min-w-0 flex-1 text-[13px] font-bold leading-tight">
                         <span className="line-clamp-2 break-words">{p?.name ?? l.productId.slice(-4)}</span>
                         <span className="mt-0.5 block w-fit max-w-full break-words rounded-full bg-(--bg-sunken) px-1.5 py-px text-[10px] font-black leading-tight opacity-70">
-                          {tierName(laddered[i]?.tierId ?? l.tierId)}
+                          {tierName(pricedLines[i].tierId)}
                         </span>
                       </div>
                       <div className="shrink-0 whitespace-nowrap text-sm font-black tabular-nums" dir="ltr">{dzMoney(l.qty * effLines[i].unitPrice)}</div>
@@ -1163,7 +1149,7 @@ export function VenteClient({
                         </span>
                       )}
                       <span className="rounded-md bg-(--bg-sunken) px-1.5 py-0.5">
-                        {effLines[i].deal && <span className="me-1 opacity-40 line-through">{dzMoney(laddered[i]?.unitPrice ?? l.unitPrice)}</span>}
+                        {effLines[i].deal && <span className="me-1 opacity-40 line-through">{dzMoney(pricedLines[i]?.unitPrice ?? l.unitPrice)}</span>}
                         <bdi className="opacity-60">{uName}</bdi> <b className={effLines[i].deal ? "text-amber-700" : undefined}>{dzMoney(upr)}</b>
                       </span>
                       {isPack && (
@@ -1173,12 +1159,12 @@ export function VenteClient({
                       )}
                       <DealChip deal={effLines[i].deal} money={dzMoney(effLines[i].unitPrice)} />
                     </div>
-                    {p && !editingTicket && (
+                    {p && !editingTicket && manualTierId === undefined && (
                       <QtyLadderHint
                         product={p}
                         unitId={l.unitId}
                         qty={l.qty}
-                        fallbackTierId={l.tierId}
+                        fallbackTierId={clientTierId}
                         tierName={tierName}
                         onJump={(q) => jumpQty(i, q)}
                         className="!mt-1.5"
@@ -1324,10 +1310,9 @@ export function VenteClient({
       {/* Qty popup — centered, with van stock cap */}
       {qtyFor && (() => {
         const pack = packOf(qtyFor);
-        const base = priceFor(qtyFor, selTier);
         // Price at the quantity being chosen (ladder), shelf price while it is 0.
-        const padPack = pack ? ladderLine(qtyFor, pack.unitId, Math.max(1, qtyPacks), selTier) : null;
-        const padUnit = ladderLine(qtyFor, qtyFor.baseUnitId, Math.max(1, qtyUnits), selTier);
+        const padPack = pack ? ladderLine(qtyFor, pack.unitId, Math.max(1, qtyPacks), clientTierId, manualTierId) : null;
+        const padUnit = ladderLine(qtyFor, qtyFor.baseUnitId, Math.max(1, qtyUnits), clientTierId, manualTierId);
         const live = freshStock ?? freeOf(qtyFor.id);
         const avail = Math.max(0, live);
         const f = pack ? normFactor(Number(pack.factor)) : 0;
@@ -1364,8 +1349,8 @@ export function VenteClient({
                 <div className="mb-2 flex items-center justify-between rounded-xl bg-(--bg-sunken) p-3">
                   <div>
                     <div className="text-sm font-black">{pack.unit.name}</div>
-                    <div className="text-base font-black tabular-nums text-(--brand-600)" dir="ltr">{dzMoney(padPack?.unitPrice ?? base * f)}</div>
-                    <div className="text-[11px] tabular-nums opacity-60" dir="ltr">{dzMoney((padPack?.unitPrice ?? base * f) / (f || 1))} / {qtyFor.baseUnit?.name ?? ""}</div>
+                    <div className="text-base font-black tabular-nums text-(--brand-600)" dir="ltr">{dzMoney(padPack?.unitPrice ?? 0)}</div>
+                    <div className="text-[11px] tabular-nums opacity-60" dir="ltr">{dzMoney((padPack?.unitPrice ?? 0) / (f || 1))} / {qtyFor.baseUnit?.name ?? ""}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button aria-label="-" onClick={() => setQtyPacks((v) => Math.max(0, v - 1))} className="flex h-11 w-11 items-center justify-center rounded-xl border border-(--border-default)">
@@ -1378,12 +1363,12 @@ export function VenteClient({
                   </div>
                 </div>
               )}
-              {pack && (
+              {pack && manualTierId === undefined && (
                 <QtyLadderHint
                   product={qtyFor}
                   unitId={pack.unitId}
                   qty={qtyPacks}
-                  fallbackTierId={selTier}
+                  fallbackTierId={clientTierId}
                   tierName={tierName}
                   onJump={(q) => setQtyPacks(Math.min(maxPacks, q))}
                   className="!-mt-1 mb-2"
@@ -1406,12 +1391,12 @@ export function VenteClient({
                 </div>
               </div>
               )}
-              {(!pack || allowPieces) && (
+              {(!pack || allowPieces) && manualTierId === undefined && (
                 <QtyLadderHint
                   product={qtyFor}
                   unitId={qtyFor.baseUnitId}
                   qty={qtyUnits}
-                  fallbackTierId={selTier}
+                  fallbackTierId={clientTierId}
                   tierName={tierName}
                   onJump={(q) => setQtyUnits(Math.min(maxUnits, q))}
                   className="!mt-1.5"

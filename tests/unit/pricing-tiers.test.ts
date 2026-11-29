@@ -41,7 +41,7 @@ describe("mergeTiers", () => {
   });
 });
 
-import { ladderOf, nextRungHint, pickRung, priceForQty, qtyUnitKey } from "@/lib/pricing";
+import { ladderLine, ladderOf, nextRungHint, pickRung, priceForQty, qtyUnitKey } from "@/lib/pricing";
 
 describe("quantity ladder (per colisage)", () => {
   const tierPrices = [
@@ -61,6 +61,25 @@ describe("quantity ladder (per colisage)", () => {
     expect(qtyUnitKey(null, "pcs")).toBe("");
     expect(qtyUnitKey("pcs", "pcs")).toBe("");
     expect(qtyUnitKey("ctn", "pcs")).toBe("ctn");
+  });
+  it("applies any manually selected tier at every quantity", () => {
+    const product = {
+      baseUnitId: "pcs",
+      salePrice: 120,
+      tierPrices: [...tierPrices, { tierId: "custom", price: 87 }],
+      qtyTiers: rungs,
+      conversions: [{ unitId: "ctn", factor: 12 }],
+    };
+    for (const [tier, expected] of [["gros", 1320], ["super", 1200], ["custom", 1044], [null, 1440]] as const) {
+      for (const qty of [1, 10, 50]) {
+        expect(ladderLine(product, "ctn", qty, "gros", tier)).toMatchObject({
+          tierId: tier, unitPrice: expected, hint: null, hasLadder: false,
+        });
+      }
+    }
+    expect(ladderLine(product, "pcs", 24, "gros", "custom")).toMatchObject({ tierId: "custom", unitPrice: 87 });
+    expect(ladderLine(product, "ctn", 10, "custom")).toMatchObject({ tierId: "gros", unitPrice: 1320, hasLadder: true });
+    expect(ladderLine(product, "pcs", 1, "custom")).toMatchObject({ tierId: "custom", unitPrice: 87 });
   });
   it("sorts and de-dupes a ladder", () => {
     expect(ladderOf(rungs, "ctn").map((r) => r.minQty)).toEqual([0, 10, 50]);

@@ -146,16 +146,23 @@ export function lineFactorOf(p: LadderProduct, unitId: string | null | undefined
 /// Everything a sale line needs at once: the unit price at this quantity, the
 /// tier that produced it and the "add N more" hint. `hasLadder` tells the UI
 /// whether to show the ladder strip at all.
-export function ladderLine(p: LadderProduct, unitId: string | null | undefined, qty: number, fallbackTierId: string | null) {
+export function ladderLine(
+  p: LadderProduct,
+  unitId: string | null | undefined,
+  qty: number,
+  fallbackTierId: string | null,
+  manualTierId?: string | null,
+) {
+  const rungs = manualTierId === undefined ? p.qtyTiers : undefined;
   const input: QtyPriceInput = {
     tierPrices: p.tierPrices,
     salePrice: p.salePrice,
-    rungs: p.qtyTiers,
+    rungs,
     unitKey: qtyUnitKey(unitId, p.baseUnitId),
     qty,
     factor: lineFactorOf(p, unitId),
-    fallbackTierId,
+    fallbackTierId: manualTierId === undefined ? fallbackTierId : manualTierId,
   };
   const r = priceForQty(input);
-  return { ...r, hint: nextRungHint(input), hasLadder: ladderOf(p.qtyTiers, input.unitKey).length >= 2, factor: input.factor };
+  return { ...r, hint: nextRungHint(input), hasLadder: ladderOf(rungs, input.unitKey).length >= 2, factor: input.factor };
 }

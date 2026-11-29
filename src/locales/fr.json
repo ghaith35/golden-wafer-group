@@ -1464,6 +1464,7 @@
     "errDupPhone": "Ce numéro est déjà utilisé",
     "clientName": "Nom du client",
     "tierBase": "Prix de détail",
+    "tierByQuantity": "Par quantité",
     "tierBaseBtn": "Prix de détail",
     "restock": "Demande stock",
     "restockHint": "Choisissez depuis le dépôt — envoyé au camion après validation",
