@@ -4,7 +4,7 @@ import { ClientName } from "@/components/clients/ClientName";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ChevronDown, ChevronUp, ClipboardList, Minus, Plus, QrCode, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp, ClipboardList, Minus, Plus, QrCode, Search, ShoppingBag, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -30,7 +30,6 @@ type Prod = {
   baseUnit: { id: string; name: string } | null;
   images: Array<{ url: string }>;
   conversions: Array<{ unitId: string; factor: unknown; unit: { name: string } }>;
-  category: { id: string; name: string } | null;
 };
 type Line = { productId: string; unitId: string | null; qty: number; unitPrice?: number };
 
@@ -48,7 +47,6 @@ export function CommandeClient({
   initialEditId,
   initialClient,
   products,
-  categories,
   tiers,
   depotStock,
   allowPieces,
@@ -65,7 +63,6 @@ export function CommandeClient({
   initialEditId: string | null;
   initialClient: Client | null;
   products: Prod[];
-  categories: Array<{ id: string; name: string }>;
   tiers: Array<{ id: string; name: string }>;
   depotStock: Record<string, number>;
   allowPieces: boolean;
@@ -85,7 +82,7 @@ export function CommandeClient({
   const [clientHits, setClientHits] = useState<Client[]>([]);
   const [scanError, setScanError] = useState<string | null>(null);
   const [client, setClient] = useState<Client | null>(initialClient);
-  const [cat, setCat] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [pq, setPq] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
   const [manualTierId, setManualTierId] = useState<string | null | undefined>();
@@ -205,7 +202,6 @@ export function CommandeClient({
   /// Offline fallbacks from the synced snapshot (first sync seeds it all).
   const snapProds = useMemo<Prod[]>(() => {
     if (!snap) return [];
-    const catName = new Map((snap.categories ?? []).map((c) => [c.id, c.name]));
     return snap.products.map((p) => ({
       id: p.id,
       name: p.name,
@@ -217,12 +213,10 @@ export function CommandeClient({
       baseUnit: p.baseUnit,
       images: p.images.map((url) => ({ url })),
       conversions: p.conversions.map((c) => ({ unitId: c.unitId, factor: c.factor, unit: { name: c.name } })),
-      category: p.categoryId ? { id: p.categoryId, name: catName.get(p.categoryId) ?? "" } : null,
     }));
   }, [snap]);
   const productById = useMemo(() => new Map([...snapProds, ...products].map((p) => [p.id, p])), [snapProds, products]);
   const effProducts = products.length > 0 ? products : snapProds;
-  const effCategories = categories.length > 0 ? categories : (snap?.categories ?? []);
   const effTiers = mergeTiers(tiers, snap?.tiers);
   const tierName = (id: string | null) => effTiers.find((tier) => tier.id === id)?.name ?? labels.tierBaseBtn;
   const price = (product: Prod, unitId: string | null, qty: number) =>
@@ -252,9 +246,8 @@ export function CommandeClient({
 
   const filteredProducts = useMemo(() => effProducts.filter(
     (p) =>
-      (!cat || p.category?.id === cat) &&
       (!pq || p.name.includes(pq) || (p.reference ?? "").includes(pq))
-  ).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })), [effProducts, cat, pq]);
+  ).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })), [effProducts, pq]);
 
   /// Manual client pick (scan not required): full list on open, typing filters.
   useEffect(() => {
@@ -487,6 +480,59 @@ export function CommandeClient({
     window.clearTimeout(pressTimer.current);
   }
 
+  const renderToolbar = (ghost: boolean) => (
+    <>
+        <div className="flex items-center gap-2">
+          <button
+            aria-label="back"
+            onClick={() => goPage(router, editId ? ordersHref : `/${locale}/livreur/${day}/dashboard${client ? `?client=${client.id}` : ""}`)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-(--border-default) bg-(--bg-overlay)"
+          >
+            <ArrowLeft size={16} className="rtl:rotate-180" />
+          </button>
+          <button
+            onClick={() => setScanOpen(true)}
+            disabled={!!editId}
+            data-testid={ghost ? undefined : "scan-client"}
+            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-xl border border-(--brand-500) bg-(--brand-500)/5 px-2.5 text-start disabled:opacity-80"
+          >
+            <QrCode size={15} className="shrink-0 text-(--brand-600)" />
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-[13px] font-black leading-none">{client ? <ClientName name={client.name} lat={client.gpsLat} lng={client.gpsLng} /> : labels.scanTitle}</span>
+              <span className="block truncate font-mono text-[9px] leading-tight opacity-60" dir="ltr">{client?.code ?? labels.scanHint}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label={labels.searchProduct}
+            data-testid={ghost ? undefined : "order-search-toggle"}
+            aria-expanded={searchOpen}
+            onClick={() => {
+              setShowRecap(false);
+              setSearchOpen(!searchOpen);
+              if (searchOpen) setPq("");
+            }}
+            className={cn(
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-sm",
+              searchOpen || pq ? "border-(--brand-500) bg-(--brand-500) text-(--brand-contrast)" : "border-(--border-default) bg-(--bg-overlay) text-(--brand-600)"
+            )}
+          >
+            {searchOpen ? <X size={16} /> : <Search size={16} />}
+          </button>
+        </div>
+        {searchOpen && (
+          <div className="relative">
+            <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-(--brand-600)" />
+            <Input autoFocus={!ghost} tabIndex={ghost ? -1 : undefined} className="!h-9 ps-9 text-sm" placeholder={labels.searchProduct} value={pq} onChange={(e) => setPq(e.target.value)} />
+          </div>
+        )}
+        <PriceCategoryPicker
+            tiers={effTiers} selection={manualTierId} onSelect={setManualTierId} inert={ghost}
+            label={labels.tierBase} quantityLabel={labels.tierByQuantity} retailLabel={labels.tierBaseBtn ?? labels.tierBase ?? ""}
+        />
+    </>
+  );
+
   if (editId && editDraft?.id !== editId) {
     return (
       <div className="space-y-3 p-4">
@@ -498,48 +544,17 @@ export function CommandeClient({
 
   return (
     <div className="space-y-3 p-4 pb-36 md:p-5 md:pb-36">
-      <div className="flex items-center gap-2">
-        <button
-          aria-label="back"
-          onClick={() => goPage(router, editId ? ordersHref : `/${locale}/livreur/${day}/dashboard${client ? `?client=${client.id}` : ""}`)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border-default)"
-        >
-          <ArrowLeft size={18} className="rtl:rotate-180" />
-        </button>
-        <button
-          onClick={() => setScanOpen(true)}
-          disabled={!!editId}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-(--brand-500) bg-(--brand-500)/5 p-2.5 text-start"
-        >
-          <QrCode size={17} className="shrink-0 text-(--brand-600)" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-black">{client ? <ClientName name={client.name} lat={client.gpsLat} lng={client.gpsLng} /> : <span className="block truncate">{labels.scanTitle}</span>}</span>
-            <span className="block truncate font-mono text-[11px] opacity-60" dir="ltr">{client?.code ?? labels.scanHint}</span>
-          </span>
-        </button>
+      <div aria-hidden inert className="pointer-events-none invisible -mx-4 -mt-4 space-y-1.5 px-4 pb-1.5 pt-2 md:-mx-5 md:-mt-5 md:px-5 md:pt-2">
+        {renderToolbar(true)}
       </div>
-      <PriceCategoryPicker
-        tiers={effTiers} selection={manualTierId} onSelect={setManualTierId}
-        label={labels.tierBase} quantityLabel={labels.tierByQuantity} retailLabel={labels.tierBaseBtn}
-      />
-
+      <div
+        data-testid="order-toolbar"
+        className="fixed start-0 end-0 top-[calc(60px_+_env(safe-area-inset-top))] z-30 space-y-1.5 bg-(--bg-page)/95 px-4 pb-1.5 pt-2 backdrop-blur md:start-[var(--gw-start,0px)] md:top-[calc(3.5rem_+_env(safe-area-inset-top))] md:px-5"
+      >
+        {renderToolbar(false)}
+      </div>
       {!showRecap ? (
         <>
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <Input placeholder={labels.searchProduct} value={pq} onChange={(e) => setPq(e.target.value)} />
-            </div>
-          </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-            <button onClick={() => setCat("")} className={cn("shrink-0 rounded-full px-3 py-2 text-xs font-black", cat === "" ? "bg-(--brand-500) text-(--brand-contrast)" : "bg-(--bg-sunken) opacity-70")}>
-              {labels.allCats}
-            </button>
-            {effCategories.map((c) => (
-              <button key={c.id} onClick={() => setCat(cat === c.id ? "" : c.id)} className={cn("max-w-28 shrink-0 truncate rounded-full px-3 py-2 text-xs font-black", cat === c.id ? "bg-(--brand-500) text-(--brand-contrast)" : "bg-(--bg-sunken) opacity-70")}>
-                {c.name}
-              </button>
-            ))}
-          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {filteredProducts.map((p) => {
               const img = p.images[0]?.url;

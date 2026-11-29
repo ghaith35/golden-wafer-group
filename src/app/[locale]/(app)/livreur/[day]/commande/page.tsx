@@ -33,7 +33,7 @@ export default async function LivreurCommandePage({
   if (!van) redirect(`/${locale}/livreur`);
 
   const vanQr = await prisma.store.findFirst({ where: { id: van.id, companyId: session.companyId }, select: { qrOrderRequired: true } });
-  const [client, products, categories, tiers, nullStock, locatedStock, settings, tournees] = await Promise.all([
+  const [client, products, tiers, nullStock, locatedStock, settings, tournees] = await Promise.all([
     sp.client
       ? prisma.customer.findFirst({
           where: { id: sp.client, companyId: session.companyId },
@@ -48,15 +48,9 @@ export default async function LivreurCommandePage({
         qtyTiers: true,
         conversions: { include: { unit: true } },
         baseUnit: true,
-        category: { select: { id: true, name: true } },
       },
       orderBy: { name: "asc" },
       take: 500,
-    }),
-    prisma.productCategory.findMany({
-      where: { companyId: session.companyId },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
     }),
     prisma.priceTier.findMany({
       where: { companyId: session.companyId, isActive: true },
@@ -116,7 +110,6 @@ export default async function LivreurCommandePage({
       initialEditId={editId}
       initialClient={client ? JSON.parse(JSON.stringify(client)) : null}
       products={JSON.parse(JSON.stringify(products))}
-      categories={JSON.parse(JSON.stringify(categories))}
       tiers={tiers}
       depotStock={stockMap}
       allowPieces={settings?.pieceSalesEnabled ?? false}
@@ -125,7 +118,7 @@ export default async function LivreurCommandePage({
         remove: t("remove"), chooseClient: t("chooseClient"), searchClient: t("searchClient"),
         scanTitle: t("scanTitle"), scanHint: t("scanHint"), scan: t("scan"),
         gallery: t("gallery"), qrNotFound: t("qrNotFound"), backToDash: t("backToDash"),
-        products: t("products"), searchProduct: t("searchProduct"), allCats: t("allCats"),
+        products: t("products"), searchProduct: t("searchProduct"),
         qty: t("qty"), colis: t("colis"), confirm: t("confirm"), cancel: t("cancel"),
         total: t("total"), stock: t("stock"), stockDepot: t("stockDepot"), empty: t("empty"), saved: t("saved"),
         clients: t("clients"), backToProducts: t("backToProducts"),
