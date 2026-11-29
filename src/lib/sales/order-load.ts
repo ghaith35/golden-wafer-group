@@ -1,9 +1,10 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, SaleStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { declareTransfer } from "@/lib/inventory/service";
-import { heldVanLines, lockStockProducts } from "@/lib/inventory/stock";
+import { vanStockAvailability, lockStockProducts } from "@/lib/inventory/stock";
 
 type Db = Prisma.TransactionClient;
+type LoadStatus = "DRAFT" | "CANCELLED";
 
 export type OrderLoadRow = {
   productId: string;
@@ -23,11 +24,16 @@ function fail(message: string, status = 400): never {
   throw Object.assign(new Error(message), { status });
 }
 
-async function loadOrder(db: Db, companyId: string, saleId: string, vanId: string) {
+async function loadOrder(db: Db, companyId: string, saleId: string, vanId: string, status: LoadStatus) {
   const order = await db.sale.findFirst({
     where: { id: saleId, companyId, kind: "ORDER" },
     select: {
       id: true, number: true, status: true, updatedAt: true,
+      tournee: { select: { locationId: true } },
+      children: {
+        where: { OR: [{ status: { not: "CANCELLED" } }, { children: { some: { status: { not: "CANCELLED" } } } }] },
+        select: { id: true }, take: 1,
+      },
       lines: { select: {
         productId: true, baseQty: true,
         product: { select: {
@@ -38,7 +44,8 @@ async function loadOrder(db: Db, companyId: string, saleId: string, vanId: strin
     },
   });
   if (!order) fail("not_found", 404);
-  if (order.status !== "DRAFT") fail("bad_status", 409);
+  if (order.status !== status) fail("bad_status", 409);
+  if (order.children.length) fail("order_has_delivery", 409);
   if (!order.lines.length) fail("empty_order");
   const van = await db.store.findFirst({
     where: { id: vanId, companyId, kind: "VAN", isActive: true },
@@ -67,37 +74,28 @@ async function buildPreview(db: Db, companyId: string, { order, van, depot, pack
     needs.set(line.productId, entry);
   }
   const ids = [...needs.keys()];
-  const vanStock = await db.stockBatch.groupBy({
-    by: ["productId"], where: { companyId, storeId: van.id, transferId: null, productId: { in: ids } }, _sum: { qty: true },
-  });
-  const holds = await db.saleLine.groupBy({
-    by: ["productId"], where: { ...heldVanLines(companyId, van.id, order.id), productId: { in: ids } }, _sum: { baseQty: true },
-  });
+  const availability = await vanStockAvailability(db, companyId, van.id, ids, order.id);
   const depotStock = depot ? await db.stockBatch.groupBy({
     by: ["productId"],
     where: { companyId, storeId: depot.id, transferId: null, productId: { in: ids }, qty: { gt: 0 } },
     _sum: { qty: true },
   }) : [];
-  const vanQty = new Map(vanStock.map((row) => [row.productId, Number(row._sum.qty ?? 0)]));
-  const heldQty = new Map(holds.map((row) => [row.productId, Number(row._sum.baseQty ?? 0)]));
   const depotQty = new Map(depotStock.map((row) => [row.productId, Number(row._sum.qty ?? 0)]));
-  return [...needs.values()].map((row) => {
-    const vanStock = qty(vanQty.get(row.productId) ?? 0);
-    const held = qty(heldQty.get(row.productId) ?? 0);
-    return { ...row, vanStock, held, free: Math.max(0, qty(vanStock - held)), depotStock: qty(depotQty.get(row.productId) ?? 0) };
-  });
+  return [...needs.values()].map((row) => ({
+    ...row, ...availability.get(row.productId), depotStock: qty(depotQty.get(row.productId) ?? 0),
+  }));
 }
 
-export async function previewOrderLoad(companyId: string, saleId: string, vanId: string) {
-  const load = await loadOrder(prisma, companyId, saleId, vanId);
+export async function previewOrderLoad(companyId: string, saleId: string, vanId: string, status: LoadStatus = "DRAFT") {
+  const load = await loadOrder(prisma, companyId, saleId, vanId, status);
   return { rows: await buildPreview(prisma, companyId, load), orderVersion: load.order.updatedAt.toISOString() };
 }
 
-export function lockOrderForStatus(db: Db, companyId: string, saleId: string, status: "DRAFT" | "CONFIRMED") {
+export function lockSaleForStatus(db: Db, companyId: string, saleId: string, status: SaleStatus) {
   return db.$executeRaw`
     UPDATE "sales" SET "status" = "status"
     WHERE "id" = ${saleId} AND "companyId" = ${companyId}
-      AND "kind" = 'ORDER' AND CAST("status" AS TEXT) = ${status}
+      AND CAST("status" AS TEXT) = ${status}
   `;
 }
 
@@ -108,16 +106,16 @@ export async function confirmAndLoadOrder(
   vanId: string,
   fromVan: Record<string, number> = {},
   orderVersion?: string,
+  status: LoadStatus = "DRAFT",
 ) {
   return prisma.$transaction(async (tx) => {
-    // Claim the draft before reading its lines. A second confirmation cannot
-    // transfer the same order, and all changes roll back on a stock shortage.
-    if (!await lockOrderForStatus(tx, companyId, saleId, "DRAFT")) {
+    // Read the order and its stock under locks so retries cannot load it twice.
+    if (!await lockSaleForStatus(tx, companyId, saleId, status)) {
       const order = await tx.sale.findFirst({ where: { id: saleId, companyId, kind: "ORDER" }, select: { status: true } });
       if (!order) fail("not_found", 404);
       fail("bad_status", 409);
     }
-    const load = await loadOrder(tx, companyId, saleId, vanId);
+    const load = await loadOrder(tx, companyId, saleId, vanId, status);
     if (orderVersion && load.order.updatedAt.toISOString() !== orderVersion) fail("order_changed", 409);
     await lockStockProducts(tx, companyId, load.order.lines.map((line) => line.productId));
     const rows = await buildPreview(tx, companyId, load);
@@ -129,7 +127,7 @@ export async function confirmAndLoadOrder(
       const selected = Object.hasOwn(fromVan, row.productId) ? fromVan[row.productId] : 0;
       if (!Number.isFinite(selected) || selected < 0 || Math.abs(qty(selected) - selected) > 1e-9 || selected > row.needed) fail("validation_error");
       const remaining = qty(row.needed - selected);
-      if (selected > row.free || (row.held > 0 && row.vanStock < row.held)) {
+      if (selected > row.free || row.vanStock + 1e-9 < row.held) {
         fail(`van_stock_changed: ${row.name}`, 409);
       }
       if (remaining > row.depotStock) fail(`insufficient_stock: ${row.name} (${row.depotStock}/${remaining})`);
@@ -145,7 +143,10 @@ export async function confirmAndLoadOrder(
     }
     return tx.sale.update({
       where: { id: saleId },
-      data: { status: "CONFIRMED", channel: "VAN", locationId: load.van.id },
+      data: {
+        status: "CONFIRMED", channel: "VAN", locationId: load.van.id,
+        tourneeId: load.order.tournee?.locationId === load.van.id ? undefined : null,
+      },
       include: { client: true, location: true, lines: { include: { product: true } } },
     });
   });

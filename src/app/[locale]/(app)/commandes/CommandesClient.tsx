@@ -158,14 +158,14 @@ export function CommandesClient({
         if (!d || !d.id) return;
         setDetail(d);
         setRows((prev) =>
-          prev.map((r) => (r.id === d.id ? { ...r, status: d.status, total: d.total } : r))
+          prev.map((r) => (r.id === d.id ? { ...r, status: d.status, total: d.total, location: d.location, channel: d.channel } : r))
         );
       }
     } catch { /* offline */ }
   }
 
   const stName = (s: string) =>
-    s === "DRAFT" ? labels.stDraft : s === "CONFIRMED" ? labels.stConfirmed : s === "DELIVERED" ? labels.stDelivered : s;
+    s === "DRAFT" ? labels.stDraft : s === "CONFIRMED" ? labels.stConfirmed : s === "DELIVERED" ? labels.stDelivered : s === "CANCELLED" ? labels.stCancelled : s;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col space-y-3 lg:overflow-hidden">
@@ -223,7 +223,7 @@ export function CommandesClient({
           </select>
         </div>
         <div className="flex flex-wrap gap-1">
-          {([["", labels.all], ["DRAFT", labels.stDraft], ["CONFIRMED", labels.stConfirmed], ["DELIVERED", labels.stDelivered]] as const).map(([s, name]) => (
+          {([["", labels.all], ["DRAFT", labels.stDraft], ["CONFIRMED", labels.stConfirmed], ["DELIVERED", labels.stDelivered], ["CANCELLED", labels.stCancelled]] as const).map(([s, name]) => (
             <button
               key={s || "all"}
               onClick={() => setFStatus(s)}

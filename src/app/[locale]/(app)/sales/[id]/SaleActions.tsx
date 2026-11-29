@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FREE_LABEL } from "@/lib/threepack/labels";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { FileText, Truck, Bus, CalendarClock, Check, CircleDollarSign, Layers, Package, Printer, Store, Wallet, Coins } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -34,6 +35,7 @@ export type SaleDetail = {
   tierId: string | null;
   notes: string | null;
   date?: string | null;
+  updatedAt?: string;
   client: { id: string; name: string; code: string; gpsLat?: number | null; gpsLng?: number | null; rc?: string | null; ai?: string | null; nif?: string | null; nis?: string | null; rib?: string | null } | null;
   location: { id: string; name: string; kind?: string } | null;
   /// Silent sale-site check (admin eyes only — never shown to the driver).
@@ -192,6 +194,7 @@ export function SaleActions({
   canEdit?: boolean;
 }) {
   const router = useRouter();
+  const t = useTranslations("sales");
   const [locationId, setLocationId] = useState(sale.locationId ?? "");
   const [assignTo, setAssignTo] = useState(sale.locationId ?? "");
   const [extraPaid, setExtraPaid] = useState(0);
@@ -211,6 +214,7 @@ export function SaleActions({
   const [bdrOpen, setBdrOpen] = useState(false);
   const [bcOpen, setBcOpen] = useState(false);
   const [zoom, setZoom] = useState<{ src: string; name: string } | null>(null);
+  const reactivate = sale.kind === "ORDER" && sale.status === "CANCELLED";
   function openLoad() {
     setError(null);
     setModal("load");
@@ -250,7 +254,7 @@ export function SaleActions({
   const due = total - paid;
   const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : paid > 0 ? 100 : 0;
   const kindName = ({ TICKET: labels.kindTicket, DELIVERY: labels.kindDelivery, INVOICE: labels.kindInvoice, ORDER: labels.kindOrder } as Record<string, string | undefined>)[sale.kind] ?? sale.kind;
-  const statusName = labels[sale.status.toLowerCase()] ?? sale.status;
+  const statusName = sale.status === "CANCELLED" ? t("cancelled") : labels[sale.status.toLowerCase()] ?? sale.status;
   const when = sale.date ? new Date(sale.date) : null;
   const dloc = `${locale === "ar" ? "ar-DZ" : locale}-u-nu-latn`;
 
@@ -306,11 +310,14 @@ export function SaleActions({
                 <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-black", STATUS_PILL[sale.status] ?? STATUS_PILL.DRAFT)}>{statusName}</span>
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5 [&_button]:min-h-11 [&_button]:rounded-lg [&_button]:px-3 [&_button]:py-1 [&_button]:text-xs [&_button]:font-black">
-                {sale.kind === "ORDER" && sale.status === "DRAFT" && (
+                {sale.kind === "ORDER" && sale.status === "DRAFT" && isAdmin && (
                   <Button onClick={openLoad} disabled={busy} className="flex-1">📦 {labels.confirmLoad ?? labels.confirm}</Button>
                 )}
-                {sale.kind === "ORDER" && (sale.status === "DRAFT" || sale.status === "CONFIRMED") && (
-                  <Button variant="secondary" onClick={() => { setAssignTo(sale.locationId ?? ""); setModal("assign"); }} disabled={busy} className="flex-1">
+                {reactivate && isAdmin && (
+                  <Button onClick={openLoad} disabled={busy} className="gap-1.5"><Truck size={14} />{t("reactivateOrder")}</Button>
+                )}
+                {sale.kind === "ORDER" && (sale.status === "DRAFT" || (sale.status === "CONFIRMED" && isAdmin)) && (
+                  <Button variant="secondary" onClick={() => { setError(null); setAssignTo(sale.locationId ?? ""); setModal("assign"); }} disabled={busy} className="flex-1">
                     🚚 {sale.location ? sale.location.name : labels.assign}
                   </Button>
                 )}
@@ -549,7 +556,7 @@ export function SaleActions({
       {/* ── Popup forms (no more JS confirm) ── */}
       <Modal
         open={modal === "load"} onClose={() => setModal(null)}
-        title={labels.confirmLoadT ?? labels.confirmLoad ?? labels.confirm}
+        title={reactivate ? t("reactivateOrder") : labels.confirmLoadT ?? labels.confirmLoad ?? labels.confirm}
         subtitle={`${sale.number} · ${sale.client?.name ?? ""}`}
         icon={<Package size={18} />} width="lg" locked={busy && modal === "load"}
       >
@@ -558,11 +565,12 @@ export function SaleActions({
             orderId={sale.id}
             initialVan={sale.locationId}
             vans={locations.filter((l) => l.kind === "VAN" && !l.noStock)}
+            reactivate={reactivate}
             busy={busy}
             error={error}
             clearError={() => setError(null)}
             onCancel={() => setModal(null)}
-            onConfirm={(vanId, fromVan, orderVersion) => void act("confirm-load", { locationId: vanId, fromVan, orderVersion })}
+            onConfirm={(vanId, fromVan, orderVersion) => void act(reactivate ? "reactivate-order" : "confirm-load", { locationId: vanId, fromVan, orderVersion })}
           />
         )}
       </Modal>
@@ -640,15 +648,16 @@ export function SaleActions({
               className="h-11 w-full rounded-lg border border-(--border-default) bg-(--bg-surface) px-2 text-sm outline-none focus:border-(--brand-500)"
             >
               <option value="">—</option>
-              {locations.filter((l) => l.kind === "VAN").map((l) => (
+              {locations.filter((l) => l.kind === "VAN" && (sale.status === "DRAFT" || !l.noStock)).map((l) => (
                 <option key={l.id} value={l.id}>{l.name}</option>
               ))}
             </select>
           </div>
+          {error && <p role="alert" className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setModal(null)} className="flex-1">{labels.cancel}</Button>
             <Button
-              onClick={() => void act("assign", { locationId: assignTo })}
+              onClick={() => void act("assign", { locationId: assignTo, orderVersion: sale.updatedAt })}
               disabled={busy || !assignTo || assignTo === sale.locationId}
               className="flex-[2]"
             >
@@ -670,7 +679,7 @@ export function SaleActions({
               className="h-11 w-full rounded-lg border border-(--border-default) bg-(--bg-surface) px-2 text-sm outline-none focus:border-(--brand-500)"
             >
               <option value="">—</option>
-              {locations.filter((l) => !l.noStock).map((l) => (
+              {locations.filter((l) => l.id === sale.locationId || (!l.noStock && sale.location?.kind !== "VAN")).map((l) => (
                 <option key={l.id} value={l.id}>{l.name}</option>
               ))}
             </select>
@@ -689,7 +698,7 @@ export function SaleActions({
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setModal(null)} className="flex-1">{labels.cancel}</Button>
             <Button
-              onClick={() => void act("deliver", { locationId, paid: extraPaid })}
+              onClick={() => void act("deliver", { locationId, paid: extraPaid, orderVersion: sale.updatedAt })}
               disabled={busy || !locationId}
               className="flex-[2]"
             >

@@ -224,7 +224,8 @@ describe("handleSync — phone with new data", () => {
     const { deliverOrder } = await import("@/lib/sales/service");
     (prisma.sale.findFirst as any).mockImplementation(async (a: any) => {
       if (a?.where?.sourceId) return { id: "deliv1" };
-      return { id: "ord1", status: "CONFIRMED", kind: "ORDER" };
+      if (a?.where?.opId) return null;
+      return { id: "ord1", status: "CONFIRMED", kind: "ORDER", location: { userId: "user1" } };
     });
     (deliverOrder as any).mockResolvedValue({ id: "deliv1" });
     const op = { opId: "op-deliver-0001", kind: "order-deliver", payload: { saleId: "ord1", locationId: "van1", paid: 100 } };
@@ -238,18 +239,20 @@ describe("handleSync — phone with new data", () => {
     expect(deliverOrder).not.toHaveBeenCalled();
   });
 
-  it("sale-cancel reverses once; already-cancelled is success", async () => {
+  it("sale-cancel passes ownership and the order version, and skips a replayed op", async () => {
     const { cancelSale } = await import("@/lib/sales/service");
     (prisma.sale.findFirst as any).mockResolvedValue({ id: "s1", status: "DELIVERED" });
     (cancelSale as any).mockResolvedValue({ ok: true });
-    const op = { opId: "op-cancel-0001", kind: "sale-cancel", payload: { saleId: "s1" } };
+    const orderVersion = "2026-10-13T08:00:00.000Z";
+    const op = { opId: "op-cancel-0001", kind: "sale-cancel", payload: { saleId: "s1", orderVersion } };
     const res = await handleSync({ deviceToken: TOKEN, ops: [op] } as any);
     expect(res.applied[0]).toMatchObject({ opId: "op-cancel-0001", ok: true });
     expect(cancelSale).toHaveBeenCalledTimes(1);
-    (prisma.sale.findFirst as any).mockResolvedValue({ id: "s1", status: "CANCELLED" });
+    expect(cancelSale).toHaveBeenCalledWith("co1", "s1", expect.objectContaining({ staffUserId: "user1", orderVersion }));
+    (prisma.syncOp.findUnique as any).mockResolvedValue({ status: "APPLIED", resultId: "s1" });
     (cancelSale as any).mockClear();
-    const res2 = await handleSync({ deviceToken: TOKEN, ops: [{ opId: "op-cancel-0002", kind: "sale-cancel", payload: { saleId: "s1" } }] } as any);
-    expect(res2.applied[0]).toMatchObject({ opId: "op-cancel-0002", ok: true });
+    const res2 = await handleSync({ deviceToken: TOKEN, ops: [op] } as any);
+    expect(res2.applied[0]).toMatchObject({ opId: "op-cancel-0001", ok: true });
     expect(cancelSale).not.toHaveBeenCalled();
   });
 

@@ -6,15 +6,18 @@ import { deliverSchema, orderSchema, ticketSchema } from "@/lib/sales/validation
 import { confirmOrder, deliverOrder, createInvoice, cancelSale, uncancelDelivery, reopenOrder, moveSale, assignOrder, updateTicket, updateOrder, deleteOrder, confirmTicket } from "@/lib/sales/service";
 import { confirmAndLoadOrder, previewOrderLoad } from "@/lib/sales/order-load";
 
+const orderVersionSchema = z.iso.datetime().optional();
+
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await params;
-  const loadFor = new URL(req.url).searchParams.get("loadFor");
+  const searchParams = new URL(req.url).searchParams;
+  const loadFor = searchParams.get("loadFor");
   if (loadFor !== null) {
     if (session.role !== "Admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
     try {
-      return NextResponse.json(await previewOrderLoad(session.companyId, id, loadFor));
+      return NextResponse.json(await previewOrderLoad(session.companyId, id, loadFor, searchParams.get("reactivate") === "1" ? "CANCELLED" : "DRAFT"));
     } catch (e) {
       const err = e as Error & { status?: number };
       return NextResponse.json({ error: err.message }, { status: err.status ?? 500 });
@@ -41,15 +44,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await params;
   const { action, ...body } = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-  // Mandob (Vendeur): facture lifecycle is off-limits (edit/cancel/invoice/
-  // uncancel/reopen). Order workflow (confirm/deliver/move/assign) stays open.
   if (session.role === "Vendeur" && ["edit", "cancel", "invoice", "uncancel", "reopen"].includes(String(action))) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
+  const staffUserId = session.role === "Admin" ? undefined : session.userId;
   try {
     // Staff (driver) may only touch tickets on their OWN van, and only while
     // the ticket is ON HOLD. Confirmed tickets are final: admin only.
-    if (session.role !== "Admin" && ["edit", "cancel", "validate"].includes(String(action))) {
+    if (staffUserId && ["edit", "validate"].includes(String(action))) {
       const target = await prisma.sale.findFirst({
         where: { id, companyId: session.companyId, kind: "TICKET", channel: "VAN" },
         select: { confirmedAt: true, location: { select: { userId: true } } },
@@ -68,24 +70,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json(await confirmOrder(session.companyId, id));
     }
     if (action === "deliver") {
-      const parsed = deliverSchema.safeParse(body);
+      const parsed = deliverSchema.extend({ orderVersion: orderVersionSchema }).safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
-      return NextResponse.json(await deliverOrder(session.companyId, id, parsed.data.locationId, parsed.data.paid ?? 0));
+      return NextResponse.json(await deliverOrder(session.companyId, id, parsed.data.locationId, parsed.data.paid ?? 0, { staffUserId, orderVersion: parsed.data.orderVersion }));
     }
     if (action === "invoice") {
       return NextResponse.json(await createInvoice(session.companyId, id));
     }
     if (action === "cancel") {
-      // Stale list / double tap: already cancelled = already done.
-      const cur = await prisma.sale.findFirst({ where: { id, companyId: session.companyId }, select: { status: true } });
-      if (cur?.status === "CANCELLED") return NextResponse.json({ ok: true });
-      return NextResponse.json(await cancelSale(session.companyId, id));
+      const parsed = orderVersionSchema.safeParse(body.orderVersion);
+      if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
+      return NextResponse.json(await cancelSale(session.companyId, id, { staffUserId, orderVersion: parsed.data }));
     }
     if (action === "uncancel") {
       return NextResponse.json(await uncancelDelivery(session.companyId, id));
     }
     if (action === "reopen") {
-      return NextResponse.json(await reopenOrder(session.companyId, id));
+      return NextResponse.json(await reopenOrder(session.companyId, id, { staffUserId }));
     }
     if (action === "move") {
       const parsed = z.object({ locationId: z.string().min(1) }).safeParse(body);
@@ -93,9 +94,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json(await moveSale(session.companyId, id, parsed.data.locationId));
     }
     if (action === "assign") {
-      const parsed = z.object({ locationId: z.string().min(1) }).safeParse(body);
+      const parsed = z.object({ locationId: z.string().min(1), orderVersion: orderVersionSchema }).safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
-      return NextResponse.json(await assignOrder(session.companyId, id, parsed.data.locationId));
+      return NextResponse.json(await assignOrder(session.companyId, id, parsed.data.locationId, { staffUserId, orderVersion: parsed.data.orderVersion }));
     }
     if (action === "update-order") {
       // Admin only: vendeurs/livreurs can never change a submitted order.
@@ -104,16 +105,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
       return NextResponse.json(await updateOrder(session.companyId, id, parsed.data));
     }
-    if (action === "confirm-load") {
+    if (action === "confirm-load" || action === "reactivate-order") {
       // Admin only: moves depot stock — livreurs never call this.
       if (session.role !== "Admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
       const parsed = z.object({
         locationId: z.string().min(1),
         fromVan: z.record(z.string(), z.number().finite().nonnegative()).optional(),
-        orderVersion: z.iso.datetime().optional(),
+        orderVersion: orderVersionSchema,
       }).safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
-      return NextResponse.json(await confirmAndLoadOrder(session.companyId, session.userId, id, parsed.data.locationId, parsed.data.fromVan, parsed.data.orderVersion));
+      return NextResponse.json(await confirmAndLoadOrder(
+        session.companyId, session.userId, id, parsed.data.locationId, parsed.data.fromVan, parsed.data.orderVersion,
+        action === "reactivate-order" ? "CANCELLED" : "DRAFT",
+      ));
     }
     if (action === "edit") {
       // Admin always. Staff (vendeur/livreur) may edit tickets on their OWN

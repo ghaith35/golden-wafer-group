@@ -66,7 +66,7 @@ export default async function CommandesPage({
         title: t("title"), new: t("new"), pending: t("pending"), confirmed: t("confirmed"),
         search: t("search"), all: t("all"), allVans: t("allVans"), confirm: t("confirm"),
         view: t("view"), empty: t("empty"), lines: t("lines"), stockShort: t("stockShort"), total: t("total"),
-        stDraft: ts("draft"), stConfirmed: ts("confirmed"), stDelivered: ts("delivered"),
+        stDraft: ts("draft"), stConfirmed: ts("confirmed"), stDelivered: ts("delivered"), stCancelled: ts("cancelled"),
         unsynced: ts("unsynced"),
       }}
       detailLabels={{

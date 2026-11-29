@@ -588,20 +588,33 @@ async function applyOp(
       const { deliverOrder } = await import("@/lib/sales/service");
       const saleId = p.saleId as string;
       if (!saleId) throw Object.assign(new Error("bad_sale"), { status: 400 });
-      const target = await prisma.sale.findFirst({ where: { id: saleId, companyId }, select: { id: true, status: true, kind: true } });
+      const actor = await prisma.user.findFirst({ where: { id: userId, companyId }, select: { role: true } });
+      if (!actor) throw Object.assign(new Error("forbidden"), { status: 403 });
+      const locationId = (p.locationId as string | undefined) ?? vanId;
+      if (!locationId) throw Object.assign(new Error("bad_location"), { status: 400 });
+      const target = await prisma.sale.findFirst({ where: { id: saleId, companyId }, select: { status: true, kind: true, location: { select: { userId: true } } } });
       if (!target) throw Object.assign(new Error("not_found"), { status: 404 });
       if (target.kind !== "ORDER") throw Object.assign(new Error("bad_kind"), { status: 400 });
-      if (target.status === "DELIVERED") {
-        // Already delivered (e.g. online first, op replayed): success, link it.
-        const child = await prisma.sale.findFirst({ where: { companyId, sourceId: saleId }, select: { id: true }, orderBy: { createdAt: "desc" } });
-        id = child?.id;
-        if (!id) throw Object.assign(new Error("bad_status"), { status: 400 });
+      if (actor.role !== "Admin" && target.location?.userId !== userId) throw Object.assign(new Error("forbidden"), { status: 403 });
+      const posted = await existingByOpId(companyId, op.kind, op.opId);
+      if (posted) {
+        id = posted;
+      } else if (target.status === "DELIVERED") {
+        const child = await prisma.sale.findFirst({
+          where: { companyId, sourceId: saleId, locationId, kind: "DELIVERY", status: { in: ["DELIVERED", "INVOICED"] } },
+          select: { id: true },
+        });
+        if (!child) throw Object.assign(new Error("bad_status"), { status: 400 });
+        id = child.id;
       } else {
         const row = await deliverOrder(
-          companyId, saleId,
-          ((p.locationId as string) ?? vanId) as string,
+          companyId, saleId, locationId,
           Number(p.paid ?? 0),
-          { opId: op.opId, at: occurredAt },
+          {
+            opId: op.opId, at: occurredAt, staffUserId: actor.role === "Admin" ? undefined : userId,
+            orderVersion: typeof p.orderVersion === "string" ? p.orderVersion : undefined,
+            before: op.occurredAt ? occurredAt : undefined,
+          },
         );
         id = row.id;
       }
@@ -614,15 +627,11 @@ async function applyOp(
       const { cancelSale } = await import("@/lib/sales/service");
       const saleId = p.saleId as string;
       if (!saleId) throw Object.assign(new Error("bad_sale"), { status: 400 });
-      const target = await prisma.sale.findFirst({ where: { id: saleId, companyId }, select: { id: true, status: true } });
-      if (!target) throw Object.assign(new Error("not_found"), { status: 404 });
-      if (target.status !== "CANCELLED") {
-        // A confirmed ticket is final for staff (the confirmation may have
-        // synced before this queued delete) — admin only.
-        const t = await prisma.sale.findFirst({ where: { id: saleId, companyId }, select: { confirmedAt: true, kind: true } });
-        if (t?.kind === "TICKET" && t.confirmedAt && canceller?.role !== "Admin") throw Object.assign(new Error("ticket_confirmed"), { status: 403 });
-        await cancelSale(companyId, saleId);
-      }
+      await cancelSale(companyId, saleId, {
+        staffUserId: canceller?.role === "Admin" ? undefined : userId,
+        orderVersion: typeof p.orderVersion === "string" ? p.orderVersion : undefined,
+        before: op.occurredAt ? occurredAt : undefined,
+      });
       id = saleId;
     } else if (op.kind === "sale-confirm") {
       const { confirmTicket } = await import("@/lib/sales/service");
@@ -648,7 +657,7 @@ async function applyOp(
       if (target.status !== "DELIVERED") {
         if (target.status !== "CONFIRMED") throw Object.assign(new Error("bad_status"), { status: 400 });
       } else {
-        await reopenOrder(companyId, saleId);
+        await reopenOrder(companyId, saleId, { staffUserId: reopener?.role === "Admin" ? undefined : userId });
       }
       id = saleId;
     } else if (op.kind === "client-return") {

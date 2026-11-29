@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDownToLine, Package, Truck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -19,11 +19,12 @@ function maxFromVan(row: OrderLoadRow) {
 }
 
 export function OrderLoadPicker({
-  orderId, initialVan, vans, busy, error, clearError, onCancel, onConfirm,
+  orderId, initialVan, vans, reactivate, busy, error, clearError, onCancel, onConfirm,
 }: {
   orderId: string;
   initialVan: string | null;
   vans: { id: string; name: string }[];
+  reactivate: boolean;
   busy: boolean;
   error: string | null;
   clearError: () => void;
@@ -32,6 +33,7 @@ export function OrderLoadPicker({
 }) {
   const t = useTranslations("sales");
   const tc = useTranslations("common");
+  const vanPickerId = useId();
   const [vanId, setVanId] = useState(vans.some((van) => van.id === initialVan) ? initialVan ?? "" : "");
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<{ rows: OrderLoadRow[]; orderVersion: string } | { error: string } | null>(null);
@@ -40,7 +42,9 @@ export function OrderLoadPicker({
   useEffect(() => {
     if (!vanId) return;
     const controller = new AbortController();
-    fetch(`/api/sales/${encodeURIComponent(orderId)}?loadFor=${encodeURIComponent(vanId)}`, {
+    const params = new URLSearchParams({ loadFor: vanId });
+    if (reactivate) params.set("reactivate", "1");
+    fetch(`/api/sales/${encodeURIComponent(orderId)}?${params}`, {
       cache: "no-store",
       signal: controller.signal,
     }).then(async (response) => {
@@ -53,25 +57,27 @@ export function OrderLoadPicker({
       if (!controller.signal.aborted) setPreview({ error: "failed" });
     });
     return () => controller.abort();
-  }, [vanId, orderId, attempt]);
+  }, [vanId, orderId, reactivate, attempt]);
 
   const allocations = (preview && "rows" in preview ? preview.rows : []).map((row) => {
-    const selected = Number(choices[row.productId] || 0);
+    const choice = choices[row.productId] ?? String(reactivate ? maxFromVan(row) : 0);
+    const selected = Number(choice);
     const remaining = roundQty(row.needed - selected);
     const invalid = !Number.isFinite(selected) || selected < 0 || roundQty(selected) !== selected || selected > Math.min(row.free, row.needed);
-    const vanShort = row.held > 0 && row.vanStock < row.held;
+    const vanShort = row.vanStock + 1e-9 < row.held;
     const packShort = row.packFactor != null && remaining > 0 && Math.abs(remaining - Math.round(remaining / row.packFactor) * row.packFactor) > 1e-9;
-    return { row, selected, remaining, invalid, vanShort, packShort, depotShort: remaining > row.depotStock };
+    return { row, choice, selected, remaining, invalid, vanShort, packShort, depotShort: remaining > row.depotStock };
   });
   const blocked = allocations.some((x) => x.invalid || x.vanShort || x.packShort || x.depotShort);
   const fromDepot = allocations.some((x) => x.remaining > 0);
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-(--text-secondary)">{t("confirmLoadM")}</p>
-      <label className="block space-y-1 text-sm font-bold">
-        <span>{t("vanLabel")}</span>
+      <p className="text-sm text-(--text-secondary)">{t(reactivate ? "reactivateOrderM" : "confirmLoadM")}</p>
+      <div className="space-y-1 text-sm font-bold">
+        <label htmlFor={vanPickerId} className="block">{t("vanLabel")}</label>
         <select
+          id={vanPickerId}
           value={vanId}
           disabled={busy}
           onChange={(e) => { clearError(); setPreview(null); setChoices({}); setVanId(e.target.value); }}
@@ -80,9 +86,9 @@ export function OrderLoadPicker({
           <option value="">{t("loadPickVan")}</option>
           {vans.map((van) => <option key={van.id} value={van.id}>{van.name}</option>)}
         </select>
-      </label>
+      </div>
       {vanId && preview === null && <p role="status" className="rounded-xl bg-(--bg-sunken) p-3 text-sm">{tc("loading")}</p>}
-      {allocations.map(({ row, selected, remaining, invalid, vanShort, packShort, depotShort }) => {
+      {allocations.map(({ row, choice, selected, remaining, invalid, vanShort, packShort, depotShort }) => {
         const maximum = maxFromVan(row);
         const format = (value: number) => <bdi>{dz(value, 3)} {row.baseUnit}</bdi>;
         return (
@@ -108,7 +114,7 @@ export function OrderLoadPicker({
                     aria-label={`${t("loadReserveFromVan")} — ${row.name}`}
                     aria-invalid={invalid || vanShort}
                     disabled={busy || row.free <= 0}
-                    value={choices[row.productId] ?? "0"}
+                    value={choice}
                     onChange={(e) => setChoices((previous) => ({ ...previous, [row.productId]: e.target.value }))}
                     className="mt-1 text-center font-black tabular-nums"
                   />
@@ -154,7 +160,7 @@ export function OrderLoadPicker({
           }}
           className="flex-[2]"
         >
-          {busy ? "…" : fromDepot ? t("confirmLoad") : t("loadConfirmReserve")}
+          {busy ? "…" : reactivate ? t("reactivateOrder") : fromDepot ? t("confirmLoad") : t("loadConfirmReserve")}
         </Button>
       </div>
     </div>

@@ -26,6 +26,7 @@ import { OrderDetails, type OrderDetail as Detail } from "./OrderDetails";
 
 export type Row = {
   id: string; number: string; status: string; total: Detail["total"]; paid: Detail["paid"]; date: string;
+  updatedAt?: string;
   client: { id: string; name: string; code: string; phone?: string | null; gpsLat?: number | string | null; gpsLng?: number | string | null } | null;
   _count: { lines: number };
 };
@@ -322,11 +323,12 @@ export function VanOrdersClient({
       }
       return;
     }
+    const orderVersion = detail.updatedAt ?? detailRow?.updatedAt;
     try {
       const res = await fetch(`/api/sales/${detail.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "cancel" }),
+        body: JSON.stringify({ action: "cancel", orderVersion }),
       });
       const d = await res.json().catch(() => null);
       if (!res.ok) {
@@ -340,7 +342,7 @@ export function VanOrdersClient({
     } catch {
       // Offline: queue the cancellation.
       try {
-        await queueOp("sale-cancel", { saleId: detail.id });
+        await queueOp("sale-cancel", { saleId: detail.id, orderVersion });
         const goneId = detail.id;
         closeDetail();
         setRows((prev) => prev.filter((x) => x.id !== goneId));
@@ -362,6 +364,7 @@ export function VanOrdersClient({
     // The input includes any advance. The API takes only the new payment.
     const alreadyPaid = Number(detail.paid ?? 0);
     const extra = Math.max(0, Number(paid) - alreadyPaid);
+    const orderVersion = detail.updatedAt ?? detailRow?.updatedAt;
     try {
       const res = await fetch(`/api/sales/${detail.id}`, {
         method: "POST",
@@ -370,6 +373,7 @@ export function VanOrdersClient({
           action: "deliver",
           locationId: vanId,
           paid: extra,
+          orderVersion,
         }),
       });
       const d = await res.json().catch(() => null);
@@ -398,7 +402,7 @@ export function VanOrdersClient({
     } catch {
       // Offline: queue the delivery (+ cash), no facture popup until sync.
       try {
-        await queueOp("order-deliver", { saleId: detail.id, locationId: vanId, paid: extra });
+        await queueOp("order-deliver", { saleId: detail.id, locationId: vanId, paid: extra, orderVersion });
         const doneId = detail.id;
         closeDetail();
         setRows((prev) => prev.filter((x) => x.id !== doneId));

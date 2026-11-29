@@ -23,6 +23,7 @@ vi.mock("@/lib/inventory/stock", () => ({
   addStock: vi.fn(async () => ({})),
   weightedCost: vi.fn(() => 0),
   locationQty: vi.fn(),
+  lockStockProducts: vi.fn(),
 }));
 
 import { prisma } from "@/lib/db";
@@ -38,14 +39,20 @@ beforeEach(() => {
 function txCapture() {
   const calls = { addStock: [] as any[], custUpdates: [] as any[], prodUpdates: [] as any[], saleUpdates: [] as any[], created: [] as any[] };
   const tx = {
+    $executeRaw: vi.fn(async () => 1),
     clientReturn: {
       create: vi.fn(async (a: any) => { calls.created.push(a.data); return { id: "ret1", ...a.data }; }),
       findUniqueOrThrow: vi.fn(async () => ({ id: "ret1" })),
     },
     clientReturnLine: { create: vi.fn(async (a: any) => a.data) },
-    product: { update: vi.fn(async (a: any) => { calls.prodUpdates.push(a); return {}; }) },
+    product: { findMany: prisma.product.findMany, update: vi.fn(async (a: any) => { calls.prodUpdates.push(a); return {}; }) },
     customer: { update: vi.fn(async (a: any) => { calls.custUpdates.push(a); return {}; }) },
-    sale: { update: vi.fn(async (a: any) => { calls.saleUpdates.push(a); return {}; }) },
+    sale: {
+      findFirst: prisma.sale.findFirst,
+      findUniqueOrThrow: prisma.sale.findFirst,
+      findMany: prisma.sale.findMany,
+      update: vi.fn(async (a: any) => { calls.saleUpdates.push(a); return {}; }),
+    },
   };
   (prisma.$transaction as any).mockImplementation(async (cb: any) => {
     const out = await cb(tx);
@@ -109,15 +116,18 @@ describe("createClientReturn — synced phone return", () => {
 });
 
 describe("cancelSale — undo a synced ticket/delivery", () => {
-  it("unknown sale → not_found, already cancelled → bad_status", async () => {
+  it("unknown sale → not_found, already cancelled succeeds without any posting", async () => {
     (prisma.sale.findFirst as any).mockResolvedValue(null);
     await expect(cancelSale("co", "ghost")).rejects.toThrow("not_found");
     (prisma.sale.findFirst as any).mockResolvedValue({ id: "s", status: "CANCELLED" });
-    await expect(cancelSale("co", "s")).rejects.toThrow("bad_status");
+    const calls = txCapture();
+    await expect(cancelSale("co", "s")).resolves.toMatchObject({ ok: true });
+    expect(calls.saleUpdates).toHaveLength(0);
+    expect(addStock).not.toHaveBeenCalled();
   });
 
   it("DRAFT order cancel: no stock, no debt — just CANCELLED", async () => {
-    (prisma.sale.findFirst as any).mockResolvedValue({ id: "o1", kind: "ORDER", status: "DRAFT", lines: [], total: 500, paid: 0, clientId: "c1", locationId: null });
+    (prisma.sale.findFirst as any).mockResolvedValue({ id: "o1", kind: "ORDER", status: "DRAFT", updatedAt: new Date(), lines: [], total: 500, paid: 0, clientId: "c1", locationId: null });
     const calls = txCapture();
     await cancelSale("co", "o1");
     expect((addStock as any)).not.toHaveBeenCalled();
@@ -127,7 +137,7 @@ describe("cancelSale — undo a synced ticket/delivery", () => {
 
   it("CRITICAL: DELIVERED ticket cancel restocks at recorded cost + reverses debt once", async () => {
     (prisma.sale.findFirst as any).mockResolvedValue({
-      id: "t1", kind: "TICKET", status: "DELIVERED", locationId: "van1",
+      id: "t1", kind: "TICKET", status: "DELIVERED", locationId: "van1", updatedAt: new Date(),
       total: 300, paid: 100, clientId: "c1",
       lines: [{ productId: "p1", baseQty: 4, unitCost: 60 }],
     });
@@ -139,7 +149,7 @@ describe("cancelSale — undo a synced ticket/delivery", () => {
 
   it("fully-paid ticket cancel restocks but leaves debt alone (due 0)", async () => {
     (prisma.sale.findFirst as any).mockResolvedValue({
-      id: "t2", kind: "TICKET", status: "DELIVERED", locationId: "van1",
+      id: "t2", kind: "TICKET", status: "DELIVERED", locationId: "van1", updatedAt: new Date(),
       total: 300, paid: 300, clientId: "c1", lines: [{ productId: "p1", baseQty: 1, unitCost: 60 }],
     });
     const calls = txCapture();
@@ -151,7 +161,7 @@ describe("cancelSale — undo a synced ticket/delivery", () => {
   it("debt tracking OFF: cancel restocks, debt untouched", async () => {
     (getOrCreateSettings as any).mockResolvedValue({ debtTrackingEnabled: false });
     (prisma.sale.findFirst as any).mockResolvedValue({
-      id: "t3", kind: "DELIVERY", status: "DELIVERED", locationId: "d1",
+      id: "t3", kind: "DELIVERY", status: "DELIVERED", locationId: "d1", updatedAt: new Date(),
       total: 300, paid: 0, clientId: "c1", lines: [{ productId: "p1", baseQty: 1, unitCost: 60 }],
     });
     const calls = txCapture();
@@ -163,32 +173,34 @@ describe("cancelSale — undo a synced ticket/delivery", () => {
 
 describe("confirmOrder — promise only what the depot has", () => {
   const orderWith = (lines: Array<{ productId: string; baseQty: number; name?: string }>) => ({
-    id: "o1", kind: "ORDER", status: "DRAFT",
+    id: "o1", kind: "ORDER", status: "DRAFT", updatedAt: new Date(),
     lines: lines.map((l, i) => ({ id: `l${i}`, productId: l.productId, baseQty: String(l.baseQty), product: { id: l.productId, name: l.name ?? l.productId, stockQty: "0" } })),
   });
 
   it("sufficient global stock → CONFIRMED", async () => {
     (prisma.sale.findFirst as any).mockResolvedValue(orderWith([{ productId: "p1", baseQty: 5 }]));
-    (prisma.product.findFirst as any).mockResolvedValue({ stockQty: "10" });
-    (prisma.sale.update as any).mockResolvedValue({});
+    (prisma.product.findMany as any).mockResolvedValue([{ id: "p1", stockQty: "10" }]);
+    const calls = txCapture();
     await confirmOrder("co", "o1");
-    expect(prisma.sale.update).toHaveBeenCalledWith(expect.objectContaining({ data: { status: "CONFIRMED" } }));
+    expect(calls.saleUpdates).toMatchObject([{ where: { id: "o1" }, data: { status: "CONFIRMED" } }]);
   });
 
   it("CRITICAL: short stock throws insufficient_stock with need/have detail (PC shows it, phone FAILED)", async () => {
     (prisma.sale.findFirst as any).mockResolvedValue(orderWith([{ productId: "p1", baseQty: 8, name: "Huile" }]));
-    (prisma.product.findFirst as any).mockResolvedValue({ stockQty: "3" });
+    (prisma.product.findMany as any).mockResolvedValue([{ id: "p1", stockQty: "3" }]);
+    const calls = txCapture();
     const err = await confirmOrder("co", "o1").catch((e) => e);
     expect(err.message).toBe("insufficient_stock");
     expect(err.short).toEqual([{ productId: "p1", name: "Huile", need: 8, have: 3 }]);
-    expect(prisma.sale.update).not.toHaveBeenCalled();
+    expect(calls.saleUpdates).toHaveLength(0);
   });
 
   it("same product on two lines sums the need (3+4=7 > 5 → short)", async () => {
     (prisma.sale.findFirst as any).mockResolvedValue(
       orderWith([{ productId: "p1", baseQty: 3 }, { productId: "p1", baseQty: 4 }])
     );
-    (prisma.product.findFirst as any).mockResolvedValue({ stockQty: "5" });
+    (prisma.product.findMany as any).mockResolvedValue([{ id: "p1", stockQty: "5" }]);
+    txCapture();
     const err = await confirmOrder("co", "o1").catch((e) => e);
     expect(err.message).toBe("insufficient_stock");
     expect(err.short[0]).toMatchObject({ productId: "p1", need: 7, have: 5 });
@@ -206,15 +218,7 @@ describe("reopenOrder — livreur redoes a delivery", () => {
     (prisma.sale.findMany as any).mockResolvedValue([
       { id: "d1", kind: "DELIVERY", status: "DELIVERED", locationId: "van1", total: 200, paid: 50, clientId: "c1", lines: [{ productId: "p1", baseQty: 2, unitCost: 60 }] },
     ]);
-    const saleUpdates: any[] = [];
-    const custUpdates: any[] = [];
-    (prisma.$transaction as any).mockImplementation(async (cb: any) =>
-      cb({
-        product: { update: async () => ({}) },
-        customer: { update: vi.fn(async (a: any) => { custUpdates.push(a); return {}; }) },
-        sale: { update: vi.fn(async (a: any) => { saleUpdates.push(a); return {}; }) },
-      })
-    );
+    const { saleUpdates, custUpdates } = txCapture();
     await reopenOrder("co", "o1");
     expect((addStock as any).mock.calls[0][1]).toMatchObject({ productId: "p1", qty: 2, unitCost: 60 });
     expect(custUpdates[0]).toMatchObject({ where: { id: "c1" }, data: { balance: { decrement: 150 } } });

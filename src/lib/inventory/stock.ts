@@ -17,6 +17,23 @@ export function heldVanLines(companyId: string, locationId: string, exceptOrderI
   } satisfies Prisma.SaleLineWhereInput;
 }
 
+export async function vanStockAvailability(tx: Tx, companyId: string, vanId: string, productIds: string[], exceptOrderId: string) {
+  const productId = { in: productIds };
+  const stock = await tx.stockBatch.groupBy({
+    by: ["productId"], where: { companyId, storeId: vanId, transferId: null, productId }, _sum: { qty: true },
+  });
+  const holds = await tx.saleLine.groupBy({
+    by: ["productId"], where: { ...heldVanLines(companyId, vanId, exceptOrderId), productId }, _sum: { baseQty: true },
+  });
+  const stockByProduct = new Map(stock.map((row) => [row.productId, Number(row._sum.qty ?? 0)]));
+  const heldByProduct = new Map(holds.map((row) => [row.productId, Number(row._sum.baseQty ?? 0)]));
+  return new Map(productIds.map((id) => {
+    const vanStock = stockByProduct.get(id) ?? 0;
+    const held = heldByProduct.get(id) ?? 0;
+    return [id, { vanStock, held, free: Math.max(0, Math.round((vanStock - held) * 1000) / 1000) }];
+  }));
+}
+
 /// Consume qty from location batches: FIFO (createdAt) or FEFO (earliest expiry first).
 /// Throws insufficient_stock. Holding batches (transferId set) are never touched.
 export async function consumeStock(
