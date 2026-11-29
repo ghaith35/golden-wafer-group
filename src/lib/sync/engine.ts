@@ -2,7 +2,10 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { getOrCreateSettings } from "@/lib/settings/helpers";
-import { createOrder, createTicket } from "@/lib/sales/service";
+import { createOrder, createTicket, updateOrder, deleteStaffDraft } from "@/lib/sales/service";
+import { orderSchema, staffDraftChangesSchema, staffDraftVersionSchema } from "@/lib/sales/validation";
+import { isStaffOrderDraft } from "@/lib/sales/staff-order-draft";
+import { canEditOwnOrders } from "@/lib/staff-permissions";
 import { clientSchema, generatePortalSecret, legacyQrSchema } from "@/lib/clients/validation";
 import { pickDefaultTierId } from "@/lib/clients/tier-default";
 import { vanHolds } from "@/lib/holds";
@@ -21,38 +24,6 @@ import { loadAreaScope } from "@/lib/users/area-scope.server";
 
 type SyncInput = z.infer<typeof syncSchema>;
 type OpResult = { opId: string; ok: boolean; id?: string; error?: string; permanent?: boolean };
-
-/// Apply order: dependencies first (client before its ticket/order), then
-/// movements, then day stamps. Stable within a kind (preserves outbox order).
-const KIND_PRIORITY: Record<string, number> = {
-  client: 0,
-  "client-update": 1,
-  "day-start": 1,
-  ticket: 2,
-  order: 2,
-  "order-deliver": 2,
-  "sale-cancel": 2,
-  "sale-confirm": 2,
-  "sale-reopen": 2,
-  "client-return": 2,
-  "transfer-declare": 3,
-  "transfer-confirm": 4,
-  "transfer-reject": 4,
-  versement: 5,
-  expense: 5,
-  "expense-update": 5,
-  "expense-delete": 5,
-  "cash-declare": 6,
-  "stop-update": 7,
-  "day-finish": 8,
-};
-
-function sortOps<T extends { kind: string }>(ops: T[]): T[] {
-  return ops
-    .map((op, i) => ({ op, i }))
-    .sort((a, b) => (KIND_PRIORITY[a.op.kind] ?? 99) - (KIND_PRIORITY[b.op.kind] ?? 99) || a.i - b.i)
-    .map((x) => x.op);
-}
 
 /// Prisma unique-constraint violation (P2002) — our exactly-once signal.
 function isUniqueViolation(e: unknown): boolean {
@@ -231,19 +202,35 @@ async function applyOp(
   deviceId: string,
   userId: string,
   vanId: string | null,
-  op: { opId: string; kind: string; payload: Record<string, unknown>; occurredAt?: number },
+  op: { opId: string; kind: string; payload: Record<string, unknown>; occurredAt?: number; retry?: boolean },
   created: Map<string, string>,
 ): Promise<OpResult> {
-  const done = await prisma.syncOp.findUnique({ where: { companyId_opId: { companyId, opId: op.opId } } });
+  const key = { companyId_opId: { companyId, opId: op.opId } };
+  const done = await prisma.syncOp.findUnique({ where: key });
+  if (done?.status === "APPLIED") {
+    return { opId: op.opId, ok: true, id: done.resultId ?? undefined };
+  }
   if (done) {
-    return done.status === "APPLIED"
-      ? { opId: op.opId, ok: true, id: done.resultId ?? undefined }
-      : { opId: op.opId, ok: false, error: done.error ?? "failed", permanent: true };
+    if (!op.retry || done.deviceId !== deviceId) {
+      return { opId: op.opId, ok: false, error: done.error ?? "failed", permanent: true };
+    }
+    await prisma.syncOp.deleteMany({ where: { companyId, opId: op.opId, deviceId, status: "FAILED" } });
   }
   const occurredAt = resolveOccurredAt(op.occurredAt);
   try {
     let id: string | undefined;
     const p = op.payload;
+    // Online and queued copies of the same write share an id. Resolve an
+    // already committed document before consulting mutable stock or prices.
+    const previous = ["ticket", "order", "client", "expense"].includes(op.kind)
+      ? await existingByOpId(companyId, op.kind, op.opId)
+      : null;
+    if (previous) {
+      await prisma.syncOp.create({
+        data: { companyId, deviceId, opId: op.opId, kind: op.kind, status: "APPLIED", resultId: previous, occurredAt },
+      }).catch((error) => { if (!isUniqueViolation(error)) throw error; });
+      return { opId: op.opId, ok: true, id: previous };
+    }
     if (op.kind === "ticket") {
       // Mandob (Vendeur) never creates tickets — not even via offline replay.
       const staffer = await prisma.user.findFirst({ where: { id: userId, companyId }, select: { role: true } });
@@ -272,11 +259,14 @@ async function applyOp(
     } else if (op.kind === "order") {
       // Bon de commande from the van: lands as DRAFT ORDER attributed to the
       // van (locationId) so the admin sees whose vendeur took it.
+      const pricing = orderSchema.shape.pricingMode.safeParse(p.pricingMode);
+      if (!pricing.success) throw Object.assign(new Error("validation_error"), { status: 400 });
       const row = await createOrder(
         companyId,
         {
           clientId: (await resolveClientId(companyId, p.clientId, created)) as string,
           tierId: (p.tierId as string) ?? null,
+          pricingMode: pricing.data,
           locationId: ((p.locationId as string) ?? vanId) as string | undefined,
           channel: (p.channel as "VAN" | "POS" | "DEPOT") ?? "VAN",
           tourneeId: (p.tourneeId as string) ?? null,
@@ -288,6 +278,31 @@ async function applyOp(
         { createdBy: userId, opId: op.opId, occurredAt },
       );
       id = row.id;
+    } else if (op.kind === "order-draft-update" || op.kind === "order-draft-delete") {
+      const actor = await prisma.user.findFirst({ where: { id: userId, companyId }, select: { role: true } });
+      if (!canEditOwnOrders(actor?.role)) throw Object.assign(new Error("forbidden"), { status: 403 });
+      const ref = z.string().min(1).max(128).safeParse(p.saleId);
+      if (!ref.success) throw Object.assign(new Error("validation_error"), { status: 400 });
+      const pending = ref.data.startsWith("pending:");
+      const version = (pending ? z.null() : staffDraftVersionSchema).safeParse(p.orderVersion);
+      if (!version.success) throw Object.assign(new Error("validation_error"), { status: 400 });
+      const target = pending
+        ? await prisma.sale.findFirst({
+            where: { companyId, kind: "ORDER", createdById: userId, opId: ref.data.slice("pending:".length) },
+            select: { id: true },
+          })
+        : { id: ref.data };
+      if (!target) throw Object.assign(new Error("order_draft_locked"), { status: 409 });
+      const staff = { userId, version: version.data, opId: op.opId, deviceId };
+      if (op.kind === "order-draft-update") {
+        const changes = staffDraftChangesSchema.safeParse(p);
+        if (!changes.success) throw Object.assign(new Error("validation_error"), { status: 400 });
+        await updateOrder(companyId, target.id, changes.data, staff);
+      } else {
+        await deleteStaffDraft(companyId, target.id, staff);
+      }
+      // The sale write and its receipt commit together.
+      return { opId: op.opId, ok: true, id: target.id };
     } else if (op.kind === "client") {
       // New client created on the van: same rules as POST /api/clients.
       const parsed = clientSchema.safeParse(p);
@@ -769,7 +784,7 @@ async function applyOp(
     }
     const err = e as Error & { status?: number };
     const permanent = typeof err.status === "number" && err.status >= 400 && err.status < 500;
-    await prisma.syncOp.create({
+    if (permanent) await prisma.syncOp.create({
       data: { companyId, deviceId, opId: op.opId, kind: op.kind, status: "FAILED", error: err.message.slice(0, 500), occurredAt },
     }).catch(() => {});
     return { opId: op.opId, ok: false, error: err.message, permanent };
@@ -807,8 +822,8 @@ export async function handleSync(input: SyncInput) {
   const userId = device.userId;
   if (!userId) throw Object.assign(new Error("device_no_user"), { status: 400 });
 
-  // Dependency-ordered application (client before its ticket, etc.).
-  const ordered = sortOps(input.ops ?? []);
+  // Legacy requests without timestamps retain their original relative order.
+  const ordered = [...(input.ops ?? [])].sort((a, b) => (a.occurredAt ?? 0) - (b.occurredAt ?? 0));
   const applied: OpResult[] = [];
   // opId → created customer id within THIS batch (pending: resolution).
   const created = new Map<string, string>();
@@ -816,6 +831,10 @@ export async function handleSync(input: SyncInput) {
     const r = await applyOp(companyId, device.id, userId, vanId, op, created);
     if (r.ok && r.id && op.kind === "client") created.set(op.opId, r.id);
     applied.push(r);
+    if (!r.ok && !r.permanent) break;
+  }
+  if (input.pull === false) {
+    return { applied, serverTime: new Date().toISOString() };
   }
 
   // Pull: everything the van needs to keep selling offline.
@@ -836,7 +855,8 @@ export async function handleSync(input: SyncInput) {
     const todayKey = algiersDayKey(new Date());
     await materializePlans(companyId, { fromKey: todayKey, toKey: addDaysKey(todayKey, LOOKAHEAD_DAYS), vanId }).catch(() => {});
   }
-  const [products, units, tiers, categories, secteurs, wilayas, clients, batches, depotBatches, transfers, tournees, vans, assignedOrders, holds, company, webBuildId, apkMeta] = await Promise.all([
+  const ordersSnapshotAt = new Date().toISOString();
+  const [products, units, tiers, categories, secteurs, wilayas, clients, batches, depotBatches, transfers, tournees, vans, assignedOrders, orderDrafts, holds, company, webBuildId, apkMeta] = await Promise.all([
     prisma.product.findMany({
       where: { companyId, isActive: true },
       include: { images: { orderBy: { sortOrder: "asc" } }, tierPrices: true, qtyTiers: true, conversions: { include: { unit: true } }, baseUnit: true },
@@ -894,6 +914,18 @@ export async function handleSync(input: SyncInput) {
           },
           orderBy: { createdAt: "asc" },
           take: 500,
+        })
+      : [],
+    vanId && canEditOwnOrders(stafferRole?.role)
+      ? prisma.sale.findMany({
+          where: { companyId, kind: "ORDER", status: "DRAFT", locationId: vanId },
+          include: {
+            location: { select: { id: true, name: true, kind: true, userId: true } },
+            client: { select: { id: true, name: true, code: true, phone: true, tierId: true, balance: true, gpsLat: true, gpsLng: true } },
+            lines: { include: { product: { select: { id: true, name: true, baseUnitId: true } } } },
+          },
+          orderBy: { createdAt: "desc" },
+          take: 100,
         })
       : [],
     vanId ? vanHolds(companyId, vanId).then((h) => h.holds) : [],
@@ -982,6 +1014,8 @@ export async function handleSync(input: SyncInput) {
       depotStock: depotBatches.map((b) => ({ productId: b.productId, qty: Number(b._sum.qty ?? 0) })),
       holds,
       assignedOrders,
+      ordersSnapshotAt,
+      orderDrafts: orderDrafts.map((order) => ({ ...order, canEditDraft: isStaffOrderDraft(order, userId, order.location) })),
       transfers,
       tournees,
       vans,

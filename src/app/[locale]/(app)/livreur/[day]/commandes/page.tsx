@@ -76,6 +76,7 @@ export default async function LivreurOrdersPage({
         print: t("print"), cancelOrder: ts("cancelOrder"), delivered: ts("delivered"),
         queuedOk: t("queuedOk"), offline: tc("offline"),
         discarded: t("discarded"),
+        edit: tc("edit"), delete: tc("delete"), deleteOrderM: ts("deleteOrderM"),
         errForbidden: t("errForbidden"), staleData: t("staleData"),
       }}
       ticketLabels={{

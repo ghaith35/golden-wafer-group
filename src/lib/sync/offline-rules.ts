@@ -15,27 +15,10 @@ import { overClaimedBonus, type ColisInfo, type ThreePackRuleLite } from "@/lib/
 
 const EPS = 1e-9;
 
-export const KIND_PRIORITY: Record<string, number> = {
-  client: 0,
-  "client-update": 1,
-  "day-start": 1,
-  ticket: 2,
-  order: 2,
-  "client-return": 2,
-  "transfer-declare": 3,
-  "transfer-confirm": 4,
-  versement: 5,
-  "cash-declare": 6,
-  "stop-update": 7,
-  "day-finish": 8,
-};
-
-/// Dependency order (client before its ticket, declare before confirm).
+/// The original order matters for payments before sales, replacing requests
+/// and starting or finishing more than one tour during an outage.
 export function sortOutbox(ops: OutboxRow[]): OutboxRow[] {
-  return ops
-    .map((op, i) => ({ op, i }))
-    .sort((a, b) => (KIND_PRIORITY[a.op.kind] ?? 99) - (KIND_PRIORITY[b.op.kind] ?? 99) || a.i - b.i)
-    .map((x) => x.op);
+  return [...ops].sort((a, b) => a.ts - b.ts);
 }
 
 type Priced = { productId: string; unitId?: string | null; qty: number; unitPrice?: number | null; remise?: number; bonusRuleId?: string | null };

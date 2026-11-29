@@ -6,7 +6,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/db", () => ({
   prisma: {
-    syncOp: { findUnique: vi.fn(), create: vi.fn() },
+    syncOp: { findUnique: vi.fn(), create: vi.fn(), deleteMany: vi.fn() },
     device: { findFirst: vi.fn(), update: vi.fn() },
     store: { findFirst: vi.fn(), findMany: vi.fn(async () => []) },
     product: { findMany: vi.fn(async () => []) },
@@ -73,6 +73,8 @@ beforeEach(() => {
   (prisma.syncOp.findUnique as any).mockResolvedValue(null);
   (prisma.syncOp.create as any).mockImplementation(async (a: any) => a.data);
   (prisma.device.update as any).mockResolvedValue({});
+  (prisma.sale.findFirst as any).mockReset().mockResolvedValue(null);
+  (prisma.expense.findFirst as any).mockReset().mockResolvedValue(null);
   (createTicket as any).mockResolvedValue({ id: "sale-new" });
 });
 
@@ -112,6 +114,24 @@ describe("handleSync — phone with new data", () => {
       ops: [{ opId: "op-bad-0001", kind: "ticket", payload: {} }],
     } as any);
     expect(res.applied[0]).toMatchObject({ opId: "op-bad-0001", ok: false, error: "validation_error" });
+    expect(createTicket).not.toHaveBeenCalled();
+  });
+
+  it("retries a temporary failure and never writes a permanent failure record", async () => {
+    const op = { opId: "op-transient-001", kind: "ticket", payload: { lines: [] } };
+    vi.mocked(createTicket).mockRejectedValueOnce(Object.assign(new Error("server_unavailable"), { status: 503 }));
+    const first = await handleSync({ deviceToken: TOKEN, ops: [op], pull: false } as never);
+    expect(first.applied[0]).toMatchObject({ ok: false, permanent: false });
+    expect(prisma.syncOp.create).not.toHaveBeenCalled();
+    const second = await handleSync({ deviceToken: TOKEN, ops: [op], pull: false } as never);
+    expect(second.applied[0]).toMatchObject({ ok: true });
+  });
+
+  it("recognizes an online sale whose response was lost before offline replay", async () => {
+    vi.mocked(prisma.sale.findFirst).mockResolvedValueOnce({ id: "existing-sale" } as never);
+    const op = { opId: "op-already-written", kind: "ticket", payload: { lines: [] } };
+    const result = await handleSync({ deviceToken: TOKEN, ops: [op], pull: false } as never);
+    expect(result.applied[0]).toMatchObject({ ok: true, id: "existing-sale" });
     expect(createTicket).not.toHaveBeenCalled();
   });
 

@@ -42341,6 +42341,8 @@ export namespace Prisma {
     offList: boolean | null
     qrScanned: boolean | null
     isPortal: boolean | null
+    staffDraftEditable: boolean | null
+    orderPricingMode: string | null
     saleLat: number | null
     saleLng: number | null
     saleDistM: number | null
@@ -42372,6 +42374,8 @@ export namespace Prisma {
     offList: boolean | null
     qrScanned: boolean | null
     isPortal: boolean | null
+    staffDraftEditable: boolean | null
+    orderPricingMode: string | null
     saleLat: number | null
     saleLng: number | null
     saleDistM: number | null
@@ -42403,6 +42407,8 @@ export namespace Prisma {
     offList: number
     qrScanned: number
     isPortal: number
+    staffDraftEditable: number
+    orderPricingMode: number
     saleLat: number
     saleLng: number
     saleDistM: number
@@ -42454,6 +42460,8 @@ export namespace Prisma {
     offList?: true
     qrScanned?: true
     isPortal?: true
+    staffDraftEditable?: true
+    orderPricingMode?: true
     saleLat?: true
     saleLng?: true
     saleDistM?: true
@@ -42485,6 +42493,8 @@ export namespace Prisma {
     offList?: true
     qrScanned?: true
     isPortal?: true
+    staffDraftEditable?: true
+    orderPricingMode?: true
     saleLat?: true
     saleLng?: true
     saleDistM?: true
@@ -42516,6 +42526,8 @@ export namespace Prisma {
     offList?: true
     qrScanned?: true
     isPortal?: true
+    staffDraftEditable?: true
+    orderPricingMode?: true
     saleLat?: true
     saleLng?: true
     saleDistM?: true
@@ -42634,6 +42646,8 @@ export namespace Prisma {
     offList: boolean
     qrScanned: boolean
     isPortal: boolean
+    staffDraftEditable: boolean | null
+    orderPricingMode: string | null
     saleLat: number | null
     saleLng: number | null
     saleDistM: number | null
@@ -42684,6 +42698,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean
+    orderPricingMode?: boolean
     saleLat?: boolean
     saleLng?: boolean
     saleDistM?: boolean
@@ -42726,6 +42742,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean
+    orderPricingMode?: boolean
     saleLat?: boolean
     saleLng?: boolean
     saleDistM?: boolean
@@ -42764,6 +42782,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean
+    orderPricingMode?: boolean
     saleLat?: boolean
     saleLng?: boolean
     saleDistM?: boolean
@@ -42802,6 +42822,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean
+    orderPricingMode?: boolean
     saleLat?: boolean
     saleLng?: boolean
     saleDistM?: boolean
@@ -42813,7 +42835,7 @@ export namespace Prisma {
     opId?: boolean
   }
 
-  export type SaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "kind" | "status" | "channel" | "number" | "clientId" | "locationId" | "tierId" | "createdById" | "tourneeId" | "sourceId" | "remise" | "total" | "paid" | "offList" | "qrScanned" | "isPortal" | "saleLat" | "saleLng" | "saleDistM" | "confirmedAt" | "notes" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["sale"]>
+  export type SaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "kind" | "status" | "channel" | "number" | "clientId" | "locationId" | "tierId" | "createdById" | "tourneeId" | "sourceId" | "remise" | "total" | "paid" | "offList" | "qrScanned" | "isPortal" | "staffDraftEditable" | "orderPricingMode" | "saleLat" | "saleLng" | "saleDistM" | "confirmedAt" | "notes" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["sale"]>
   export type SaleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | Sale$clientArgs<ExtArgs>
@@ -42895,6 +42917,14 @@ export namespace Prisma {
        * Order placed by the client through the portal (staff validates).
        */
       isPortal: boolean
+      /**
+       * Van order may still be edited by its creator. Null marks pre-upgrade orders.
+       */
+      staffDraftEditable: boolean | null
+      /**
+       * Quantity ladder or a manually selected category for van orders.
+       */
+      orderPricingMode: string | null
       /**
        * Silent sale-site check (van tickets): GPS captured on the phone at
        * sale time + distance to the client's registered position, for the
@@ -43369,6 +43399,8 @@ export namespace Prisma {
     readonly offList: FieldRef<"Sale", 'Boolean'>
     readonly qrScanned: FieldRef<"Sale", 'Boolean'>
     readonly isPortal: FieldRef<"Sale", 'Boolean'>
+    readonly staffDraftEditable: FieldRef<"Sale", 'Boolean'>
+    readonly orderPricingMode: FieldRef<"Sale", 'String'>
     readonly saleLat: FieldRef<"Sale", 'Float'>
     readonly saleLng: FieldRef<"Sale", 'Float'>
     readonly saleDistM: FieldRef<"Sale", 'Float'>
@@ -85183,6 +85215,8 @@ export namespace Prisma {
     offList: 'offList',
     qrScanned: 'qrScanned',
     isPortal: 'isPortal',
+    staffDraftEditable: 'staffDraftEditable',
+    orderPricingMode: 'orderPricingMode',
     saleLat: 'saleLat',
     saleLng: 'saleLng',
     saleDistM: 'saleDistM',
@@ -88423,6 +88457,8 @@ export namespace Prisma {
     offList?: BoolFilter<"Sale"> | boolean
     qrScanned?: BoolFilter<"Sale"> | boolean
     isPortal?: BoolFilter<"Sale"> | boolean
+    staffDraftEditable?: BoolNullableFilter<"Sale"> | boolean | null
+    orderPricingMode?: StringNullableFilter<"Sale"> | string | null
     saleLat?: FloatNullableFilter<"Sale"> | number | null
     saleLng?: FloatNullableFilter<"Sale"> | number | null
     saleDistM?: FloatNullableFilter<"Sale"> | number | null
@@ -88464,6 +88500,8 @@ export namespace Prisma {
     offList?: SortOrder
     qrScanned?: SortOrder
     isPortal?: SortOrder
+    staffDraftEditable?: SortOrderInput | SortOrder
+    orderPricingMode?: SortOrderInput | SortOrder
     saleLat?: SortOrderInput | SortOrder
     saleLng?: SortOrderInput | SortOrder
     saleDistM?: SortOrderInput | SortOrder
@@ -88510,6 +88548,8 @@ export namespace Prisma {
     offList?: BoolFilter<"Sale"> | boolean
     qrScanned?: BoolFilter<"Sale"> | boolean
     isPortal?: BoolFilter<"Sale"> | boolean
+    staffDraftEditable?: BoolNullableFilter<"Sale"> | boolean | null
+    orderPricingMode?: StringNullableFilter<"Sale"> | string | null
     saleLat?: FloatNullableFilter<"Sale"> | number | null
     saleLng?: FloatNullableFilter<"Sale"> | number | null
     saleDistM?: FloatNullableFilter<"Sale"> | number | null
@@ -88551,6 +88591,8 @@ export namespace Prisma {
     offList?: SortOrder
     qrScanned?: SortOrder
     isPortal?: SortOrder
+    staffDraftEditable?: SortOrderInput | SortOrder
+    orderPricingMode?: SortOrderInput | SortOrder
     saleLat?: SortOrderInput | SortOrder
     saleLng?: SortOrderInput | SortOrder
     saleDistM?: SortOrderInput | SortOrder
@@ -88590,6 +88632,8 @@ export namespace Prisma {
     offList?: BoolWithAggregatesFilter<"Sale"> | boolean
     qrScanned?: BoolWithAggregatesFilter<"Sale"> | boolean
     isPortal?: BoolWithAggregatesFilter<"Sale"> | boolean
+    staffDraftEditable?: BoolNullableWithAggregatesFilter<"Sale"> | boolean | null
+    orderPricingMode?: StringNullableWithAggregatesFilter<"Sale"> | string | null
     saleLat?: FloatNullableWithAggregatesFilter<"Sale"> | number | null
     saleLng?: FloatNullableWithAggregatesFilter<"Sale"> | number | null
     saleDistM?: FloatNullableWithAggregatesFilter<"Sale"> | number | null
@@ -94433,6 +94477,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -94474,6 +94520,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -94501,6 +94549,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -94542,6 +94592,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -94576,6 +94628,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -94600,6 +94654,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -94631,6 +94687,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -100090,6 +100148,11 @@ export namespace Prisma {
     minQty?: SortOrder
   }
 
+  export type BoolNullableFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
+
   export type CustomerNullableScalarRelationFilter = {
     is?: CustomerWhereInput | null
     isNot?: CustomerWhereInput | null
@@ -100141,6 +100204,8 @@ export namespace Prisma {
     offList?: SortOrder
     qrScanned?: SortOrder
     isPortal?: SortOrder
+    staffDraftEditable?: SortOrder
+    orderPricingMode?: SortOrder
     saleLat?: SortOrder
     saleLng?: SortOrder
     saleDistM?: SortOrder
@@ -100181,6 +100246,8 @@ export namespace Prisma {
     offList?: SortOrder
     qrScanned?: SortOrder
     isPortal?: SortOrder
+    staffDraftEditable?: SortOrder
+    orderPricingMode?: SortOrder
     saleLat?: SortOrder
     saleLng?: SortOrder
     saleDistM?: SortOrder
@@ -100212,6 +100279,8 @@ export namespace Prisma {
     offList?: SortOrder
     qrScanned?: SortOrder
     isPortal?: SortOrder
+    staffDraftEditable?: SortOrder
+    orderPricingMode?: SortOrder
     saleLat?: SortOrder
     saleLng?: SortOrder
     saleDistM?: SortOrder
@@ -100230,6 +100299,14 @@ export namespace Prisma {
     saleLat?: SortOrder
     saleLng?: SortOrder
     saleDistM?: SortOrder
+  }
+
+  export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBoolNullableFilter<$PrismaModel>
+    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type SaleScalarRelationFilter = {
@@ -107196,6 +107273,10 @@ export namespace Prisma {
     connect?: ClientReturnWhereUniqueInput | ClientReturnWhereUniqueInput[]
   }
 
+  export type NullableBoolFieldUpdateOperationsInput = {
+    set?: boolean | null
+  }
+
   export type CompanyUpdateOneRequiredWithoutSalesNestedInput = {
     create?: XOR<CompanyCreateWithoutSalesInput, CompanyUncheckedCreateWithoutSalesInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutSalesInput
@@ -109261,6 +109342,19 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+  export type NestedBoolNullableFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
+
+  export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBoolNullableFilter<$PrismaModel>
+    _max?: NestedBoolNullableFilter<$PrismaModel>
+  }
+
   export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
     in?: number[]
@@ -110071,6 +110165,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -110110,6 +110206,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -111301,6 +111399,8 @@ export namespace Prisma {
     offList?: BoolFilter<"Sale"> | boolean
     qrScanned?: BoolFilter<"Sale"> | boolean
     isPortal?: BoolFilter<"Sale"> | boolean
+    staffDraftEditable?: BoolNullableFilter<"Sale"> | boolean | null
+    orderPricingMode?: StringNullableFilter<"Sale"> | string | null
     saleLat?: FloatNullableFilter<"Sale"> | number | null
     saleLng?: FloatNullableFilter<"Sale"> | number | null
     saleDistM?: FloatNullableFilter<"Sale"> | number | null
@@ -112760,6 +112860,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -112799,6 +112901,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -114452,6 +114556,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -114491,6 +114597,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -115526,6 +115634,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -115565,6 +115675,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -118870,6 +118982,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -118909,6 +119023,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -122478,6 +122594,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -122518,6 +122636,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -122549,6 +122669,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -122588,6 +122710,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -123129,6 +123253,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -123169,6 +123295,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -123243,6 +123371,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -123283,6 +123413,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -123396,6 +123528,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -123436,6 +123570,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -123719,6 +123855,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -123759,6 +123897,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -124093,6 +124233,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -124133,6 +124275,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -124759,6 +124903,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -124798,6 +124944,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -133699,6 +133847,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -134709,6 +134859,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -134748,6 +134900,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -134781,6 +134935,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -135802,6 +135958,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -135972,6 +136130,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -136011,6 +136171,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -136044,6 +136206,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -136830,6 +136994,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -137078,6 +137244,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -137117,6 +137285,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -137150,6 +137320,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -137289,6 +137461,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -137656,6 +137830,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -137695,6 +137871,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -137728,6 +137906,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -138329,6 +138509,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -138482,6 +138664,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -138521,6 +138705,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -138554,6 +138740,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -139620,6 +139808,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -139673,6 +139863,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -139712,6 +139904,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -139745,6 +139939,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -139906,6 +140102,8 @@ export namespace Prisma {
     offList?: boolean
     qrScanned?: boolean
     isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
     saleLat?: number | null
     saleLng?: number | null
     saleDistM?: number | null
@@ -139960,6 +140158,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -139999,6 +140199,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -140032,6 +140234,8 @@ export namespace Prisma {
     offList?: BoolFieldUpdateOperationsInput | boolean
     qrScanned?: BoolFieldUpdateOperationsInput | boolean
     isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
     saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
     saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
     saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null

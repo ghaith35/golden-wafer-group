@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 const getSession = vi.hoisted(() => vi.fn());
@@ -245,5 +246,95 @@ describe("Reactivate a cancelled order", () => {
     await expect(sales.uncancelDelivery(companyId, originalDelivery.id)).rejects.toThrow("order_has_delivery");
     expect(await stock(vanId)).toBe(4);
     expect(await stock(depotId)).toBe(4);
+  });
+});
+
+describe("Order draft amendments", () => {
+  function orderApi(id: string) {
+    const url = `http://localhost/api/sales/${id}`;
+    const ctx = { params: Promise.resolve({ id }) };
+    return {
+      get: async () => (await route.GET(new Request(url), ctx)).json(),
+      post: (body: Record<string, unknown>, opId?: string) => route.POST(new Request(url, {
+        method: "POST", body: JSON.stringify(body), headers: opId ? { "Idempotency-Key": opId } : undefined,
+      }), ctx),
+    };
+  }
+
+  it.each(["Livreur", "Vendeur"] as const)("lets a %s edit repeatedly and delete their own untouched order", async (role) => {
+    const { companyId, driverId, vanId, clientId, productId } = await fixture(5, 5);
+    await prisma.user.update({ where: { id: driverId }, data: { role } });
+    const draft = await sales.createOrder(companyId, { clientId, locationId: vanId, lines: [{ productId, qty: 1 }] }, { createdBy: driverId });
+    const api = orderApi(draft.id);
+    getSession.mockReturnValue({ companyId, userId: driverId, role });
+    expect(await api.get()).toMatchObject({ canEditDraft: true });
+    const edit = {
+      action: "edit-draft", orderVersion: draft.updatedAt.toISOString(), clientId: "ignored",
+      paid: 42, notes: "Changed", lines: [{ productId, qty: 2, unitPrice: 42 }],
+    };
+    expect((await api.post(edit, "staff-edit-first")).status).toBe(200);
+    const edited = await api.get();
+    expect((await api.post(edit, "staff-edit-first")).status).toBe(200);
+    expect(await api.get()).toMatchObject({ updatedAt: edited.updatedAt, canEditDraft: true, clientId, number: draft.number, paid: "0", total: "2", notes: "Changed" });
+    const remove = { action: "delete-draft", orderVersion: edit.orderVersion };
+    expect((await api.post(remove, "staff-delete-stale")).status).toBe(409);
+    expect((await api.post({ ...edit, orderVersion: edited.updatedAt, lines: [{ productId, qty: 3 }] }, "staff-edit-second")).status).toBe(200);
+    const latest = await api.get();
+    expect(latest).toMatchObject({ canEditDraft: true, total: "3" });
+    expect((await api.post({ ...remove, orderVersion: latest.updatedAt }, "staff-delete-current")).status).toBe(200);
+    expect((await api.post({ ...remove, orderVersion: latest.updatedAt }, "staff-delete-current")).status).toBe(200);
+    expect(await prisma.sale.count({ where: { id: draft.id } })).toBe(0);
+    expect(await prisma.saleLine.count({ where: { saleId: draft.id } })).toBe(0);
+  });
+
+  it("locks an order once the office edits, assigns, or confirms it and rejects mutations from another driver", async () => {
+    const { companyId, userId, driverId, vanId, clientId, productId } = await fixture(10, 10);
+    const input = { clientId, locationId: vanId, lines: [{ productId, qty: 1 }] };
+    for (const action of ["update-order", "assign", "confirm"]) {
+      const draft = await sales.createOrder(companyId, input, { createdBy: driverId });
+      const api = orderApi(draft.id);
+      getSession.mockReturnValue({ companyId, userId: "another-driver", role: "Livreur" });
+      expect(await api.get()).toMatchObject({ canEditDraft: false });
+      expect((await api.post({ action: "delete-draft", orderVersion: draft.updatedAt.toISOString() }, "wrong-creator")).status).toBe(403);
+      getSession.mockReturnValue({ companyId, userId, role: "Admin" });
+      expect((await api.post({ action, ...input, notes: "Office" })).status).toBe(200);
+      getSession.mockReturnValue({ companyId, userId: driverId, role: "Vendeur" });
+      const locked = await api.get();
+      expect(locked.canEditDraft).toBe(false);
+      const orderVersion = locked.updatedAt;
+      expect((await api.post({ action: "edit-draft", orderVersion, lines: input.lines }, "locked-edit")).status).toBe(409);
+      expect((await api.post({ action: "delete-draft", orderVersion }, "locked-delete")).status).toBe(409);
+    }
+  });
+
+  it("replays queued changes exactly once and rejects an offline delete after an office edit", async () => {
+    const { companyId, driverId, vanId, clientId, productId } = await fixture(10, 10);
+    const input = { clientId, locationId: vanId, lines: [{ productId, qty: 1 }] };
+    const deviceToken = "order-draft-test-device";
+    await prisma.device.create({
+      data: { companyId, userId: driverId, locationId: vanId, label: "Phone", tokenHash: createHash("sha256").update(deviceToken).digest("hex") },
+    });
+    const { handleSync } = await import("@/lib/sync/engine");
+    const sync = (ops: NonNullable<Parameters<typeof handleSync>[0]["ops"]>) => handleSync({ deviceToken, ops, pull: false });
+    const blocked = await sales.createOrder(companyId, input, { createdBy: driverId });
+    await sales.updateOrder(companyId, blocked.id, { ...input, notes: "Office" });
+    const remove = {
+      opId: "offline-delete-blocked", kind: "order-draft-delete" as const,
+      payload: { saleId: blocked.id, orderVersion: blocked.updatedAt.toISOString() },
+    };
+    expect((await sync([remove])).applied).toMatchObject([{ ok: false, permanent: true, error: "order_draft_locked" }]);
+    expect(await prisma.sale.findUnique({ where: { id: blocked.id } })).toMatchObject({ notes: "Office" });
+
+    const createOpId = "offline-create-before-amendment";
+    const created = await sales.createOrder(companyId, input, { createdBy: driverId, opId: createOpId });
+    const edit = {
+      opId: "offline-edit-unsynced-id", kind: "order-draft-update" as const,
+      payload: { saleId: `pending:${createOpId}`, orderVersion: null, notes: "Phone", lines: [{ productId, qty: 4 }] },
+    };
+    expect((await sync([edit])).applied).toMatchObject([{ ok: true, id: created.id }]);
+    expect((await sync([edit])).applied).toMatchObject([{ ok: true, id: created.id }]);
+    const result = await prisma.sale.findUniqueOrThrow({ where: { id: created.id }, include: { lines: true } });
+    expect(result.notes).toBe("Phone");
+    expect(result.lines.map((line) => Number(line.qty))).toEqual([4]);
   });
 });

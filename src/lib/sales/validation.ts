@@ -15,6 +15,7 @@ export const saleLineSchema = z.object({
 export const orderSchema = z.object({
   clientId: z.string(),
   tierId: z.string().nullish(),
+  pricingMode: z.enum(["quantity", "category"]).optional(),
   locationId: z.string().nullish(),
   channel: z.enum(["VAN", "POS", "DEPOT"]).optional(),
   remise: z.coerce.number().finite().min(0).optional(),
@@ -23,6 +24,12 @@ export const orderSchema = z.object({
   tourneeId: z.string().nullish(),
   lines: z.array(saleLineSchema).min(1).max(200),
 });
+
+export const staffDraftChangesSchema = orderSchema.pick({ notes: true, lines: true, tierId: true, pricingMode: true }).extend({
+  lines: z.array(saleLineSchema.pick({ productId: true, unitId: true, qty: true })).min(1).max(200),
+});
+
+export const staffDraftVersionSchema = z.iso.datetime();
 
 export const ticketSchema = z.object({
   clientId: z.string().nullish(),

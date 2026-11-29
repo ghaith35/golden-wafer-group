@@ -10,6 +10,7 @@ import { orderSchema, ticketSchema, deliverSchema, clientReturnSchema } from "@/
 import { algiersDayKey, algiersDayRange } from "@/lib/tournees/days";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { lockSaleForStatus } from "@/lib/sales/order-load";
+import { isStaffOrderDraft } from "@/lib/sales/staff-order-draft";
 
 type OrderInput = z.infer<typeof orderSchema>;
 type TicketInput = z.infer<typeof ticketSchema>;
@@ -19,6 +20,45 @@ type ReturnInput = z.infer<typeof clientReturnSchema>;
 const SERIES = { ORDER: "CMD", DELIVERY: "BL", INVOICE: "FAC", TICKET: "TCK" } as const;
 
 type OrderAction = { staffUserId?: string; orderVersion?: string; before?: Date };
+
+type StaffDraftAction = {
+  userId: string;
+  version: string | null;
+  opId: string;
+  deviceId?: string;
+};
+type StaffDraftKind = "order-draft-update" | "order-draft-delete";
+type StaffDraftResult = { id: string };
+
+async function hasDraftReceipt(
+  db: Prisma.TransactionClient, companyId: string, saleId: string, kind: StaffDraftKind, opId: string,
+) {
+  const row = await db.syncOp.findUnique({ where: { companyId_opId: { companyId, opId } } });
+  return row?.kind === kind && row.status === "APPLIED" && row.resultId === saleId;
+}
+
+function recordDraftReceipt(
+  db: Prisma.TransactionClient, companyId: string, saleId: string, kind: StaffDraftKind, action: StaffDraftAction,
+) {
+  return db.syncOp.create({
+    data: { companyId, deviceId: action.deviceId, opId: action.opId, kind, status: "APPLIED", resultId: saleId },
+  });
+}
+
+type StaffDraftOrder = Parameters<typeof isStaffOrderDraft>[0] & {
+  location: Parameters<typeof isStaffOrderDraft>[2];
+};
+
+function checkStaffDraft(order: StaffDraftOrder, action: StaffDraftAction) {
+  checkOrderAction(order, { staffUserId: action.userId });
+  if (order.createdById !== action.userId) throw Object.assign(new Error("forbidden"), { status: 403 });
+  if (!isStaffOrderDraft(order, action.userId, order.location)) {
+    throw Object.assign(new Error("order_draft_locked"), { status: 409 });
+  }
+  if (action.version === null ? +order.updatedAt !== +order.createdAt : order.updatedAt.toISOString() !== action.version) {
+    throw Object.assign(new Error("order_draft_changed"), { status: 409 });
+  }
+}
 
 function checkOrderAction(order: { location: { kind: string; userId: string | null } | null; updatedAt: Date }, action: OrderAction) {
   if (action.staffUserId && (order.location?.kind !== "VAN" || order.location.userId !== action.staffUserId)) {
@@ -69,6 +109,7 @@ async function priceLines(
   lines: Array<{ productId: string; unitId?: string | null; qty: number; unitPrice?: number | null; remise?: number; bonusRuleId?: string | null }>,
   allowRemise: boolean,
   allowPieces = true,
+  pricingMode?: OrderInput["pricingMode"],
 ): Promise<{ priced: PricedLine[]; tierId: string | null }> {
   const productIds = [...new Set(lines.map((l) => l.productId))];
   const products = await prisma.product.findMany({
@@ -78,7 +119,8 @@ async function priceLines(
   if (products.length !== productIds.length) throw Object.assign(new Error("bad_product"), { status: 400 });
 
   let tier: { id: string } | null = null;
-  const wantedTier = tierId ?? clientTierId;
+  const wantedTier = pricingMode === "category" ? tierId
+    : pricingMode === "quantity" ? clientTierId : tierId ?? clientTierId;
   if (wantedTier) {
     tier = await prisma.priceTier.findFirst({ where: { id: wantedTier, companyId } });
     if (!tier) throw Object.assign(new Error("bad_tier"), { status: 400 });
@@ -109,13 +151,11 @@ async function priceLines(
       // Sub-base units (1 piece = 1/N base) normalize to exact 1/N.
       if (factor < 1) factor = 1 / Math.round(1 / factor);
     }
-    // Stored prices are per base unit; scale to the chosen unit unless overridden.
-    // The product's quantity ladder (per colisage) decides the tier when it
-    // has one for this unit; otherwise the explicit / client tier applies.
     const auto = priceForQty({
       tierPrices: p.tierPrices,
       salePrice: p.salePrice,
-      rungs: (p.qtyTiers ?? []).map((r) => ({ unitKey: r.unitKey, minQty: Number(r.minQty), tierId: r.tierId })),
+      rungs: pricingMode === "category" ? undefined
+        : p.qtyTiers?.map((r) => ({ unitKey: r.unitKey, minQty: Number(r.minQty), tierId: r.tierId })),
       unitKey: qtyUnitKey(l.unitId, p.baseUnitId),
       qty: l.qty,
       factor,
@@ -123,7 +163,8 @@ async function priceLines(
     });
     // 3pack gift lines (only the offline phone sends them) are always free.
     const isBonus = !!l.bonusRuleId;
-    const unitPrice = isBonus ? 0 : l.unitPrice ?? auto.unitPrice;
+    const explicitPrice = pricingMode ? undefined : l.unitPrice;
+    const unitPrice = isBonus ? 0 : explicitPrice ?? auto.unitPrice;
     const remise = isBonus ? 0 : l.remise ?? 0;
     if (remise > 0 && !allowRemise) throw Object.assign(new Error("remise_disabled"), { status: 400 });
     return {
@@ -135,7 +176,7 @@ async function priceLines(
       remise,
       lineTotal: Math.max(0, l.qty * unitPrice - remise),
       ...(isBonus ? { isBonus: true, bonusRuleId: l.bonusRuleId ?? null } : {}),
-      ...(!isBonus && l.unitPrice != null ? { manualPrice: true } : {}),
+      ...(!isBonus && explicitPrice != null ? { manualPrice: true } : {}),
     };
   });
   return { priced, tierId: tier?.id ?? null };
@@ -170,15 +211,17 @@ async function checkCredit(
 export async function createOrder(
   companyId: string,
   input: OrderInput,
-  opts?: { portal?: boolean; createdBy?: string; opId?: string | null; occurredAt?: Date | null },
+  opts?: { portal?: boolean; createdBy?: string; opId?: string | null; occurredAt?: Date | null; live?: boolean },
 ) {
   const settings = await getOrCreateSettings(companyId);
   const client = await prisma.customer.findFirst({ where: { id: input.clientId, companyId } });
   if (!client || !client.isActive) throw Object.assign(new Error("bad_client"), { status: 400 });
 
-  const { priced: priced0, tierId } = await priceLines(companyId, client.tierId, input.tierId ?? null, input.lines, settings.remiseEnabled, settings.pieceSalesEnabled);
+  const { priced: priced0, tierId } = await priceLines(companyId, client.tierId, input.tierId ?? null, input.lines, settings.remiseEnabled, settings.pieceSalesEnabled, input.pricingMode);
   // 3pack: portal orders never earn gifts; sync ops (opId) keep the phone's capped gifts.
-  const priced = await applyThreePack(companyId, opts?.portal ? { threePackEnabled: false } : settings, priced0, { fromSync: !!opts?.opId });
+  const priced = await applyThreePack(companyId, opts?.portal ? { threePackEnabled: false } : settings, priced0, {
+    fromSync: !input.pricingMode && !!opts?.opId && !opts.live,
+  });
   const linesTotal = priced.reduce((s, l) => s + l.lineTotal, 0);
   const total = Math.max(0, linesTotal - (input.remise ?? 0));
   if ((input.remise ?? 0) > 0 && !settings.remiseEnabled) throw Object.assign(new Error("remise_disabled"), { status: 400 });
@@ -200,6 +243,7 @@ export async function createOrder(
   }
   return prisma.$transaction(async (tx) => {
     const number = await nextDocNumber(tx, companyId, "sale_order", date.getFullYear(), SERIES.ORDER);
+    const now = new Date();
     return tx.sale.create({
       data: {
         companyId,
@@ -214,12 +258,16 @@ export async function createOrder(
         tourneeId: input.tourneeId ?? null,
         isPortal: opts?.portal ?? false,
         createdById: opts?.createdBy ?? null,
+        staffDraftEditable: !!opts?.createdBy && !opts.portal,
+        orderPricingMode: input.pricingMode,
         opId: opts?.opId ?? null,
         remise: input.remise ?? 0,
         total,
         paid,
         notes: input.notes ?? null,
         date,
+        createdAt: now,
+        updatedAt: now,
         lines: {
           create: priced.map((l) => ({
             productId: l.productId,
@@ -239,42 +287,61 @@ export async function createOrder(
   });
 }
 
-/// Admin edit of a not-yet-delivered order (DRAFT/CONFIRMED): replaces the
-/// lines and re-prices them. No stock moves for orders, so this is safe;
-/// number, date, van and status are kept.
-export async function updateOrder(companyId: string, saleId: string, input: OrderInput) {
+/// Replaces the lines and re-prices them, keeping the order's identity and assignment.
+export async function updateOrder(
+  companyId: string, saleId: string, input: Partial<OrderInput> & Pick<OrderInput, "lines">, staff?: StaffDraftAction,
+): Promise<StaffDraftResult> {
+  const kind = "order-draft-update";
+  if (staff && await hasDraftReceipt(prisma, companyId, saleId, kind, staff.opId)) return { id: saleId };
   const order = await prisma.sale.findFirst({ where: { id: saleId, companyId, kind: "ORDER" }, include: { location: true } });
   if (!order) throw Object.assign(new Error("not_found"), { status: 404 });
+  if (staff) {
+    try {
+      checkStaffDraft(order, staff);
+    } catch (e) {
+      if (await hasDraftReceipt(prisma, companyId, saleId, kind, staff.opId)) return { id: saleId };
+      throw e;
+    }
+  }
   const status = order.status;
   if (status !== "DRAFT" && status !== "CONFIRMED") throw Object.assign(new Error("bad_status"), { status: 400 });
   const settings = await getOrCreateSettings(companyId);
-  const client = await prisma.customer.findFirst({ where: { id: input.clientId, companyId } });
+  const clientId = staff ? order.clientId : input.clientId;
+  const client = clientId ? await prisma.customer.findFirst({ where: { id: clientId, companyId } }) : null;
   if (!client) throw Object.assign(new Error("bad_client"), { status: 400 });
-  if ((input.remise ?? 0) > 0 && !settings.remiseEnabled) throw Object.assign(new Error("remise_disabled"), { status: 400 });
-  const { priced: priced0, tierId } = await priceLines(companyId, client.tierId, input.tierId ?? null, input.lines, settings.remiseEnabled, settings.pieceSalesEnabled);
+  const remise = staff ? Number(order.remise) : input.remise ?? 0;
+  if (remise > 0 && !settings.remiseEnabled) throw Object.assign(new Error("remise_disabled"), { status: 400 });
+  const savedPricingMode = order.orderPricingMode === "category" || order.orderPricingMode === "quantity" ? order.orderPricingMode : undefined;
+  const pricingMode = input.pricingMode ?? (staff ? savedPricingMode : undefined);
+  const orderTierId = staff && !input.pricingMode ? order.tierId : input.tierId ?? null;
+  const { priced: priced0, tierId } = await priceLines(companyId, client.tierId, orderTierId, input.lines, settings.remiseEnabled, settings.pieceSalesEnabled, pricingMode);
   const priced = await applyThreePack(companyId, settings, priced0, { fromSync: false });
-  const total = Math.max(0, priced.reduce((x, l) => x + l.lineTotal, 0) - (input.remise ?? 0));
-  const paid = input.paid ?? Number(order.paid ?? 0);
+  const total = Math.max(0, priced.reduce((x, l) => x + l.lineTotal, 0) - remise);
+  const paid = staff ? Number(order.paid) : input.paid ?? Number(order.paid ?? 0);
   if (isOverpaid(paid, total)) throw Object.assign(new Error("overpaid"), { status: 400 });
   return prisma.$transaction(async (tx) => {
-    if (!await lockSaleForStatus(tx, companyId, saleId, status)) {
-      throw Object.assign(new Error("bad_status"), { status: 409 });
-    }
-    const current = await tx.sale.findUniqueOrThrow({ where: { id: saleId }, select: { updatedAt: true } });
+    const locked = await lockSaleForStatus(tx, companyId, saleId, status);
+    if (staff && await hasDraftReceipt(tx, companyId, saleId, kind, staff.opId)) return { id: saleId };
+    if (!locked) throw Object.assign(new Error(staff ? "order_draft_locked" : "bad_status"), { status: 409 });
+    const current = await tx.sale.findUniqueOrThrow({ where: { id: saleId }, include: { location: true } });
+    if (staff) checkStaffDraft(current, staff);
     if (+current.updatedAt !== +order.updatedAt) throw Object.assign(new Error("order_changed"), { status: 409 });
     if (status === "CONFIRMED" && order.location?.kind === "VAN") {
       await assertVanOrderStock(tx, companyId, order.location.id, saleId, priced);
     }
     await tx.saleLine.deleteMany({ where: { saleId } });
-    return tx.sale.update({
+    const updated = await tx.sale.update({
       where: { id: saleId },
       data: {
         clientId: client.id,
         tierId,
-        remise: input.remise ?? 0,
+        orderPricingMode: pricingMode ?? null,
+        remise,
         total,
         paid,
         notes: input.notes ?? null,
+        staffDraftEditable: !!staff,
+        updatedAt: new Date(Math.max(Date.now(), +current.updatedAt + 1)),
         lines: {
           create: priced.map((l) => ({
             productId: l.productId, unitId: l.unitId, qty: l.qty, baseQty: l.baseQty,
@@ -285,6 +352,28 @@ export async function updateOrder(companyId: string, saleId: string, input: Orde
       },
       include: { lines: { include: { product: true } }, client: true },
     });
+    if (staff) await recordDraftReceipt(tx, companyId, saleId, kind, staff);
+    return updated;
+  });
+}
+
+export async function deleteStaffDraft(companyId: string, saleId: string, staff: StaffDraftAction) {
+  const kind = "order-draft-delete";
+  if (await hasDraftReceipt(prisma, companyId, saleId, kind, staff.opId)) return { id: saleId };
+  return prisma.$transaction(async (tx) => {
+    const locked = await lockSaleForStatus(tx, companyId, saleId, "DRAFT");
+    if (await hasDraftReceipt(tx, companyId, saleId, kind, staff.opId)) return { id: saleId };
+    if (!locked) throw Object.assign(new Error("order_draft_locked"), { status: 409 });
+    const order = await tx.sale.findUniqueOrThrow({
+      where: { id: saleId }, include: { location: true, _count: { select: { children: true, returns: true } } },
+    });
+    checkStaffDraft(order, staff);
+    if (order._count.children || order._count.returns) {
+      throw Object.assign(new Error("order_draft_locked"), { status: 409 });
+    }
+    await tx.sale.delete({ where: { id: saleId } });
+    await recordDraftReceipt(tx, companyId, saleId, kind, staff);
+    return { id: saleId };
   });
 }
 
@@ -887,6 +976,9 @@ export async function cancelSale(companyId: string, saleId: string, action: Orde
     if (!sale) throw Object.assign(new Error("not_found"), { status: 404 });
     if (sale.kind === "ORDER") {
       checkOrderAction(sale, sale.status === "CANCELLED" ? { staffUserId: action.staffUserId } : action);
+      if (sale.status === "DRAFT" && action.staffUserId && !isStaffOrderDraft(sale, action.staffUserId, sale.location)) {
+        throw Object.assign(new Error("order_draft_locked"), { status: 409 });
+      }
       if (sale.status !== "CANCELLED" && (!locked || (sale.status !== "DRAFT" && sale.status !== "CONFIRMED"))) {
         throw Object.assign(new Error("bad_status"), { status: 409 });
       }
@@ -1086,7 +1178,11 @@ export async function assignOrder(companyId: string, saleId: string, locationId:
     }
     return tx.sale.update({
       where: { id: saleId },
-      data: { locationId: loc.id, channel: loc.kind === "VAN" ? "VAN" : "DEPOT", tourneeId: order.tournee?.locationId === loc.id ? undefined : null },
+      data: {
+        locationId: loc.id, channel: loc.kind === "VAN" ? "VAN" : "DEPOT",
+        tourneeId: order.tournee?.locationId === loc.id ? undefined : null,
+        staffDraftEditable: false,
+      },
     });
   });
 }

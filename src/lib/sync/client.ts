@@ -10,7 +10,40 @@ import { parseClientScan } from "@/lib/clients/qr";
 
 import { db, type OutboxRow } from "./offline-db";
 import { sortOutbox } from "./offline-rules";
+import { SYNC_BATCH_LIMIT } from "./validation";
 import type { ThreePackRuleLite } from "@/lib/threepack/match";
+
+export type DraftOrderChanges = {
+  notes: string | null;
+  pricingMode: "quantity" | "category";
+  tierId: string | null;
+  __orderTotal: number;
+  lines: Array<{ productId: string; unitId: string | null; qty: number; unitPrice: number }>;
+};
+
+export type DraftOrderSnapshot = {
+  id: string;
+  number: string;
+  status: string;
+  total: string | number;
+  paid: string | number;
+  date: string;
+  updatedAt: string;
+  canEditDraft: boolean;
+  notes: string | null;
+  orderPricingMode: string | null;
+  tierId: string | null;
+  client: {
+    id: string; name: string; code: string; phone: string | null; tierId: string | null; balance: unknown;
+    gpsLat?: number | string | null; gpsLng?: number | string | null;
+  } | null;
+  location: { id: string; name: string } | null;
+  lines: Array<{
+    id: string; productId: string; unitId: string | null; qty: string | number; baseQty: string | number;
+    unitPrice: string | number; lineTotal: string | number; isBonus: boolean;
+    product: { name: string };
+  }>;
+};
 
 const SNAP_KEY = "dili_snapshot_v1";
 const SKEW_KEY = "dili_clock_skew_v1";
@@ -18,7 +51,7 @@ const SKEW_KEY = "dili_clock_skew_v1";
 /// synced facture/order still OPENS offline — deliver/cancel/print/share all
 /// resolve against a real server id. Stale by design (banner shown); the
 /// ops themselves stay safe (deliver guards CONFIRMED-only, cancel is
-/// idempotent, edits stay online-only).
+/// idempotent, draft edits use the cached revision).
 const DETAIL_PREFIX = "dili_detail_v1:";
 const DETAIL_MAX = 50;
 export async function saveCachedDetail(id: string, data: unknown): Promise<void> {
@@ -106,6 +139,9 @@ export type SnapshotClient = {
   tierId: string | null;
   balance: number;
   creditLimit: number;
+  secteurId?: string | null;
+  gpsLat?: number | string | null;
+  gpsLng?: number | string | null;
 };
 
 export type SnapshotCompany = {
@@ -148,7 +184,19 @@ export type VanSnapshot = {
   stock: Array<{ productId: string; qty: number }>;
   depotStock?: Array<{ productId: string; qty: number }>;
   holds?: Array<{ productId: string; productName?: string; held: number; vanStock: number; free: number; pack?: { name: string; factor: number } | null; baseUnit?: string; orders?: Array<{ id: string; number: string; clientName: string; qty: number }> }>;
-  assignedOrders?: Array<{ id: string; number: string }>;
+  assignedOrders?: Array<{
+    id: string; number: string; status: string; total: string | number;
+    paid: string | number; date: string; updatedAt: string;
+    client: { id: string; name: string; code: string; phone?: string | null; gpsLat?: number | string | null; gpsLng?: number | string | null } | null;
+    lines: Array<{ id: string }>;
+  }>;
+  orderDrafts?: DraftOrderSnapshot[];
+  ordersSnapshotAt?: string;
+  tournees?: Array<{
+    id: string; date: string; secteurId: string | null; startedAt: string | null;
+    finishedAt: string | null; status: string; slot: number;
+    stops: Array<{ client: { id: string } }>;
+  }>;
   /// Declared transfers touching this van (for offline confirm/reject).
   transfers?: Array<{
     id: string; number: string; status: string; date: string;
@@ -561,7 +609,7 @@ export type PendingDoc = {
   clientCode: string | null;
   clientPhone: string | null;
   paid: number;
-  /// Ticket total from local lines; null for orders (server prices at sync).
+  /// Total available from the phone's prices, including the last-synced catalog for orders.
   total: number | null;
   lines: PendingDocLine[];
 };
@@ -574,6 +622,8 @@ export async function getPendingDocs(): Promise<PendingDoc[]> {
   }
   const wanted = ops.filter((o) => (o.kind === "ticket" || o.kind === "order") && o.payload);
   if (!wanted.length) return [];
+  const amendments = new Map(ops.filter((row) => row.kind === "order-draft-update" && !row.permanent)
+    .map((row) => [row.payload.saleId, row.payload] as const));
   let snap: VanSnapshot | null = null;
   try {
     snap = await getVanSnapshot();
@@ -603,7 +653,8 @@ export async function getPendingDocs(): Promise<PendingDoc[]> {
   const out: PendingDoc[] = [];
   for (const o of wanted) {
     try {
-      const p = o.payload as Record<string, unknown>;
+      const amendment = o.kind === "order" ? amendments.get(`pending:${o.opId}`) : undefined;
+      const p = amendment ? { ...o.payload, ...amendment } : o.payload;
       const rawLines = Array.isArray(p.lines) ? (p.lines as Array<Record<string, unknown>>) : [];
       const lines: PendingDocLine[] = rawLines.map((l) => {
         const pid = String(l.productId ?? "");
@@ -618,6 +669,12 @@ export async function getPendingDocs(): Promise<PendingDoc[]> {
       let ccode: string | null = null;
       let cphone: string | null = null;
       if (cid) {
+        const captured = p.__orderClient as { id?: string; name?: string; code?: string; phone?: string | null } | undefined;
+        if (captured?.id === cid) {
+          cname = captured.name ?? null;
+          ccode = captured.code ?? null;
+          cphone = captured.phone ?? null;
+        }
         if (cid.startsWith("pending:")) {
           const pc = pendClients.find((c) => `pending:${c.opId}` === cid);
           if (pc) {
@@ -645,7 +702,8 @@ export async function getPendingDocs(): Promise<PendingDoc[]> {
         clientCode: ccode,
         clientPhone: cphone,
         paid,
-        total: o.kind === "ticket" ? lines.reduce((s, l) => s + l.lineTotal, 0) : null,
+        total: o.kind === "ticket" ? lines.reduce((s, l) => s + l.lineTotal, 0)
+          : typeof p.__orderTotal === "number" && Number.isFinite(p.__orderTotal) ? p.__orderTotal : null,
         lines,
       });
     } catch {
@@ -705,7 +763,7 @@ export async function retryOutboxOp(opId: string): Promise<void> {
   const rows = await db.outboxList();
   const row = rows.find((r) => r.opId === opId);
   if (!row) return;
-  await db.outboxPut({ ...row, attempts: 0, nextRetryAt: 0, error: undefined, permanent: false });
+  await db.outboxPut({ ...row, attempts: 0, nextRetryAt: 0, permanent: false });
 }
 
 /// Replace a failed op's payload (repair) and make it retryable.
@@ -713,7 +771,7 @@ export async function updateOutboxPayload(opId: string, payload: Record<string, 
   const rows = await db.outboxList();
   const row = rows.find((r) => r.opId === opId);
   if (!row) return;
-  await db.outboxPut({ ...row, payload, attempts: 0, nextRetryAt: 0, error: undefined, permanent: false });
+  await db.outboxPut({ ...row, payload, attempts: 0, nextRetryAt: 0, permanent: false });
 }
 
 /// Drop a failed op the owner chose to abandon.
@@ -721,7 +779,24 @@ export async function discardOutboxOp(opId: string): Promise<void> {
   await db.outboxRemove(opId);
 }
 
-export async function queueOp(kind: string, payload: Record<string, unknown>): Promise<string> {
+export function newOperationId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export async function offlineFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  if (serverUnreachable()) throw new Error("server_unreachable");
+  const timeout = typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(15000) : undefined;
+  const signal = init?.signal && timeout && typeof AbortSignal.any === "function"
+    ? AbortSignal.any([init.signal, timeout])
+    : init?.signal ?? timeout;
+  const response = await fetch(input, { ...init, signal });
+  if (response.status >= 500 || response.headers.get("content-type")?.includes("text/html")) {
+    throw new Error("server_unreachable");
+  }
+  return response;
+}
+
+export async function queueOp(kind: string, payload: Record<string, unknown>, opId = newOperationId(), ts = Date.now()): Promise<string> {
   // Mandob (Vendeur) never queues facture ops nor restock declares — the UI
   // hides them, and the server rejects replays. Fail fast here so a stale
   // cached page can't silently fill the outbox (works fully offline via
@@ -729,10 +804,78 @@ export async function queueOp(kind: string, payload: Record<string, unknown>): P
   if ((kind === "ticket" || kind === "sale-cancel" || kind === "sale-confirm" || kind === "sale-reopen" || kind === "transfer-declare") && getOfflineCred()?.role === "Vendeur") {
     throw new Error("forbidden");
   }
-  const opId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  const row: OutboxRow = { opId, kind, payload, ts: Date.now(), attempts: 0, nextRetryAt: 0, server: currentServerOrigin() };
+  const row: OutboxRow = { opId, kind, payload, ts, attempts: 0, nextRetryAt: 0, server: currentServerOrigin() };
   await db.outboxPut(row);
+  notifyOutboxChanged();
   return opId;
+}
+
+function notifyOutboxChanged() {
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new Event("dili-outbox-changed"));
+  }
+}
+
+export function isDraftAmendment(row: OutboxRow): boolean {
+  return row.kind === "order-draft-update" || row.kind === "order-draft-delete";
+}
+
+export async function getOrderOutbox() {
+  const origin = currentServerOrigin();
+  return (await getOutbox()).filter((row) => (!row.server || row.server === origin) && (row.kind === "order" || isDraftAmendment(row)));
+}
+
+export async function amendDraftOrder(
+  saleId: string, orderVersion: string | null, changes?: DraftOrderChanges,
+  gifts: Array<DraftOrderChanges["lines"][number] & { bonusRuleId: string }> = [],
+) {
+  return withSyncLock(async () => {
+    const outbox = await getOrderOutbox();
+    const pending = saleId.startsWith("pending:");
+    const kind = changes ? "order-draft-update" : "order-draft-delete";
+    const previous = outbox.find((row) => isDraftAmendment(row) && !row.permanent && row.payload.saleId === saleId);
+    if (previous) {
+      if (previous.kind !== "order-draft-update" || previous.payload.__unsentOrder !== true
+        || previous.payload.orderVersion !== orderVersion) throw new Error("order_draft_sync_pending");
+      await db.outboxPut({ ...previous, kind, payload: { saleId, orderVersion, ...changes, __unsentOrder: true } });
+      notifyOutboxChanged();
+      return { queued: true };
+    }
+    if (pending) {
+      const opId = saleId.slice("pending:".length);
+      const original = outbox.find((row) => row.kind === "order" && row.opId === opId);
+      if (original?.payload.__unsentOrder === true) {
+        if (changes) await db.outboxPut({
+          ...original,
+          payload: { ...original.payload, ...changes, lines: [...changes.lines, ...gifts] },
+          attempts: 0, nextRetryAt: 0, permanent: false,
+        });
+        else await discardOutboxOp(opId);
+        notifyOutboxChanged();
+        return { queued: !!changes };
+      }
+      await queueOp(kind, { saleId, orderVersion: null, ...changes, __unsentOrder: true }, undefined, Math.max(Date.now(), (original?.ts ?? 0) + 1));
+      return { queued: true };
+    }
+
+    if (!orderVersion) throw new Error("order_draft_changed");
+    const opId = newOperationId();
+    const payload = { saleId, orderVersion, ...changes };
+    const unsent = serverUnreachable();
+    if (!unsent) {
+      const response = await offlineFetch(`/api/sales/${encodeURIComponent(saleId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": opId },
+        body: JSON.stringify({ action: changes ? "edit-draft" : "delete-draft", ...payload }),
+      }).catch(() => null);
+      if (response) {
+        if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? "failed");
+        return { queued: false };
+      }
+    }
+    await queueOp(kind, { ...payload, __unsentOrder: unsent }, opId);
+    return { queued: true };
+  });
 }
 
 function parseSnapshot(raw: string | null): VanSnapshot | null {
@@ -795,6 +938,14 @@ export async function getPendingClients(): Promise<PendingClient[]> {
     });
   }
   return out;
+}
+
+export async function findSavedClient(id: string) {
+  if (id.startsWith("pending:")) {
+    const row = (await getPendingClients()).find((client) => `pending:${client.opId}` === id);
+    return row ? { ...row, id, balance: 0, gpsLat: null, gpsLng: null } : null;
+  }
+  return (await getVanSnapshot())?.clients.find((client) => client.id === id) ?? null;
 }
 
 /// Offline-aware navigation for the journée flow. Next's router.push does a
@@ -1282,12 +1433,7 @@ export async function syncNow(onProgress?: (p: SyncPhase) => void): Promise<Sync
   const run = (async () => {
     const t0 = Date.now();
     try {
-      // Cross-tab lock when available (one sync per device across all tabs).
-      const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { locks?: LockManager }) : undefined;
-      if (nav?.locks?.request) {
-        return await nav.locks.request("dili-sync", { mode: "exclusive" }, () => syncNowInner(onProgress, t0));
-      }
-      return await syncNowInner(onProgress, t0);
+      return await withSyncLock(() => syncNowInner(onProgress, t0));
     } catch (e) {
       const msg = e instanceof Error ? e.message : "sync_failed";
       const { appendHistory } = await import("./history");
@@ -1305,99 +1451,133 @@ export async function syncNow(onProgress?: (p: SyncPhase) => void): Promise<Sync
   return run;
 }
 let inFlight: Promise<SyncResult> | null = null;
+let syncLockTail: Promise<unknown> = Promise.resolve();
+
+async function withSyncLock<T>(run: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (locks?.request) return await locks.request("dili-sync", { mode: "exclusive" }, run);
+  const next = syncLockTail.then(run, run);
+  syncLockTail = next.catch(() => {});
+  return next;
+}
 
 async function syncNowInner(
   onProgress: ((p: SyncPhase) => void) | undefined,
   t0: number
 ): Promise<SyncResult> {
-  const token = getDeviceToken();
+  let token = getDeviceToken();
   if (!token) throw new Error("no_device_token");
   const now = Date.now();
-  const outbox = await getOutbox();
-  // Only this server's ops go up. Rows tagged for another server stay
-  // quarantined (rebind with a non-empty outbox); legacy untagged rows are
-  // grandfathered to the current server.
   const target = currentServerOrigin();
-  const due = outbox.filter(
-    (o) => (o.nextRetryAt ?? 0) <= now && (!o.server || !target || o.server === target)
-  );
-  // Send in dependency order (client before its ticket, declare before confirm).
-  const ordered = sortOutbox(due);
-  onProgress?.({ phase: "prepare", total: ordered.length });
-  onProgress?.({ phase: "upload", sent: ordered.length, total: ordered.length });
-  const postOps = (deviceToken: string) =>
+  const candidates = sortOutbox((await getOutbox()).filter(
+    (row) => !row.permanent && (!row.server || !target || row.server === target)
+  ));
+  const paused = candidates.findIndex((row) => (row.nextRetryAt ?? 0) > now);
+  const due = paused < 0 ? candidates : candidates.slice(0, paused);
+  onProgress?.({ phase: "prepare", total: due.length });
+
+  const postOps = (deviceToken: string, ops: OutboxRow[], pull: boolean) =>
     fetch(getSyncUrl(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        deviceToken,
-        locationId: getVanId(),
-        ops: ordered.map(({ opId, kind, payload, ts }) => ({ opId, kind, payload, occurredAt: ts })),
+        deviceToken, locationId: getVanId(), pull,
+        ops: ops.map(({ opId, kind, payload, ts, attempts, error }) => ({
+          opId, kind, payload, occurredAt: ts, retry: attempts === 0 && !!error,
+        })),
       }),
     });
-  let res = await postOps(token);
-  // Stale device token (device row revoked/deleted or DB reset): re-pair this
-  // phone silently with the driver's live session, then retry once.
-  if (res.status === 401) {
-    const e1 = (await res.clone().json().catch(() => ({}))).error;
-    if (e1 === "bad_device") {
-      try {
-        const r = await fetch("/api/devices/self-register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
-        });
-        const d = await r.json().catch(() => null);
-        if (r.ok && d?.token) {
-          setDeviceToken(d.token);
-          if (d.vanId) setVanId(d.vanId);
-          res = await postOps(d.token);
+
+  async function request(batch: OutboxRow[], pull: boolean): Promise<SyncResult> {
+    let res = await postOps(token!, batch, pull);
+    // Stale device token (device row revoked/deleted or DB reset): re-pair this
+    // phone silently with the driver's live session, then retry once.
+    if (res.status === 401) {
+      const e1 = (await res.clone().json().catch(() => ({}))).error;
+      if (e1 === "bad_device") {
+        try {
+          const r = await fetch("/api/devices/self-register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          });
+          const d = await r.json().catch(() => null);
+          if (r.ok && d?.token) {
+            setDeviceToken(d.token);
+            token = d.token;
+            if (d.vanId) setVanId(d.vanId);
+            res = await postOps(d.token, batch, pull);
+          }
+        } catch {
+          /* offline / not logged in: fall through to the original error */
         }
-      } catch {
-        /* offline / not logged in: fall through to the original error */
       }
     }
-  }
-  if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))).error ?? "sync_failed";
-    // Phone revoked or driver deactivated server-side: forget the offline
-    // credential too, so the next unlock forces a fresh online login.
-    if (res.status === 401 && (err === "bad_device" || err === "device_no_user" || err === "user_inactive")) {
-      try {
-        clearOfflineCred();
-      } catch {
-        /* ignore */
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))).error ?? "sync_failed";
+      // Phone revoked or driver deactivated server-side: forget the offline
+      // credential too, so the next unlock forces a fresh online login.
+      if (res.status === 401 && (err === "bad_device" || err === "device_no_user" || err === "user_inactive")) {
+        try {
+          clearOfflineCred();
+        } catch {
+          /* ignore */
+        }
       }
+      throw new Error(err);
     }
-    throw new Error(err);
+    return await res.json() as SyncResult;
   }
-  const data = (await res.json()) as SyncResult & { pulled?: unknown; serverTime?: string };
-  const okIds = new Set(data.applied.filter((a) => a.ok).map((a) => a.opId));
-  const failed = new Map(
-    data.applied
-      .filter((a) => !a.ok)
-      .map((a) => [a.opId, { error: a.error ?? "failed", permanent: Boolean(a.permanent) }] as const),
-  );
-  let n = 0;
-  for (const o of due) {
-    if (okIds.has(o.opId)) {
-      await db.outboxRemove(o.opId);
-    } else if (failed.has(o.opId)) {
-      const f = failed.get(o.opId)!;
-      const attempts = (o.attempts ?? 0) + 1;
-      await db.outboxPut({
-        ...o,
-        attempts,
-        error: f.error,
-        permanent: f.permanent,
-        // Permanent (validation) failures stop auto-retrying until repaired.
-        nextRetryAt: f.permanent ? Number.MAX_SAFE_INTEGER : Date.now() + backoffMs(attempts),
-      });
+
+  const applied: SyncResult["applied"] = [];
+  const okIds = new Set<string>();
+  const failed = new Map<string, { error: string; permanent: boolean }>();
+  let next = 0;
+  while (next < due.length) {
+    const batch: OutboxRow[] = [];
+    let bytes = 0;
+    while (next < due.length && batch.length < SYNC_BATCH_LIMIT) {
+      const row = due[next];
+      const size = new TextEncoder().encode(JSON.stringify(row)).byteLength;
+      if (batch.length && bytes + size > 2_000_000) break;
+      bytes += size;
+      batch.push(row);
+      next += 1;
     }
-    // Ops the server never answered stay untouched for the next attempt.
-    n += 1;
-    onProgress?.({ phase: "apply", done: n, total: due.length, failed: failed.size });
+    // An interrupted upload may already have committed. Once exposed to the
+    // server, keep the original payload stable under its idempotency key.
+    for (const row of batch) {
+      if (row.payload.__unsentOrder !== true) continue;
+      row.payload = { ...row.payload, __unsentOrder: false };
+      await db.outboxPut(row);
+    }
+    onProgress?.({ phase: "upload", sent: next, total: due.length });
+    const response = await request(batch, false);
+    const byId = new Map(batch.map((row) => [row.opId, row]));
+    let interrupted = false;
+    for (const answer of response.applied) {
+      const row = byId.get(answer.opId);
+      if (!row) continue;
+      applied.push(answer);
+      if (answer.ok) {
+        await db.outboxRemove(row.opId);
+        okIds.add(row.opId);
+      } else {
+        const permanent = Boolean(answer.permanent);
+        const error = answer.error ?? "failed";
+        const attempts = (row.attempts ?? 0) + 1;
+        await db.outboxPut({
+          ...row, attempts, error, permanent,
+          nextRetryAt: permanent ? Number.MAX_SAFE_INTEGER : Date.now() + backoffMs(attempts),
+        });
+        failed.set(row.opId, { error, permanent });
+        if (!permanent) interrupted = true;
+      }
+      onProgress?.({ phase: "apply", done: applied.length, total: due.length, failed: failed.size });
+    }
+    if (interrupted || response.applied.length < batch.length) break;
   }
+  const data = { ...await request([], true), applied };
   const snap = (data.pulled as VanSnapshot | undefined) ?? null;
   const kindOf = new Map(due.map((o) => [o.opId, o.kind] as const));
   if (snap) {
@@ -1484,6 +1664,7 @@ async function syncNowInner(
   const webUpdate = await detectWebUpdate(data.pulled);
   const remaining = (await getOutbox()).length;
   onProgress?.({ phase: "done", applied: okIds.size, failed: failed.size, remaining });
+  if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("dili-outbox-changed"));
   return { ...data, webUpdate };
 }
 

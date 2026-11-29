@@ -433,6 +433,8 @@ CREATE TABLE "sales" (
     "offList" BOOLEAN NOT NULL DEFAULT false,
     "qrScanned" BOOLEAN NOT NULL DEFAULT false,
     "isPortal" BOOLEAN NOT NULL DEFAULT false,
+    "staffDraftEditable" BOOLEAN,
+    "orderPricingMode" TEXT,
     "saleLat" REAL,
     "saleLng" REAL,
     "saleDistM" REAL,

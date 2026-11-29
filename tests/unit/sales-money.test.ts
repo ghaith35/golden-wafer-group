@@ -129,7 +129,7 @@ describe("createTicket money guards (phone → PC)", () => {
   });
 
   it("QR strict: van sale without scan → qr_required (no silent off-list sale)", async () => {
-    (getOrCreateSettings as any).mockResolvedValue({ ...SETTINGS, qrStrictMode: true });
+    (prisma.store.findFirst as any).mockResolvedValue({ id: "van1", kind: "VAN", qrSellRequired: true });
     await expect(createTicket("co", "u1", ticket({ clientId: "c1", qrScanned: false }) as any)).rejects.toThrow("qr_required");
   });
 

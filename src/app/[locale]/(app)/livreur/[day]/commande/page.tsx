@@ -7,15 +7,16 @@ import { getLivreurVan, getDayStamp } from "../../_data";
 import { JourneeGate } from "@/components/livreur/JourneeGate";
 import { parseDay, sameDay, todaySlug } from "../../_days";
 import { CommandeClient } from "./CommandeClient";
+import { canEditOwnOrders } from "@/lib/staff-permissions";
 
 /// Livreur "طلب جديد" — request-only flow: scan → products → recap → send.
-/// Lands as a DRAFT order for the admin to confirm (no prices, no payment).
+/// Lands as a priced DRAFT order for the admin to confirm.
 export default async function LivreurCommandePage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string; day: string }>;
-  searchParams: Promise<{ client?: string }>;
+  searchParams: Promise<{ client?: string; edit?: string }>;
 }) {
   const { locale, day } = await params;
   const sp = await searchParams;
@@ -25,11 +26,14 @@ export default async function LivreurCommandePage({
   const date = parseDay(day);
   if (!date) redirect(`/${locale}/livreur`);
   const t = await getTranslations("livreur");
+  const tc = await getTranslations("common");
+  const allowOrderEdit = canEditOwnOrders(session.role);
+  const editId = allowOrderEdit && typeof sp.edit === "string" ? sp.edit : null;
   const van = await getLivreurVan(session.companyId, session.userId);
   if (!van) redirect(`/${locale}/livreur`);
 
   const vanQr = await prisma.store.findFirst({ where: { id: van.id, companyId: session.companyId }, select: { qrOrderRequired: true } });
-  const [client, products, categories, nullStock, locatedStock, settings, tournees] = await Promise.all([
+  const [client, products, categories, tiers, nullStock, locatedStock, settings, tournees] = await Promise.all([
     sp.client
       ? prisma.customer.findFirst({
           where: { id: sp.client, companyId: session.companyId },
@@ -40,6 +44,8 @@ export default async function LivreurCommandePage({
       where: { companyId: session.companyId, isActive: true },
       include: {
         images: { orderBy: { sortOrder: "asc" } },
+        tierPrices: true,
+        qtyTiers: true,
         conversions: { include: { unit: true } },
         baseUnit: true,
         category: { select: { id: true, name: true } },
@@ -51,6 +57,10 @@ export default async function LivreurCommandePage({
       where: { companyId: session.companyId },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
+    }),
+    prisma.priceTier.findMany({
+      where: { companyId: session.companyId, isActive: true },
+      select: { id: true, name: true },
     }),
     prisma.stockBatch.groupBy({
       by: ["productId"],
@@ -91,6 +101,8 @@ export default async function LivreurCommandePage({
       role={session.role}
       require="active"
       stamp={dayStamp}
+      allowOrderEdit={allowOrderEdit}
+      initialOrderEdit={!!editId}
       labels={{ gateStartT: t("gateStartT"), gateStartM: t("gateStartM"), gateStartBtn: t("gateStartBtn"), gateEndT: t("gateEndT"), gateEndM: t("gateEndM"), gateEndBtn: t("gateEndBtn") }}
     >
     <CommandeClient
@@ -100,9 +112,12 @@ export default async function LivreurCommandePage({
       vanId={van.id}
       vanName={van.name}
       tourneeId={tour?.id ?? null}
+      allowOrderEdit={allowOrderEdit}
+      initialEditId={editId}
       initialClient={client ? JSON.parse(JSON.stringify(client)) : null}
       products={JSON.parse(JSON.stringify(products))}
       categories={JSON.parse(JSON.stringify(categories))}
+      tiers={tiers}
       depotStock={stockMap}
       allowPieces={settings?.pieceSalesEnabled ?? false}
       qrRequired={vanQr?.qrOrderRequired ?? true}
@@ -114,7 +129,8 @@ export default async function LivreurCommandePage({
         qty: t("qty"), colis: t("colis"), confirm: t("confirm"), cancel: t("cancel"),
         total: t("total"), stock: t("stock"), stockDepot: t("stockDepot"), empty: t("empty"), saved: t("saved"),
         clients: t("clients"), backToProducts: t("backToProducts"),
-        request: t("request"), sendRequest: t("sendRequest"),
+        request: t("request"), sendRequest: t("sendRequest"), save: tc("save"), loading: tc("loading"),
+        tierBase: t("tierBase"), tierBaseBtn: t("tierBaseBtn"), tierByQuantity: t("tierByQuantity"),
         orderSaved: t("orderSaved"), orderQueued: t("orderQueued"),
         notes: t("notes"), commandes: t("commandes"), offline: t("offline"),
         errRemise: t("errRemise"), errQr: t("errQr"), errStock: t("errStock"), errBonus: t("errBonus"),

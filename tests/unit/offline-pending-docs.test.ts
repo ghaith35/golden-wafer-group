@@ -237,21 +237,27 @@ describe("first-run warmup manifest", () => {
     for (const tail of ["vente", "commande", "commandes", "factures", "demande", "stock", "expenses", "clients/new", "start", "dashboard"]) {
       expect(urls.some((u: string) => u === `/ar/livreur/2026-10-13/${tail}`)).toBe(true);
     }
-    expect(urls).toContain("/ar/livreur");
+    expect(urls).toContain("/ar/livreur/2026-10-13");
     expect(urls).toContain("/ar/login");
   });
 
   it("warmAndVerify reports per-URL cache verdicts, never throws", async () => {
     installFakes(true);
-    const cached = new Set(["/ar/livreur/2026-10-13/dashboard"]);
-    vi.stubGlobal("caches", {
-      match: async (u: string) => (cached.has(u) ? { url: u } : null),
+    vi.stubGlobal("navigator", { onLine: true, serviceWorker: { controller: {} } });
+    vi.stubGlobal("caches", { open: async () => ({ match: async () => undefined, put: async () => {} }) });
+    vi.stubGlobal("DOMParser", class {
+      parseFromString() {
+        return { querySelectorAll: () => [{ getAttribute: () => "/_next/static/runtime.js" }] };
+      }
     });
-    vi.stubGlobal("fetch", async (u: string) => ({
-      status: u.includes("demande") ? 500 : 200,
-      ok: !u.includes("demande"),
-      clone: () => ({ arrayBuffer: async () => new ArrayBuffer(0) }),
-    }));
+    vi.stubGlobal("fetch", async (url: string) => {
+      const response = new Response("content", {
+        status: url.endsWith("/demande") ? 500 : 200,
+        headers: { "content-type": url.endsWith(".js") ? "application/javascript" : "text/html" },
+      });
+      Object.defineProperty(response, "url", { value: url });
+      return response;
+    });
     const m = await import("@/lib/sync/client");
     const out = await m.warmAndVerify(["/ar/livreur/2026-10-13/dashboard", "/ar/livreur/2026-10-13/demande"]);
     expect(out).toEqual([

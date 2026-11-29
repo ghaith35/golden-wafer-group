@@ -85,6 +85,19 @@ describe("quantity ladder — server prices blank-price lines per colisage", () 
   it("an explicit price (manual override) is never touched", async () => {
     expect(await priceOf(ids.client, { unitId: ids.uCarton, qty: 60, unitPrice: 999 })).toBe(999);
   });
+  it("uses the selected order category at any quantity, including retail and a custom category", async () => {
+    const custom = await prisma.priceTier.create({ data: { companyId: ids.co, name: "Special customer category" } });
+    await prisma.productTierPrice.create({ data: { productId: ids.pA, tierId: custom.id, price: 92 } });
+    const request = (pricingMode: "category" | "quantity", tierId: string | null, qty: number) => svc.createOrder(ids.co, {
+      clientId: ids.clientGros, pricingMode, tierId, lines: [{ productId: ids.pA, unitId: ids.uCarton, qty, unitPrice: 1 }],
+    });
+    const manual = await request("category", custom.id, 1);
+    expect(manual).toMatchObject({ orderPricingMode: "category", tierId: custom.id });
+    expect(Number(manual.total)).toBe(1104);
+    expect(Number((await request("category", custom.id, 60)).total)).toBe(66240);
+    expect(Number((await request("category", null, 10)).total)).toBe(14400);
+    expect(Number((await request("quantity", custom.id, 10)).total)).toBe(13200);
+  });
   it("deleting a tier drops its rung to the base price instead of breaking the line", async () => {
     await prisma.priceTier.delete({ where: { id: ids.superGros } });
     expect(await priceOf(ids.client, { unitId: ids.uCarton, qty: 60 })).toBe(1440);

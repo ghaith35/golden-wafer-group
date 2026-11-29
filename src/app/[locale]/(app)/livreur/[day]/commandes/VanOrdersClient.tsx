@@ -11,8 +11,9 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { UnsyncedBadge } from "@/components/sync/UnsyncedBadge";
 import { TicketView, type TicketLabels, type TicketVM } from "@/components/sales/TicketView";
-import { queueOp, goPage, getUnsyncedDocKeys, getPendingDocs, discardOutboxOp, queueErrText, saveCachedDetail, getCachedDetail, type PendingDoc } from "@/lib/sync/client";
-import { canSell } from "@/lib/staff-permissions";
+import { amendDraftOrder, offlineFetch, queueOp, goPage, getOutbox, getVanSnapshot, serverUnreachable, getUnsyncedDocKeys, getPendingDocs, discardOutboxOp, queueErrText, saveCachedDetail, getCachedDetail, getOrderOutbox, isDraftAmendment, type PendingDoc } from "@/lib/sync/client";
+import { canEditOwnOrders, canSell } from "@/lib/staff-permissions";
+import type { OutboxRow } from "@/lib/sync/offline-db";
 import { PdfViewer } from "@/components/sales/PdfViewer";
 import { printTicketNative } from "@/lib/print-ticket";
 
@@ -40,7 +41,7 @@ export function VanOrdersClient({
   day,
   vanId,
   role,
-  readyOnly,
+  readyOnly: serverReadyOnly,
   rows: initial,
   doneRows: initialDone,
   labels,
@@ -64,7 +65,11 @@ export function VanOrdersClient({
   const router = useRouter();
   const t = useTranslations("livreur");
   const tc = useTranslations("common");
+  const [readyOnly, setReadyOnly] = useState(serverReadyOnly);
   const [rows, setRows] = useSyncedState(initial);
+  useEffect(() => {
+    setReadyOnly(serverReadyOnly || new URLSearchParams(window.location.search).get("ready") === "1");
+  }, [serverReadyOnly]);
   const [doneRows, setDoneRows] = useSyncedState(initialDone);
   const [reopenArmed, setReopenArmed] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -78,6 +83,7 @@ export function VanOrdersClient({
   /// Ops queued while offline (deliver/cancel): badged until synced —
   /// hydrated from the outbox on mount so previous sessions count too.
   const [queuedIds, setQueuedIds] = useState<string[]>([]);
+  const [draftOps, setDraftOps] = useState<OutboxRow[]>([]);
   /// Orders created offline (still in the outbox): visible immediately,
   /// openable/printable/shareable; delivering waits for the sync (the engine
   /// can only deliver a server-side id), cancelling drops the queued op.
@@ -85,25 +91,54 @@ export function VanOrdersClient({
   useEffect(() => {
     let on = true;
     const load = () => {
-      getUnsyncedDocKeys().then((s) => {
-        if (on) setQueuedIds((prev) => [...new Set([...prev, ...s])]);
+      getUnsyncedDocKeys().then((s) => { if (on) setQueuedIds([...s]); }).catch(() => {});
+      void Promise.all([getOutbox(), getVanSnapshot()]).then(([ops, snapshot]) => {
+        if (!on) return;
+        const hidden = new Set(ops.filter((op) => !op.permanent && ["order-deliver", "sale-cancel"].includes(op.kind)).map((op) => op.payload.saleId));
+        const hasSnapshot = serverUnreachable() && !!snapshot?.assignedOrders;
+        const ready = hasSnapshot ? (snapshot?.assignedOrders ?? [])
+          .filter((order) => Array.isArray(order.lines))
+          .map((order) => ({ ...order, _count: { lines: order.lines.length } })) : [];
+        const drafts = hasSnapshot && !readyOnly && canEditOwnOrders(role) ? snapshot?.orderDrafts : undefined;
+        const draftRows = drafts?.map((order) => ({ ...order, _count: { lines: order.lines.length } }));
+        setRows((previous) => {
+          if (!hasSnapshot) return previous.filter((row) => !hidden.has(row.id));
+          const previousDrafts = previous.filter((row) => row.status === "DRAFT");
+          const draftIds = new Set(draftRows?.map((row) => row.id));
+          const readyIds = new Set(ready.map((row) => row.id));
+          const newerDrafts = previousDrafts.filter((row) => !draftIds.has(row.id) && !readyIds.has(row.id)
+            && row.updatedAt && snapshot?.ordersSnapshotAt && row.updatedAt >= snapshot.ordersSnapshotAt);
+          return [...(draftRows ? [...newerDrafts, ...draftRows] : previousDrafts), ...ready].filter((row) => !hidden.has(row.id));
+        });
       }).catch(() => {});
       if (!readyOnly) {
-        getPendingDocs().then((d) => {
-          if (on) setPending(d.filter((x) => x.kind === "order"));
+        void Promise.all([getPendingDocs(), getOrderOutbox()]).then(([docs, ops]) => {
+          if (!on) return;
+          const mine = new Set(ops.filter((row) => row.kind === "order" && row.payload.locationId === vanId).map((row) => row.opId));
+          setPending(docs.filter((x) => x.kind === "order" && mine.has(x.opId)));
+          setDraftOps(ops.filter((row) => !row.permanent && isDraftAmendment(row)));
         }).catch(() => {});
       }
     };
     load();
     window.addEventListener("online", load);
     window.addEventListener("focus", load);
+    window.addEventListener("dili-outbox-changed", load);
     return () => {
       on = false;
       window.removeEventListener("online", load);
       window.removeEventListener("focus", load);
+      window.removeEventListener("dili-outbox-changed", load);
     };
-  }, [readyOnly]);
+  }, [readyOnly, vanId, role]);
   const [notice, setNotice] = useState<string | null>(null);
+  const draftOp = detail ? draftOps.find((row) => row.payload.saleId === detail.id) : undefined;
+  const canAmend = detail?.status === "DRAFT" && canEditOwnOrders(role)
+    && (detail.id.startsWith("pending:") || detail.canEditDraft === true)
+    && (!draftOp || (draftOp.kind === "order-draft-update" && draftOp.payload.__unsentOrder === true));
+  const locallyDeleted = new Set(draftOps.filter((row) => row.kind === "order-draft-delete").map((row) => row.payload.saleId));
+  const visibleRows = rows.filter((row) => !locallyDeleted.has(row.id));
+  const visiblePending = pending.filter((doc) => !locallyDeleted.has(`pending:${doc.opId}`));
 
   useEffect(() => () => detailRequest.current?.abort(), []);
 
@@ -124,7 +159,7 @@ export function VanOrdersClient({
     setRevokeArmed(false);
     setError(null);
     // Offline-created order: open from the outbox payload, no server needed.
-    // Prices are set by the server at sync — quantities are what matters here.
+    // The phone shows the preview it had when the order was queued.
     if (r.id.startsWith("pending:")) {
       const doc = pending.find((x) => `pending:${x.opId}` === r.id);
       if (doc) {
@@ -132,7 +167,7 @@ export function VanOrdersClient({
           id: `pending:${doc.opId}`,
           number: "…",
           status: "DRAFT",
-          total: null,
+          total: doc.total,
           paid: doc.paid,
           date: new Date(doc.ts).toISOString(),
           client: doc.clientId
@@ -144,8 +179,8 @@ export function VanOrdersClient({
             productId: l.productId,
             qty: l.qty,
             baseQty: null,
-            unitPrice: l.bonus ? 0 : null,
-            lineTotal: l.bonus ? 0 : null,
+            unitPrice: doc.total !== null || l.bonus ? l.unitPrice : null,
+            lineTotal: doc.total !== null || l.bonus ? l.lineTotal : null,
             isBonus: !!l.bonus,
             product: { name: l.name },
           })),
@@ -167,7 +202,7 @@ export function VanOrdersClient({
       return true;
     };
     try {
-      const res = await fetch(`/api/sales/${r.id}`, { cache: "no-store", signal: request.signal });
+      const res = await offlineFetch(`/api/sales/${r.id}`, { cache: "no-store", signal: request.signal });
       const d = await res.json().catch(() => null);
       if (request.signal.aborted) return;
       if (res.ok && d?.id === r.id && Array.isArray(d.lines)) {
@@ -178,7 +213,21 @@ export function VanOrdersClient({
         setError(d?.error ?? "failed");
       }
     } catch {
-      if (request.signal.aborted || showCached()) return;
+      if (request.signal.aborted) return;
+      const snapshot = await getVanSnapshot().catch(() => null);
+      const draft = snapshot?.orderDrafts?.find((row) => row.id === r.id);
+      const order = draft ?? snapshot?.assignedOrders?.find((row) => row.id === r.id);
+      if (request.signal.aborted) return;
+      const detailCached = getCachedDetail<Detail>(r.id);
+      if (order && Array.isArray(order.lines) && order.lines.length
+        && (!detailCached?.updatedAt || order.updatedAt >= detailCached.updatedAt)) {
+        const cached = (draft ?? { ...order, location: null }) as Detail;
+        setDetail(cached);
+        setPaid(String(Number(order.total ?? 0)));
+        setDetailSource("cached");
+        return;
+      }
+      if (showCached()) return;
       if (r.status !== "CONFIRMED") {
         setError(labels.offline ?? "offline");
         return;
@@ -294,6 +343,39 @@ export function VanOrdersClient({
   /// sees the facture, then shares/saves the real PDF from inside it.
   const [pdfView, setPdfView] = useState(false);
 
+  async function removeDraft() {
+    if (!detail || !canAmend || busy) return;
+    if (!revokeArmed) {
+      setRevokeArmed(true);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const pendingId = detail.id.startsWith("pending:");
+      const result = await amendDraftOrder(detail.id, pendingId ? null : detail.updatedAt ?? null);
+      closeDetail();
+      if (!result.queued) {
+        if (pendingId) setPending((prev) => prev.filter((doc) => `pending:${doc.opId}` !== detail.id));
+        else {
+          setRows((prev) => prev.filter((row) => row.id !== detail.id));
+          router.refresh();
+        }
+      }
+      setNotice(result.queued ? labels.queuedOk : labels.discarded);
+    } catch (e) {
+      setRevokeArmed(false);
+      const code = e instanceof Error ? e.message : "failed";
+      setError(code);
+      if (code === "order_draft_locked" || code === "order_draft_changed" || code === "not_found") {
+        setDetail({ ...detail, canEditDraft: false });
+        router.refresh();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function revokeOrder() {
     if (!detail || busy) return;
@@ -325,7 +407,7 @@ export function VanOrdersClient({
     }
     const orderVersion = detail.updatedAt ?? detailRow?.updatedAt;
     try {
-      const res = await fetch(`/api/sales/${detail.id}`, {
+      const res = await offlineFetch(`/api/sales/${detail.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "cancel", orderVersion }),
@@ -366,7 +448,7 @@ export function VanOrdersClient({
     const extra = Math.max(0, Number(paid) - alreadyPaid);
     const orderVersion = detail.updatedAt ?? detailRow?.updatedAt;
     try {
-      const res = await fetch(`/api/sales/${detail.id}`, {
+      const res = await offlineFetch(`/api/sales/${detail.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -385,7 +467,7 @@ export function VanOrdersClient({
       let delivered: Detail = { ...detail, status: "DELIVERED", paid: alreadyPaid + extra };
       let hasLines = detailSource !== "summary";
       try {
-        const response = await fetch(`/api/sales/${detail.id}`, { cache: "no-store" });
+        const response = await offlineFetch(`/api/sales/${detail.id}`, { cache: "no-store" });
         const updated = await response.json().catch(() => null);
         if (response.ok && updated?.id === detail.id && Array.isArray(updated.lines)) {
           delivered = updated;
@@ -426,7 +508,7 @@ export function VanOrdersClient({
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(`/api/sales/${id}`, {
+      const res = await offlineFetch(`/api/sales/${id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reopen" }),
@@ -525,7 +607,7 @@ export function VanOrdersClient({
     <div className={cn("space-y-3 p-4 md:p-5", readyOnly ? "mx-auto max-w-3xl pb-[calc(2rem+var(--bottom-chrome)+var(--safe-floor))]" : "pb-8")}>
       {readyOnly ? (
         <ReadyOrders
-          rows={rows}
+          rows={rows.filter((row) => row.status === "CONFIRMED")}
           queuedIds={queuedIds}
           onBack={() => goPage(router, `/${locale}/livreur/${day}/dashboard`)}
           onOpen={(row) => void openDetail(row)}
@@ -540,16 +622,16 @@ export function VanOrdersClient({
             >
               <ArrowLeft size={18} className="rtl:rotate-180" />
             </button>
-            <h1 className="text-lg font-black">{labels.title ?? labels.commandes} ({rows.length + pending.length})</h1>
+            <h1 className="text-lg font-black">{labels.title ?? labels.commandes} ({visibleRows.length + visiblePending.length})</h1>
           </div>
           <div className="space-y-1.5">
-            {pending.map((doc) =>
+            {visiblePending.map((doc) =>
               rowCard(
                 {
                   id: `pending:${doc.opId}`,
                   number: "…",
                   status: "DRAFT",
-                  total: null,
+                  total: doc.total,
                   paid: doc.paid,
                   date: new Date(doc.ts).toISOString(),
                   client: doc.clientId
@@ -560,14 +642,14 @@ export function VanOrdersClient({
                 false
               )
             )}
-            {rows.map((r) => rowCard(r, false))}
-            {rows.length + pending.length === 0 && <p className="text-center text-sm opacity-60">{labels.empty}</p>}
+            {visibleRows.map((r) => rowCard(r, false))}
+            {visibleRows.length + visiblePending.length === 0 && <p className="text-center text-sm opacity-60">{labels.empty}</p>}
           </div>
         </>
       )}
       {notice && <p className="rounded-xl bg-emerald-500/10 p-2.5 text-xs font-bold text-emerald-600">{notice}</p>}
       {error && !detailRow && !detail && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
-      {doneRows.length > 0 && (
+      {!readyOnly && doneRows.length > 0 && (
         <>
           <h2 className="pt-2 text-sm font-black opacity-60">{labels.delivered} ({doneRows.length})</h2>
           <div className="space-y-1.5">
@@ -600,8 +682,21 @@ export function VanOrdersClient({
                 />
               </label>
             )}
+            {canAmend && revokeArmed && <p className="text-xs font-semibold text-red-600">{labels.deleteOrderM}</p>}
             <div className="flex flex-wrap gap-2">
-              {(detail.status === "DRAFT" || detail.status === "CONFIRMED") && (canSell(role) || detail.id.startsWith("pending:")) && (
+              {canAmend && (
+                <>
+                  <Button variant="secondary" data-testid="edit-order-draft" disabled={busy}
+                    onClick={() => goPage(router, `/${locale}/livreur/${day}/commande?edit=${encodeURIComponent(detail.id)}`)}>
+                    {labels.edit}
+                  </Button>
+                  <Button variant={revokeArmed ? "destructive" : "ghost"} data-testid="delete-order-draft" disabled={busy}
+                    onClick={() => void removeDraft()}>
+                    {labels.delete}
+                  </Button>
+                </>
+              )}
+              {((detail.status === "CONFIRMED" && canSell(role)) || (detail.status === "DRAFT" && role === "Admin")) && (
                 <Button
                   variant={revokeArmed ? "destructive" : "ghost"}
                   onClick={() => void revokeOrder()}

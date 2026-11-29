@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
-import { deliverSchema, orderSchema, ticketSchema } from "@/lib/sales/validation";
-import { confirmOrder, deliverOrder, createInvoice, cancelSale, uncancelDelivery, reopenOrder, moveSale, assignOrder, updateTicket, updateOrder, deleteOrder, confirmTicket } from "@/lib/sales/service";
+import { deliverSchema, orderSchema, staffDraftChangesSchema, staffDraftVersionSchema, ticketSchema } from "@/lib/sales/validation";
+import { confirmOrder, deliverOrder, createInvoice, cancelSale, uncancelDelivery, reopenOrder, moveSale, assignOrder, updateTicket, updateOrder, deleteOrder, deleteStaffDraft, confirmTicket } from "@/lib/sales/service";
 import { confirmAndLoadOrder, previewOrderLoad } from "@/lib/sales/order-load";
+import { isStaffOrderDraft } from "@/lib/sales/staff-order-draft";
+import { canEditOwnOrders } from "@/lib/staff-permissions";
+import { requestOperationId } from "@/lib/sync/validation";
 
 const orderVersionSchema = z.iso.datetime().optional();
 
@@ -36,7 +39,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     },
   });
   if (!row) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  return NextResponse.json(row);
+  return NextResponse.json({
+    ...row,
+    canEditDraft: canEditOwnOrders(session.role) && isStaffOrderDraft(row, session.userId, row.location),
+  });
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -99,11 +105,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json(await assignOrder(session.companyId, id, parsed.data.locationId, { staffUserId, orderVersion: parsed.data.orderVersion }));
     }
     if (action === "update-order") {
-      // Admin only: vendeurs/livreurs can never change a submitted order.
       if (session.role !== "Admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
       const parsed = orderSchema.safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
       return NextResponse.json(await updateOrder(session.companyId, id, parsed.data));
+    }
+    if (action === "edit-draft" || action === "delete-draft") {
+      if (!canEditOwnOrders(session.role)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      const version = staffDraftVersionSchema.safeParse(body.orderVersion);
+      const opId = requestOperationId(req);
+      if (!version.success || !opId) return NextResponse.json({ error: "validation_error" }, { status: 400 });
+      const staff = { userId: session.userId, version: version.data, opId };
+      if (action === "delete-draft") return NextResponse.json(await deleteStaffDraft(session.companyId, id, staff));
+      const parsed = staffDraftChangesSchema.safeParse(body);
+      if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
+      return NextResponse.json(await updateOrder(session.companyId, id, parsed.data, staff));
     }
     if (action === "confirm-load" || action === "reactivate-order") {
       // Admin only: moves depot stock — livreurs never call this.

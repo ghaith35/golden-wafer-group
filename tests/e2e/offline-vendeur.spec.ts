@@ -73,7 +73,7 @@ test.describe("vendeur works fully offline", () => {
     await page.goto(`/ar/livreur/${SAT}/commande?client=${CLIENT}`, { timeout: 20_000 });
     await page.locator('[role="button"]', { hasText: "منتج تجريبي" }).first().click();
     await page.getByTestId("qty-confirm").click();
-    await page.locator("button.fixed.inset-x-0").first().click();
+    await page.getByTestId("order-cart-bar").click();
     await page.getByTestId("send-order").click();
     await page.waitForTimeout(1000);
     await page.goto(`/ar/livreur/${SAT}/commandes`, { timeout: 20_000 });

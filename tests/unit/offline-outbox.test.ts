@@ -14,6 +14,7 @@ function installFakeLocalStorage() {
   };
   vi.stubGlobal("localStorage", fake);
   vi.stubGlobal("window", { localStorage: fake });
+  vi.stubGlobal("navigator", { onLine: true });
   return fake;
 }
 
@@ -36,6 +37,62 @@ describe("offline outbox persistence (web driver)", () => {
     await db.outboxRemove("op-00000001");
     const after = await db.outboxList();
     expect(after.map((r) => r.opId)).toEqual(["op-00000002"]);
+  });
+
+  it("keeps both simultaneous saves and rejects a failed storage write", async () => {
+    const { queueOp, getOutbox } = await import("@/lib/sync/client");
+    await Promise.all([queueOp("ticket", {}), queueOp("expense", {})]);
+    expect(await getOutbox()).toHaveLength(2);
+    const set = ls.setItem.getMockImplementation()!;
+    ls.setItem.mockImplementation((key, value) => {
+      if (key === "dili_outbox_v1") throw new Error("QuotaExceededError");
+      set(key, value);
+    });
+    await expect(queueOp("ticket", {})).rejects.toThrow("QuotaExceededError");
+    expect(await getOutbox()).toHaveLength(2);
+  });
+
+  it("edits and deletes a never-uploaded order without adding another operation", async () => {
+    const { amendDraftOrder, getOutbox, queueOp } = await import("@/lib/sync/client");
+    const id = await queueOp("order", { clientId: "client", __unsentOrder: true });
+    await amendDraftOrder(`pending:${id}`, null, {
+      pricingMode: "category", tierId: "custom", __orderTotal: 160, notes: null,
+      lines: [{ productId: "product", unitId: null, qty: 2, unitPrice: 80 }],
+    });
+    expect(await getOutbox()).toMatchObject([{ opId: id, kind: "order", payload: { clientId: "client", tierId: "custom", __orderTotal: 160 } }]);
+    await amendDraftOrder(`pending:${id}`, null);
+    expect(await getOutbox()).toHaveLength(0);
+  });
+
+  it("defers a deletion when the original may already exist on the server", async () => {
+    const { amendDraftOrder, getOutbox, queueOp } = await import("@/lib/sync/client");
+    const id = await queueOp("order", { clientId: "client", __unsentOrder: false });
+    expect(await amendDraftOrder(`pending:${id}`, null)).toEqual({ queued: true });
+    const [original, deletion] = await getOutbox();
+    expect(deletion).toMatchObject({ kind: "order-draft-delete", payload: { saleId: `pending:${id}`, orderVersion: null } });
+    expect(deletion.ts).toBeGreaterThan(original.ts);
+  });
+
+  it("syncs 401 queued operations in batches with one download", async () => {
+    const { getOutbox, setDeviceToken, syncNow } = await import("@/lib/sync/client");
+    const quantities: number[] = [];
+    const queue = Array.from({ length: 401 }, (_, i) => ({
+      opId: `op-batch-${i}`, kind: "ticket", payload: {}, ts: i, attempts: 0, nextRetryAt: 0,
+    }));
+    ls.setItem("dili_outbox_v1", JSON.stringify(queue));
+    Object.assign(window, { location: { origin: "https://shop.example", search: "" } });
+    setDeviceToken("fake-device-0001");
+    vi.stubGlobal("fetch", async (_url: string, { body }: RequestInit) => {
+      const request = JSON.parse(String(body));
+      quantities.push(request.ops.length);
+      expect(request.pull).toBe(request.ops.length === 0);
+      return Response.json({ applied: request.ops.map((row: { opId: string }) => ({ opId: row.opId, ok: true })) });
+    });
+    const result = await syncNow();
+    expect(result.applied).toHaveLength(401);
+    expect(quantities).toEqual([200, 200, 1, 0]);
+    expect(await getOutbox()).toHaveLength(0);
+    vi.unstubAllGlobals();
   });
 
   it("upsert by opId: retry update does not duplicate", async () => {

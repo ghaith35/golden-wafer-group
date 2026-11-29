@@ -65,11 +65,27 @@ function lsGet(key: string): string | null {
 }
 
 function lsSet(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* storage full — oldest ops stay, sync ASAP */
-  }
+  localStorage.setItem(key, value);
+}
+
+let storageWrite: Promise<void> = Promise.resolve();
+
+function writeWebOutbox(update: (rows: OutboxRow[]) => OutboxRow[]): Promise<void> {
+  const write = () => {
+    const raw = localStorage.getItem(LEGACY_OUTBOX_KEY);
+    const rows = raw ? JSON.parse(raw) as OutboxRow[] : [];
+    if (!Array.isArray(rows)) throw new Error("outbox_unreadable");
+    lsSet(LEGACY_OUTBOX_KEY, JSON.stringify(update(rows)));
+  };
+  const result = storageWrite.then(async () => {
+    if (typeof navigator !== "undefined" && navigator.locks) {
+      await navigator.locks.request("dili-outbox-write", async () => { write(); });
+    } else {
+      write();
+    }
+  });
+  storageWrite = result.catch(() => {});
+  return result;
 }
 
 const webDriver: Driver = {
@@ -100,15 +116,10 @@ const webDriver: Driver = {
     }
   },
   async outboxPut(row) {
-    const rows = await webDriver.outboxList();
-    const i = rows.findIndex((r) => r.opId === row.opId);
-    if (i >= 0) rows[i] = row;
-    else rows.push(row);
-    lsSet(LEGACY_OUTBOX_KEY, JSON.stringify(rows));
+    await writeWebOutbox((rows) => [...rows.filter((entry) => entry.opId !== row.opId), row]);
   },
   async outboxRemove(opId) {
-    const rows = await webDriver.outboxList();
-    lsSet(LEGACY_OUTBOX_KEY, JSON.stringify(rows.filter((r) => r.opId !== opId)));
+    await writeWebOutbox((rows) => rows.filter((row) => row.opId !== opId));
   },
 };
 
@@ -163,7 +174,7 @@ async function getNativeDb(): Promise<NativeDB> {
 
 async function nativeRows(): Promise<OutboxRow[]> {
   const db = await getNativeDb();
-  const res = await db.query("SELECT opId, kind, payload, ts, error, attempts, nextRetryAt, permanent, server FROM outbox ORDER BY ts ASC;");
+  const res = await db.query("SELECT opId, kind, payload, ts, error, attempts, nextRetryAt, permanent, server FROM outbox ORDER BY ts ASC, rowid ASC;");
   const out: OutboxRow[] = [];
   for (const r of res.values ?? []) {
     let payload: Record<string, unknown> = {};

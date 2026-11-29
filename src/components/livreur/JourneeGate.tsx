@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Play, Route } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -19,6 +20,8 @@ export function JourneeGate({
   require: need,
   stamp,
   labels,
+  allowOrderEdit = false,
+  initialOrderEdit = false,
   children,
 }: {
   locale: string;
@@ -27,11 +30,17 @@ export function JourneeGate({
   require: "active" | "notActive";
   stamp: DayStamp;
   labels: Record<string, string>;
+  allowOrderEdit?: boolean;
+  initialOrderEdit?: boolean;
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const [orderEdit, setOrderEdit] = useState(initialOrderEdit);
+  useEffect(() => {
+    if (allowOrderEdit) setOrderEdit(!!new URLSearchParams(window.location.search).get("edit"));
+  }, [allowOrderEdit, initialOrderEdit]);
   const state = useJourneeState(stamp, todaySlug())  // the journée is always today's;
-  if (role === "Admin") return <>{children}</>;
+  if (role === "Admin" || (allowOrderEdit && orderEdit)) return <>{children}</>;
   const ok = need === "active" ? state === "active" : state !== "active";
   if (ok) return <>{children}</>;
 

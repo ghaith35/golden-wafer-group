@@ -4,32 +4,38 @@ import { ClientName } from "@/components/clients/ClientName";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowDownUp, ArrowLeft, ClipboardList, Minus, Plus, QrCode, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp, ClipboardList, Minus, Plus, QrCode, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { CameraBox } from "@/components/scan/CameraBox";
+import { PriceCategoryPicker } from "@/components/sales/PriceCategoryPicker";
 import { normFactor, saleUnits } from "@/components/products/UnitQty";
-import { queueOp, getVanSnapshot, getLastSync, getPendingClients, findScannedClient, serverUnreachable, goPage, saleErrText, queueErrText, type VanSnapshot } from "@/lib/sync/client";
+import { amendDraftOrder, findSavedClient, newOperationId, offlineFetch, queueOp, getVanSnapshot, getLastSync, getPendingClients, findScannedClient, serverUnreachable, goPage, saleErrText, queueErrText, getOrderOutbox, getCachedDetail, saveCachedDetail, type DraftOrderSnapshot, type VanSnapshot } from "@/lib/sync/client";
 import { beepAdd, beepConfirm } from "@/lib/beep";
+import { dzMoney } from "@/lib/format";
+import { ladderLine, mergeTiers, type QtyRung } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { matchClient } from "@/lib/clients/display";
-import { GiftLineRow, giftBodyLines, giftProductsFrom, useGifts, useThreePackRules } from "@/components/threepack/useThreePack";
+import { DealChip, GiftLineRow, giftBodyLines, giftProductsFrom, useDealLines, useGifts, useThreePackRules } from "@/components/threepack/useThreePack";
 
 import { ErrText } from "@/components/ui/ErrText";
 type Client = { id: string; name: string; code: string; phone: string | null; gpsLat?: number | string | null; gpsLng?: number | string | null; tierId: string | null; balance: unknown };
 type Prod = {
   id: string; name: string; reference: string | null;
   baseUnitId: string | null;
+  salePrice: unknown;
+  tierPrices: Array<{ tierId: string; price: unknown }>;
+  qtyTiers?: QtyRung[];
   baseUnit: { id: string; name: string } | null;
   images: Array<{ url: string }>;
   conversions: Array<{ unitId: string; factor: unknown; unit: { name: string } }>;
   category: { id: string; name: string } | null;
 };
-type Line = { productId: string; unitId: string | null; qty: number };
+type Line = { productId: string; unitId: string | null; qty: number; unitPrice?: number };
 
 /// Livreur "طلب جديد" — like the sales flow (scan → products → qty → recap)
-/// but a pure REQUEST: no prices, no payment. Lands as a DRAFT order for the
+/// Order prices are shown without recording a payment. Lands as a DRAFT for the
 /// admin to confirm (stock is only promised at confirm/deliver).
 export function CommandeClient({
   locale,
@@ -38,9 +44,12 @@ export function CommandeClient({
   vanId,
   vanName,
   tourneeId,
+  allowOrderEdit,
+  initialEditId,
   initialClient,
   products,
   categories,
+  tiers,
   depotStock,
   allowPieces,
   qrRequired,
@@ -52,9 +61,12 @@ export function CommandeClient({
   vanId: string;
   vanName: string;
   tourneeId: string | null;
+  allowOrderEdit: boolean;
+  initialEditId: string | null;
   initialClient: Client | null;
   products: Prod[];
   categories: Array<{ id: string; name: string }>;
+  tiers: Array<{ id: string; name: string }>;
   depotStock: Record<string, number>;
   allowPieces: boolean;
   /// Per-van rule (Settings → QR): must the client QR be scanned to order?
@@ -62,6 +74,11 @@ export function CommandeClient({
   labels: Record<string, string>;
 }) {
   const router = useRouter();
+  const ordersHref = `/${locale}/livreur/${day}/commandes`;
+  const [editId, setEditId] = useState(initialEditId);
+  const [editDraft, setEditDraft] = useState<{ id: string; version: string | null } | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [originalNames, setOriginalNames] = useState<Record<string, string>>({});
   const [scanOpen, setScanOpen] = useState(!initialClient);
   const scanning = useRef(false);
   const [clientQ, setClientQ] = useState("");
@@ -71,9 +88,11 @@ export function CommandeClient({
   const [cat, setCat] = useState("");
   const [pq, setPq] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
+  const [manualTierId, setManualTierId] = useState<string | null | undefined>();
   const [showRecap, setShowRecap] = useState(false);
   const [notes, setNotes] = useState("");
   const [qtyFor, setQtyFor] = useState<Prod | null>(null);
+  const [qtyLineIndex, setQtyLineIndex] = useState<number | null>(null);
   const [qtyPacks, setQtyPacks] = useState(1);
   const [qtyUnits, setQtyUnits] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -97,28 +116,117 @@ export function CommandeClient({
     } catch { /* ignore */ }
     // Warm this exact page URL (query included) so back-navigation works offline.
     try {
-      void import("@/lib/sync/client").then((m) => m.prefetchPages([window.location.href])).catch(() => {});
+      if (!new URLSearchParams(window.location.search).has("edit")) {
+        void import("@/lib/sync/client").then((m) => m.prefetchPages([window.location.href])).catch(() => {});
+      }
     } catch { /* never break the page */ }
   }, []);
   const pressTimer = useRef(0);
   const touchX = useRef<number | null>(null);
 
+  useEffect(() => {
+    if (allowOrderEdit) setEditId(new URLSearchParams(window.location.search).get("edit") || null);
+  }, [allowOrderEdit, initialEditId]);
+
+  useEffect(() => {
+    if (!editId) return;
+    const controller = new AbortController();
+    const id = editId;
+    setScanOpen(false);
+    setEditError(null);
+    void (async () => {
+      const ops = await getOrderOutbox();
+      const amendment = ops.find((row) => row.kind === "order-draft-update" && !row.permanent && row.payload.saleId === id);
+      if (amendment && amendment.payload.__unsentOrder !== true) throw new Error("order_draft_sync_pending");
+      let selected: Client | null;
+      let rawLines: Array<{ productId: string; unitId?: string | null; qty: string | number; unitPrice?: string | number; bonusRuleId?: string | null; isBonus?: boolean }>;
+      let draftNotes: string | null;
+      let pricingMode: unknown;
+      let draftTierId: unknown;
+      let version: string | null = null;
+      let names: Record<string, string> = {};
+      if (id.startsWith("pending:")) {
+        const original = ops.find((row) => row.kind === "order" && `pending:${row.opId}` === id);
+        const payload = original?.payload;
+        if (!payload || typeof payload.clientId !== "string" || payload.locationId !== vanId) throw new Error("order_draft_changed");
+        const saved = await findSavedClient(payload.clientId).catch(() => null);
+        const hint = payload.__orderClient as Client | undefined;
+        selected = saved ?? (hint?.id === payload.clientId ? hint : {
+          id: payload.clientId, name: "…", code: "", phone: null, tierId: null, balance: 0,
+        });
+        rawLines = (amendment?.payload.lines ?? payload.lines) as typeof rawLines;
+        const text = amendment ? amendment.payload.notes : payload.notes;
+        draftNotes = typeof text === "string" ? text : null;
+        pricingMode = amendment?.payload.pricingMode ?? payload.pricingMode;
+        draftTierId = amendment ? amendment.payload.tierId : payload.tierId;
+      } else {
+        const response = await offlineFetch(`/api/sales/${encodeURIComponent(id)}`, { cache: "no-store", signal: controller.signal }).catch(() => null);
+        let draft: DraftOrderSnapshot | null = null;
+        if (response) {
+          if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? "order_draft_changed");
+          draft = await response.json() as DraftOrderSnapshot;
+          void saveCachedDetail(id, draft);
+        } else {
+          const snapshot = await getVanSnapshot();
+          const fromSync = snapshot?.orderDrafts?.find((order) => order.id === id);
+          const cached = getCachedDetail<DraftOrderSnapshot>(id);
+          if (!fromSync && snapshot?.orderDrafts && snapshot.ordersSnapshotAt && cached?.updatedAt
+            && cached.updatedAt < snapshot.ordersSnapshotAt) throw new Error("order_draft_locked");
+          draft = fromSync && (!cached || fromSync.updatedAt >= cached.updatedAt) ? fromSync : cached;
+        }
+        if (!draft?.canEditDraft || !draft.updatedAt || draft.location?.id !== vanId) throw new Error("order_draft_locked");
+        if (amendment && amendment.payload.orderVersion !== draft.updatedAt) throw new Error("order_draft_changed");
+        version = draft.updatedAt;
+        selected = draft.client;
+        rawLines = (amendment?.payload.lines ?? draft.lines) as typeof rawLines;
+        draftNotes = amendment
+          ? (typeof amendment.payload.notes === "string" ? amendment.payload.notes : null)
+          : draft.notes;
+        pricingMode = amendment?.payload.pricingMode ?? draft.orderPricingMode;
+        draftTierId = amendment ? amendment.payload.tierId : draft.tierId;
+        names = Object.fromEntries(draft.lines.map((line) => [line.productId, line.product.name]));
+      }
+      if (controller.signal.aborted) return;
+      if (!selected || !Array.isArray(rawLines)) throw new Error("order_draft_changed");
+      setClient(selected);
+      setLines(rawLines.filter((line) => !(line.isBonus || line.bonusRuleId))
+        .map((line) => ({ productId: line.productId, unitId: line.unitId ?? null, qty: Number(line.qty), unitPrice: Number(line.unitPrice ?? 0) })));
+      setManualTierId(pricingMode === "category" ? (typeof draftTierId === "string" ? draftTierId : null) : undefined);
+      setNotes(draftNotes ?? "");
+      setOriginalNames(names);
+      setShowRecap(true);
+      setEditDraft({ id, version });
+    })().catch((e: unknown) => {
+      if (!controller.signal.aborted) setEditError(e instanceof Error ? e.message : "failed");
+    });
+    return () => controller.abort();
+  }, [editId, vanId]);
+
   /// Offline fallbacks from the synced snapshot (first sync seeds it all).
-  const snapProds: Prod[] | null = snap ? (() => {
+  const snapProds = useMemo<Prod[]>(() => {
+    if (!snap) return [];
     const catName = new Map((snap.categories ?? []).map((c) => [c.id, c.name]));
     return snap.products.map((p) => ({
       id: p.id,
       name: p.name,
       reference: p.reference,
+      salePrice: p.salePrice,
+      tierPrices: p.tierPrices,
+      qtyTiers: p.qtyTiers,
       baseUnitId: p.baseUnit?.id ?? null,
       baseUnit: p.baseUnit,
       images: p.images.map((url) => ({ url })),
       conversions: p.conversions.map((c) => ({ unitId: c.unitId, factor: c.factor, unit: { name: c.name } })),
       category: p.categoryId ? { id: p.categoryId, name: catName.get(p.categoryId) ?? "" } : null,
     }));
-  })() : null;
-  const effProducts = products.length > 0 ? products : (snapProds ?? []);
+  }, [snap]);
+  const productById = useMemo(() => new Map([...snapProds, ...products].map((p) => [p.id, p])), [snapProds, products]);
+  const effProducts = products.length > 0 ? products : snapProds;
   const effCategories = categories.length > 0 ? categories : (snap?.categories ?? []);
+  const effTiers = mergeTiers(tiers, snap?.tiers);
+  const tierName = (id: string | null) => effTiers.find((tier) => tier.id === id)?.name ?? labels.tierBaseBtn;
+  const price = (product: Prod, unitId: string | null, qty: number) =>
+    ladderLine(product, unitId, qty, client?.tierId ?? null, manualTierId);
 
   // 3pack: free colis appear on their own in the recap (read-only, price 0).
   // Rules: live from the server when reachable, else the synced snapshot.
@@ -126,6 +234,14 @@ export function CommandeClient({
   const tpRules = useThreePackRules(snap, true);
   const giftProducts = useMemo(() => giftProductsFrom(products, snap?.products), [products, snap]);
   const gifts = useGifts(tpRules, giftProducts, lines);
+  const pricedLines = lines.map((line) => {
+    const product = productById.get(line.productId);
+    const pricing = product ? price(product, line.unitId, line.qty) : { unitPrice: line.unitPrice ?? 0, tierId: manualTierId ?? null };
+    return { ...line, ...pricing };
+  });
+  const cartLines = useDealLines(tpRules, giftProducts, pricedLines);
+  const total = cartLines.reduce((sum, line) => sum + line.qty * line.unitPrice, 0);
+  const totalText = dzMoney(total, 2);
   const snapDepot = (() => {
     if (!snap?.depotStock) return null;
     const m: Record<string, number> = {};
@@ -134,11 +250,11 @@ export function CommandeClient({
   })();
   const depotOf = (pid: string) => depotStock[pid] ?? snapDepot?.[pid] ?? 0;
 
-  const filteredProducts = effProducts.filter(
+  const filteredProducts = useMemo(() => effProducts.filter(
     (p) =>
       (!cat || p.category?.id === cat) &&
       (!pq || p.name.includes(pq) || (p.reference ?? "").includes(pq))
-  ).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+  ).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })), [effProducts, cat, pq]);
 
   /// Manual client pick (scan not required): full list on open, typing filters.
   useEffect(() => {
@@ -185,19 +301,17 @@ export function CommandeClient({
 
   // Deep link with an unsynced client (?client=pending:<opId>).
   useEffect(() => {
-    if (initialClient) return;
+    if (initialClient || new URLSearchParams(window.location.search).has("edit")) return;
     let dead = false;
     (async () => {
       try {
-        const m = /[?&]client=(pending%3A[^&]+|pending:[^&]+)/.exec(window.location.search);
-        if (!m) return;
-        const id = decodeURIComponent(m[1]);
-        const pend = await getPendingClients();
-        const hit = pend.find((p) => `pending:${p.opId}` === id);
+        const id = new URLSearchParams(window.location.search).get("client");
+        if (!id) return;
+        const hit = await findSavedClient(id);
         if (hit && !dead) {
           setClient({
             id, name: hit.name, code: hit.code,
-            phone: hit.phone, tierId: hit.tierId, balance: 0,
+            phone: hit.phone, tierId: hit.tierId, balance: hit.balance,
           });
           setScanOpen(false);
         }
@@ -235,10 +349,13 @@ export function CommandeClient({
 
   function openQty(p: Prod) {
     setQtyFor(p);
-    // Same phantom-pack trap as vente: packless products default to 1 unit.
-    const hasPack = p.conversions.some((c) => Number(c.factor) > 1);
-    setQtyPacks(hasPack ? 1 : 0);
-    setQtyUnits(hasPack ? 0 : 1);
+    const pack = packOf(p);
+    const index = lines.findIndex((line) => line.productId === p.id);
+    setQtyLineIndex(index >= 0 ? index : null);
+    const current = lines[index];
+    const pickedPack = !!pack && current?.unitId === pack.unitId;
+    setQtyPacks(pickedPack ? current.qty : pack && !current ? 1 : 0);
+    setQtyUnits(current ? (pickedPack ? 0 : current.qty) : pack ? 0 : 1);
     setFreshStock(null);
     setDepotLive(false);
     // Fresh depot availability (cards may be stale).
@@ -266,18 +383,13 @@ export function CommandeClient({
     const packs = f ? Math.min(qtyPacks, Math.floor(avail / f)) : 0;
     const units = Math.min(qtyUnits, Math.floor(avail));
     const opts = saleUnits({ ...p, conversions: p.conversions.map((c) => ({ ...c, factor: Number(c.factor) })) } as never, allowPieces);
-    if (pack && packs > 0) {
-      setLines((prev) => [...prev, { productId: p.id, unitId: pack.unitId, qty: packs }]);
-    } else if (units > 0 && opts.some((o) => o.id === (p.baseUnitId ?? ""))) {
-      setLines((prev) => [...prev, { productId: p.id, unitId: p.baseUnitId, qty: units }]);
-    } else if (units > 0) {
-      setLines((prev) => [...prev, { productId: p.id, unitId: null, qty: units }]);
-    } else return;
+    const line = pack && packs > 0 ? { productId: p.id, unitId: pack.unitId, qty: packs }
+      : { productId: p.id, unitId: opts.some((o) => o.id === p.baseUnitId) ? p.baseUnitId : null, qty: units };
+    if (line.qty <= 0) return;
+    setLines((prev) => qtyLineIndex === null ? [...prev, line] : prev.map((item, i) => i === qtyLineIndex ? line : item));
     beepAdd();
     setQtyFor(null);
   }
-
-  const totalUnits = lines.length;
 
   function bump(i: number, d: number) {
     setLines((prev) =>
@@ -287,25 +399,48 @@ export function CommandeClient({
 
   async function sendRequest() {
     if (!lines.length || !client || saving || savingRef.current) return;
+    if (editId && editDraft?.id !== editId) return;
     savingRef.current = true;
     setSaving(true);
     setError(null);
+    const giftLines = giftBodyLines(gifts);
+    const changes = {
+      notes: notes.trim() || null,
+      pricingMode: manualTierId === undefined ? "quantity" as const : "category" as const,
+      tierId: manualTierId ?? null,
+      __orderTotal: Math.round(total * 100) / 100,
+      lines: cartLines.map(({ productId, unitId, qty, unitPrice }) => ({ productId, unitId, qty, unitPrice })),
+    };
+    if (editId && editDraft) {
+      try {
+        const result = await amendDraftOrder(editId, editDraft.version, changes, giftLines);
+        beepConfirm();
+        setDone(result);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "failed");
+      } finally {
+        savingRef.current = false;
+        setSaving(false);
+      }
+      return;
+    }
     const body = {
+      ...changes,
       clientId: client.id,
-      tierId: client.tierId ?? null,
       locationId: vanId,
       channel: "VAN",
       tourneeId,
       remise: 0,
       paid: 0,
-      notes: notes.trim() || null,
-      // No unitPrice: the server prices from the client tier at confirm.
-      lines: [...lines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty })), ...giftBodyLines(gifts)],
+      lines: [...changes.lines, ...giftLines],
     };
+    const writeId = newOperationId();
+    const unsent = serverUnreachable();
     try {
-      const res = await fetch("/api/sales/orders", {
+      if (unsent) throw new Error("server_unreachable");
+      const res = await offlineFetch("/api/sales/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": writeId },
         body: JSON.stringify(body),
       });
       if (!res.ok) {
@@ -317,11 +452,12 @@ export function CommandeClient({
       setDone({ queued: false });
       setLines([]);
       setNotes("");
+      setManualTierId(undefined);
       setShowRecap(false);
     } catch {
       // Offline: queue the request, it syncs as a DRAFT order later.
       try {
-        await queueOp("order", body as unknown as Record<string, unknown>);
+        await queueOp("order", { ...body, __unsentOrder: unsent, __orderClient: client }, writeId);
       } catch (e) {
         setError(queueErrText(labels, e));
         return;
@@ -330,6 +466,7 @@ export function CommandeClient({
       setDone({ queued: true });
       setLines([]);
       setNotes("");
+      setManualTierId(undefined);
       setShowRecap(false);
     } finally {
       savingRef.current = false;
@@ -350,18 +487,28 @@ export function CommandeClient({
     window.clearTimeout(pressTimer.current);
   }
 
+  if (editId && editDraft?.id !== editId) {
+    return (
+      <div className="space-y-3 p-4">
+        <Button variant="secondary" onClick={() => goPage(router, ordersHref)}>{labels.commandes}</Button>
+        <p role={editError ? "alert" : "status"}>{editError ? <ErrText code={editError} /> : labels.loading}</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-3 p-4 pb-28 md:p-5 md:pb-28">
+    <div className="space-y-3 p-4 pb-36 md:p-5 md:pb-36">
       <div className="flex items-center gap-2">
         <button
           aria-label="back"
-          onClick={() => goPage(router, `/${locale}/livreur/${day}/dashboard${client ? `?client=${client.id}` : ""}`)}
+          onClick={() => goPage(router, editId ? ordersHref : `/${locale}/livreur/${day}/dashboard${client ? `?client=${client.id}` : ""}`)}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border-default)"
         >
           <ArrowLeft size={18} className="rtl:rotate-180" />
         </button>
         <button
           onClick={() => setScanOpen(true)}
+          disabled={!!editId}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-(--brand-500) bg-(--brand-500)/5 p-2.5 text-start"
         >
           <QrCode size={17} className="shrink-0 text-(--brand-600)" />
@@ -371,6 +518,10 @@ export function CommandeClient({
           </span>
         </button>
       </div>
+      <PriceCategoryPicker
+        tiers={effTiers} selection={manualTierId} onSelect={setManualTierId}
+        label={labels.tierBase} quantityLabel={labels.tierByQuantity} retailLabel={labels.tierBaseBtn}
+      />
 
       {!showRecap ? (
         <>
@@ -397,6 +548,9 @@ export function CommandeClient({
               const f = pack ? normFactor(Number(pack.factor)) : 0;
               const whole = f ? Math.floor(stock / f) : 0;
               const rest = f ? Math.round((stock - whole * f) * 1000) / 1000 : 0;
+              const picked = lines.find((line) => line.productId === p.id);
+              const unitId = picked ? picked.unitId : pack?.unitId ?? p.baseUnitId;
+              const shown = price(p, unitId, picked?.qty ?? 1);
               return (
                 <div
                   key={p.id}
@@ -418,8 +572,12 @@ export function CommandeClient({
                   ) : (
                     <div className="flex aspect-[4/3] w-full items-center justify-center bg-(--bg-sunken) text-2xl opacity-50">📦</div>
                   )}
-                  <div className="space-y-1 p-2">
+                  <div className="space-y-1.5 p-2.5">
                     <div className="truncate text-[13px] font-bold">{p.name}</div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <bdi className="text-sm font-black text-(--brand-600)">{dzMoney(shown.unitPrice, 2)}</bdi>
+                      <span className="text-[10px] font-bold text-(--text-secondary)">{unitName(p, unitId)}</span>
+                    </div>
                     {pack && (
                       <div className="truncate text-[11px] font-bold text-(--brand-600)">
                         1 {pack.unit.name} = <bdi>{f}</bdi> {p.baseUnit?.name ?? ""}
@@ -438,15 +596,30 @@ export function CommandeClient({
           </div>
         </>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
+          <div className="flex items-center gap-3 rounded-2xl border border-(--brand-500)/25 bg-(--brand-500)/8 p-4">
+            <span className="rounded-xl bg-(--brand-500)/12 p-2.5 text-(--brand-600)"><ClipboardList size={21} /></span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm font-black">{labels.request}</h2>
+              <p className="text-xs font-semibold text-(--text-secondary)">{labels.total}</p>
+            </div>
+            <bdi className="text-xl font-black tabular-nums" data-testid="order-recap-total">{totalText}</bdi>
+          </div>
           <div className="space-y-1.5">
-            {lines.map((l, i) => {
-              const p = effProducts.find((x) => x.id === l.productId);
+            {cartLines.map((l, i) => {
+              const p = productById.get(l.productId);
               return (
-                <div key={i} className="rounded-xl border border-(--border-default) p-2">
+                <div key={i} className="rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0 flex-1 truncate text-[13px] font-bold">{p?.name ?? l.productId.slice(-4)}</div>
-                    <div className="shrink-0 text-sm font-black tabular-nums" dir="ltr">{l.qty} {p ? unitName(p, l.unitId) : ""}</div>
+                    <div className="min-w-0 flex-1 truncate text-[13px] font-bold">{p?.name ?? originalNames[l.productId] ?? l.productId.slice(-4)}</div>
+                    <bdi className="shrink-0 text-sm font-black tabular-nums">{dzMoney(l.qty * l.unitPrice, 2)}</bdi>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] font-bold">
+                    <span className="rounded-md bg-(--brand-500)/10 px-1.5 py-0.5 text-(--brand-600)">{tierName(l.tierId)}</span>
+                    <span className="rounded-md bg-(--bg-sunken) px-1.5 py-0.5">
+                      <bdi>{dzMoney(l.unitPrice, 2)}</bdi> {p ? unitName(p, l.unitId) : ""}
+                    </span>
+                    <DealChip deal={l.deal} money={dzMoney(l.unitPrice, 2)} />
                   </div>
                   <div className="mt-1.5 flex items-center justify-end gap-2">
                     <div className="flex shrink-0 items-center gap-1">
@@ -484,27 +657,41 @@ export function CommandeClient({
           </div>
           <div>
             <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.notes}</label>
-            <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <Input value={notes} maxLength={500} onChange={(e) => setNotes(e.target.value)} />
           </div>
           {error && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
           <Button onClick={() => void sendRequest()} disabled={saving || !lines.length || !client} data-testid="send-order" className="h-12 w-full text-base">
-            {saving ? "…" : labels.sendRequest}
+            {saving ? "…" : `${editId ? labels.save : labels.sendRequest} · ${totalText}`}
           </Button>
         </div>
       )}
 
-      {/* Bottom arrow: products ⇄ request recap */}
-      <button
-        onClick={() => setShowRecap((v) => !v)}
-        className="gw-bottom-bar pb-[calc(0.75rem+var(--safe-floor))] flex items-center justify-center gap-2 border-t border-(--border-default) bg-(--bg-overlay) py-3 text-sm font-black shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
-      >
-        <ArrowDownUp size={17} className="text-(--brand-600)" />
-        {showRecap ? labels.backToProducts : `${labels.request} · ${lines.length}`}
-      </button>
+      <div className="gw-bottom-bar pointer-events-none bg-gradient-to-t from-(--bg-page) via-(--bg-page)/85 to-transparent px-3 pt-5 pb-[calc(0.75rem+var(--safe-floor))]">
+        <button
+          type="button"
+          data-testid="order-cart-bar"
+          aria-expanded={showRecap}
+          onClick={() => setShowRecap((v) => !v)}
+          className={cn(
+            "pointer-events-auto mx-auto flex w-full max-w-xl items-center gap-3 rounded-2xl px-3 py-2.5 text-start shadow-[0_10px_28px_-8px_rgba(0,0,0,0.5)] transition-transform active:scale-[0.98]",
+            lines.length ? "bg-gradient-brand text-(--brand-contrast)" : "border border-(--border-default) bg-(--bg-overlay)"
+          )}
+        >
+          <span className={cn("relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", lines.length ? "bg-black/15" : "bg-(--bg-sunken)")}>
+            <ShoppingBag size={21} />
+            <span key={lines.length} className="gw-bump absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-black px-1 text-[11px] font-black tabular-nums text-white">{lines.length}</span>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-black opacity-75">{showRecap ? labels.backToProducts : labels.request}</span>
+            <bdi className="block truncate text-lg font-black leading-tight tabular-nums" data-testid="order-cart-total">{totalText}</bdi>
+          </span>
+          {showRecap ? <ChevronDown size={22} className="shrink-0" /> : <ChevronUp size={22} className="shrink-0" />}
+        </button>
+      </div>
 
       {/* Scan popup — locked: the request cannot start until the client QR
           is scanned (camera or gallery). */}
-      <Modal open={scanOpen} onClose={() => setScanOpen(false)} title={labels.scanTitle} subtitle={vanName} icon={<QrCode size={18} />} locked={qrRequired}>
+      <Modal open={scanOpen && !editId} onClose={() => setScanOpen(false)} title={labels.scanTitle} subtitle={vanName} icon={<QrCode size={18} />} locked={qrRequired}>
         <div className="space-y-3">
           <CameraBox
             hint={labels.scanHint}
@@ -560,6 +747,9 @@ export function CommandeClient({
         const maxUnits = Math.floor(avail);
         const packFull = qtyPacks >= maxPacks;
         const unitFull = qtyUnits >= maxUnits;
+        const selectedPack = pack && qtyPacks > 0;
+        const draftQty = selectedPack ? Math.min(qtyPacks, maxPacks) : Math.min(qtyUnits, maxUnits);
+        const quote = price(qtyFor, selectedPack ? pack.unitId : qtyFor.baseUnitId, draftQty);
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <button type="button" aria-label={labels.cancel} onClick={() => setQtyFor(null)} className="absolute inset-0 bg-black/55" />
@@ -615,6 +805,13 @@ export function CommandeClient({
                 </div>
               </div>
               )}
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-(--brand-500)/10 p-2.5">
+                <div className="text-xs font-bold">
+                  <span className="block text-(--brand-600)">{tierName(quote.tierId)}</span>
+                  <bdi>{dzMoney(quote.unitPrice, 2)}</bdi>
+                </div>
+                <bdi className="text-base font-black" data-testid="order-quantity-total">{dzMoney(quote.unitPrice * draftQty, 2)}</bdi>
+              </div>
               <div className="mt-3 flex gap-2">
                 <Button variant="secondary" onClick={() => setQtyFor(null)} className="flex-1">{labels.cancel}</Button>
                 <Button onClick={addQty} disabled={qtyPacks <= 0 && qtyUnits <= 0} data-testid="qty-confirm" className="flex-[2]">{labels.confirm}</Button>
@@ -654,11 +851,11 @@ export function CommandeClient({
       </Modal>
 
       {/* Done → back to work */}
-      <Modal open={done !== null} onClose={() => setDone(null)} title={labels.saved} subtitle="" icon={<ClipboardList size={18} />}>
-        <p className="text-xs font-bold opacity-60">{done?.queued ? labels.orderQueued : labels.orderSaved}</p>
+      <Modal open={done !== null} onClose={() => editId ? goPage(router, ordersHref) : setDone(null)} title={labels.saved} subtitle="" icon={<ClipboardList size={18} />}>
+        <p className="text-xs font-bold opacity-60">{done?.queued ? labels.orderQueued : editId ? labels.saved : labels.orderSaved}</p>
         <div className="mt-2 flex gap-2">
-          <Button variant="secondary" onClick={() => setDone(null)} className="flex-1">{labels.request}</Button>
-          <Button onClick={() => goPage(router, `/${locale}/livreur/${day}/commandes`)} className="flex-[2]">{labels.commandes}</Button>
+          {!editId && <Button variant="secondary" onClick={() => setDone(null)} className="flex-1">{labels.request}</Button>}
+          <Button onClick={() => goPage(router, ordersHref)} className="flex-[2]">{labels.commandes}</Button>
         </div>
       </Modal>
     </div>

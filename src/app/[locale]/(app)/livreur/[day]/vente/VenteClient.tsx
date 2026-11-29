@@ -20,6 +20,7 @@ import { CameraBox } from "@/components/scan/CameraBox";
 import { TicketView, type TicketLabels, type TicketVM } from "@/components/sales/TicketView";
 import { factorOf, normFactor, saleUnits } from "@/components/products/UnitQty";
 import { ladderLine, mergeTiers } from "@/lib/pricing";
+import { PriceCategoryPicker } from "@/components/sales/PriceCategoryPicker";
 import { beepAdd, beepConfirm } from "@/lib/beep";
 import { dzMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -942,31 +943,10 @@ export function VenteClient({
           </div>
         )}
         {effTiers.length > 0 && (
-          <div role="radiogroup" aria-label={labels.tierBase} className="no-scrollbar flex gap-1.5 overflow-x-auto" data-testid={ghost ? undefined : "tier-buttons"}>
-            {[{ id: undefined, name: labels.tierByQuantity },
-              { id: null, name: labels.tierBaseBtn ?? labels.tierBase ?? "" },
-              ...[...effTiers].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })).map((t) => ({ id: t.id as string | null, name: t.name }))].map((t) => {
-              const on = manualTierId === t.id;
-              return (
-                <button
-                  key={t.id === undefined ? "auto" : t.id ?? "base"}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  data-testid={ghost ? undefined : t.id === undefined ? "tier-auto" : t.id ? `tier-${t.id}` : "tier-base"}
-                  onClick={() => setManualTierId(t.id)}
-                  className={cn(
-                    "h-8 shrink-0 grow whitespace-nowrap rounded-lg border px-3 text-xs font-black shadow-sm transition-colors active:scale-[0.98]",
-                    on
-                      ? "border-(--brand-500) bg-(--brand-500) text-(--brand-contrast)"
-                      : "border-(--border-default) bg-(--bg-overlay) hover:border-(--brand-500)"
-                  )}
-                >
-                  {t.name}
-                </button>
-              );
-            })}
-          </div>
+          <PriceCategoryPicker
+            tiers={effTiers} selection={manualTierId} onSelect={setManualTierId} inert={ghost}
+            label={labels.tierBase} quantityLabel={labels.tierByQuantity} retailLabel={labels.tierBaseBtn ?? labels.tierBase ?? ""}
+          />
         )}
     </>
   );

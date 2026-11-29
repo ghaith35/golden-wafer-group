@@ -33,6 +33,7 @@ export type OrderDetail = {
   number: string;
   status: string;
   updatedAt?: string;
+  canEditDraft?: boolean;
   total: Amount;
   paid: Amount;
   date: string;

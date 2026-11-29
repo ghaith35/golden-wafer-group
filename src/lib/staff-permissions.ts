@@ -6,3 +6,7 @@
 export function canSell(role?: string | null): boolean {
   return role === "Admin" || role === "Livreur";
 }
+
+export function canEditOwnOrders(role?: string | null): boolean {
+  return role === "Livreur" || role === "Vendeur";
+}

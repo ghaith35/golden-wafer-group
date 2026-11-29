@@ -478,6 +478,8 @@ exports.Prisma.SaleScalarFieldEnum = {
   offList: 'offList',
   qrScanned: 'qrScanned',
   isPortal: 'isPortal',
+  staffDraftEditable: 'staffDraftEditable',
+  orderPricingMode: 'orderPricingMode',
   saleLat: 'saleLat',
   saleLng: 'saleLng',
   saleDistM: 'saleDistM',
