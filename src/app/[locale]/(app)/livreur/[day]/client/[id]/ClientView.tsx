@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowRight, Banknote, ChevronRight, CalendarClock, ClipboardList, Gift, Lock, MapPin, Navigation, Phone,
-  Plus, ReceiptText, Store, TrendingDown, TrendingUp, Trophy, Wallet,
+  ArrowRight, Banknote, ChevronRight, CalendarClock, Gift, MapPin, Navigation, Phone,
+  ReceiptText, Store, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon,
 } from "lucide-react";
-import { ClosedShopButton, useClosedIds } from "@/components/livreur/ClosedShopButton";
+import { useClosedIds } from "@/components/livreur/ClosedShopButton";
 import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
 import { currentCustomerVisit, endCustomerVisit, VISIT_BACK_EVENT } from "@/lib/livreur/visit-session";
 import { visitReasons } from "@/lib/livreur/visit-rules";
@@ -16,7 +16,6 @@ import { haptic } from "@/lib/motion";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
 import { getVanSnapshot, serverUnreachable, getPendingClients, goPage } from "@/lib/sync/client";
 import { dzMoney, fmtDT } from "@/lib/format";
-import { canSell } from "@/lib/staff-permissions";
 import { cn } from "@/lib/utils";
 import type { ClientStats } from "@/lib/livreur/client-stats";
 
@@ -48,10 +47,7 @@ export function ClientView({
   noSaleVisitReasons,
   client: serverClient,
   stats,
-  closed,
   closedToday,
-  hasStarted,
-  role,
   labels,
   invLabels,
   ticketLabels,
@@ -65,10 +61,7 @@ export function ClientView({
   noSaleVisitReasons: string;
   client: ClientInfo | null;
   stats: ClientStats | null;
-  closed: boolean;
   closedToday: string[];
-  hasStarted: boolean;
-  role: string;
   labels: Labels;
   invLabels: Labels;
   ticketLabels: TicketLabels;
@@ -81,7 +74,7 @@ export function ClientView({
   /// Invoice popup: the sheet stays mounted so it can animate out.
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const loc = `${locale}-u-nu-latn`;
-  const closedState = useClosedIds(closed ? [clientId, ...closedToday] : closedToday);
+  const closedState = useClosedIds(closedToday);
   const isClosed = closedState.ids.has(clientId);
 
   // An unsynced client lives only on this phone.
@@ -163,9 +156,6 @@ export function ClientView({
   }
   const isAll = stats?.selected === "all";
 
-  const qs = `?client=${encodeURIComponent(clientId)}`;
-  const mayAct = hasStarted || role === "Admin";
-  const sellOk = canSell(role);
   const mapsUrl = c && c.gpsLat != null && c.gpsLng != null ? `https://www.google.com/maps/dir/?api=1&destination=${c.gpsLat},${c.gpsLng}` : null;
   const debt = c?.balance ?? 0;
 
@@ -275,32 +265,6 @@ export function ClientView({
             ) : null}
           </section>
 
-          {/* Actions */}
-          <section className={cn("grid gap-2", sellOk ? "grid-cols-2" : "grid-cols-1")}>
-            {sellOk && (
-              <ActionTile
-                label={labels.newSale}
-                Icon={Plus}
-                primary
-                locked={!mayAct}
-                onClick={() => goPage(router, `/${locale}/livreur/${day}/vente${qs}`)}
-              />
-            )}
-            <ActionTile
-              label={labels.newCommand}
-              Icon={ClipboardList}
-              locked={!mayAct}
-              onClick={() => goPage(router, `/${locale}/livreur/${day}/commande${qs}`)}
-            />
-          </section>
-          {!mayAct && <p className="text-center text-[11px] font-bold opacity-60">{labels.closedNeedStart}</p>}
-          <ClosedShopButton
-            client={{ id: c.id, name: c.name, code: c.code }}
-            closed={isClosed}
-            canReport={mayAct}
-            labels={labels}
-            onSaved={(id) => closedState.add(id)}
-          />
 
           {/* Statistics */}
           {stats ? (
@@ -495,40 +459,10 @@ export function ClientView({
   );
 }
 
-function ActionTile({
-  label, Icon, primary, locked, onClick,
-}: {
-  label: string;
-  Icon: typeof Plus;
-  primary?: boolean;
-  locked?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={locked}
-      className={cn(
-        "relative flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 shadow-sm transition-all active:scale-[0.97] disabled:opacity-50",
-        primary
-          ? "border-transparent bg-(--brand-500) text-(--brand-contrast)"
-          : "border-(--border-default) bg-(--bg-overlay)",
-      )}
-    >
-      <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", primary ? "bg-white/20" : "bg-(--brand-500)/12 text-(--brand-600)")}>
-        <Icon size={20} />
-      </span>
-      <span className="w-full truncate px-0.5 text-center text-[12px] font-black sm:text-[13px]">{label}</span>
-      {locked && <Lock size={12} className="absolute start-1.5 top-1.5 opacity-70" />}
-    </button>
-  );
-}
-
 function InfoTile({
   Icon, tone, label, children, className,
 }: {
-  Icon: typeof Plus;
+  Icon: LucideIcon;
   tone: string;
   label: string;
   children: React.ReactNode;
@@ -548,7 +482,7 @@ function InfoTile({
 function Kpi({
   Icon, label, value, tone, className,
 }: {
-  Icon: typeof Plus;
+  Icon: LucideIcon;
   label: string;
   value: string;
   tone: string;

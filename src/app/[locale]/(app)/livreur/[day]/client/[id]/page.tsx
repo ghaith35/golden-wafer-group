@@ -4,14 +4,13 @@ import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { getLivreurVan } from "../../../_data";
 import { parseDay } from "../../../_days";
-import { todayJourneeTour } from "@/lib/tournees/journee-today";
 import { closedClientIdsToday } from "@/lib/closed-visits/service";
 import { loadClientStats } from "@/lib/livreur/client-stats";
 import { getOrCreateSettings } from "@/lib/settings/helpers";
 import { ClientView } from "./ClientView";
 
 /// Client display: one responsive screen with everything about a client —
-/// identity, debt, actions (sale / order / closed), sales statistics,
+/// identity, debt, sales statistics,
 /// top products, this month's offers and the client's invoices.
 export default async function LivreurClientPage({
   params,
@@ -57,10 +56,9 @@ export default async function LivreurClientPage({
       });
   if (!pending && !row) redirect(`/${locale}/livreur/${day}`);
 
-  const [stats, closedToday, jTour] = await Promise.all([
+  const [stats, closedToday] = await Promise.all([
     row ? loadClientStats(session.companyId, van.id, row.id, locale, m) : Promise.resolve(null),
     closedClientIdsToday(session.companyId, van.id).catch(() => [] as string[]),
-    todayJourneeTour(session.companyId, van.id).catch(() => null),
   ]);
 
   const client = row
@@ -82,10 +80,7 @@ export default async function LivreurClientPage({
       noSaleVisitReasons={settings.noSaleVisitReasons}
       client={client}
       stats={stats}
-      closed={closedToday.includes(id)}
       closedToday={closedToday}
-      hasStarted={!!jTour?.startedAt && !jTour?.finishedAt}
-      role={session.role}
       ticketLang={ticketLang}
       driver={driver}
       ticketLabels={{
@@ -105,10 +100,7 @@ export default async function LivreurClientPage({
       labels={{
         online: t("online"), offline: t("offline"),
         back: tv("back"), view: tv("view"),
-        newSale: t("newSale"), newCommand: t("newCommand"),
-        closedShop: t("closedShop"), closedAddPhoto: t("closedAddPhoto"), closedSave: t("closedSave"), closedHint: t("closedHint"),
-        closedBadge: t("closedBadge"), closedErr: t("closedErr"), closedShoot: t("closedShoot"), closedCancel: t("closedCancel"), closedSaved: t("closedSaved"), closedSavedOffline: t("closedSavedOffline"),
-        closedNeedStart: t("closedNeedStart"), closedToday: t("closedToday"), closedCamFail: t("closedCamFail"),
+        closedToday: t("closedToday"),
         callClient: t("callClient"),
         debt: tv("debt"), noDebt: tv("noDebt"), credit: tv("credit"),
         monthSold: tv("monthSold"), totalSold: tv("totalSold"), invoices: tv("invoices"), avgTicket: tv("avgTicket"),
