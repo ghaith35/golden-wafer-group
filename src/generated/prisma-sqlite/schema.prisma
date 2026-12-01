@@ -68,11 +68,12 @@ model Company {
 }
 
 model CompanySettings {
-  id            String  @id @default(cuid())
-  companyId     String  @unique
-  company       Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  defaultLocale String  @default("ar")
-  currency      String  @default("DZD")
+  id                 String  @id @default(cuid())
+  companyId          String  @unique
+  company            Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  defaultLocale      String  @default("ar")
+  currency           String  @default("DZD")
+  noSaleVisitReasons String  @default("")
 
   // ── Feature toggles (every toggle gates real logic + UI + reports) ──
   expiryEnabled           Boolean   @default(false)
@@ -1469,25 +1470,26 @@ model ThreePackItem {
 /// shop, found it shut and photographed it (one or several photos). Created
 /// offline on the phone, synced later; idempotent by opId.
 model ClosedVisit {
-  id         String             @id @default(cuid())
-  companyId  String
-  company    Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  customerId String
-  customer   Customer           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  id           String             @id @default(cuid())
+  companyId    String
+  company      Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId   String
+  customer     Customer           @relation(fields: [customerId], references: [id], onDelete: Cascade)
   /// The van the driver was on.
-  locationId String?
-  location   Store?             @relation(fields: [locationId], references: [id], onDelete: SetNull)
-  userId     String?
-  user       User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
-  opId       String?
-  note       String?
+  locationId   String?
+  location     Store?             @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  userId       String?
+  user         User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  opId         String?
+  note         String?
+  noSaleReason String?
   /// Where the phone was when the photo was taken.
-  lat        Float?
-  lng        Float?
+  lat          Float?
+  lng          Float?
   /// Real action time on the phone (not the sync time).
-  occurredAt DateTime
-  createdAt  DateTime           @default(now())
-  photos     ClosedVisitPhoto[]
+  occurredAt   DateTime
+  createdAt    DateTime           @default(now())
+  photos       ClosedVisitPhoto[]
 
   @@unique([companyId, opId])
   @@index([companyId, occurredAt])

@@ -57,7 +57,7 @@
     "threepack": "Gifted pack",
     "vanGps": "GPS locations",
     "vanGifts": "Gifts",
-    "closedVisits": "Closed shops",
+    "closedVisits": "Customer visits",
     "logoHide": "Hide the background logo",
     "logoShow": "Show the background logo",
     "employees": "Employees"
@@ -2281,6 +2281,27 @@
     "justNow": "just now",
     "failed": "Operation failed",
     "close": "Close"
+  },
+  "noSaleVisit": {
+    "question": "Did you visit the customer?",
+    "ok": "OK",
+    "visited": "Visited without a sale or order",
+    "noReasons": "No visit reasons have been configured.",
+    "noCustomerLocation": "This customer has no saved GPS location.",
+    "checkingLocation": "Checking your location…",
+    "noLocation": "Couldn’t get your GPS location.",
+    "tooFar": "You must be within 50 metres of the customer to record a visit.",
+    "selectReason": "Select a reason, then press OK.",
+    "retryLocation": "Check location again",
+    "saveFailed": "Couldn’t record the visit. Please try again.",
+    "reasonsChanged": "This reason has changed. Reopen the customer to get the current reasons.",
+    "settingsTitle": "Visit reasons",
+    "settingsHint": "Enter one reason per line. Each line appears as a button for staff.",
+    "settingsSaved": "Visit reasons saved.",
+    "settingsError": "Use up to 30 reasons, with up to 100 characters each.",
+    "reportTitle": "Customer visits",
+    "reportSubtitle": "Closed shops and visits without a sale or order.",
+    "reason": "Reason"
   },
   "clientView": {
     "back": "Clients",

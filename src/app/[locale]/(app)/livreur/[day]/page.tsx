@@ -1,11 +1,12 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
+import { getOrCreateSettings } from "@/lib/settings/helpers";
 import { prisma } from "@/lib/db";
 import { getLivreurVan } from "../_data";
 import { parseDay } from "../_days";
 import { todayJourneeTour } from "@/lib/tournees/journee-today";
-import { closedClientIdsToday } from "@/lib/closed-visits/service";
+import { closedClientIdsToday, noSaleVisitIds } from "@/lib/closed-visits/service";
 import { DayClients } from "./DayClients";
 import { ensureDayTours } from "@/lib/tournees/plans";
 import { pickCurrentTour, sortDayTours } from "@/lib/tournees/day-tours";
@@ -59,7 +60,12 @@ export default async function LivreurDayPage({
   const tour = dayTours.find((x) => x.id === sp.tour) ?? pickCurrentTour(dayTours);
   // Départ is always today's journée — not the picked day's tour.
   const jTour = await todayJourneeTour(session.companyId, van.id);
-  const closedToday = await closedClientIdsToday(session.companyId, van.id).catch(() => [] as string[]);
+  const visitDayAt = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  const [closedToday, noSaleIds, settings] = await Promise.all([
+    closedClientIdsToday(session.companyId, van.id).catch(() => [] as string[]),
+    noSaleVisitIds(session.companyId, van.id, new Date(visitDayAt)),
+    getOrCreateSettings(session.companyId),
+  ]);
   const planned = (tour?.stops ?? []).filter((s) => s.client).map((s) => s.client as unknown as { id: string });
   // Clients registered THIS day (new-client popup) are not tour stops, yet the
   // driver must see them right after saving — only the ones HE registered, never
@@ -94,6 +100,10 @@ export default async function LivreurDayPage({
       locale={locale}
       day={day}
       vanName={van.name}
+      vanId={van.id}
+      noSaleIds={noSaleIds}
+      visitDayAt={visitDayAt}
+      noSaleVisitReasons={settings.noSaleVisitReasons}
       hasTournee={!!tour}
       hasStarted={!!jTour?.startedAt && !jTour?.finishedAt}
       closedToday={closedToday}

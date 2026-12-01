@@ -57,7 +57,7 @@
     "threepack": "Pack cadeau",
     "vanGps": "Positions GPS",
     "vanGifts": "Cadeaux",
-    "closedVisits": "Clients fermés",
+    "closedVisits": "Visites clients",
     "logoHide": "Masquer le logo en arrière-plan",
     "logoShow": "Afficher le logo en arrière-plan",
     "employees": "Employés"
@@ -2281,6 +2281,27 @@
     "justNow": "à l'instant",
     "failed": "Échec de l'opération",
     "close": "Fermer"
+  },
+  "noSaleVisit": {
+    "question": "Avez-vous rendu visite au client ?",
+    "ok": "OK",
+    "visited": "Visité sans vente ni commande",
+    "noReasons": "Aucun motif de visite configuré.",
+    "noCustomerLocation": "Ce client n’a pas de position GPS enregistrée.",
+    "checkingLocation": "Vérification de votre position…",
+    "noLocation": "Impossible d’obtenir votre position GPS.",
+    "tooFar": "Vous devez être à 50 mètres maximum du client pour enregistrer la visite.",
+    "selectReason": "Sélectionnez un motif, puis appuyez sur OK.",
+    "retryLocation": "Vérifier à nouveau la position",
+    "saveFailed": "Impossible d’enregistrer la visite. Réessayez.",
+    "reasonsChanged": "Ce motif a changé. Rouvrez le client pour actualiser les motifs.",
+    "settingsTitle": "Motifs de visite",
+    "settingsHint": "Saisissez un motif par ligne. Chaque ligne apparaît comme un bouton pour le personnel.",
+    "settingsSaved": "Motifs de visite enregistrés.",
+    "settingsError": "Saisissez au plus 30 motifs de 100 caractères chacun.",
+    "reportTitle": "Visites clients",
+    "reportSubtitle": "Magasins fermés et visites sans vente ni commande.",
+    "reason": "Motif"
   },
   "clientView": {
     "back": "Clients",

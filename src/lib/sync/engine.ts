@@ -15,6 +15,7 @@ import { updateStop } from "@/lib/tournees/service";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
 import { z } from "zod";
 import { loadRules } from "@/lib/threepack/service";
+import { algiersDayKey } from "@/lib/tournees/days";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { syncSchema } from "@/lib/sync/validation";
 import { getApkMeta, getMinNativeVersion, getWebBuildId, isForceWebUpdate } from "@/lib/update-feed";
@@ -64,6 +65,7 @@ async function existingByOpId(companyId: string, kind: string, opId: string): Pr
       const r = await prisma.transfer.findFirst({ where: { companyId, opId }, select: { id: true } });
       return r?.id ?? null;
     }
+    case "client-no-sale-visit":
     case "client-closed": {
       const r = await prisma.closedVisit.findFirst({ where: { companyId, opId }, select: { id: true } });
       return r?.id ?? null;
@@ -741,6 +743,17 @@ async function applyOp(
         skipped: p.skipped as boolean | undefined,
       });
       id = row.id;
+    } else if (op.kind === "client-no-sale-visit") {
+      if (!vanId || p.locationId !== vanId) throw Object.assign(new Error("bad_van"), { status: 400 });
+      const { createNoSaleVisit } = await import("@/lib/closed-visits/service");
+      const clientId = await resolveClientId(companyId, p.clientId, created);
+      if (!clientId) throw Object.assign(new Error("bad_client"), { status: 400 });
+      id = await createNoSaleVisit({
+        companyId, userId, vanId, clientId, opId: op.opId, occurredAt,
+        reason: p.reason, startedAt: p.startedAt,
+        lat: typeof p.lat === "number" ? p.lat : null,
+        lng: typeof p.lng === "number" ? p.lng : null,
+      });
     } else if (op.kind === "client-closed") {
       // "Shop closed" report: the driver photographed the closed shop (1–6
       // photos, JPEG data URLs). Works offline; lands here at sync time with
@@ -945,6 +958,10 @@ export async function handleSync(input: SyncInput) {
   const vanQr = { sell: vanRow?.qrSellRequired ?? false, order: vanRow?.qrOrderRequired ?? true };
   const threePackRules = settings.threePackEnabled ? await loadRules(companyId) : [];
 
+  const { noSaleVisitIds } = await import("@/lib/closed-visits/service");
+  const visitDate = new Date();
+  const visitClientIds = vanId ? await noSaleVisitIds(companyId, vanId, visitDate) : [];
+
   return {
     applied,
     serverTime: new Date().toISOString(),
@@ -958,7 +975,9 @@ export async function handleSync(input: SyncInput) {
         force: isForceWebUpdate(),
         apk: apkMeta,
       },
+      noSaleVisits: { day: algiersDayKey(visitDate), vanId, clientIds: visitClientIds },
       settings: {
+        noSaleVisitReasons: settings.noSaleVisitReasons,
         remiseEnabled: settings.remiseEnabled,
         creditSalesEnabled: settings.creditSalesEnabled,
         // Per-van rules (Settings → QR). `qrStrictMode` keeps its old name for

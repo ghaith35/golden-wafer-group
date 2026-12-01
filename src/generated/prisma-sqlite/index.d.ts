@@ -10173,6 +10173,7 @@ export namespace Prisma {
     companyId: string | null
     defaultLocale: string | null
     currency: string | null
+    noSaleVisitReasons: string | null
     expiryEnabled: boolean | null
     creditSalesEnabled: boolean | null
     debtTrackingEnabled: boolean | null
@@ -10203,6 +10204,7 @@ export namespace Prisma {
     companyId: string | null
     defaultLocale: string | null
     currency: string | null
+    noSaleVisitReasons: string | null
     expiryEnabled: boolean | null
     creditSalesEnabled: boolean | null
     debtTrackingEnabled: boolean | null
@@ -10233,6 +10235,7 @@ export namespace Prisma {
     companyId: number
     defaultLocale: number
     currency: number
+    noSaleVisitReasons: number
     expiryEnabled: number
     creditSalesEnabled: number
     debtTrackingEnabled: number
@@ -10273,6 +10276,7 @@ export namespace Prisma {
     companyId?: true
     defaultLocale?: true
     currency?: true
+    noSaleVisitReasons?: true
     expiryEnabled?: true
     creditSalesEnabled?: true
     debtTrackingEnabled?: true
@@ -10303,6 +10307,7 @@ export namespace Prisma {
     companyId?: true
     defaultLocale?: true
     currency?: true
+    noSaleVisitReasons?: true
     expiryEnabled?: true
     creditSalesEnabled?: true
     debtTrackingEnabled?: true
@@ -10333,6 +10338,7 @@ export namespace Prisma {
     companyId?: true
     defaultLocale?: true
     currency?: true
+    noSaleVisitReasons?: true
     expiryEnabled?: true
     creditSalesEnabled?: true
     debtTrackingEnabled?: true
@@ -10450,6 +10456,7 @@ export namespace Prisma {
     companyId: string
     defaultLocale: string
     currency: string
+    noSaleVisitReasons: string
     expiryEnabled: boolean
     creditSalesEnabled: boolean
     debtTrackingEnabled: boolean
@@ -10499,6 +10506,7 @@ export namespace Prisma {
     companyId?: boolean
     defaultLocale?: boolean
     currency?: boolean
+    noSaleVisitReasons?: boolean
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -10530,6 +10538,7 @@ export namespace Prisma {
     companyId?: boolean
     defaultLocale?: boolean
     currency?: boolean
+    noSaleVisitReasons?: boolean
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -10561,6 +10570,7 @@ export namespace Prisma {
     companyId?: boolean
     defaultLocale?: boolean
     currency?: boolean
+    noSaleVisitReasons?: boolean
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -10592,6 +10602,7 @@ export namespace Prisma {
     companyId?: boolean
     defaultLocale?: boolean
     currency?: boolean
+    noSaleVisitReasons?: boolean
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -10617,7 +10628,7 @@ export namespace Prisma {
     tourPlansMigratedAt?: boolean
   }
 
-  export type CompanySettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "defaultLocale" | "currency" | "expiryEnabled" | "creditSalesEnabled" | "debtTrackingEnabled" | "remiseEnabled" | "depositsEnabled" | "multiDepotEnabled" | "costingMethod" | "facturePro" | "posEnabled" | "vanBindingMode" | "oversellAllowed" | "pieceSalesEnabled" | "transferConfirmRequired" | "gpsEnabled" | "qrStrictMode" | "ticketWidth" | "ticketLang" | "supplierFilterEnabled" | "threePackEnabled" | "workStartAt" | "maxDayHours" | "remoteDomain" | "tourPlansMigratedAt", ExtArgs["result"]["companySettings"]>
+  export type CompanySettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "defaultLocale" | "currency" | "noSaleVisitReasons" | "expiryEnabled" | "creditSalesEnabled" | "debtTrackingEnabled" | "remiseEnabled" | "depositsEnabled" | "multiDepotEnabled" | "costingMethod" | "facturePro" | "posEnabled" | "vanBindingMode" | "oversellAllowed" | "pieceSalesEnabled" | "transferConfirmRequired" | "gpsEnabled" | "qrStrictMode" | "ticketWidth" | "ticketLang" | "supplierFilterEnabled" | "threePackEnabled" | "workStartAt" | "maxDayHours" | "remoteDomain" | "tourPlansMigratedAt", ExtArgs["result"]["companySettings"]>
   export type CompanySettingsInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
   }
@@ -10638,6 +10649,7 @@ export namespace Prisma {
       companyId: string
       defaultLocale: string
       currency: string
+      noSaleVisitReasons: string
       expiryEnabled: boolean
       creditSalesEnabled: boolean
       debtTrackingEnabled: boolean
@@ -11119,6 +11131,7 @@ export namespace Prisma {
     readonly companyId: FieldRef<"CompanySettings", 'String'>
     readonly defaultLocale: FieldRef<"CompanySettings", 'String'>
     readonly currency: FieldRef<"CompanySettings", 'String'>
+    readonly noSaleVisitReasons: FieldRef<"CompanySettings", 'String'>
     readonly expiryEnabled: FieldRef<"CompanySettings", 'Boolean'>
     readonly creditSalesEnabled: FieldRef<"CompanySettings", 'Boolean'>
     readonly debtTrackingEnabled: FieldRef<"CompanySettings", 'Boolean'>
@@ -79979,6 +79992,7 @@ export namespace Prisma {
     userId: string | null
     opId: string | null
     note: string | null
+    noSaleReason: string | null
     lat: number | null
     lng: number | null
     occurredAt: Date | null
@@ -79993,6 +80007,7 @@ export namespace Prisma {
     userId: string | null
     opId: string | null
     note: string | null
+    noSaleReason: string | null
     lat: number | null
     lng: number | null
     occurredAt: Date | null
@@ -80007,6 +80022,7 @@ export namespace Prisma {
     userId: number
     opId: number
     note: number
+    noSaleReason: number
     lat: number
     lng: number
     occurredAt: number
@@ -80033,6 +80049,7 @@ export namespace Prisma {
     userId?: true
     opId?: true
     note?: true
+    noSaleReason?: true
     lat?: true
     lng?: true
     occurredAt?: true
@@ -80047,6 +80064,7 @@ export namespace Prisma {
     userId?: true
     opId?: true
     note?: true
+    noSaleReason?: true
     lat?: true
     lng?: true
     occurredAt?: true
@@ -80061,6 +80079,7 @@ export namespace Prisma {
     userId?: true
     opId?: true
     note?: true
+    noSaleReason?: true
     lat?: true
     lng?: true
     occurredAt?: true
@@ -80162,6 +80181,7 @@ export namespace Prisma {
     userId: string | null
     opId: string | null
     note: string | null
+    noSaleReason: string | null
     lat: number | null
     lng: number | null
     occurredAt: Date
@@ -80195,6 +80215,7 @@ export namespace Prisma {
     userId?: boolean
     opId?: boolean
     note?: boolean
+    noSaleReason?: boolean
     lat?: boolean
     lng?: boolean
     occurredAt?: boolean
@@ -80215,6 +80236,7 @@ export namespace Prisma {
     userId?: boolean
     opId?: boolean
     note?: boolean
+    noSaleReason?: boolean
     lat?: boolean
     lng?: boolean
     occurredAt?: boolean
@@ -80233,6 +80255,7 @@ export namespace Prisma {
     userId?: boolean
     opId?: boolean
     note?: boolean
+    noSaleReason?: boolean
     lat?: boolean
     lng?: boolean
     occurredAt?: boolean
@@ -80251,13 +80274,14 @@ export namespace Prisma {
     userId?: boolean
     opId?: boolean
     note?: boolean
+    noSaleReason?: boolean
     lat?: boolean
     lng?: boolean
     occurredAt?: boolean
     createdAt?: boolean
   }
 
-  export type ClosedVisitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "customerId" | "locationId" | "userId" | "opId" | "note" | "lat" | "lng" | "occurredAt" | "createdAt", ExtArgs["result"]["closedVisit"]>
+  export type ClosedVisitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "customerId" | "locationId" | "userId" | "opId" | "note" | "noSaleReason" | "lat" | "lng" | "occurredAt" | "createdAt", ExtArgs["result"]["closedVisit"]>
   export type ClosedVisitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
@@ -80299,6 +80323,7 @@ export namespace Prisma {
       userId: string | null
       opId: string | null
       note: string | null
+      noSaleReason: string | null
       /**
        * Where the phone was when the photo was taken.
        */
@@ -80744,6 +80769,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"ClosedVisit", 'String'>
     readonly opId: FieldRef<"ClosedVisit", 'String'>
     readonly note: FieldRef<"ClosedVisit", 'String'>
+    readonly noSaleReason: FieldRef<"ClosedVisit", 'String'>
     readonly lat: FieldRef<"ClosedVisit", 'Float'>
     readonly lng: FieldRef<"ClosedVisit", 'Float'>
     readonly occurredAt: FieldRef<"ClosedVisit", 'DateTime'>
@@ -84800,6 +84826,7 @@ export namespace Prisma {
     companyId: 'companyId',
     defaultLocale: 'defaultLocale',
     currency: 'currency',
+    noSaleVisitReasons: 'noSaleVisitReasons',
     expiryEnabled: 'expiryEnabled',
     creditSalesEnabled: 'creditSalesEnabled',
     debtTrackingEnabled: 'debtTrackingEnabled',
@@ -85752,6 +85779,7 @@ export namespace Prisma {
     userId: 'userId',
     opId: 'opId',
     note: 'note',
+    noSaleReason: 'noSaleReason',
     lat: 'lat',
     lng: 'lng',
     occurredAt: 'occurredAt',
@@ -86118,6 +86146,7 @@ export namespace Prisma {
     companyId?: StringFilter<"CompanySettings"> | string
     defaultLocale?: StringFilter<"CompanySettings"> | string
     currency?: StringFilter<"CompanySettings"> | string
+    noSaleVisitReasons?: StringFilter<"CompanySettings"> | string
     expiryEnabled?: BoolFilter<"CompanySettings"> | boolean
     creditSalesEnabled?: BoolFilter<"CompanySettings"> | boolean
     debtTrackingEnabled?: BoolFilter<"CompanySettings"> | boolean
@@ -86149,6 +86178,7 @@ export namespace Prisma {
     companyId?: SortOrder
     defaultLocale?: SortOrder
     currency?: SortOrder
+    noSaleVisitReasons?: SortOrder
     expiryEnabled?: SortOrder
     creditSalesEnabled?: SortOrder
     debtTrackingEnabled?: SortOrder
@@ -86183,6 +86213,7 @@ export namespace Prisma {
     NOT?: CompanySettingsWhereInput | CompanySettingsWhereInput[]
     defaultLocale?: StringFilter<"CompanySettings"> | string
     currency?: StringFilter<"CompanySettings"> | string
+    noSaleVisitReasons?: StringFilter<"CompanySettings"> | string
     expiryEnabled?: BoolFilter<"CompanySettings"> | boolean
     creditSalesEnabled?: BoolFilter<"CompanySettings"> | boolean
     debtTrackingEnabled?: BoolFilter<"CompanySettings"> | boolean
@@ -86214,6 +86245,7 @@ export namespace Prisma {
     companyId?: SortOrder
     defaultLocale?: SortOrder
     currency?: SortOrder
+    noSaleVisitReasons?: SortOrder
     expiryEnabled?: SortOrder
     creditSalesEnabled?: SortOrder
     debtTrackingEnabled?: SortOrder
@@ -86252,6 +86284,7 @@ export namespace Prisma {
     companyId?: StringWithAggregatesFilter<"CompanySettings"> | string
     defaultLocale?: StringWithAggregatesFilter<"CompanySettings"> | string
     currency?: StringWithAggregatesFilter<"CompanySettings"> | string
+    noSaleVisitReasons?: StringWithAggregatesFilter<"CompanySettings"> | string
     expiryEnabled?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
     creditSalesEnabled?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
     debtTrackingEnabled?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
@@ -91399,6 +91432,7 @@ export namespace Prisma {
     userId?: StringNullableFilter<"ClosedVisit"> | string | null
     opId?: StringNullableFilter<"ClosedVisit"> | string | null
     note?: StringNullableFilter<"ClosedVisit"> | string | null
+    noSaleReason?: StringNullableFilter<"ClosedVisit"> | string | null
     lat?: FloatNullableFilter<"ClosedVisit"> | number | null
     lng?: FloatNullableFilter<"ClosedVisit"> | number | null
     occurredAt?: DateTimeFilter<"ClosedVisit"> | Date | string
@@ -91418,6 +91452,7 @@ export namespace Prisma {
     userId?: SortOrderInput | SortOrder
     opId?: SortOrderInput | SortOrder
     note?: SortOrderInput | SortOrder
+    noSaleReason?: SortOrderInput | SortOrder
     lat?: SortOrderInput | SortOrder
     lng?: SortOrderInput | SortOrder
     occurredAt?: SortOrder
@@ -91441,6 +91476,7 @@ export namespace Prisma {
     userId?: StringNullableFilter<"ClosedVisit"> | string | null
     opId?: StringNullableFilter<"ClosedVisit"> | string | null
     note?: StringNullableFilter<"ClosedVisit"> | string | null
+    noSaleReason?: StringNullableFilter<"ClosedVisit"> | string | null
     lat?: FloatNullableFilter<"ClosedVisit"> | number | null
     lng?: FloatNullableFilter<"ClosedVisit"> | number | null
     occurredAt?: DateTimeFilter<"ClosedVisit"> | Date | string
@@ -91460,6 +91496,7 @@ export namespace Prisma {
     userId?: SortOrderInput | SortOrder
     opId?: SortOrderInput | SortOrder
     note?: SortOrderInput | SortOrder
+    noSaleReason?: SortOrderInput | SortOrder
     lat?: SortOrderInput | SortOrder
     lng?: SortOrderInput | SortOrder
     occurredAt?: SortOrder
@@ -91482,6 +91519,7 @@ export namespace Prisma {
     userId?: StringNullableWithAggregatesFilter<"ClosedVisit"> | string | null
     opId?: StringNullableWithAggregatesFilter<"ClosedVisit"> | string | null
     note?: StringNullableWithAggregatesFilter<"ClosedVisit"> | string | null
+    noSaleReason?: StringNullableWithAggregatesFilter<"ClosedVisit"> | string | null
     lat?: FloatNullableWithAggregatesFilter<"ClosedVisit"> | number | null
     lng?: FloatNullableWithAggregatesFilter<"ClosedVisit"> | number | null
     occurredAt?: DateTimeWithAggregatesFilter<"ClosedVisit"> | Date | string
@@ -91984,6 +92022,7 @@ export namespace Prisma {
     id?: string
     defaultLocale?: string
     currency?: string
+    noSaleVisitReasons?: string
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -92015,6 +92054,7 @@ export namespace Prisma {
     companyId: string
     defaultLocale?: string
     currency?: string
+    noSaleVisitReasons?: string
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -92044,6 +92084,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     defaultLocale?: StringFieldUpdateOperationsInput | string
     currency?: StringFieldUpdateOperationsInput | string
+    noSaleVisitReasons?: StringFieldUpdateOperationsInput | string
     expiryEnabled?: BoolFieldUpdateOperationsInput | boolean
     creditSalesEnabled?: BoolFieldUpdateOperationsInput | boolean
     debtTrackingEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -92075,6 +92116,7 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     defaultLocale?: StringFieldUpdateOperationsInput | string
     currency?: StringFieldUpdateOperationsInput | string
+    noSaleVisitReasons?: StringFieldUpdateOperationsInput | string
     expiryEnabled?: BoolFieldUpdateOperationsInput | boolean
     creditSalesEnabled?: BoolFieldUpdateOperationsInput | boolean
     debtTrackingEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -92105,6 +92147,7 @@ export namespace Prisma {
     companyId: string
     defaultLocale?: string
     currency?: string
+    noSaleVisitReasons?: string
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -92134,6 +92177,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     defaultLocale?: StringFieldUpdateOperationsInput | string
     currency?: StringFieldUpdateOperationsInput | string
+    noSaleVisitReasons?: StringFieldUpdateOperationsInput | string
     expiryEnabled?: BoolFieldUpdateOperationsInput | boolean
     creditSalesEnabled?: BoolFieldUpdateOperationsInput | boolean
     debtTrackingEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -92164,6 +92208,7 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     defaultLocale?: StringFieldUpdateOperationsInput | string
     currency?: StringFieldUpdateOperationsInput | string
+    noSaleVisitReasons?: StringFieldUpdateOperationsInput | string
     expiryEnabled?: BoolFieldUpdateOperationsInput | boolean
     creditSalesEnabled?: BoolFieldUpdateOperationsInput | boolean
     debtTrackingEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -97664,6 +97709,7 @@ export namespace Prisma {
     id?: string
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -97683,6 +97729,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -97694,6 +97741,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -97713,6 +97761,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -97728,6 +97777,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -97738,6 +97788,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -97752,6 +97803,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -98493,6 +98545,7 @@ export namespace Prisma {
     companyId?: SortOrder
     defaultLocale?: SortOrder
     currency?: SortOrder
+    noSaleVisitReasons?: SortOrder
     expiryEnabled?: SortOrder
     creditSalesEnabled?: SortOrder
     debtTrackingEnabled?: SortOrder
@@ -98527,6 +98580,7 @@ export namespace Prisma {
     companyId?: SortOrder
     defaultLocale?: SortOrder
     currency?: SortOrder
+    noSaleVisitReasons?: SortOrder
     expiryEnabled?: SortOrder
     creditSalesEnabled?: SortOrder
     debtTrackingEnabled?: SortOrder
@@ -98557,6 +98611,7 @@ export namespace Prisma {
     companyId?: SortOrder
     defaultLocale?: SortOrder
     currency?: SortOrder
+    noSaleVisitReasons?: SortOrder
     expiryEnabled?: SortOrder
     creditSalesEnabled?: SortOrder
     debtTrackingEnabled?: SortOrder
@@ -102091,6 +102146,7 @@ export namespace Prisma {
     userId?: SortOrder
     opId?: SortOrder
     note?: SortOrder
+    noSaleReason?: SortOrder
     lat?: SortOrder
     lng?: SortOrder
     occurredAt?: SortOrder
@@ -102110,6 +102166,7 @@ export namespace Prisma {
     userId?: SortOrder
     opId?: SortOrder
     note?: SortOrder
+    noSaleReason?: SortOrder
     lat?: SortOrder
     lng?: SortOrder
     occurredAt?: SortOrder
@@ -102124,6 +102181,7 @@ export namespace Prisma {
     userId?: SortOrder
     opId?: SortOrder
     note?: SortOrder
+    noSaleReason?: SortOrder
     lat?: SortOrder
     lng?: SortOrder
     occurredAt?: SortOrder
@@ -109735,6 +109793,7 @@ export namespace Prisma {
     id?: string
     defaultLocale?: string
     currency?: string
+    noSaleVisitReasons?: string
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -109764,6 +109823,7 @@ export namespace Prisma {
     id?: string
     defaultLocale?: string
     currency?: string
+    noSaleVisitReasons?: string
     expiryEnabled?: boolean
     creditSalesEnabled?: boolean
     debtTrackingEnabled?: boolean
@@ -110311,6 +110371,7 @@ export namespace Prisma {
     id?: string
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -110328,6 +110389,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -110995,6 +111057,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     defaultLocale?: StringFieldUpdateOperationsInput | string
     currency?: StringFieldUpdateOperationsInput | string
+    noSaleVisitReasons?: StringFieldUpdateOperationsInput | string
     expiryEnabled?: BoolFieldUpdateOperationsInput | boolean
     creditSalesEnabled?: BoolFieldUpdateOperationsInput | boolean
     debtTrackingEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -111024,6 +111087,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     defaultLocale?: StringFieldUpdateOperationsInput | string
     currency?: StringFieldUpdateOperationsInput | string
+    noSaleVisitReasons?: StringFieldUpdateOperationsInput | string
     expiryEnabled?: BoolFieldUpdateOperationsInput | boolean
     creditSalesEnabled?: BoolFieldUpdateOperationsInput | boolean
     debtTrackingEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -111506,6 +111570,7 @@ export namespace Prisma {
     userId?: StringNullableFilter<"ClosedVisit"> | string | null
     opId?: StringNullableFilter<"ClosedVisit"> | string | null
     note?: StringNullableFilter<"ClosedVisit"> | string | null
+    noSaleReason?: StringNullableFilter<"ClosedVisit"> | string | null
     lat?: FloatNullableFilter<"ClosedVisit"> | number | null
     lng?: FloatNullableFilter<"ClosedVisit"> | number | null
     occurredAt?: DateTimeFilter<"ClosedVisit"> | Date | string
@@ -114510,6 +114575,7 @@ export namespace Prisma {
     id?: string
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -114527,6 +114593,7 @@ export namespace Prisma {
     locationId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -115745,6 +115812,7 @@ export namespace Prisma {
     id?: string
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -115762,6 +115830,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -118936,6 +119005,7 @@ export namespace Prisma {
     id?: string
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -118953,6 +119023,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -132882,6 +132953,7 @@ export namespace Prisma {
     id?: string
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -132900,6 +132972,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -132926,6 +132999,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -132944,6 +133018,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -133894,6 +133969,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -135037,6 +135113,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -135054,6 +135131,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -135068,6 +135146,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -136969,6 +137048,7 @@ export namespace Prisma {
     locationId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -137194,6 +137274,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -137211,6 +137292,7 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -137225,6 +137307,7 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -137496,6 +137579,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -137970,6 +138054,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -137987,6 +138072,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138001,6 +138087,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138484,6 +138571,7 @@ export namespace Prisma {
     userId?: string | null
     opId?: string | null
     note?: string | null
+    noSaleReason?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -138614,6 +138702,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138631,6 +138720,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138645,6 +138735,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string

@@ -1,0 +1,100 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { createRequire } from "node:module";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { settingsPatchSchema } from "@/lib/settings/validation";
+import { syncOpSchema } from "@/lib/sync/validation";
+import { visitWithinRange } from "@/lib/livreur/visit-rules";
+import { beginCustomerVisit, currentCustomerVisit, endCustomerVisit, recordVisitDocument } from "@/lib/livreur/visit-session";
+
+const require = createRequire(import.meta.url);
+const root = mkdtempSync(join(tmpdir(), "distribuili-visit-"));
+let prisma: typeof import("@/lib/db").prisma;
+let visits: typeof import("@/lib/closed-visits/service");
+
+beforeAll(async () => {
+  const Database = require("libsql");
+  const dbFile = join(root, "visits.db");
+  const db = new Database(dbFile);
+  db.exec(readFileSync(resolve(__dirname, "../../prisma/sqlite-init.sql"), "utf8"));
+  db.close();
+  process.env.DISTRIBUILI_DB = "local";
+  process.env.DISTRIBUILI_SQLITE_URL = `file:${dbFile}`;
+  process.env.DISTRIBUILI_SQLITE_CLIENT = resolve(__dirname, "../../src/generated/prisma-sqlite");
+  ({ prisma } = await import("@/lib/db"));
+  visits = await import("@/lib/closed-visits/service");
+});
+
+afterAll(async () => {
+  await prisma?.$disconnect();
+  rmSync(root, { recursive: true, force: true });
+});
+
+it("uses the 50 metre boundary and requires two valid locations", () => {
+  const customer = { lat: 0, lng: 0 };
+  const degreesForMetres = (meters: number) => meters / 6_371_000 * (180 / Math.PI);
+  expect(visitWithinRange({ lat: degreesForMetres(49.999), lng: 0 }, customer)).toBe(true);
+  expect(visitWithinRange({ lat: degreesForMetres(50.001), lng: 0 }, customer)).toBe(false);
+  expect(visitWithinRange(null, customer)).toBe(false);
+  expect(visitWithinRange(customer, { lat: 91, lng: 0 })).toBe(false);
+});
+
+it("normalizes the configured buttons and accepts the offline visit operation", () => {
+  expect(settingsPatchSchema.parse({ noSaleVisitReasons: " No need \r\n\n Price \nNo need" }).noSaleVisitReasons).toBe("No need\nPrice");
+  expect(settingsPatchSchema.safeParse({ noSaleVisitReasons: "x".repeat(101) }).success).toBe(false);
+  expect(syncOpSchema.safeParse({ kind: "client-no-sale-visit", opId: "visit-op-1", payload: {} }).success).toBe(true);
+});
+
+it("tracks documents for the current customer visit only and resets on a new visit", () => {
+  const session = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key: string) => session.get(key) ?? null,
+    setItem: (key: string, value: string) => session.set(key, value),
+    removeItem: (key: string) => session.delete(key),
+  });
+  try {
+    const visit = { day: "2026-12-1", clientId: "customer", listHref: "/list", clientHref: "/customer" };
+    beginCustomerVisit(visit);
+    recordVisitDocument(visit.day, "other-customer");
+    expect(currentCustomerVisit(visit.day, visit.clientId)?.hasDocument).toBe(false);
+    recordVisitDocument(visit.day, visit.clientId);
+    expect(currentCustomerVisit(visit.day, visit.clientId)?.hasDocument).toBe(true);
+    beginCustomerVisit(visit);
+    expect(currentCustomerVisit(visit.day)?.hasDocument).toBe(false);
+    endCustomerVisit();
+    expect(currentCustomerVisit(visit.day)).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("records an eligible visit once, preserves its day, and rejects distance, removed reasons and existing documents", async () => {
+  const { id: companyId } = await prisma.company.create({ data: { name: "Visit test" } });
+  await prisma.companySettings.create({ data: { companyId, noSaleVisitReasons: "No need" } });
+  const { id: userId } = await prisma.user.create({
+    data: { companyId, username: "driver", fullName: "Driver", passwordHash: "x", role: "Vendeur" },
+  });
+  const { id: vanId } = await prisma.store.create({ data: { companyId, name: "Van", kind: "VAN", userId } });
+  const { id: clientId } = await prisma.customer.create({
+    data: { companyId, code: "CLT-1", name: "Shop", gpsLat: 36.7, gpsLng: 3.1 },
+  });
+  const occurredAt = new Date("2026-12-01T11:12:00Z");
+  const startedAt = +occurredAt - 120_000;
+  const tour = await prisma.tournee.create({ data: { companyId, locationId: vanId, date: occurredAt } });
+  const stop = await prisma.tourneeStop.create({ data: { tourneeId: tour.id, clientId, position: 0 } });
+  const input = { companyId, userId, vanId, clientId, opId: "visit-op-1", occurredAt, startedAt, lat: 36.7, lng: 3.1, reason: "No need" };
+  await expect(visits.createNoSaleVisit({ ...input, lat: 36.701 })).rejects.toThrow("visit_out_of_range");
+  await expect(visits.createNoSaleVisit({ ...input, reason: "Old reason" })).rejects.toThrow("bad_visit_reason");
+  const id = await visits.createNoSaleVisit(input);
+  expect(await visits.createNoSaleVisit(input)).toBe(id);
+  expect(await visits.noSaleVisitIds(companyId, vanId, occurredAt)).toEqual([clientId]);
+  expect(await visits.noSaleVisitIds(companyId, vanId, new Date("2026-12-01T23:00:00Z"))).toEqual([]);
+  expect(await visits.closedClientIdsToday(companyId, vanId, occurredAt)).toEqual([]);
+  expect(await prisma.tourneeStop.findUnique({ where: { id: stop.id } })).toMatchObject({ visited: true, sold: false });
+
+  await prisma.sale.create({
+    data: { companyId, clientId, createdById: userId, locationId: vanId, kind: "ORDER", channel: "VAN", number: "ORD-1", date: new Date(startedAt + 1000) },
+  });
+  await expect(visits.createNoSaleVisit({ ...input, opId: "visit-op-2" })).rejects.toThrow("visit_has_document");
+});

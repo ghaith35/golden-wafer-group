@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { uploadsRoot } from "@/lib/uploads/store";
+import { visitReasons, visitWithinRange } from "@/lib/livreur/visit-rules";
 import { algiersDayRange } from "@/lib/tournees/days";
 
 export const MAX_PHOTOS = 6;
@@ -89,8 +90,73 @@ export async function createClosedVisit(i: ClosedVisitInput): Promise<string> {
 /// badge on the clients list / dashboard. The journée is always today's.
 export async function closedClientIdsToday(companyId: string, vanId: string, now = new Date()): Promise<string[]> {
   const rows = await prisma.closedVisit.findMany({
-    where: { companyId, locationId: vanId, occurredAt: algiersDayRange(now) },
+    where: { companyId, locationId: vanId, noSaleReason: null, occurredAt: algiersDayRange(now) },
     select: { customerId: true },
   });
   return [...new Set(rows.map((r) => r.customerId))];
+}
+
+export async function createNoSaleVisit(i: Omit<ClosedVisitInput, "photos" | "note"> & { reason: unknown; startedAt: unknown }) {
+  const fail = (code: string): never => { throw Object.assign(new Error(code), { status: 400 }); };
+  const vanId = i.vanId;
+  if (!vanId) return fail("bad_van");
+  const reason = typeof i.reason === "string" ? i.reason : "";
+  const startedAt = typeof i.startedAt === "number" ? new Date(i.startedAt) : null;
+  if (!startedAt || !Number.isFinite(+startedAt) || startedAt > i.occurredAt) return fail("bad_visit_time");
+  const day = algiersDayRange(i.occurredAt);
+  if (startedAt < day.gte) return fail("bad_visit_time");
+
+  return prisma.$transaction(async (tx) => {
+    const previous = await tx.closedVisit.findUnique({
+      where: { companyId_opId: { companyId: i.companyId, opId: i.opId } },
+      select: { id: true },
+    });
+    if (previous) return previous.id;
+    const [client, settings, document] = await Promise.all([
+      tx.customer.findFirst({
+        where: { id: i.clientId, companyId: i.companyId, isActive: true },
+        select: { id: true, gpsLat: true, gpsLng: true },
+      }),
+      tx.companySettings.findUnique({ where: { companyId: i.companyId }, select: { noSaleVisitReasons: true } }),
+      tx.sale.findFirst({
+        where: {
+          companyId: i.companyId, clientId: i.clientId, createdById: i.userId, locationId: vanId,
+          kind: { in: ["TICKET", "ORDER"] }, status: { not: "CANCELLED" },
+          OR: [
+            { date: { gte: startedAt, lte: i.occurredAt } },
+            { createdAt: { gte: startedAt, lte: i.occurredAt } },
+          ],
+        },
+        select: { id: true },
+      }),
+    ]);
+    if (!client) return fail("bad_client");
+    if (!visitReasons(settings?.noSaleVisitReasons).includes(reason)) return fail("bad_visit_reason");
+    if (document) return fail("visit_has_document");
+    const phone = i.lat != null && i.lng != null ? { lat: i.lat, lng: i.lng } : null;
+    const customer = client.gpsLat != null && client.gpsLng != null ? { lat: client.gpsLat, lng: client.gpsLng } : null;
+    if (!visitWithinRange(phone, customer)) return fail("visit_out_of_range");
+
+    const visit = await tx.closedVisit.create({
+      data: {
+        companyId: i.companyId, customerId: i.clientId, locationId: vanId, userId: i.userId,
+        opId: i.opId, noSaleReason: reason, lat: i.lat, lng: i.lng, occurredAt: i.occurredAt,
+      },
+      select: { id: true },
+    });
+    await tx.tourneeStop.updateMany({
+      where: { clientId: i.clientId, tournee: { companyId: i.companyId, locationId: vanId, date: day } },
+      data: { visited: true },
+    });
+    return visit.id;
+  });
+}
+
+export async function noSaleVisitIds(companyId: string, vanId: string, date: Date): Promise<string[]> {
+  const rows = await prisma.closedVisit.findMany({
+    where: { companyId, locationId: vanId, noSaleReason: { not: null }, occurredAt: algiersDayRange(date) },
+    select: { customerId: true },
+    distinct: ["customerId"],
+  });
+  return rows.map((row) => row.customerId);
 }

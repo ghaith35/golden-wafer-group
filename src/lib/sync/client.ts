@@ -157,8 +157,10 @@ export type SnapshotCompany = {
 
 export type VanSnapshot = {
   serverTime?: string;
+  noSaleVisits?: { day: string; vanId: string | null; clientIds: string[] };
   company: SnapshotCompany;
   settings: {
+    noSaleVisitReasons?: string;
     remiseEnabled: boolean;
     creditSalesEnabled: boolean;
     qrStrictMode: boolean;

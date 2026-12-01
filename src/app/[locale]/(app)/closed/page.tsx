@@ -14,6 +14,7 @@ export default async function ClosedPage({ params }: { params: Promise<{ locale:
   if (session.role !== "Admin") redirect(`/${locale}/livreur`);
   const t = await getTranslations("closed");
 
+  const tv = await getTranslations("noSaleVisit");
   const since = new Date();
   since.setDate(since.getDate() - 90);
   since.setHours(0, 0, 0, 0);
@@ -22,7 +23,7 @@ export default async function ClosedPage({ params }: { params: Promise<{ locale:
     orderBy: { occurredAt: "desc" },
     take: 3000,
     select: {
-      id: true, occurredAt: true, note: true, lat: true, lng: true,
+      id: true, occurredAt: true, note: true, noSaleReason: true, lat: true, lng: true,
       customer: { select: { id: true, name: true, code: true, phone: true } },
       location: { select: { id: true, name: true } },
       user: { select: { id: true, fullName: true } },
@@ -37,6 +38,7 @@ export default async function ClosedPage({ params }: { params: Promise<{ locale:
         id: r.id,
         at: r.occurredAt.toISOString(),
         note: r.note,
+        noSaleReason: r.noSaleReason,
         lat: r.lat,
         lng: r.lng,
         client: r.customer,
@@ -45,7 +47,7 @@ export default async function ClosedPage({ params }: { params: Promise<{ locale:
         photos: r.photos.map((p) => p.url),
       }))}
       labels={{
-        title: t("title"), subtitle: t("subtitle"), empty: t("empty"), search: t("search"),
+        title: tv("reportTitle"), subtitle: tv("reportSubtitle"), reason: tv("reason"), empty: t("empty"), search: t("search"),
         from: t("from"), to: t("to"), allVans: t("allVans"), allDrivers: t("allDrivers"),
         driver: t("driver"), van: t("van"), day: t("day"), date: t("date"), clients: t("clients"), photos: t("photos"),
         kpiClients: t("kpiClients"), kpiDays: t("kpiDays"), kpiPhotos: t("kpiPhotos"),

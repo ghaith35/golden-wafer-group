@@ -79,6 +79,8 @@ export default async function LivreurClientPage({
       locale={locale}
       day={day}
       clientId={id}
+      vanId={van.id}
+      noSaleVisitReasons={settings.noSaleVisitReasons}
       client={client}
       stats={stats}
       closed={closedToday.includes(id)}

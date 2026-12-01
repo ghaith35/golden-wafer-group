@@ -35,7 +35,7 @@ export default async function LivreurGpsPage({
   await ensureDayTours(session.companyId, van.id, algiersDayKey(start)).catch(() => {});
   const [closedRows, dayTours, rows] = await Promise.all([
     prisma.closedVisit.findMany({
-      where: { companyId: session.companyId, locationId: van.id, occurredAt: { gte: jStart, lte: jEnd } },
+      where: { companyId: session.companyId, locationId: van.id, noSaleReason: null, occurredAt: { gte: jStart, lte: jEnd } },
       select: { customerId: true },
     }),
     prisma.tournee.findMany({

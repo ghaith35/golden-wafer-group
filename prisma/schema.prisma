@@ -94,6 +94,7 @@ model CompanySettings {
   company       Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
   defaultLocale String  @default("ar")
   currency      String  @default("DZD")
+  noSaleVisitReasons String @default("")
 
   // ── Feature toggles (every toggle gates real logic + UI + reports) ──
   expiryEnabled           Boolean        @default(false)
@@ -1590,6 +1591,7 @@ model ClosedVisit {
   user       User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
   opId       String?
   note       String?
+  noSaleReason String?
   /// Where the phone was when the photo was taken.
   lat        Float?
   lng        Float?

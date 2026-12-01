@@ -12,7 +12,12 @@ import { LegacyClientQrField } from "@/components/scan/LegacyClientQrField";
 import { ErrText } from "@/components/ui/ErrText";
 import { UnsyncedBadge } from "@/components/sync/UnsyncedBadge";
 import { useSavedDistances } from "@/lib/geo";
-import { getPendingClients, goPage, queueOp, syncNow, warmJourneePages, getVanSnapshot, getOutbox, updateOutboxPayload, saleErrText, queueErrText } from "@/lib/sync/client";
+import { useTranslations } from "next-intl";
+import { algiersDayKey } from "@/lib/tournees/days";
+import { visitReasons } from "@/lib/livreur/visit-rules";
+import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
+import { beginCustomerVisit, currentCustomerVisit, endCustomerVisit, localNoSaleIds } from "@/lib/livreur/visit-session";
+import { currentServerOrigin, serverUnreachable, getPendingClients, goPage, queueOp, syncNow, warmJourneePages, getVanSnapshot, getOutbox, updateOutboxPayload, saleErrText, queueErrText } from "@/lib/sync/client";
 import { checkOfflineClientUpdate } from "@/lib/sync/offline-rules";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
 import { clientQrPayload } from "@/lib/clients/validation";
@@ -43,6 +48,10 @@ export function DayClients({
   locale,
   day,
   vanName,
+  vanId,
+  noSaleIds,
+  visitDayAt,
+  noSaleVisitReasons,
   hasTournee,
   hasStarted,
   closedToday = [],
@@ -61,6 +70,10 @@ export function DayClients({
   locale: string;
   day: string;
   vanName: string;
+  vanId: string;
+  noSaleIds: string[];
+  visitDayAt: number;
+  noSaleVisitReasons: string;
   hasTournee: boolean;
   hasStarted: boolean;
   /// Clients this van already reported closed today (🔒 badge).
@@ -111,6 +124,58 @@ export function DayClients({
   /// on-device — works fully offline. Selling goes through the card.
   const [detailFor, setDetailFor] = useState<Client | null>(null);
   const closedState = useClosedIds(closedToday);
+  const tVisit = useTranslations("noSaleVisit");
+  const visitDay = day.split("-").map((part) => part.padStart(2, "0")).join("-");
+  const [localVisits, setLocalVisits] = useState<string[]>([]);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      const origin = currentServerOrigin();
+      void Promise.all([getVanSnapshot(), getOutbox()]).then(([snapshot, ops]) => {
+        if (!active) return;
+        const synced = snapshot?.noSaleVisits;
+        const pending = ops.filter((op) => op.kind === "client-no-sale-visit" && !op.permanent &&
+          (!op.server || !origin || op.server === origin) && op.payload.locationId === vanId &&
+          algiersDayKey(new Date(op.ts)) === visitDay
+        ).map((op) => String(op.payload.clientId));
+        setLocalVisits([
+          ...localNoSaleIds(vanId, visitDay), ...pending,
+          ...(synced?.vanId === vanId && synced.day === visitDay ? synced.clientIds : []),
+        ]);
+      }).catch(() => {});
+    };
+    refresh();
+    window.addEventListener("dili-outbox-changed", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("dili-outbox-changed", refresh);
+    };
+  }, [vanId, visitDay]);
+  const serverVisits = algiersDayKey(new Date(visitDayAt)) === visitDay ? noSaleIds : [];
+  const visitedClients = new Set([...serverVisits, ...localVisits]);
+  const [returningVisit, setReturningVisit] = useState<ReturnType<typeof currentCustomerVisit>>(null);
+  const [offlineReasons, setOfflineReasons] = useState<string | undefined>();
+
+  useEffect(() => {
+    const visit = currentCustomerVisit(day);
+    const href = window.location.pathname + window.location.search;
+    if (!visit || visit.listHref !== href) return;
+    if (visit.hasDocument) {
+      endCustomerVisit();
+      return;
+    }
+    // Browser Back can restore the list as a separate document.
+    setReturningVisit(visit);
+    if (serverUnreachable()) {
+      void getVanSnapshot().then((snapshot) => setOfflineReasons(snapshot?.settings.noSaleVisitReasons)).catch(() => {});
+    }
+  }, [day]);
+
+  const returningClient = returningVisit
+    ? clients.find((entry) => entry.id === returningVisit.clientId)
+    : null;
+
+
   const [qrImg, setQrImg] = useState("");
   /// Debt collection (versement) state — reset per client.
   const [collectAmt, setCollectAmt] = useState("");
@@ -537,6 +602,20 @@ export function DayClients({
 
   return (
     <div className="space-y-3 p-4 pb-[calc(6.5rem+var(--bottom-chrome)+var(--safe-floor))] md:p-5 md:pb-28">
+      {returningVisit && returningClient && (
+        <NoSaleVisitDialog
+          client={{ id: returningClient.id, gpsLat: returningClient.gpsLat ?? null, gpsLng: returningClient.gpsLng ?? null }}
+          vanId={vanId}
+          startedAt={returningVisit.startedAt}
+          reasons={visitReasons(offlineReasons ?? noSaleVisitReasons)}
+          onExit={() => {
+            endCustomerVisit();
+            setReturningVisit(null);
+            setLocalVisits((ids) => [...ids, ...localNoSaleIds(vanId, visitDay)]);
+          }}
+        />
+      )}
+
       <div className="flex items-center gap-2">
         <button
           aria-label="back"
@@ -710,6 +789,9 @@ export function DayClients({
                   <span className="flex min-w-0 items-center text-sm font-black">
                     <ClientName name={c.name} map={false} />
                     {c.id.startsWith("pending:") && <UnsyncedBadge className="ms-1 px-1.5" />}
+                    {visitedClients.has(c.id) && (
+                      <span className="ms-1.5 shrink-0" role="img" aria-label={tVisit("visited")} title={tVisit("visited")} data-testid="no-sale-visit-badge">📍</span>
+                    )}
                     {closedState.ids.has(c.id) && (
                       <span className="ms-1.5 shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-black text-white" data-testid="closed-badge">🔒 {labels.closedToday}</span>
                     )}
@@ -960,7 +1042,10 @@ export function DayClients({
                   const id = detailFor.id;
                   setDetailFor(null);
                   setQrImg("");
-                  goPage(router, `/${locale}/livreur/${day}/client/${encodeURIComponent(id)}`);
+                  const clientHref = `/${locale}/livreur/${day}/client/${encodeURIComponent(id)}`;
+                  const listHref = window.location.pathname + window.location.search;
+                  beginCustomerVisit({ clientId: id, day, listHref, clientHref });
+                  goPage(router, clientHref);
                 }}
                 data-testid="view-client"
                 className="h-12 w-full text-base"

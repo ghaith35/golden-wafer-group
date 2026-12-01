@@ -1,5 +1,7 @@
 "use client";
 
+import { currentCustomerVisit, recordVisitDocument } from "@/lib/livreur/visit-session";
+
 import { QtyLadderHint } from "@/components/sales/QtyLadderHint";
 import { useFlip } from "@/lib/useFlip";
 import { matchClient } from "@/lib/clients/display";
@@ -747,6 +749,7 @@ export function VenteClient({
           return;
         }
         beepConfirm();
+        recordVisitDocument(day, body.clientId);
         setDoneId(d.id);
         setDoneQueued(false);
         setDoneTicket({
@@ -781,6 +784,7 @@ export function VenteClient({
         // Preview renders from the local snapshot (number assigned on sync).
         try {
           await queueOp("ticket", body as unknown as Record<string, unknown>);
+          recordVisitDocument(day, body.clientId);
           setOps(await getOutbox());
         } catch (e) {
           setError(queueErrText(labels, e));
@@ -906,7 +910,7 @@ export function VenteClient({
         <div className="flex items-center gap-2">
           <button
             aria-label="back"
-            onClick={() => goPage(router, `/${locale}/livreur/${day}/dashboard${client ? `?client=${client.id}` : ""}`)}
+            onClick={() => goPage(router, currentCustomerVisit(day, client?.id)?.clientHref ?? `/${locale}/livreur/${day}/dashboard${client ? `?client=${client.id}` : ""}`)}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-(--border-default) bg-(--bg-overlay)"
           >
             <ArrowLeft size={16} className="rtl:rotate-180" />

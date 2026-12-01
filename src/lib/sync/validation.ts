@@ -6,7 +6,7 @@ export const operationIdSchema = z.string().min(8).max(64);
 export const syncOpSchema = z.object({
   opId: operationIdSchema,
   retry: z.boolean().optional(),
-  kind: z.enum(["ticket", "order", "order-draft-update", "order-draft-delete", "client", "client-update", "versement", "client-return", "transfer-declare", "transfer-confirm", "transfer-reject", "stop-update", "cash-declare", "day-start", "day-finish", "expense", "expense-update", "expense-delete", "order-deliver", "sale-cancel", "sale-confirm", "sale-reopen", "client-closed"]),
+  kind: z.enum(["ticket", "order", "order-draft-update", "order-draft-delete", "client", "client-update", "versement", "client-return", "transfer-declare", "transfer-confirm", "transfer-reject", "stop-update", "cash-declare", "day-start", "day-finish", "expense", "expense-update", "expense-delete", "order-deliver", "sale-cancel", "sale-confirm", "sale-reopen", "client-closed", "client-no-sale-visit"]),
   payload: z.record(z.string(), z.unknown()),
   /// Real action time on the phone (epoch ms). The server stores this instead
   /// of sync time so offline sales land on the right day.

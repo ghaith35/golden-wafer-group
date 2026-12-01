@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { VISIT_BACK_EVENT } from "@/lib/livreur/visit-session";
 
 /// Native hardware/gesture back button for the van APK.
 ///
@@ -22,6 +23,7 @@ export function OfflineBackGuard() {
         .then(({ App }) => {
           const sub = App.addListener("backButton", () => {
             try {
+              if (!window.dispatchEvent(new Event(VISIT_BACK_EVENT, { cancelable: true }))) return;
               if (window.navigator?.onLine === false) {
                 void import("@/lib/sync/client")
                   .then((m) => {

@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight, Banknote, ChevronRight, CalendarClock, ClipboardList, Gift, Lock, MapPin, Navigation, Phone,
   Plus, ReceiptText, RefreshCw, Store, TrendingDown, TrendingUp, Trophy, Wallet,
 } from "lucide-react";
 import { ClosedShopButton, useClosedIds } from "@/components/livreur/ClosedShopButton";
+import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
+import { currentCustomerVisit, endCustomerVisit, VISIT_BACK_EVENT } from "@/lib/livreur/visit-session";
+import { visitReasons } from "@/lib/livreur/visit-rules";
 import { InvoiceSheet } from "@/components/livreur/InvoiceSheet";
 import type { TicketLabels } from "@/components/sales/TicketView";
 import { haptic } from "@/lib/motion";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
-import { getLastSync, getPendingClients, goPage, pendingCount, syncNow } from "@/lib/sync/client";
+import { getVanSnapshot, serverUnreachable, getLastSync, getPendingClients, goPage, pendingCount, syncNow } from "@/lib/sync/client";
 import { dzMoney, fmtDT } from "@/lib/format";
 import { canSell } from "@/lib/staff-permissions";
 import { cn } from "@/lib/utils";
@@ -41,6 +44,8 @@ export function ClientView({
   locale,
   day,
   clientId,
+  vanId,
+  noSaleVisitReasons,
   client: serverClient,
   stats,
   closed,
@@ -56,6 +61,8 @@ export function ClientView({
   locale: string;
   day: string;
   clientId: string;
+  vanId: string;
+  noSaleVisitReasons: string;
   client: ClientInfo | null;
   stats: ClientStats | null;
   closed: boolean;
@@ -96,6 +103,58 @@ export function ClientView({
     return () => { dead = true; };
   }, [serverClient, clientId]);
   const c = serverClient ?? local;
+
+  const [prompt, setPrompt] = useState<{ startedAt: number; reasons: string[] } | null>(null);
+  const canPrompt = !!c;
+  const leave = useCallback(() => {
+    const visit = currentCustomerVisit(day, clientId);
+    endCustomerVisit();
+    setPrompt(null);
+    goPage(router, visit?.listHref ?? `/${locale}/livreur/${day}`);
+  }, [router, locale, day, clientId]);
+
+  const back = useCallback(() => {
+    const visit = currentCustomerVisit(day, clientId);
+    if (!visit || visit.hasDocument || !canPrompt) {
+      leave();
+      return;
+    }
+    setPrompt({ startedAt: visit.startedAt, reasons: visitReasons(noSaleVisitReasons) });
+    if (serverUnreachable()) {
+      void getVanSnapshot().then((snapshot) => {
+        const reasons = snapshot?.settings.noSaleVisitReasons;
+        if (reasons !== undefined) setPrompt((current) => current && { ...current, reasons: visitReasons(reasons) });
+      }).catch(() => {});
+    }
+  }, [day, clientId, canPrompt, leave, noSaleVisitReasons]);
+
+  useEffect(() => {
+    const fromHref = window.location.href;
+    const fromState = window.history.state;
+    const onHardwareBack = (event: Event) => {
+      const visit = currentCustomerVisit(day, clientId);
+      if (!visit || window.location.pathname !== pathname) return;
+      event.preventDefault();
+      if (!prompt) back();
+    };
+    const onBrowserBack = (event: PopStateEvent) => {
+      const visit = currentCustomerVisit(day, clientId);
+      if (!visit || window.location.pathname !== new URL(visit.listHref, fromHref).pathname) return;
+      if (visit.hasDocument || !canPrompt) {
+        endCustomerVisit();
+        return;
+      }
+      event.stopImmediatePropagation();
+      window.history.pushState(fromState, "", fromHref);
+      if (!prompt) back();
+    };
+    window.addEventListener(VISIT_BACK_EVENT, onHardwareBack);
+    window.addEventListener("popstate", onBrowserBack, true);
+    return () => {
+      window.removeEventListener(VISIT_BACK_EVENT, onHardwareBack);
+      window.removeEventListener("popstate", onBrowserBack, true);
+    };
+  }, [back, canPrompt, clientId, day, pathname, prompt]);
 
   // Sync tile: pending count + last sync, one tap pushes/pulls then refreshes.
   const [pending, setPending] = useState(0);
@@ -144,11 +203,14 @@ export function ClientView({
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-5xl space-y-3 overflow-x-hidden p-3 pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:p-4 md:p-5">
+      {prompt && c && (
+        <NoSaleVisitDialog client={c} vanId={vanId} startedAt={prompt.startedAt} reasons={prompt.reasons} onExit={leave} />
+      )}
       {/* Top bar */}
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => goPage(router, `/${locale}/livreur/${day}`)}
+          onClick={back}
           className="flex h-10 items-center gap-1.5 rounded-xl border border-(--border-default) bg-(--bg-overlay) px-3 text-sm font-black active:scale-[0.97]"
         >
           <ArrowRight size={16} className="rtl:rotate-0 ltr:rotate-180" />

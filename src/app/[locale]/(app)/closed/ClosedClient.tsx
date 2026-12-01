@@ -9,7 +9,7 @@ import { ProductThumb } from "@/components/products/ProductThumb";
 import { cn } from "@/lib/utils";
 
 type Visit = {
-  id: string; at: string; note: string | null; lat: number | null; lng: number | null;
+  id: string; at: string; note: string | null; noSaleReason: string | null; lat: number | null; lng: number | null;
   client: { id: string; name: string; code: string; phone: string | null };
   van: { id: string; name: string } | null;
   driver: { id: string; name: string } | null;
@@ -126,7 +126,7 @@ export function ClosedClient({ locale, visits, labels }: { locale: string; visit
                       <span className="flex items-center gap-1"><Truck size={12} />{g.van?.name ?? labels.unknown}</span>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-red-600 px-2.5 py-1 text-xs font-black tabular-nums text-white">🔒 {g.visits.length}</span>
+                  <span className="shrink-0 rounded-full bg-red-600 px-2.5 py-1 text-xs font-black tabular-nums text-white">📍 {g.visits.length}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {previews.map((p, i) => (
@@ -169,6 +169,7 @@ export function ClosedClient({ locale, visits, labels }: { locale: string; visit
                     <a href={`https://www.google.com/maps?q=${v.lat},${v.lng}`} target="_blank" rel="noreferrer" aria-label={labels.openMap} className="flex h-9 w-9 items-center justify-center rounded-lg bg-(--brand-500)/10 text-(--brand-600)"><MapPin size={15} /></a>
                   )}
                 </div>
+                {v.noSaleReason && <p className="rounded-lg bg-(--bg-sunken) p-2 text-xs font-bold">📍 {labels.reason} · {v.noSaleReason}</p>}
                 {v.note && <p className="rounded-lg bg-(--bg-sunken) p-2 text-xs font-bold">{labels.note}: {v.note}</p>}
                 <div className="flex flex-wrap gap-2">
                   {v.photos.map((_, i) => (

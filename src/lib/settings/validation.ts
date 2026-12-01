@@ -1,6 +1,10 @@
 import { z } from "zod";
+import { visitReasons } from "@/lib/livreur/visit-rules";
 
 export const settingsPatchSchema = z.object({
+  noSaleVisitReasons: z.string().max(4000)
+    .refine((value) => visitReasons(value).length <= 30 && visitReasons(value).every((reason) => reason.length <= 100))
+    .transform((value) => visitReasons(value).join("\n")).optional(),
   defaultLocale: z.enum(["ar", "fr", "en"]).optional(),
   currency: z.string().min(1).max(8).optional(),
   expiryEnabled: z.boolean().optional(),

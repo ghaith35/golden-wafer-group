@@ -6,6 +6,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/db", () => ({
   prisma: {
+    closedVisit: { findMany: vi.fn(async () => []) },
     syncOp: { findUnique: vi.fn(), create: vi.fn(), deleteMany: vi.fn() },
     device: { findFirst: vi.fn(), update: vi.fn() },
     store: { findFirst: vi.fn(), findMany: vi.fn(async () => []) },

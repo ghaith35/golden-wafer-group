@@ -1,5 +1,7 @@
 "use client";
 
+import { currentCustomerVisit, recordVisitDocument } from "@/lib/livreur/visit-session";
+
 import { ClientName } from "@/components/clients/ClientName";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -442,6 +444,7 @@ export function CommandeClient({
         return;
       }
       beepConfirm();
+      recordVisitDocument(day, body.clientId);
       setDone({ queued: false });
       setLines([]);
       setNotes("");
@@ -451,6 +454,7 @@ export function CommandeClient({
       // Offline: queue the request, it syncs as a DRAFT order later.
       try {
         await queueOp("order", { ...body, __unsentOrder: unsent, __orderClient: client }, writeId);
+        recordVisitDocument(day, body.clientId);
       } catch (e) {
         setError(queueErrText(labels, e));
         return;
@@ -485,7 +489,7 @@ export function CommandeClient({
         <div className="flex items-center gap-2">
           <button
             aria-label="back"
-            onClick={() => goPage(router, editId ? ordersHref : `/${locale}/livreur/${day}/dashboard${client ? `?client=${client.id}` : ""}`)}
+            onClick={() => goPage(router, editId ? ordersHref : currentCustomerVisit(day, client?.id)?.clientHref ?? `/${locale}/livreur/${day}/dashboard${client ? `?client=${client.id}` : ""}`)}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-(--border-default) bg-(--bg-overlay)"
           >
             <ArrowLeft size={16} className="rtl:rotate-180" />
