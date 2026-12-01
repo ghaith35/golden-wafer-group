@@ -5,8 +5,13 @@ import { createRequire } from "node:module";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { settingsPatchSchema } from "@/lib/settings/validation";
 import { syncOpSchema } from "@/lib/sync/validation";
+import { openCustomerVisit } from "@/lib/livreur/use-customer-visits";
 import { visitWithinRange } from "@/lib/livreur/visit-rules";
 import { beginCustomerVisit, currentCustomerVisit, endCustomerVisit, recordVisitDocument } from "@/lib/livreur/visit-session";
+
+vi.mock("@/lib/sync/client", () => ({
+  goPage: (router: { push: (href: string) => void }, href: string) => router.push(href),
+}));
 
 const require = createRequire(import.meta.url);
 const root = mkdtempSync(join(tmpdir(), "distribuili-visit-"));
@@ -55,7 +60,12 @@ it("tracks documents for the current customer visit only and resets on a new vis
   });
   try {
     const visit = { day: "2026-12-1", clientId: "customer", listHref: "/list", clientHref: "/customer" };
-    beginCustomerVisit(visit);
+    const gpsPath = "/ar/livreur/2026-12-1/gps";
+    vi.stubGlobal("window", { location: { pathname: gpsPath, search: "?filter=today" } });
+    const push = vi.fn();
+    openCustomerVisit({ push }, "ar", visit.day, "customer");
+    expect(push).toHaveBeenCalledWith("/ar/livreur/2026-12-1/client/customer");
+    expect(currentCustomerVisit(visit.day)?.listHref).toBe(gpsPath + "?filter=today");
     recordVisitDocument(visit.day, "other-customer");
     expect(currentCustomerVisit(visit.day, visit.clientId)?.hasDocument).toBe(false);
     recordVisitDocument(visit.day, visit.clientId);

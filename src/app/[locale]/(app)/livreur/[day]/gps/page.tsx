@@ -1,6 +1,8 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
+import { getOrCreateSettings } from "@/lib/settings/helpers";
+import { noSaleVisitIds } from "@/lib/closed-visits/service";
 import { prisma } from "@/lib/db";
 import { getLivreurVan } from "../../_data";
 import { parseDay, todaySlug } from "../../_days";
@@ -33,7 +35,8 @@ export default async function LivreurGpsPage({
   // Visits are part of the journée: always today. The tour (sector / stops) is the picked day's.
   const { start: jStart, end: jEnd } = dayBounds(parseDay(todaySlug())!);
   await ensureDayTours(session.companyId, van.id, algiersDayKey(start)).catch(() => {});
-  const [closedRows, dayTours, rows] = await Promise.all([
+  const visitDayAt = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  const [closedRows, dayTours, rows, noSaleIds, settings] = await Promise.all([
     prisma.closedVisit.findMany({
       where: { companyId: session.companyId, locationId: van.id, noSaleReason: null, occurredAt: { gte: jStart, lte: jEnd } },
       select: { customerId: true },
@@ -63,6 +66,8 @@ export default async function LivreurGpsPage({
       orderBy: { name: "asc" },
       take: 2500,
     }),
+    noSaleVisitIds(session.companyId, van.id, new Date(visitDayAt)),
+    getOrCreateSettings(session.companyId),
   ]);
 
   const clients = rows.map((c) => ({
@@ -81,6 +86,7 @@ export default async function LivreurGpsPage({
       todayIds={[...new Set(dayTours.flatMap((x) => x.stops.map((s) => s.clientId)))]}
       todaySecteurIds={[...new Set(dayTours.map((x) => x.secteurId).filter((x): x is string => !!x))]}
       clients={clients}
+      visits={{ vanId: van.id, noSaleIds, visitDayAt, noSaleVisitReasons: settings.noSaleVisitReasons }}
       labels={{
         title: t("gpsTitle"), all: t("clients"), today: t("gpsToday"), todaySector: t("gpsTodaySector"),
         near: t("proxNear"), mid: t("proxMid"), far: t("proxFar"), none: t("proxNone"),

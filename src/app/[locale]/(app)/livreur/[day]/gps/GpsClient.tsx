@@ -3,6 +3,9 @@
 import { toast as ui } from "@/lib/toast";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
+import { openCustomerVisit, useCustomerVisits, type CustomerVisits } from "@/lib/livreur/use-customer-visits";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Phone, Navigation, Crosshair } from "lucide-react";
 import { goPage, getOutbox } from "@/lib/sync/client";
@@ -26,7 +29,7 @@ type C = {
 type Filter = "all" | "today" | "sector" | `s:${string}`;
 
 export function GpsClient({
-  locale, day, hasStarted, closedToday, todayIds, todaySecteurIds, clients, labels,
+  locale, day, hasStarted, closedToday, todayIds, todaySecteurIds, clients, labels, visits,
 }: {
   locale: string;
   day: string;
@@ -36,9 +39,13 @@ export function GpsClient({
   /// Sectors of today's tours (a van can run two).
   todaySecteurIds: string[];
   clients: C[];
+  visits: CustomerVisits;
   labels: Record<string, string>;
 }) {
   const router = useRouter();
+  const tVisit = useTranslations("noSaleVisit");
+  const { visitedClients, returningVisit, closeReturningVisit, reasons } = useCustomerVisits(day, visits);
+  const returningClient = clients.find((client) => client.id === returningVisit?.clientId);
   const [filter, setFilterRaw] = useState<Filter>(() =>
     clients.some((c) => c.secteurId && todaySecteurIds.includes(c.secteurId)) ? "sector" : "all",
   );
@@ -150,6 +157,15 @@ export function GpsClient({
 
   return (
     <div className="space-y-3 p-3 pb-28 md:p-5 md:pb-28">
+      {returningVisit && returningClient && (
+        <NoSaleVisitDialog
+          client={{ id: returningClient.id, gpsLat: returningClient.lat, gpsLng: returningClient.lng }}
+          vanId={visits.vanId}
+          startedAt={returningVisit.startedAt}
+          reasons={reasons}
+          onExit={closeReturningVisit}
+        />
+      )}
       <div className="flex items-center gap-2">
         <button
           aria-label="back"
@@ -234,6 +250,9 @@ export function GpsClient({
             >
               <span className="flex min-w-0 items-center gap-1.5 text-sm font-black">
                 <ClientName name={c.name} map={false} />
+                {visitedClients.has(c.id) && (
+                  <span className="shrink-0" role="img" aria-label={tVisit("visited")} title={tVisit("visited")} data-testid="no-sale-visit-badge">📍</span>
+                )}
                 {closedIds.has(c.id) && <span className="shrink-0 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white">🔒</span>}
               </span>
               <span className="block truncate font-mono text-[11px] opacity-50" dir="ltr">{c.code}</span>
@@ -275,7 +294,10 @@ export function GpsClient({
           pos={pos}
           alreadyClosed={closedIds.has(sheetFor.id)}
           labels={labels}
-          onView={() => goPage(router, `/${locale}/livreur/${day}/client/${encodeURIComponent(sheetFor.id)}`)}
+          onView={() => {
+            setSheetFor(null);
+            openCustomerVisit(router, locale, day, sheetFor.id);
+          }}
           onClose={() => setSheetFor(null)}
           onSaved={(id, offline) => {
             setClosedIds((s) => new Set([...s, id]));

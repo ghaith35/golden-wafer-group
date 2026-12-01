@@ -13,11 +13,10 @@ import { ErrText } from "@/components/ui/ErrText";
 import { UnsyncedBadge } from "@/components/sync/UnsyncedBadge";
 import { useSavedDistances } from "@/lib/geo";
 import { useTranslations } from "next-intl";
-import { algiersDayKey } from "@/lib/tournees/days";
-import { visitReasons } from "@/lib/livreur/visit-rules";
 import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
-import { beginCustomerVisit, currentCustomerVisit, endCustomerVisit, localNoSaleIds } from "@/lib/livreur/visit-session";
-import { currentServerOrigin, serverUnreachable, getPendingClients, goPage, queueOp, syncNow, warmJourneePages, getVanSnapshot, getOutbox, updateOutboxPayload, saleErrText, queueErrText } from "@/lib/sync/client";
+import { currentCustomerVisit } from "@/lib/livreur/visit-session";
+import { openCustomerVisit, useCustomerVisits } from "@/lib/livreur/use-customer-visits";
+import { findSavedClient, getPendingClients, goPage, queueOp, syncNow, warmJourneePages, getVanSnapshot, getOutbox, updateOutboxPayload, saleErrText, queueErrText } from "@/lib/sync/client";
 import { checkOfflineClientUpdate } from "@/lib/sync/offline-rules";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
 import { clientQrPayload } from "@/lib/clients/validation";
@@ -125,55 +124,28 @@ export function DayClients({
   const [detailFor, setDetailFor] = useState<Client | null>(null);
   const closedState = useClosedIds(closedToday);
   const tVisit = useTranslations("noSaleVisit");
-  const visitDay = day.split("-").map((part) => part.padStart(2, "0")).join("-");
-  const [localVisits, setLocalVisits] = useState<string[]>([]);
-  useEffect(() => {
-    let active = true;
-    const refresh = () => {
-      const origin = currentServerOrigin();
-      void Promise.all([getVanSnapshot(), getOutbox()]).then(([snapshot, ops]) => {
-        if (!active) return;
-        const synced = snapshot?.noSaleVisits;
-        const pending = ops.filter((op) => op.kind === "client-no-sale-visit" && !op.permanent &&
-          (!op.server || !origin || op.server === origin) && op.payload.locationId === vanId &&
-          algiersDayKey(new Date(op.ts)) === visitDay
-        ).map((op) => String(op.payload.clientId));
-        setLocalVisits([
-          ...localNoSaleIds(vanId, visitDay), ...pending,
-          ...(synced?.vanId === vanId && synced.day === visitDay ? synced.clientIds : []),
-        ]);
-      }).catch(() => {});
-    };
-    refresh();
-    window.addEventListener("dili-outbox-changed", refresh);
-    return () => {
-      active = false;
-      window.removeEventListener("dili-outbox-changed", refresh);
-    };
-  }, [vanId, visitDay]);
-  const serverVisits = algiersDayKey(new Date(visitDayAt)) === visitDay ? noSaleIds : [];
-  const visitedClients = new Set([...serverVisits, ...localVisits]);
-  const [returningVisit, setReturningVisit] = useState<ReturnType<typeof currentCustomerVisit>>(null);
-  const [offlineReasons, setOfflineReasons] = useState<string | undefined>();
+  const { visitedClients, returningVisit, setReturningVisit, closeReturningVisit, reasons } = useCustomerVisits(day, {
+    vanId, noSaleIds, visitDayAt, noSaleVisitReasons,
+  });
+  const [offlineVisitClient, setOfflineVisitClient] = useState<Client | null>(null);
+  const returningClient = returningVisit
+    ? [offlineVisitClient, ...clients].find((entry) => entry?.id === returningVisit.clientId)
+    : null;
 
-  useEffect(() => {
-    const visit = currentCustomerVisit(day);
-    const href = window.location.pathname + window.location.search;
-    if (!visit || visit.listHref !== href) return;
+  function closeClientDetails() {
+    setDetailFor(null);
+    setQrImg("");
+    if (!detailFor || new URLSearchParams(window.location.search).get("offlineClient") !== detailFor.id) return;
+    const visit = currentCustomerVisit(day, detailFor.id);
+    if (!visit) return;
     if (visit.hasDocument) {
-      endCustomerVisit();
+      closeReturningVisit();
+      goPage(router, visit.listHref);
       return;
     }
-    // Browser Back can restore the list as a separate document.
+    setOfflineVisitClient(detailFor);
     setReturningVisit(visit);
-    if (serverUnreachable()) {
-      void getVanSnapshot().then((snapshot) => setOfflineReasons(snapshot?.settings.noSaleVisitReasons)).catch(() => {});
-    }
-  }, [day]);
-
-  const returningClient = returningVisit
-    ? clients.find((entry) => entry.id === returningVisit.clientId)
-    : null;
+  }
 
 
   const [qrImg, setQrImg] = useState("");
@@ -471,6 +443,17 @@ export function DayClients({
       setEditBusy(false);
     }
   }
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("offlineClient");
+    if (!id) return;
+    const cached = clients.find((client) => client.id === id);
+    if (cached) void showDetail(cached);
+    else void findSavedClient(id).then((client) => {
+      if (client) void showDetail({ ...client, gpsLat: client.gpsLat == null ? null : Number(client.gpsLat), gpsLng: client.gpsLng == null ? null : Number(client.gpsLng), days: [day] });
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function showDetail(c: Client) {
     // Merge this phone's pending edits so the card shows the latest values.
     const u = upd[c.id];
@@ -607,11 +590,10 @@ export function DayClients({
           client={{ id: returningClient.id, gpsLat: returningClient.gpsLat ?? null, gpsLng: returningClient.gpsLng ?? null }}
           vanId={vanId}
           startedAt={returningVisit.startedAt}
-          reasons={visitReasons(offlineReasons ?? noSaleVisitReasons)}
+          reasons={reasons}
           onExit={() => {
-            endCustomerVisit();
-            setReturningVisit(null);
-            setLocalVisits((ids) => [...ids, ...localNoSaleIds(vanId, visitDay)]);
+            closeReturningVisit();
+            if (offlineVisitClient) goPage(router, returningVisit.listHref);
           }}
         />
       )}
@@ -858,7 +840,7 @@ export function DayClients({
       </Modal>
 
       {/* Client detail card — QR + phone + GPS + balance, all on-device. */}
-      <Modal open={detailFor !== null} onClose={() => { setDetailFor(null); setQrImg(""); }} title={detailFor?.name ?? ""} subtitle={detailFor?.code ?? ""} icon={<QrCode size={18} />}>
+      <Modal open={detailFor !== null} onClose={closeClientDetails} title={detailFor?.name ?? ""} subtitle={detailFor?.code ?? ""} icon={<QrCode size={18} />}>
         {detailFor && (
           <div className="space-y-3">
             <div className="flex flex-col items-center gap-1">
@@ -1042,10 +1024,7 @@ export function DayClients({
                   const id = detailFor.id;
                   setDetailFor(null);
                   setQrImg("");
-                  const clientHref = `/${locale}/livreur/${day}/client/${encodeURIComponent(id)}`;
-                  const listHref = window.location.pathname + window.location.search;
-                  beginCustomerVisit({ clientId: id, day, listHref, clientHref });
-                  goPage(router, clientHref);
+                  openCustomerVisit(router, locale, day, id);
                 }}
                 data-testid="view-client"
                 className="h-12 w-full text-base"

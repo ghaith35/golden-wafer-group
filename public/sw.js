@@ -198,6 +198,9 @@ async function offlineFallback(req) {
       const dm = DAYPAGE.exec(url.pathname);
       if (dm) {
         const sibling = await newestCachedSibling(dm[1], dm[5] || "");
+        if (!sibling && dm[5]?.startsWith("/client/")) {
+          return Response.redirect(new URL(`/${dm[1]}/livreur/${dm[2]}-${dm[3]}-${dm[4]}?offlineClient=${encodeURIComponent(decodeURIComponent(dm[5].slice(8)))}`, location.origin).href, 302);
+        }
         if (sibling) {
           // A dashboard copy also refreshes the recovery entry (survives the
           // rolling page cache being trimmed or cleared).
