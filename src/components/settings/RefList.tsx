@@ -21,7 +21,7 @@ export function RefList({
   title: string;
   rows: RefRow[];
   onAdd: (name: string, extra?: Record<string, string>) => Promise<void>;
-  onToggle: (row: RefRow) => Promise<void>;
+  onToggle?: (row: RefRow) => Promise<void>;
   onRename: (row: RefRow, name: string) => Promise<void>;
   onDelete: (row: RefRow) => Promise<void>;
   addLabel: string;
@@ -47,18 +47,33 @@ export function RefList({
     return "failed";
   }
 
-  async function submit() {
-    if (!name.trim()) return;
+  async function run(action: () => Promise<void>) {
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      await onAdd(name.trim(), extra ? { [extra.key]: extraVal } : undefined);
-      setName("");
+      await action();
     } catch (e) {
       setError(prettyError(e));
     } finally {
       setBusy(false);
     }
+  }
+
+  function submit() {
+    if (!name.trim() || (extra && !extraVal)) return;
+    void run(async () => {
+      await onAdd(name.trim(), extra ? { [extra.key]: extraVal } : undefined);
+      setName("");
+    });
+  }
+
+  function rename(row: RefRow) {
+    if (!editName.trim()) return;
+    void run(async () => {
+      await onRename(row, editName);
+      setEditing(null);
+    });
   }
 
   return (
@@ -90,21 +105,25 @@ export function RefList({
           <li key={row.id} className="flex items-center gap-2 py-2">
             {editing === row.id ? (
               <>
-                <Input value={editName} onChange={(e) => setEditName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && onRename(row, editName).then(() => setEditing(null))} />
-                <Button variant="secondary" onClick={() => onRename(row, editName).then(() => setEditing(null))}>
+                <Input value={editName} onChange={(e) => setEditName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && rename(row)} />
+                <Button variant="secondary" disabled={busy || !editName.trim()} onClick={() => rename(row)}>
                   ✓
                 </Button>
               </>
             ) : (
               <>
-                <button type="button" onClick={() => onToggle(row)} className="flex-1 text-start text-sm font-semibold">
-                  {row.name}
-                  {!row.isActive && <span className="ms-2 text-xs opacity-50">(✕)</span>}
-                </button>
-                <Button variant="ghost" onClick={() => { setEditing(row.id); setEditName(row.name); }}>
+                {onToggle ? (
+                  <button type="button" disabled={busy} onClick={() => void run(() => onToggle(row))} className="flex-1 text-start text-sm font-semibold">
+                    {row.name}
+                    {!row.isActive && <span className="ms-2 text-xs opacity-50">(✕)</span>}
+                  </button>
+                ) : (
+                  <span className="flex-1 text-start text-sm font-semibold">{row.name}</span>
+                )}
+                <Button variant="ghost" disabled={busy} onClick={() => { setEditing(row.id); setEditName(row.name); }}>
                   ✎
                 </Button>
-                <Button variant="ghost" onClick={() => onDelete(row)}>
+                <Button variant="ghost" disabled={busy} onClick={() => void run(() => onDelete(row))}>
                   🗑
                 </Button>
               </>
