@@ -2307,6 +2307,7 @@
     "close": "Fermer"
   },
   "noSaleVisit": {
+    "record": "Noter la visite",
     "question": "Avez-vous rendu visite au client ?",
     "ok": "OK",
     "visited": "Visité sans vente ni commande",

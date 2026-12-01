@@ -66,6 +66,12 @@ it("tracks documents for the current customer visit only and resets on a new vis
     openCustomerVisit({ push }, "ar", visit.day, "customer");
     expect(push).toHaveBeenCalledWith("/ar/livreur/2026-12-1/client/customer");
     expect(currentCustomerVisit(visit.day)?.listHref).toBe(gpsPath + "?filter=today");
+    openCustomerVisit({ push }, "ar", visit.day, "customer", "commande");
+    expect(push).toHaveBeenLastCalledWith("/ar/livreur/2026-12-1/commande?client=customer");
+    expect(currentCustomerVisit(visit.day)?.clientHref).toBe(gpsPath + "?filter=today");
+    openCustomerVisit({ push }, "ar", visit.day, "customer", "vente");
+    expect(push).toHaveBeenLastCalledWith("/ar/livreur/2026-12-1/vente?client=customer");
+    expect(currentCustomerVisit(visit.day)?.clientHref).toBe(gpsPath + "?filter=today");
     recordVisitDocument(visit.day, "other-customer");
     expect(currentCustomerVisit(visit.day, visit.clientId)?.hasDocument).toBe(false);
     recordVisitDocument(visit.day, visit.clientId);

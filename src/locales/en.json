@@ -2307,6 +2307,7 @@
     "close": "Close"
   },
   "noSaleVisit": {
+    "record": "Record visit",
     "question": "Did you visit the customer?",
     "ok": "OK",
     "visited": "Visited without a sale or order",

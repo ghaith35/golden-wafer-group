@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Camera, Lock, Plus, UserRound, X } from "lucide-react";
 import { queueOp, syncNow } from "@/lib/sync/client";
 import { compressToJpegDataUrl } from "@/lib/photo";
@@ -18,6 +18,7 @@ export function ClosedShopSheet({
   alreadyClosed,
   labels,
   onView,
+  actions,
   onClose,
   onSaved,
 }: {
@@ -27,6 +28,7 @@ export function ClosedShopSheet({
   labels: Record<string, string>;
   /// Opens the client's page (the same one reached from the clients list).
   onView?: () => void;
+  actions?: ReactNode;
   onClose: () => void;
   onSaved: (clientId: string, queuedOffline: boolean) => void;
 }) {
@@ -113,6 +115,8 @@ export function ClosedShopSheet({
             }}
           />
         )}
+
+        {photos.length === 0 && !camOpen && actions}
 
         {photos.length === 0 ? (
           <div className="grid grid-cols-2 gap-2">

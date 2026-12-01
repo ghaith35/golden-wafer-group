@@ -21,7 +21,9 @@ function saveVisit(visit: Visit) {
 }
 
 export function beginCustomerVisit(visit: Omit<Visit, "startedAt" | "hasDocument">) {
-  saveVisit({ ...visit, startedAt: Date.now(), hasDocument: false });
+  const activeVisit = { ...visit, startedAt: Date.now(), hasDocument: false };
+  saveVisit(activeVisit);
+  return activeVisit;
 }
 
 export function currentCustomerVisit(day: string, clientId?: string | null): Visit | null {

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight, Banknote, ChevronRight, CalendarClock, ClipboardList, Gift, Lock, MapPin, Navigation, Phone,
-  Plus, ReceiptText, RefreshCw, Store, TrendingDown, TrendingUp, Trophy, Wallet,
+  Plus, ReceiptText, Store, TrendingDown, TrendingUp, Trophy, Wallet,
 } from "lucide-react";
 import { ClosedShopButton, useClosedIds } from "@/components/livreur/ClosedShopButton";
 import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
@@ -14,7 +14,7 @@ import { InvoiceSheet } from "@/components/livreur/InvoiceSheet";
 import type { TicketLabels } from "@/components/sales/TicketView";
 import { haptic } from "@/lib/motion";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
-import { getVanSnapshot, serverUnreachable, getLastSync, getPendingClients, goPage, pendingCount, syncNow } from "@/lib/sync/client";
+import { getVanSnapshot, serverUnreachable, getPendingClients, goPage } from "@/lib/sync/client";
 import { dzMoney, fmtDT } from "@/lib/format";
 import { canSell } from "@/lib/staff-permissions";
 import { cn } from "@/lib/utils";
@@ -156,29 +156,6 @@ export function ClientView({
     };
   }, [back, canPrompt, clientId, day, pathname, prompt]);
 
-  // Sync tile: pending count + last sync, one tap pushes/pulls then refreshes.
-  const [pending, setPending] = useState(0);
-  const [lastSync, setLastSync] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
-  async function readSync() {
-    try {
-      setPending(await pendingCount());
-      const ls = await getLastSync();
-      setLastSync(ls ? String(ls) : null);
-    } catch { /* keep last values */ }
-  }
-  useEffect(() => { void readSync(); }, []);
-  async function doSync() {
-    if (syncing) return;
-    setSyncing(true);
-    try {
-      await syncNow();
-    } catch { /* stays queued */ }
-    await readSync();
-    router.refresh();
-    setSyncing(false);
-  }
-
   /// Month filter lives in the URL (?m=YYYY-MM | all) so it survives refresh.
   function pickMonth(key: string) {
     if (!stats || key === stats.selected) return;
@@ -299,7 +276,7 @@ export function ClientView({
           </section>
 
           {/* Actions */}
-          <section className="grid grid-cols-3 gap-2">
+          <section className={cn("grid gap-2", sellOk ? "grid-cols-2" : "grid-cols-1")}>
             {sellOk && (
               <ActionTile
                 label={labels.newSale}
@@ -314,13 +291,6 @@ export function ClientView({
               Icon={ClipboardList}
               locked={!mayAct}
               onClick={() => goPage(router, `/${locale}/livreur/${day}/commande${qs}`)}
-            />
-            <ActionTile
-              label={`${labels.syncT}${pending > 0 ? ` (${pending})` : ""}`}
-              sub={lastSync ? `${labels.lastSync}: ${new Date(lastSync).toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Algiers" })}` : labels.pending}
-              Icon={RefreshCw}
-              spin={syncing}
-              onClick={() => void doSync()}
             />
           </section>
           {!mayAct && <p className="text-center text-[11px] font-bold opacity-60">{labels.closedNeedStart}</p>}
@@ -526,14 +496,12 @@ export function ClientView({
 }
 
 function ActionTile({
-  label, sub, Icon, primary, locked, spin, onClick,
+  label, Icon, primary, locked, onClick,
 }: {
   label: string;
-  sub?: string;
   Icon: typeof Plus;
   primary?: boolean;
   locked?: boolean;
-  spin?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -549,10 +517,9 @@ function ActionTile({
       )}
     >
       <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", primary ? "bg-white/20" : "bg-(--brand-500)/12 text-(--brand-600)")}>
-        <Icon size={20} className={cn(spin && "animate-spin")} />
+        <Icon size={20} />
       </span>
       <span className="w-full truncate px-0.5 text-center text-[12px] font-black sm:text-[13px]">{label}</span>
-      {sub && <span className="w-full truncate px-0.5 text-center text-[9px] opacity-60">{sub}</span>}
       {locked && <Lock size={12} className="absolute start-1.5 top-1.5 opacity-70" />}
     </button>
   );

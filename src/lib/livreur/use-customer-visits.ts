@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { algiersDayKey } from "@/lib/tournees/days";
 import { currentServerOrigin, getOutbox, getVanSnapshot, goPage, serverUnreachable } from "@/lib/sync/client";
 import { beginCustomerVisit, currentCustomerVisit, endCustomerVisit, localNoSaleIds } from "./visit-session";
@@ -13,14 +14,20 @@ export type CustomerVisits = {
   noSaleVisitReasons: string;
 };
 
-export function openCustomerVisit(router: { push: (href: string) => void }, locale: string, day: string, clientId: string) {
-  const clientHref = `/${locale}/livreur/${day}/client/${encodeURIComponent(clientId)}`;
+export function startCustomerVisit(locale: string, day: string, clientId: string, fromShortcut = false) {
   const listHref = window.location.pathname + window.location.search;
-  beginCustomerVisit({ clientId, day, listHref, clientHref });
-  goPage(router, clientHref);
+  const clientHref = fromShortcut ? listHref : `/${locale}/livreur/${day}/client/${encodeURIComponent(clientId)}`;
+  return beginCustomerVisit({ clientId, day, listHref, clientHref });
+}
+
+export function openCustomerVisit(router: { push: (href: string) => void }, locale: string, day: string, clientId: string, action?: "vente" | "commande") {
+  const visit = startCustomerVisit(locale, day, clientId, action !== undefined);
+  const href = action ? `/${locale}/livreur/${day}/${action}?client=${encodeURIComponent(clientId)}` : visit.clientHref;
+  goPage(router, href);
 }
 
 export function useCustomerVisits(day: string, { vanId, noSaleIds, visitDayAt, noSaleVisitReasons }: CustomerVisits) {
+  const pathname = usePathname();
   const visitDay = day.split("-").map((part) => part.padStart(2, "0")).join("-");
   const [localVisits, setLocalVisits] = useState<string[]>([]);
   useEffect(() => {
@@ -67,7 +74,7 @@ export function useCustomerVisits(day: string, { vanId, noSaleIds, visitDayAt, n
       else setReturningVisit(visit);
     }
     return () => { active = false; };
-  }, [day]);
+  }, [day, pathname]);
 
   function closeReturningVisit() {
     endCustomerVisit();

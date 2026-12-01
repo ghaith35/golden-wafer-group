@@ -13,9 +13,10 @@ import { ErrText } from "@/components/ui/ErrText";
 import { UnsyncedBadge } from "@/components/sync/UnsyncedBadge";
 import { useSavedDistances } from "@/lib/geo";
 import { useTranslations } from "next-intl";
+import { CustomerVisitActions } from "@/components/livreur/CustomerVisitActions";
 import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
 import { currentCustomerVisit } from "@/lib/livreur/visit-session";
-import { openCustomerVisit, useCustomerVisits } from "@/lib/livreur/use-customer-visits";
+import { openCustomerVisit, startCustomerVisit, useCustomerVisits } from "@/lib/livreur/use-customer-visits";
 import { findSavedClient, getPendingClients, goPage, queueOp, syncNow, warmJourneePages, getVanSnapshot, getOutbox, updateOutboxPayload, saleErrText, queueErrText } from "@/lib/sync/client";
 import { checkOfflineClientUpdate } from "@/lib/sync/offline-rules";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
@@ -152,6 +153,13 @@ export function DayClients({
   const returningClient = returningVisit
     ? [offlineVisitClient, ...clients, ...serverClients].find((entry) => entry?.id === returningVisit.clientId)
     : null;
+
+  function openDetailsAction(action?: "vente" | "commande") {
+    if (!detailFor) return;
+    setDetailFor(null);
+    setQrImg("");
+    openCustomerVisit(router, locale, day, detailFor.id, action);
+  }
 
   function closeClientDetails() {
     setDetailFor(null);
@@ -614,7 +622,9 @@ export function DayClients({
           reasons={reasons}
           onExit={() => {
             closeReturningVisit();
-            if (offlineVisitClient) goPage(router, returningVisit.listHref);
+            const href = window.location.pathname + window.location.search;
+            if (offlineVisitClient && href !== returningVisit.listHref) goPage(router, returningVisit.listHref);
+            setOfflineVisitClient(null);
           }}
         />
       )}
@@ -1036,51 +1046,44 @@ export function DayClients({
               </div>
             )}
             {editMsg && <p className="rounded-xl bg-emerald-500/10 p-2 text-xs font-bold text-emerald-600">{editMsg}</p>}
-            {/* Online: one "view client" button → full client page (stats,
-                invoices, sale / order / closed / sync). Offline the page can't
-                load from the server, so the on-device shortcuts stay. */}
-            {online ? (
-              <Button
-                onClick={() => {
-                  const id = detailFor.id;
+            <div className="space-y-2 border-t border-(--border-default) pt-3">
+              <CustomerVisitActions
+                canTrade={hasStarted || role === "Admin"}
+                onSale={canSell(role) ? () => openDetailsAction("vente") : undefined}
+                onOrder={() => openDetailsAction("commande")}
+                onVisit={() => {
+                  const visit = currentCustomerVisit(day, detailFor.id) ?? startCustomerVisit(locale, day, detailFor.id, true);
+                  setOfflineVisitClient(detailFor);
                   setDetailFor(null);
                   setQrImg("");
-                  openCustomerVisit(router, locale, day, id);
+                  setReturningVisit(visit);
                 }}
-                data-testid="view-client"
-                className="h-12 w-full text-base"
-              >
-                <Eye size={18} /> {labels.viewClient}
-              </Button>
-            ) : (
-              <>
-                {/* Shop closed: red button → camera → photo(s) REQUIRED → saved on the
-                    phone, synced to the admin. Badge shows here and in the list. */}
-                {closedState.ids.has(detailFor.id) && (
-                  <p className="rounded-xl bg-red-600/10 p-2.5 text-xs font-black text-red-600">🔒 {labels.closedBadge}</p>
+                onCancel={() => {
+                  setDetailFor(null);
+                  setQrImg("");
+                  if (new URLSearchParams(window.location.search).get("offlineClient") !== detailFor.id) return;
+                  const visit = currentCustomerVisit(day, detailFor.id);
+                  if (visit) {
+                    closeReturningVisit();
+                    goPage(router, visit.listHref);
+                  }
+                }}
+              />
+              <div className={cn("grid items-start gap-2", online ? "grid-cols-2" : "grid-cols-1")}>
+                {online && (
+                  <Button onClick={() => openDetailsAction()} variant="secondary" data-testid="view-client" className="h-12 gap-2">
+                    <Eye size={18} aria-hidden="true" /> {labels.viewClient}
+                  </Button>
                 )}
                 <ClosedShopButton
-                  client={{ id: detailFor.id, name: detailFor.name, code: detailFor.code }}
+                  client={detailFor}
                   closed={closedState.ids.has(detailFor.id)}
                   canReport={hasStarted || role === "Admin"}
                   labels={labels}
                   onSaved={(id) => closedState.add(id)}
                 />
-                {canSell(role) && (
-                <Button
-                  onClick={() => {
-                    const id = detailFor.id;
-                    setDetailFor(null);
-                    setQrImg("");
-                    goPage(router, `/${locale}/livreur/${day}/dashboard?client=${id}`);
-                  }}
-                  className="h-12 w-full text-base"
-                >
-                  {labels.newSale}
-                </Button>
-                )}
-              </>
-            )}
+              </div>
+            </div>
           </div>
         )}
       </Modal>

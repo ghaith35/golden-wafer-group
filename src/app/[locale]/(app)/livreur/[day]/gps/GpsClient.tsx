@@ -4,8 +4,10 @@ import { toast as ui } from "@/lib/toast";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { CustomerVisitActions } from "@/components/livreur/CustomerVisitActions";
+import { canSell } from "@/lib/staff-permissions";
 import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
-import { openCustomerVisit, useCustomerVisits, type CustomerVisits } from "@/lib/livreur/use-customer-visits";
+import { openCustomerVisit, startCustomerVisit, useCustomerVisits, type CustomerVisits } from "@/lib/livreur/use-customer-visits";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Phone, Navigation, Crosshair } from "lucide-react";
 import { goPage, getOutbox } from "@/lib/sync/client";
@@ -29,7 +31,7 @@ type C = {
 type Filter = "all" | "today" | "sector" | `s:${string}`;
 
 export function GpsClient({
-  locale, day, hasStarted, closedToday, todayIds, todaySecteurIds, clients, labels, visits,
+  locale, day, hasStarted, closedToday, todayIds, todaySecteurIds, clients, labels, visits, role,
 }: {
   locale: string;
   day: string;
@@ -40,11 +42,12 @@ export function GpsClient({
   todaySecteurIds: string[];
   clients: C[];
   visits: CustomerVisits;
+  role: string;
   labels: Record<string, string>;
 }) {
   const router = useRouter();
   const tVisit = useTranslations("noSaleVisit");
-  const { visitedClients, returningVisit, closeReturningVisit, reasons } = useCustomerVisits(day, visits);
+  const { visitedClients, returningVisit, setReturningVisit, closeReturningVisit, reasons } = useCustomerVisits(day, visits);
   const returningClient = clients.find((client) => client.id === returningVisit?.clientId);
   const [filter, setFilterRaw] = useState<Filter>(() =>
     clients.some((c) => c.secteurId && todaySecteurIds.includes(c.secteurId)) ? "sector" : "all",
@@ -294,6 +297,22 @@ export function GpsClient({
           pos={pos}
           alreadyClosed={closedIds.has(sheetFor.id)}
           labels={labels}
+          actions={<CustomerVisitActions
+            canTrade={hasStarted || role === "Admin"}
+            onSale={canSell(role) ? () => {
+              setSheetFor(null);
+              openCustomerVisit(router, locale, day, sheetFor.id, "vente");
+            } : undefined}
+            onOrder={() => {
+              setSheetFor(null);
+              openCustomerVisit(router, locale, day, sheetFor.id, "commande");
+            }}
+            onVisit={() => {
+              setSheetFor(null);
+              setReturningVisit(startCustomerVisit(locale, day, sheetFor.id, true));
+            }}
+            onCancel={() => setSheetFor(null)}
+          />}
           onView={() => {
             setSheetFor(null);
             openCustomerVisit(router, locale, day, sheetFor.id);

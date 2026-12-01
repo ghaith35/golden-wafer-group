@@ -11,7 +11,7 @@ import { getOrCreateSettings } from "@/lib/settings/helpers";
 import { ClientView } from "./ClientView";
 
 /// Client display: one responsive screen with everything about a client —
-/// identity, debt, actions (sale / order / closed / sync), sales statistics,
+/// identity, debt, actions (sale / order / closed), sales statistics,
 /// top products, this month's offers and the client's invoices.
 export default async function LivreurClientPage({
   params,
@@ -32,7 +32,6 @@ export default async function LivreurClientPage({
 
   const t = await getTranslations("livreur");
   const tv = await getTranslations("clientView");
-  const tc = await getTranslations("sync");
   const ts = await getTranslations("sales");
   const tcm = await getTranslations("common");
   // Ticket language is an admin setting, independent of the UI locale.
@@ -106,8 +105,7 @@ export default async function LivreurClientPage({
       labels={{
         online: t("online"), offline: t("offline"),
         back: tv("back"), view: tv("view"),
-        newSale: t("newSale"), newCommand: t("newCommand"), syncT: t("syncT"),
-        pending: tc("pending"), lastSync: tc("lastSync"), synced: tc("synced"),
+        newSale: t("newSale"), newCommand: t("newCommand"),
         closedShop: t("closedShop"), closedAddPhoto: t("closedAddPhoto"), closedSave: t("closedSave"), closedHint: t("closedHint"),
         closedBadge: t("closedBadge"), closedErr: t("closedErr"), closedShoot: t("closedShoot"), closedCancel: t("closedCancel"), closedSaved: t("closedSaved"), closedSavedOffline: t("closedSavedOffline"),
         closedNeedStart: t("closedNeedStart"), closedToday: t("closedToday"), closedCamFail: t("closedCamFail"),

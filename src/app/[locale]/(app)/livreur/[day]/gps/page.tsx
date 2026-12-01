@@ -81,7 +81,8 @@ export default async function LivreurGpsPage({
     <GpsClient
       locale={locale}
       day={day}
-      hasStarted={!!jTour?.startedAt}
+      hasStarted={!!jTour?.startedAt && !jTour.finishedAt}
+      role={session.role}
       closedToday={[...new Set(closedRows.map((c) => c.customerId))]}
       todayIds={[...new Set(dayTours.flatMap((x) => x.stops.map((s) => s.clientId)))]}
       todaySecteurIds={[...new Set(dayTours.map((x) => x.secteurId).filter((x): x is string => !!x))]}
