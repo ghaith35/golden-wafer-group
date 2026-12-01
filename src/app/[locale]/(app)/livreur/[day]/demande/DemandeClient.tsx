@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownUp, ArrowLeft, Minus, Plus, Trash2 } from "lucide-react";
+import { ArrowDownUp, ArrowLeft, Minus, Plus, Trash2, Truck, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { normFactor, packBreakdown } from "@/components/products/UnitQty";
 import { ProductThumb, useProductImages } from "@/components/products/ProductThumb";
-import { queueOp, getOutbox, updateOutboxPayload, syncNow, goPage, queueErrText } from "@/lib/sync/client";
+import { currentServerOrigin, getVanId, getVanSnapshot, serverUnreachable, queueOp, getOutbox, updateOutboxPayload, syncNow, goPage, queueErrText, type VanSnapshot } from "@/lib/sync/client";
+import { pendingEffects } from "@/lib/sync/offline-rules";
 import type { OutboxRow } from "@/lib/sync/offline-db";
 import { beepAdd, beepConfirm } from "@/lib/beep";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ export function DemandeClient({
   categories,
   depots,
   depotStocks,
+  vanStock,
   initialRequests,
   allowPieces,
   labels,
@@ -64,6 +66,7 @@ export function DemandeClient({
   categories: Array<{ id: string; name: string }>;
   depots: Array<{ id: string; name: string }>;
   depotStocks: Record<string, Record<string, number>>;
+  vanStock: Record<string, number>;
   initialRequests: SyncedReq[];
   allowPieces: boolean;
   labels: Record<string, string>;
@@ -88,6 +91,30 @@ export function DemandeClient({
   const [rows, setRows] = useState<SyncedReq[]>(initialRequests);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [queuedOut, setQueuedOut] = useState<OutboxRow[]>([]);
+  const [snapshot, setSnapshot] = useState<VanSnapshot | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      const origin = currentServerOrigin();
+      void Promise.all([getVanSnapshot(), getOutbox()]).then(([latest, ops]) => {
+        if (!active) return;
+        const snapshotVan = latest?.noSaleVisits?.vanId ?? getVanId();
+        setSnapshot(snapshotVan === vanId ? latest : null);
+        setQueuedOut(ops.filter((op) => !op.server || !origin || op.server === origin));
+      }).catch(() => {});
+    };
+    refresh();
+    window.addEventListener("dili-outbox-changed", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("dili-outbox-changed", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", refresh);
+    };
+  }, [vanId]);
 
   useEffect(() => {
     try {
@@ -95,7 +122,6 @@ export function DemandeClient({
       if (saved && depots.some((d) => d.id === saved)) setDepotId(saved);
     } catch { /* ignore */ }
     void reloadPending();
-    getOutbox().then(setQueuedOut).catch(() => {});
     try {
       void import("@/lib/sync/client").then((m) => m.prefetchPages([window.location.href])).catch(() => {});
     } catch { /* never break the page */ }
@@ -151,6 +177,11 @@ export function DemandeClient({
     return n;
   };
   const availOf = (pid: string) => Math.max(0, depotOf(pid) - queuedFor(pid));
+  const vanBaseline = snapshot && serverUnreachable()
+    ? Object.fromEntries(snapshot.stock.map(({ productId, qty }) => [productId, Number(qty)]))
+    : vanStock;
+  const vanPending = pendingEffects(snapshot, queuedOut, vanId).stock;
+  const vanQtyOf = (pid: string) => (vanBaseline[pid] ?? 0) + (vanPending[pid] ?? 0);
 
   /// Colisage display (like the rest of the app): base qty broken down
   /// through pack levels ("5 كرتون + 2 قطعة"), falling back to the raw
@@ -162,10 +193,10 @@ export function DemandeClient({
       | { baseUnit?: { name: string } | null; conversions?: Array<{ unitId: string; factor: unknown; unit: { name: string } }> }
       | undefined;
     const convs = (p?.conversions ?? fallback?.conversions ?? []).map((c) => ({ unitId: c.unitId, factor: Number(c.factor) }));
-    if (!convs.some((c) => c.factor > 1)) return String(qty);
     const src = p?.conversions ?? fallback?.conversions ?? [];
     const uname = (id: string) => src.find((c) => c.unitId === id)?.unit.name ?? "";
     const base = p?.baseUnit?.name ?? (fallback as { baseUnit?: { name: string } } | null)?.baseUnit?.name ?? "";
+    if (!convs.some((c) => c.factor > 1) || qty < 0) return [qty, base].filter((value) => value !== "").join(" ");
     return packBreakdown(qty, convs, uname, base);
   }
 
@@ -406,9 +437,16 @@ export function DemandeClient({
                     <ProductThumb name={p.name} images={imgs.get(p.id)} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[13px] font-bold">{p.name}</div>
-                      <div className="mt-0.5 text-[11px] font-black tabular-nums text-(--brand-600)" dir="ltr">
-                        {labels.stockDepot ?? ""}: {colisText(p.id, avail)}
-                      </div>
+                      <dl className="mt-1 space-y-1 text-[11px]">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-1 rounded-lg bg-(--bg-sunken) px-1.5 py-1">
+                          <dt className="inline-flex items-center gap-1 font-semibold"><Warehouse size={12} aria-hidden="true" />{labels.stockDepot}</dt>
+                          <dd className="font-black tabular-nums text-(--brand-600)" data-testid="restock-depot-stock"><bdi>{colisText(p.id, avail)}</bdi></dd>
+                        </div>
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-1 rounded-lg bg-(--brand-500)/10 px-1.5 py-1">
+                          <dt className="inline-flex items-center gap-1 font-semibold"><Truck size={12} aria-hidden="true" />{labels.stock}</dt>
+                          <dd className="font-black tabular-nums" data-testid="restock-van-stock"><bdi>{colisText(p.id, vanQtyOf(p.id))}</bdi></dd>
+                        </div>
+                      </dl>
                     </div>
                   </div>
                 </div>

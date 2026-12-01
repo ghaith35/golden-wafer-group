@@ -339,6 +339,7 @@ export function AppShell({ children, initialRole = null, initialUsername = null,
     const depotView = role === "Vendeur";
     const items: Item[] = [
       { key: "vanDash", href: `livreur/${day}/dashboard`, Icon: LayoutDashboard },
+      { key: "vanStats", href: `livreur/${day}/statistics`, Icon: BarChart3 },
       { key: "vanTournee", href: `livreur/${day}/start`, Icon: Route },
       { key: "vanSale", href: `livreur/${day}/vente`, Icon: Plus },
       { key: "vanFactures", href: `livreur/${day}/factures`, Icon: ReceiptText },
@@ -382,7 +383,7 @@ export function AppShell({ children, initialRole = null, initialUsername = null,
   return (
     <div className={cn("min-h-screen", !hideChrome && visibleTabs.length > 0 && "has-tabbar")} style={{ "--gw-start": hideChrome ? "0px" : collapsed ? "68px" : "240px" } as React.CSSProperties}>
       {/* The logo layer is left off the map screens: it would sit over the tiles. */}
-      {!/\/(suivi|carte)(\/|$)|\/livreur\/[^/]+\/gps(\/|$)/.test(pathname ?? "") && <div aria-hidden className="gw-watermark" style={{ "--gw-start": hideChrome ? "0px" : collapsed ? "68px" : "240px" } as React.CSSProperties} />}
+      {!/\/(suivi|carte)(\/|$)|\/livreur\/[^/]+\/(gps|statistics)(\/|$)/.test(pathname ?? "") && <div aria-hidden className="gw-watermark" style={{ "--gw-start": hideChrome ? "0px" : collapsed ? "68px" : "240px" } as React.CSSProperties} />}
       {/* Van APK auto GPS: activates only when a device token is bound.
           Desktop browsers have none — zero behavior change there. */}
       <ApkOnly><VanTracker /></ApkOnly>

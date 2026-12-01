@@ -85,6 +85,7 @@ export default async function LivreurDemandePage({
       categories={JSON.parse(JSON.stringify(categories))}
       depots={JSON.parse(JSON.stringify(depots))}
       depotStocks={depotStocks}
+      vanStock={depotStocks[van.id] ?? {}}
       initialRequests={JSON.parse(JSON.stringify(transfers))}
       allowPieces={settings?.pieceSalesEnabled ?? false}
       labels={{

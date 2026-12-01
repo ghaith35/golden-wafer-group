@@ -69,6 +69,7 @@ function SectionTitle() {
   const segs = (pathname ?? "").split("/").filter(Boolean).filter((s) => !(LOCALES as readonly string[]).includes(s));
   const two = segs.slice(0, 2).join("/");
   let key: string | null = TITLE_KEYS[two] ?? TITLE_KEYS[segs[0] ?? ""] ?? null;
+  if (segs[0] === "livreur" && segs[2] === "statistics") key = "vanStats";
   if (segs[0] === "dettes") {
     key = query.includes("party=suppliers") ? "debtsSuppliers" : "debtsClients";
   }

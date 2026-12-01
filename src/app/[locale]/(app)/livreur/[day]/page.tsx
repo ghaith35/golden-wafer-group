@@ -136,9 +136,8 @@ export default async function LivreurDayPage({
         saveQr: t("saveQr"), qrSaved: t("qrSaved"), qrShared: t("qrShared"), qrSaveFail: t("qrSaveFail"),
         secteurOffline: t("secteurOffline"),
         errOutsideArea: t("errOutsideArea"), errAreaRequired: t("errAreaRequired"),
-        collect: t("collect"), amount: t("amount"), syncFirst: t("syncFirst"),
+        syncFirst: t("syncFirst"),
         errSaveFailed: t("errSaveFailed"), queuedOk: t("queuedOk"),
-        editClient: t("editClient"), clientUpdated: t("clientUpdated"),
         clientName: t("clientName"),
         errBadPhone: t("errBadPhone"), errDupPhone: t("errDupPhone"),
       }}

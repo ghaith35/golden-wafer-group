@@ -49,6 +49,7 @@ export default async function LivreurClientPage({
         select: {
           id: true, name: true, code: true, phone: true, address: true, activityType: true,
           gpsLat: true, gpsLng: true, balance: true, createdAt: true,
+          tierId: true, wilayaCode: true, secteurId: true, legacyQr: true,
           tier: { select: { name: true } },
           secteur: { select: { name: true } },
           wilaya: { select: { nameAr: true, nameFr: true } },
@@ -56,9 +57,20 @@ export default async function LivreurClientPage({
       });
   if (!pending && !row) redirect(`/${locale}/livreur/${day}`);
 
-  const [stats, closedToday] = await Promise.all([
+  const [stats, closedToday, wilayas, secteurs, tiers] = await Promise.all([
     row ? loadClientStats(session.companyId, van.id, row.id, locale, m) : Promise.resolve(null),
     closedClientIdsToday(session.companyId, van.id).catch(() => [] as string[]),
+    prisma.wilaya.findMany({ orderBy: { code: "asc" }, select: { code: true, nameAr: true, nameFr: true } }),
+    prisma.secteur.findMany({
+      where: { companyId: session.companyId, isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, wilayaCode: true },
+    }),
+    prisma.priceTier.findMany({
+      where: { companyId: session.companyId, isActive: true },
+      orderBy: { sortOrder: "asc" },
+      select: { id: true, name: true },
+    }),
   ]);
 
   const client = row
@@ -68,6 +80,7 @@ export default async function LivreurClientPage({
         balance: Number(row.balance), tier: row.tier?.name ?? null, sector: row.secteur?.name ?? null,
         wilaya: row.wilaya ? (locale === "ar" ? row.wilaya.nameAr : row.wilaya.nameFr) : null,
         since: row.createdAt.toISOString(),
+        tierId: row.tierId, wilayaCode: row.wilayaCode, secteurId: row.secteurId, legacyQr: row.legacyQr,
       }
     : null;
 
@@ -79,6 +92,7 @@ export default async function LivreurClientPage({
       vanId={van.id}
       noSaleVisitReasons={settings.noSaleVisitReasons}
       client={client}
+      editRefs={{ wilayas, secteurs, tiers }}
       stats={stats}
       closedToday={closedToday}
       ticketLang={ticketLang}

@@ -7,6 +7,7 @@ import {
   ReceiptText, Store, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useClosedIds } from "@/components/livreur/ClosedShopButton";
+import { CustomerAccountActions, type CustomerEditRefs } from "@/components/livreur/CustomerAccountActions";
 import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
 import { currentCustomerVisit, endCustomerVisit, VISIT_BACK_EVENT } from "@/lib/livreur/visit-session";
 import { visitReasons } from "@/lib/livreur/visit-rules";
@@ -33,6 +34,10 @@ type ClientInfo = {
   sector: string | null;
   wilaya: string | null;
   since: string;
+  tierId: string | null;
+  wilayaCode: number | null;
+  secteurId: string | null;
+  legacyQr?: string | null;
 };
 
 type Labels = Record<string, string>;
@@ -46,6 +51,7 @@ export function ClientView({
   vanId,
   noSaleVisitReasons,
   client: serverClient,
+  editRefs,
   stats,
   closedToday,
   labels,
@@ -60,6 +66,7 @@ export function ClientView({
   vanId: string;
   noSaleVisitReasons: string;
   client: ClientInfo | null;
+  editRefs: CustomerEditRefs;
   stats: ClientStats | null;
   closedToday: string[];
   labels: Labels;
@@ -88,14 +95,46 @@ export function ClientView({
         if (hit && !dead) {
           setLocal({
             id: clientId, name: hit.name, code: hit.code, phone: hit.phone ?? null, address: null, activity: null,
-            gpsLat: null, gpsLng: null, balance: 0, tier: null, sector: null, wilaya: null, since: new Date().toISOString(),
+            gpsLat: null, gpsLng: null, balance: 0, tier: editRefs.tiers.find((tier) => tier.id === hit.tierId)?.name ?? null,
+            sector: editRefs.secteurs.find((sector) => sector.id === hit.secteurId)?.name ?? null,
+            wilaya: null, since: new Date().toISOString(),
+            tierId: hit.tierId, wilayaCode: null, secteurId: hit.secteurId,
           });
         }
       })
       .catch(() => {});
     return () => { dead = true; };
-  }, [serverClient, clientId]);
-  const c = serverClient ?? local;
+  }, [serverClient, clientId, editRefs]);
+  const [accountPatch, setAccountPatch] = useState<{ id: string; fields: Partial<ClientInfo> } | null>(null);
+  const baseClient = serverClient ?? local;
+  const c = baseClient && accountPatch?.id === baseClient.id ? { ...baseClient, ...accountPatch.fields } : baseClient;
+
+  function clientUpdated(patch: Record<string, unknown>) {
+    const next: Partial<ClientInfo> = {};
+    if (typeof patch.name === "string") next.name = patch.name;
+    if (typeof patch.phone === "string" || patch.phone === null) next.phone = patch.phone;
+    if (typeof patch.address === "string") next.address = patch.address;
+    if (typeof patch.activityType === "string") next.activity = patch.activityType;
+    if (typeof patch.legacyQr === "string" || patch.legacyQr === null) next.legacyQr = patch.legacyQr;
+    if (typeof patch.gpsLat === "number" && typeof patch.gpsLng === "number") {
+      next.gpsLat = patch.gpsLat;
+      next.gpsLng = patch.gpsLng;
+    }
+    if (typeof patch.tierId === "string") {
+      next.tierId = patch.tierId;
+      next.tier = editRefs.tiers.find((tier) => tier.id === patch.tierId)?.name ?? null;
+    }
+    if (typeof patch.secteurId === "string") {
+      next.secteurId = patch.secteurId;
+      next.sector = editRefs.secteurs.find((sector) => sector.id === patch.secteurId)?.name ?? null;
+    }
+    if (typeof patch.wilayaCode === "number") {
+      next.wilayaCode = patch.wilayaCode;
+      const wilaya = editRefs.wilayas.find((area) => area.code === patch.wilayaCode);
+      next.wilaya = wilaya ? (locale === "ar" ? wilaya.nameAr : wilaya.nameFr) : null;
+    }
+    setAccountPatch((previous) => ({ id: clientId, fields: { ...(previous?.id === clientId ? previous.fields : {}), ...next } }));
+  }
 
   const [prompt, setPrompt] = useState<{ startedAt: number; reasons: string[] } | null>(null);
   const canPrompt = !!c;
@@ -265,6 +304,8 @@ export function ClientView({
             ) : null}
           </section>
 
+
+          <CustomerAccountActions key={c.id} client={c} locale={locale} day={day} refs={editRefs} onUpdated={clientUpdated} />
 
           {/* Statistics */}
           {stats ? (

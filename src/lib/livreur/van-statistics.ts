@@ -1,0 +1,164 @@
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/db";
+import { pickCurrentTour } from "@/lib/tournees/day-tours";
+import { addDaysKey, algiersDayKey, algiersDayRange, weekStartKey } from "@/lib/tournees/days";
+
+const periods = ["day", "week", "month"] as const;
+export type VanStatisticsPeriod = (typeof periods)[number];
+export type VanStopStatus = "sold" | "visited" | "skipped" | "remaining";
+
+const hour = 3_600_000;
+const dayLength = 24 * hour;
+const bucketWidths = { day: 3 * hour, week: dayLength, month: 7 * dayLength };
+const startOf = (key: string) => algiersDayRange(new Date(`${key}T12:00:00Z`)).gte.getTime();
+const monthBefore = (key: string) => {
+  const [year, month] = key.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 10);
+};
+const money = (total: number) => Math.round(total * 100) / 100;
+const stopStatus = (stop: { visited: boolean; sold: boolean; skipped: boolean }): VanStopStatus =>
+  stop.sold ? "sold" : stop.visited ? "visited" : stop.skipped ? "skipped" : "remaining";
+
+export async function loadVanStatistics(companyId: string, vanId: string, now = new Date()) {
+  const today = algiersDayKey(now);
+  const starts = { day: today, week: weekStartKey(today), month: `${today.slice(0, 7)}-01` };
+  const previous = { day: addDaysKey(today, -1), week: addDaysKey(starts.week, -7), month: monthBefore(starts.month) };
+  const first = startOf(starts.week < starts.month ? starts.week : starts.month);
+  const saleWindow = {
+    companyId, locationId: vanId,
+    kind: { in: ["TICKET", "DELIVERY"] },
+    status: { notIn: ["DRAFT", "CANCELLED"] },
+  } satisfies Prisma.SaleWhereInput;
+  const [tours, sales, orders, rankings] = await Promise.all([
+    prisma.tournee.findMany({
+      where: { companyId, locationId: vanId, date: { gte: new Date(first), lt: algiersDayRange(now).lt } },
+      select: {
+        date: true, status: true, startedAt: true, finishedAt: true, slot: true, createdAt: true,
+        secteur: { select: { name: true } },
+        stops: {
+          orderBy: { position: "asc" },
+          select: { id: true, visited: true, sold: true, skipped: true, client: { select: { name: true } } },
+        },
+      },
+    }),
+    prisma.sale.findMany({
+      where: {
+        ...saleWindow,
+        date: { gte: new Date(Math.min(...Object.values(previous).map(startOf))), lte: now },
+      },
+      orderBy: { date: "asc" },
+      select: { date: true, clientId: true, total: true, kind: true },
+    }),
+    prisma.sale.findMany({
+      where: { companyId, locationId: vanId, kind: "ORDER", date: { gte: new Date(first), lte: now } },
+      select: { date: true, status: true, total: true },
+    }),
+    Promise.all(periods.map((period) => prisma.saleLine.groupBy({
+      by: ["productId"],
+      where: {
+        sale: { ...saleWindow, date: { gte: new Date(startOf(starts[period])), lte: now } },
+        isBonus: false, baseQty: { gt: 0 },
+      },
+      _sum: { baseQty: true, lineTotal: true },
+      orderBy: [{ _sum: { baseQty: "desc" } }, { productId: "asc" }],
+      take: 10,
+    }))),
+  ]);
+  const currentTour = pickCurrentTour(tours.filter((tour) => algiersDayKey(tour.date) === today));
+
+  const ids = [...new Set(rankings.flatMap((ranked) => ranked.map((row) => row.productId)))];
+  const products = ids.length ? await prisma.product.findMany({
+    where: { companyId, id: { in: ids } },
+    select: { id: true, name: true, baseUnit: { select: { name: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
+  }) : [];
+  const productsById = new Map(products.map((product) => [product.id, product]));
+
+  const data = periods.map((period, index) => {
+    const from = starts[period];
+    const start = startOf(from);
+    const elapsed = Math.max(0, now.getTime() - start);
+    const priorStart = startOf(previous[period]);
+    const priorEnd = Math.min(start, priorStart + elapsed);
+    const width = bucketWidths[period];
+    const trend = Array.from({ length: Math.floor(elapsed / width) + 1 }, (_, i) => ({
+      start: new Date(start + i * width).toISOString(),
+      end: new Date(Math.min(now.getTime(), start + (i + 1) * width - 1)).toISOString(),
+      total: 0, count: 0, previousTotal: 0, previousCount: 0,
+    }));
+    const buyers = new Set<string>();
+    let salesCount = 0;
+    let tickets = 0;
+    let salesTotal = 0;
+    let previousTotal = 0;
+    for (const sale of sales) {
+      const at = sale.date.getTime();
+      const total = Number(sale.total);
+      if (at >= start) {
+        const bucket = trend[Math.floor((at - start) / width)];
+        bucket.total += total;
+        bucket.count += 1;
+        salesCount += 1;
+        tickets += Number(sale.kind === "TICKET");
+        salesTotal += total;
+        if (sale.clientId) buyers.add(sale.clientId);
+      } else if (at >= priorStart && at < priorEnd) {
+        const bucket = trend[Math.floor((at - priorStart) / width)];
+        bucket.previousTotal += total;
+        bucket.previousCount += 1;
+        previousTotal += total;
+      }
+    }
+
+    const selectedTours = period === "day" ? (currentTour ? [currentTour] : []) : tours.filter((tour) => tour.date.getTime() >= start);
+    const stops = selectedTours.flatMap((tour) => tour.stops);
+    const outcomes = { sold: 0, visited: 0, skipped: 0, remaining: 0 };
+    for (const stop of stops) outcomes[stopStatus(stop)] += 1;
+
+    const ordersInPeriod = orders.filter((order) => order.date.getTime() >= start);
+    const orderStats = { total: 0, value: 0, draft: 0, confirmed: 0, delivered: 0, cancelled: 0 };
+    for (const order of ordersInPeriod) {
+      orderStats.total += 1;
+      if (order.status === "CANCELLED") orderStats.cancelled += 1;
+      else {
+        orderStats.value += Number(order.total);
+        if (order.status === "DRAFT") orderStats.draft += 1;
+        else if (order.status === "CONFIRMED") orderStats.confirmed += 1;
+        else if (order.status === "DELIVERED" || order.status === "INVOICED") orderStats.delivered += 1;
+      }
+    }
+    orderStats.value = money(orderStats.value);
+
+    return {
+      from,
+      orderStats,
+      previousFrom: previous[period],
+      previousTo: algiersDayKey(new Date(Math.max(priorStart, priorEnd - 1))),
+      sales: salesCount,
+      tickets,
+      deliveries: salesCount - tickets,
+      salesTotal: money(salesTotal),
+      buyingCustomers: buyers.size,
+      averageSale: salesCount ? money(salesTotal / salesCount) : 0,
+      previousTotal: money(previousTotal),
+      trend: trend.map((bucket) => ({ ...bucket, total: money(bucket.total), previousTotal: money(bucket.previousTotal) })),
+      visited: outcomes.sold + outcomes.visited,
+      planned: stops.length,
+      outcomes,
+      tourCount: selectedTours.length,
+      tourName: period === "day" ? currentTour?.secteur?.name ?? null : null,
+      itinerary: period === "day" ? stops.map((stop) => ({ id: stop.id, name: stop.client.name, status: stopStatus(stop) })) : [],
+      products: rankings[index].flatMap((row) => {
+        const product = productsById.get(row.productId);
+        return product ? [{
+          id: product.id, name: product.name, unit: product.baseUnit?.name ?? null,
+          image: product.images[0]?.url ?? null, qty: Number(row._sum.baseQty ?? 0),
+          lineTotal: Number(row._sum.lineTotal ?? 0),
+        }] : [];
+      }),
+    };
+  });
+  return { today, generatedAt: now.toISOString(), periods: { day: data[0], week: data[1], month: data[2] } };
+}
+
+export type VanStatistics = Awaited<ReturnType<typeof loadVanStatistics>>;
+export type VanStatisticsSummary = VanStatistics["periods"]["day"];

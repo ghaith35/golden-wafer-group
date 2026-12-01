@@ -3,8 +3,9 @@
 import { ClientName } from "@/components/clients/ClientName";
 import { useEffect, useMemo, useState } from "react";
 import { ApkOnly } from "@/components/layout/ApkOnly";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Banknote, ClipboardList, Lock, Navigation, Package, PackageCheck, Plus, ReceiptText, RefreshCw, Satellite, ShoppingBag, Truck, UserPlus, UserRound, Wallet } from "lucide-react";
+import { ArrowLeft, Banknote, BarChart3, ChevronRight, ClipboardList, Lock, Navigation, Package, PackageCheck, Plus, ReceiptText, RefreshCw, Satellite, ShoppingBag, Truck, UserPlus, UserRound, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -63,6 +64,7 @@ export function DashClient({
   };
   labels: Record<string, string>;
 }) {
+  const tStats = useTranslations("vanStatistics");
   const router = useRouter();
   const today = todaySlug();
   const localDay = useLocalDay(today);
@@ -414,6 +416,16 @@ export function DashClient({
           <div className="mt-0.5 truncate text-lg font-black tabular-nums sm:mt-1 sm:text-xl" dir="ltr">{dzMoney(dayTotal)}</div>
         </div>
       </div>
+
+      <button type="button" onClick={() => goPage(router, `/${locale}/livreur/${day}/statistics`)}
+        className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-(--brand-500)/35 bg-(--brand-500)/10 px-3 py-2 text-start transition hover:bg-(--brand-500)/15 active:scale-[0.99]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--brand-500) text-(--brand-contrast)"><BarChart3 size={19} aria-hidden="true" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-extrabold">{tStats("title")}</span>
+          <span className="block text-xs text-(--text-secondary)">{tStats("shortcutSubtitle")}</span>
+        </span>
+        <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-(--brand-600) rtl:rotate-180" />
+      </button>
 
       {(!tournee || tournee.status === "OPEN") ? (
         <div className="rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-3">

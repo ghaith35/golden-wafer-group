@@ -1277,6 +1277,7 @@ export function warmManifest(locale: string, day: string, role?: string): string
     base,
     `${base}/start`,
     `${base}/dashboard`,
+    `${base}/statistics`,
     `${base}/commande`,
     `${base}/commandes`,
     `${base}/expenses`,
