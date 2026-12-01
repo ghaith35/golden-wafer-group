@@ -20,7 +20,7 @@ export type ApkMeta = {
   url: string;
 } | null;
 
-export async function getApkMeta(): Promise<ApkMeta> {
+export async function getApkMeta(appId?: string | null): Promise<ApkMeta> {
   const root = process.cwd();
   // version.json (written next to the APK at publish time) is the source of
   // truth: android/app/build.gradle is NOT deployed with the server, and a
@@ -44,16 +44,17 @@ export async function getApkMeta(): Promise<ApkMeta> {
     if (!(code > 0)) return null;
     name = /versionName\s+"([^"]+)"/.exec(gradle)?.[1] ?? "";
   }
+  const file = appId === "com.distribuili.van.server" ? "Golden-Wafer-Server.apk" : "Distribuili-Van.apk";
   let size: number | null = null;
   let builtAt: string | null = null;
   try {
-    const st = await stat(join(root, "public", "apk", "Distribuili-Van.apk"));
+    const st = await stat(join(root, "public", "apk", file));
     size = st.size;
     builtAt = st.mtime.toISOString();
   } catch {
     /* not published yet */
   }
-  return { versionCode: code, versionName: name, size, builtAt, url: "/apk/Distribuili-Van.apk" };
+  return { versionCode: code, versionName: name, size, builtAt, url: `/apk/${file}` };
 }
 
 /// Native shells older than this MUST reinstall the APK (breaking native

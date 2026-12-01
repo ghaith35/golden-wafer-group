@@ -10,6 +10,7 @@ import {
   setVanId,
   isServerReachable,
   syncNow,
+  checkOfflinePages,
   prepareOfflinePages,
   warmOfflineChunks,
   WARM_SW_VERSION,
@@ -71,10 +72,10 @@ export function FirstRunWarmup({
     // whether this phone ever warmed up — so the server HTML (hidden)
     // always hydrates cleanly.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mount gate, see above
-    if (shouldShowWarmup()) setShow(true);
+    void shouldShowWarmup().then((show) => { if (show) setShow(true); });
   }, []);
 
-  function shouldShowWarmup(): boolean {
+  async function shouldShowWarmup(): Promise<boolean> {
     try {
       const raw = localStorage.getItem(WARM_FLAG);
       if (raw) {
@@ -82,7 +83,7 @@ export function FirstRunWarmup({
         // A worker upgrade purges every older cache — a "done" stamped by a
         // previous SW generation no longer means warm. Re-run instead of
         // trusting it (this is what left phones chunk-broken after v12).
-        if (p.done === true && p.origin === window.location.origin && p.sw === WARM_SW_VERSION) return false;
+        if (p.done === true && p.origin === window.location.origin && p.sw === WARM_SW_VERSION && await checkOfflinePages(locale, day, role)) return false;
       }
       // Offline first login (offline unlock): stay silent — the popup
       // re-arms on the next online dashboard visit.
@@ -188,14 +189,14 @@ export function FirstRunWarmup({
         );
         fonts = hits.reduce((a, b) => a + b, 0);
       } catch { /* ignore */ }
-      // Chunks are best-effort by design (a missing map shell must never
-      // block readiness) — the count stays honest in devtools, the step
-      // completes, and the global chunk-error guard heals rotated builds.
-      void chunksOk;
-      void fonts;
+      if (chunksOk < settled.length || fonts < 2) {
+        setMedia("fail");
+        return;
+      }
       setMedia("done");
     } catch {
-      setMedia("done"); // best-effort by design — never blocks readiness
+      setMedia("fail");
+      return;
     }
     // ── Done (sync-paired runs only) ──────────────────────────────────
     if (token) {
@@ -268,7 +269,7 @@ export function FirstRunWarmup({
                 </Button>
               </div>
             )}
-            {(sync === "fail" || pages === "fail") && (
+            {(sync === "fail" || pages === "fail" || media === "fail") && (
               <Button
                 variant="secondary"
                 className="w-full"

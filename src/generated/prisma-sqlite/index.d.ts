@@ -163,6 +163,11 @@ export type ProductQtyTier = $Result.DefaultSelection<Prisma.$ProductQtyTierPayl
  */
 export type Sale = $Result.DefaultSelection<Prisma.$SalePayload>
 /**
+ * Model OrderConfirmationGroup
+ *
+ */
+export type OrderConfirmationGroup = $Result.DefaultSelection<Prisma.$OrderConfirmationGroupPayload>
+/**
  * Model SaleLine
  * 
  */
@@ -764,6 +769,16 @@ export class PrismaClient<
     * ```
     */
   get sale(): Prisma.SaleDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.orderConfirmationGroup`: Exposes CRUD operations for the **OrderConfirmationGroup** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more OrderConfirmationGroups
+    * const orderConfirmationGroups = await prisma.orderConfirmationGroup.findMany()
+    * ```
+    */
+  get orderConfirmationGroup(): Prisma.OrderConfirmationGroupDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.saleLine`: Exposes CRUD operations for the **SaleLine** model.
@@ -1579,6 +1594,7 @@ export namespace Prisma {
     ProductTierPrice: 'ProductTierPrice',
     ProductQtyTier: 'ProductQtyTier',
     Sale: 'Sale',
+    OrderConfirmationGroup: 'OrderConfirmationGroup',
     SaleLine: 'SaleLine',
     ClientReturn: 'ClientReturn',
     ClientReturnLine: 'ClientReturnLine',
@@ -1628,7 +1644,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition"
+      modelProps: "company" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3701,6 +3717,80 @@ export namespace Prisma {
           count: {
             args: Prisma.SaleCountArgs<ExtArgs>
             result: $Utils.Optional<SaleCountAggregateOutputType> | number
+          }
+        }
+      }
+      OrderConfirmationGroup: {
+        payload: Prisma.$OrderConfirmationGroupPayload<ExtArgs>
+        fields: Prisma.OrderConfirmationGroupFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.OrderConfirmationGroupFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.OrderConfirmationGroupFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>
+          }
+          findFirst: {
+            args: Prisma.OrderConfirmationGroupFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.OrderConfirmationGroupFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>
+          }
+          findMany: {
+            args: Prisma.OrderConfirmationGroupFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>[]
+          }
+          create: {
+            args: Prisma.OrderConfirmationGroupCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>
+          }
+          createMany: {
+            args: Prisma.OrderConfirmationGroupCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.OrderConfirmationGroupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>[]
+          }
+          delete: {
+            args: Prisma.OrderConfirmationGroupDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>
+          }
+          update: {
+            args: Prisma.OrderConfirmationGroupUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>
+          }
+          deleteMany: {
+            args: Prisma.OrderConfirmationGroupDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.OrderConfirmationGroupUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.OrderConfirmationGroupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>[]
+          }
+          upsert: {
+            args: Prisma.OrderConfirmationGroupUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrderConfirmationGroupPayload>
+          }
+          aggregate: {
+            args: Prisma.OrderConfirmationGroupAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOrderConfirmationGroup>
+          }
+          groupBy: {
+            args: Prisma.OrderConfirmationGroupGroupByArgs<ExtArgs>
+            result: $Utils.Optional<OrderConfirmationGroupGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.OrderConfirmationGroupCountArgs<ExtArgs>
+            result: $Utils.Optional<OrderConfirmationGroupCountAggregateOutputType> | number
           }
         }
       }
@@ -6371,6 +6461,7 @@ export namespace Prisma {
     productTierPrice?: ProductTierPriceOmit
     productQtyTier?: ProductQtyTierOmit
     sale?: SaleOmit
+    orderConfirmationGroup?: OrderConfirmationGroupOmit
     saleLine?: SaleLineOmit
     clientReturn?: ClientReturnOmit
     clientReturnLine?: ClientReturnLineOmit
@@ -6502,6 +6593,7 @@ export namespace Prisma {
     stockCounts: number
     stockLosses: number
     sales: number
+    orderGroups: number
     threePackRules: number
     clientReturns: number
     closedVisits: number
@@ -6535,6 +6627,7 @@ export namespace Prisma {
     stockCounts?: boolean | CompanyCountOutputTypeCountStockCountsArgs
     stockLosses?: boolean | CompanyCountOutputTypeCountStockLossesArgs
     sales?: boolean | CompanyCountOutputTypeCountSalesArgs
+    orderGroups?: boolean | CompanyCountOutputTypeCountOrderGroupsArgs
     threePackRules?: boolean | CompanyCountOutputTypeCountThreePackRulesArgs
     clientReturns?: boolean | CompanyCountOutputTypeCountClientReturnsArgs
     closedVisits?: boolean | CompanyCountOutputTypeCountClosedVisitsArgs
@@ -6678,6 +6771,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountSalesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SaleWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountOrderGroupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OrderConfirmationGroupWhereInput
   }
 
   /**
@@ -8361,6 +8461,7 @@ export namespace Prisma {
     stockCounts?: boolean | Company$stockCountsArgs<ExtArgs>
     stockLosses?: boolean | Company$stockLossesArgs<ExtArgs>
     sales?: boolean | Company$salesArgs<ExtArgs>
+    orderGroups?: boolean | Company$orderGroupsArgs<ExtArgs>
     threePackRules?: boolean | Company$threePackRulesArgs<ExtArgs>
     clientReturns?: boolean | Company$clientReturnsArgs<ExtArgs>
     closedVisits?: boolean | Company$closedVisitsArgs<ExtArgs>
@@ -8454,6 +8555,7 @@ export namespace Prisma {
     stockCounts?: boolean | Company$stockCountsArgs<ExtArgs>
     stockLosses?: boolean | Company$stockLossesArgs<ExtArgs>
     sales?: boolean | Company$salesArgs<ExtArgs>
+    orderGroups?: boolean | Company$orderGroupsArgs<ExtArgs>
     threePackRules?: boolean | Company$threePackRulesArgs<ExtArgs>
     clientReturns?: boolean | Company$clientReturnsArgs<ExtArgs>
     closedVisits?: boolean | Company$closedVisitsArgs<ExtArgs>
@@ -8493,6 +8595,7 @@ export namespace Prisma {
       stockCounts: Prisma.$StockCountPayload<ExtArgs>[]
       stockLosses: Prisma.$StockLossPayload<ExtArgs>[]
       sales: Prisma.$SalePayload<ExtArgs>[]
+      orderGroups: Prisma.$OrderConfirmationGroupPayload<ExtArgs>[]
       threePackRules: Prisma.$ThreePackRulePayload<ExtArgs>[]
       clientReturns: Prisma.$ClientReturnPayload<ExtArgs>[]
       closedVisits: Prisma.$ClosedVisitPayload<ExtArgs>[]
@@ -8942,6 +9045,7 @@ export namespace Prisma {
     stockCounts<T extends Company$stockCountsArgs<ExtArgs> = {}>(args?: Subset<T, Company$stockCountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockCountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stockLosses<T extends Company$stockLossesArgs<ExtArgs> = {}>(args?: Subset<T, Company$stockLossesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockLossPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     sales<T extends Company$salesArgs<ExtArgs> = {}>(args?: Subset<T, Company$salesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    orderGroups<T extends Company$orderGroupsArgs<ExtArgs> = {}>(args?: Subset<T, Company$orderGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     threePackRules<T extends Company$threePackRulesArgs<ExtArgs> = {}>(args?: Subset<T, Company$threePackRulesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ThreePackRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     clientReturns<T extends Company$clientReturnsArgs<ExtArgs> = {}>(args?: Subset<T, Company$clientReturnsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     closedVisits<T extends Company$closedVisitsArgs<ExtArgs> = {}>(args?: Subset<T, Company$closedVisitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClosedVisitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9815,6 +9919,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SaleScalarFieldEnum | SaleScalarFieldEnum[]
+  }
+
+  /**
+   * Company.orderGroups
+   */
+  export type Company$orderGroupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    where?: OrderConfirmationGroupWhereInput
+    orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
+    cursor?: OrderConfirmationGroupWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OrderConfirmationGroupScalarFieldEnum | OrderConfirmationGroupScalarFieldEnum[]
   }
 
   /**
@@ -44023,6 +44151,1063 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: SaleInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model OrderConfirmationGroup
+   */
+
+  export type AggregateOrderConfirmationGroup = {
+    _count: OrderConfirmationGroupCountAggregateOutputType | null
+    _min: OrderConfirmationGroupMinAggregateOutputType | null
+    _max: OrderConfirmationGroupMaxAggregateOutputType | null
+  }
+
+  export type OrderConfirmationGroupMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type OrderConfirmationGroupMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type OrderConfirmationGroupCountAggregateOutputType = {
+    id: number
+    companyId: number
+    createdById: number
+    summary: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type OrderConfirmationGroupMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type OrderConfirmationGroupMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type OrderConfirmationGroupCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    createdById?: true
+    summary?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type OrderConfirmationGroupAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OrderConfirmationGroup to aggregate.
+     */
+    where?: OrderConfirmationGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of OrderConfirmationGroups to fetch.
+     */
+    orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: OrderConfirmationGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` OrderConfirmationGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` OrderConfirmationGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned OrderConfirmationGroups
+    **/
+    _count?: true | OrderConfirmationGroupCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: OrderConfirmationGroupMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: OrderConfirmationGroupMaxAggregateInputType
+  }
+
+  export type GetOrderConfirmationGroupAggregateType<T extends OrderConfirmationGroupAggregateArgs> = {
+        [P in keyof T & keyof AggregateOrderConfirmationGroup]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOrderConfirmationGroup[P]>
+      : GetScalarType<T[P], AggregateOrderConfirmationGroup[P]>
+  }
+
+
+
+
+  export type OrderConfirmationGroupGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OrderConfirmationGroupWhereInput
+    orderBy?: OrderConfirmationGroupOrderByWithAggregationInput | OrderConfirmationGroupOrderByWithAggregationInput[]
+    by: OrderConfirmationGroupScalarFieldEnum[] | OrderConfirmationGroupScalarFieldEnum
+    having?: OrderConfirmationGroupScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: OrderConfirmationGroupCountAggregateInputType | true
+    _min?: OrderConfirmationGroupMinAggregateInputType
+    _max?: OrderConfirmationGroupMaxAggregateInputType
+  }
+
+  export type OrderConfirmationGroupGroupByOutputType = {
+    id: string
+    companyId: string
+    createdById: string
+    summary: JsonValue
+    createdAt: Date
+    _count: OrderConfirmationGroupCountAggregateOutputType | null
+    _min: OrderConfirmationGroupMinAggregateOutputType | null
+    _max: OrderConfirmationGroupMaxAggregateOutputType | null
+  }
+
+  type GetOrderConfirmationGroupGroupByPayload<T extends OrderConfirmationGroupGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<OrderConfirmationGroupGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof OrderConfirmationGroupGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], OrderConfirmationGroupGroupByOutputType[P]>
+            : GetScalarType<T[P], OrderConfirmationGroupGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type OrderConfirmationGroupSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    createdById?: boolean
+    summary?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["orderConfirmationGroup"]>
+
+  export type OrderConfirmationGroupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    createdById?: boolean
+    summary?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["orderConfirmationGroup"]>
+
+  export type OrderConfirmationGroupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    createdById?: boolean
+    summary?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["orderConfirmationGroup"]>
+
+  export type OrderConfirmationGroupSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    createdById?: boolean
+    summary?: boolean
+    createdAt?: boolean
+  }
+
+  export type OrderConfirmationGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "createdById" | "summary" | "createdAt", ExtArgs["result"]["orderConfirmationGroup"]>
+  export type OrderConfirmationGroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type OrderConfirmationGroupIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type OrderConfirmationGroupIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $OrderConfirmationGroupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "OrderConfirmationGroup"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      createdById: string
+      summary: Prisma.JsonValue
+      createdAt: Date
+    }, ExtArgs["result"]["orderConfirmationGroup"]>
+    composites: {}
+  }
+
+  type OrderConfirmationGroupGetPayload<S extends boolean | null | undefined | OrderConfirmationGroupDefaultArgs> = $Result.GetResult<Prisma.$OrderConfirmationGroupPayload, S>
+
+  type OrderConfirmationGroupCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<OrderConfirmationGroupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: OrderConfirmationGroupCountAggregateInputType | true
+    }
+
+  export interface OrderConfirmationGroupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['OrderConfirmationGroup'], meta: { name: 'OrderConfirmationGroup' } }
+    /**
+     * Find zero or one OrderConfirmationGroup that matches the filter.
+     * @param {OrderConfirmationGroupFindUniqueArgs} args - Arguments to find a OrderConfirmationGroup
+     * @example
+     * // Get one OrderConfirmationGroup
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends OrderConfirmationGroupFindUniqueArgs>(args: SelectSubset<T, OrderConfirmationGroupFindUniqueArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one OrderConfirmationGroup that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {OrderConfirmationGroupFindUniqueOrThrowArgs} args - Arguments to find a OrderConfirmationGroup
+     * @example
+     * // Get one OrderConfirmationGroup
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends OrderConfirmationGroupFindUniqueOrThrowArgs>(args: SelectSubset<T, OrderConfirmationGroupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OrderConfirmationGroup that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrderConfirmationGroupFindFirstArgs} args - Arguments to find a OrderConfirmationGroup
+     * @example
+     * // Get one OrderConfirmationGroup
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends OrderConfirmationGroupFindFirstArgs>(args?: SelectSubset<T, OrderConfirmationGroupFindFirstArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OrderConfirmationGroup that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrderConfirmationGroupFindFirstOrThrowArgs} args - Arguments to find a OrderConfirmationGroup
+     * @example
+     * // Get one OrderConfirmationGroup
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends OrderConfirmationGroupFindFirstOrThrowArgs>(args?: SelectSubset<T, OrderConfirmationGroupFindFirstOrThrowArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more OrderConfirmationGroups that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrderConfirmationGroupFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all OrderConfirmationGroups
+     * const orderConfirmationGroups = await prisma.orderConfirmationGroup.findMany()
+     *
+     * // Get first 10 OrderConfirmationGroups
+     * const orderConfirmationGroups = await prisma.orderConfirmationGroup.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const orderConfirmationGroupWithIdOnly = await prisma.orderConfirmationGroup.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends OrderConfirmationGroupFindManyArgs>(args?: SelectSubset<T, OrderConfirmationGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a OrderConfirmationGroup.
+     * @param {OrderConfirmationGroupCreateArgs} args - Arguments to create a OrderConfirmationGroup.
+     * @example
+     * // Create one OrderConfirmationGroup
+     * const OrderConfirmationGroup = await prisma.orderConfirmationGroup.create({
+     *   data: {
+     *     // ... data to create a OrderConfirmationGroup
+     *   }
+     * })
+     *
+     */
+    create<T extends OrderConfirmationGroupCreateArgs>(args: SelectSubset<T, OrderConfirmationGroupCreateArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many OrderConfirmationGroups.
+     * @param {OrderConfirmationGroupCreateManyArgs} args - Arguments to create many OrderConfirmationGroups.
+     * @example
+     * // Create many OrderConfirmationGroups
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends OrderConfirmationGroupCreateManyArgs>(args?: SelectSubset<T, OrderConfirmationGroupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many OrderConfirmationGroups and returns the data saved in the database.
+     * @param {OrderConfirmationGroupCreateManyAndReturnArgs} args - Arguments to create many OrderConfirmationGroups.
+     * @example
+     * // Create many OrderConfirmationGroups
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many OrderConfirmationGroups and only return the `id`
+     * const orderConfirmationGroupWithIdOnly = await prisma.orderConfirmationGroup.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends OrderConfirmationGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, OrderConfirmationGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a OrderConfirmationGroup.
+     * @param {OrderConfirmationGroupDeleteArgs} args - Arguments to delete one OrderConfirmationGroup.
+     * @example
+     * // Delete one OrderConfirmationGroup
+     * const OrderConfirmationGroup = await prisma.orderConfirmationGroup.delete({
+     *   where: {
+     *     // ... filter to delete one OrderConfirmationGroup
+     *   }
+     * })
+     *
+     */
+    delete<T extends OrderConfirmationGroupDeleteArgs>(args: SelectSubset<T, OrderConfirmationGroupDeleteArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one OrderConfirmationGroup.
+     * @param {OrderConfirmationGroupUpdateArgs} args - Arguments to update one OrderConfirmationGroup.
+     * @example
+     * // Update one OrderConfirmationGroup
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends OrderConfirmationGroupUpdateArgs>(args: SelectSubset<T, OrderConfirmationGroupUpdateArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more OrderConfirmationGroups.
+     * @param {OrderConfirmationGroupDeleteManyArgs} args - Arguments to filter OrderConfirmationGroups to delete.
+     * @example
+     * // Delete a few OrderConfirmationGroups
+     * const { count } = await prisma.orderConfirmationGroup.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends OrderConfirmationGroupDeleteManyArgs>(args?: SelectSubset<T, OrderConfirmationGroupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OrderConfirmationGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrderConfirmationGroupUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many OrderConfirmationGroups
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends OrderConfirmationGroupUpdateManyArgs>(args: SelectSubset<T, OrderConfirmationGroupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OrderConfirmationGroups and returns the data updated in the database.
+     * @param {OrderConfirmationGroupUpdateManyAndReturnArgs} args - Arguments to update many OrderConfirmationGroups.
+     * @example
+     * // Update many OrderConfirmationGroups
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more OrderConfirmationGroups and only return the `id`
+     * const orderConfirmationGroupWithIdOnly = await prisma.orderConfirmationGroup.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends OrderConfirmationGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, OrderConfirmationGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one OrderConfirmationGroup.
+     * @param {OrderConfirmationGroupUpsertArgs} args - Arguments to update or create a OrderConfirmationGroup.
+     * @example
+     * // Update or create a OrderConfirmationGroup
+     * const orderConfirmationGroup = await prisma.orderConfirmationGroup.upsert({
+     *   create: {
+     *     // ... data to create a OrderConfirmationGroup
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the OrderConfirmationGroup we want to update
+     *   }
+     * })
+     */
+    upsert<T extends OrderConfirmationGroupUpsertArgs>(args: SelectSubset<T, OrderConfirmationGroupUpsertArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of OrderConfirmationGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrderConfirmationGroupCountArgs} args - Arguments to filter OrderConfirmationGroups to count.
+     * @example
+     * // Count the number of OrderConfirmationGroups
+     * const count = await prisma.orderConfirmationGroup.count({
+     *   where: {
+     *     // ... the filter for the OrderConfirmationGroups we want to count
+     *   }
+     * })
+    **/
+    count<T extends OrderConfirmationGroupCountArgs>(
+      args?: Subset<T, OrderConfirmationGroupCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], OrderConfirmationGroupCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a OrderConfirmationGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrderConfirmationGroupAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends OrderConfirmationGroupAggregateArgs>(args: Subset<T, OrderConfirmationGroupAggregateArgs>): Prisma.PrismaPromise<GetOrderConfirmationGroupAggregateType<T>>
+
+    /**
+     * Group by OrderConfirmationGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrderConfirmationGroupGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends OrderConfirmationGroupGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: OrderConfirmationGroupGroupByArgs['orderBy'] }
+        : { orderBy?: OrderConfirmationGroupGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, OrderConfirmationGroupGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOrderConfirmationGroupGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the OrderConfirmationGroup model
+   */
+  readonly fields: OrderConfirmationGroupFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for OrderConfirmationGroup.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__OrderConfirmationGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the OrderConfirmationGroup model
+   */
+  interface OrderConfirmationGroupFieldRefs {
+    readonly id: FieldRef<"OrderConfirmationGroup", 'String'>
+    readonly companyId: FieldRef<"OrderConfirmationGroup", 'String'>
+    readonly createdById: FieldRef<"OrderConfirmationGroup", 'String'>
+    readonly summary: FieldRef<"OrderConfirmationGroup", 'Json'>
+    readonly createdAt: FieldRef<"OrderConfirmationGroup", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * OrderConfirmationGroup findUnique
+   */
+  export type OrderConfirmationGroupFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which OrderConfirmationGroup to fetch.
+     */
+    where: OrderConfirmationGroupWhereUniqueInput
+  }
+
+  /**
+   * OrderConfirmationGroup findUniqueOrThrow
+   */
+  export type OrderConfirmationGroupFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which OrderConfirmationGroup to fetch.
+     */
+    where: OrderConfirmationGroupWhereUniqueInput
+  }
+
+  /**
+   * OrderConfirmationGroup findFirst
+   */
+  export type OrderConfirmationGroupFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which OrderConfirmationGroup to fetch.
+     */
+    where?: OrderConfirmationGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of OrderConfirmationGroups to fetch.
+     */
+    orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for OrderConfirmationGroups.
+     */
+    cursor?: OrderConfirmationGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` OrderConfirmationGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` OrderConfirmationGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of OrderConfirmationGroups.
+     */
+    distinct?: OrderConfirmationGroupScalarFieldEnum | OrderConfirmationGroupScalarFieldEnum[]
+  }
+
+  /**
+   * OrderConfirmationGroup findFirstOrThrow
+   */
+  export type OrderConfirmationGroupFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which OrderConfirmationGroup to fetch.
+     */
+    where?: OrderConfirmationGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of OrderConfirmationGroups to fetch.
+     */
+    orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for OrderConfirmationGroups.
+     */
+    cursor?: OrderConfirmationGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` OrderConfirmationGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` OrderConfirmationGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of OrderConfirmationGroups.
+     */
+    distinct?: OrderConfirmationGroupScalarFieldEnum | OrderConfirmationGroupScalarFieldEnum[]
+  }
+
+  /**
+   * OrderConfirmationGroup findMany
+   */
+  export type OrderConfirmationGroupFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which OrderConfirmationGroups to fetch.
+     */
+    where?: OrderConfirmationGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of OrderConfirmationGroups to fetch.
+     */
+    orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing OrderConfirmationGroups.
+     */
+    cursor?: OrderConfirmationGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` OrderConfirmationGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` OrderConfirmationGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of OrderConfirmationGroups.
+     */
+    distinct?: OrderConfirmationGroupScalarFieldEnum | OrderConfirmationGroupScalarFieldEnum[]
+  }
+
+  /**
+   * OrderConfirmationGroup create
+   */
+  export type OrderConfirmationGroupCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to create a OrderConfirmationGroup.
+     */
+    data: XOR<OrderConfirmationGroupCreateInput, OrderConfirmationGroupUncheckedCreateInput>
+  }
+
+  /**
+   * OrderConfirmationGroup createMany
+   */
+  export type OrderConfirmationGroupCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many OrderConfirmationGroups.
+     */
+    data: OrderConfirmationGroupCreateManyInput | OrderConfirmationGroupCreateManyInput[]
+  }
+
+  /**
+   * OrderConfirmationGroup createManyAndReturn
+   */
+  export type OrderConfirmationGroupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * The data used to create many OrderConfirmationGroups.
+     */
+    data: OrderConfirmationGroupCreateManyInput | OrderConfirmationGroupCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OrderConfirmationGroup update
+   */
+  export type OrderConfirmationGroupUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to update a OrderConfirmationGroup.
+     */
+    data: XOR<OrderConfirmationGroupUpdateInput, OrderConfirmationGroupUncheckedUpdateInput>
+    /**
+     * Choose, which OrderConfirmationGroup to update.
+     */
+    where: OrderConfirmationGroupWhereUniqueInput
+  }
+
+  /**
+   * OrderConfirmationGroup updateMany
+   */
+  export type OrderConfirmationGroupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update OrderConfirmationGroups.
+     */
+    data: XOR<OrderConfirmationGroupUpdateManyMutationInput, OrderConfirmationGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which OrderConfirmationGroups to update
+     */
+    where?: OrderConfirmationGroupWhereInput
+    /**
+     * Limit how many OrderConfirmationGroups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * OrderConfirmationGroup updateManyAndReturn
+   */
+  export type OrderConfirmationGroupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * The data used to update OrderConfirmationGroups.
+     */
+    data: XOR<OrderConfirmationGroupUpdateManyMutationInput, OrderConfirmationGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which OrderConfirmationGroups to update
+     */
+    where?: OrderConfirmationGroupWhereInput
+    /**
+     * Limit how many OrderConfirmationGroups to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OrderConfirmationGroup upsert
+   */
+  export type OrderConfirmationGroupUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * The filter to search for the OrderConfirmationGroup to update in case it exists.
+     */
+    where: OrderConfirmationGroupWhereUniqueInput
+    /**
+     * In case the OrderConfirmationGroup found by the `where` argument doesn't exist, create a new OrderConfirmationGroup with this data.
+     */
+    create: XOR<OrderConfirmationGroupCreateInput, OrderConfirmationGroupUncheckedCreateInput>
+    /**
+     * In case the OrderConfirmationGroup was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<OrderConfirmationGroupUpdateInput, OrderConfirmationGroupUncheckedUpdateInput>
+  }
+
+  /**
+   * OrderConfirmationGroup delete
+   */
+  export type OrderConfirmationGroupDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
+    /**
+     * Filter which OrderConfirmationGroup to delete.
+     */
+    where: OrderConfirmationGroupWhereUniqueInput
+  }
+
+  /**
+   * OrderConfirmationGroup deleteMany
+   */
+  export type OrderConfirmationGroupDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OrderConfirmationGroups to delete
+     */
+    where?: OrderConfirmationGroupWhereInput
+    /**
+     * Limit how many OrderConfirmationGroups to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * OrderConfirmationGroup without action
+   */
+  export type OrderConfirmationGroupDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderConfirmationGroup
+     */
+    select?: OrderConfirmationGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrderConfirmationGroup
+     */
+    omit?: OrderConfirmationGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderConfirmationGroupInclude<ExtArgs> | null
   }
 
 
@@ -85258,6 +86443,17 @@ export namespace Prisma {
   export type SaleScalarFieldEnum = (typeof SaleScalarFieldEnum)[keyof typeof SaleScalarFieldEnum]
 
 
+  export const OrderConfirmationGroupScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    createdById: 'createdById',
+    summary: 'summary',
+    createdAt: 'createdAt'
+  };
+
+  export type OrderConfirmationGroupScalarFieldEnum = (typeof OrderConfirmationGroupScalarFieldEnum)[keyof typeof OrderConfirmationGroupScalarFieldEnum]
+
+
   export const SaleLineScalarFieldEnum: {
     id: 'id',
     saleId: 'saleId',
@@ -85849,6 +87045,13 @@ export namespace Prisma {
   export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
   export const NullsOrder: {
     first: 'first',
     last: 'last'
@@ -85976,6 +87179,7 @@ export namespace Prisma {
     stockCounts?: StockCountListRelationFilter
     stockLosses?: StockLossListRelationFilter
     sales?: SaleListRelationFilter
+    orderGroups?: OrderConfirmationGroupListRelationFilter
     threePackRules?: ThreePackRuleListRelationFilter
     clientReturns?: ClientReturnListRelationFilter
     closedVisits?: ClosedVisitListRelationFilter
@@ -86026,6 +87230,7 @@ export namespace Prisma {
     stockCounts?: StockCountOrderByRelationAggregateInput
     stockLosses?: StockLossOrderByRelationAggregateInput
     sales?: SaleOrderByRelationAggregateInput
+    orderGroups?: OrderConfirmationGroupOrderByRelationAggregateInput
     threePackRules?: ThreePackRuleOrderByRelationAggregateInput
     clientReturns?: ClientReturnOrderByRelationAggregateInput
     closedVisits?: ClosedVisitOrderByRelationAggregateInput
@@ -86079,6 +87284,7 @@ export namespace Prisma {
     stockCounts?: StockCountListRelationFilter
     stockLosses?: StockLossListRelationFilter
     sales?: SaleListRelationFilter
+    orderGroups?: OrderConfirmationGroupListRelationFilter
     threePackRules?: ThreePackRuleListRelationFilter
     clientReturns?: ClientReturnListRelationFilter
     closedVisits?: ClosedVisitListRelationFilter
@@ -88676,6 +89882,61 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Sale"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Sale"> | Date | string
     opId?: StringNullableWithAggregatesFilter<"Sale"> | string | null
+  }
+
+  export type OrderConfirmationGroupWhereInput = {
+    AND?: OrderConfirmationGroupWhereInput | OrderConfirmationGroupWhereInput[]
+    OR?: OrderConfirmationGroupWhereInput[]
+    NOT?: OrderConfirmationGroupWhereInput | OrderConfirmationGroupWhereInput[]
+    id?: StringFilter<"OrderConfirmationGroup"> | string
+    companyId?: StringFilter<"OrderConfirmationGroup"> | string
+    createdById?: StringFilter<"OrderConfirmationGroup"> | string
+    summary?: JsonFilter<"OrderConfirmationGroup">
+    createdAt?: DateTimeFilter<"OrderConfirmationGroup"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }
+
+  export type OrderConfirmationGroupOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    createdById?: SortOrder
+    summary?: SortOrder
+    createdAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type OrderConfirmationGroupWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: OrderConfirmationGroupWhereInput | OrderConfirmationGroupWhereInput[]
+    OR?: OrderConfirmationGroupWhereInput[]
+    NOT?: OrderConfirmationGroupWhereInput | OrderConfirmationGroupWhereInput[]
+    companyId?: StringFilter<"OrderConfirmationGroup"> | string
+    createdById?: StringFilter<"OrderConfirmationGroup"> | string
+    summary?: JsonFilter<"OrderConfirmationGroup">
+    createdAt?: DateTimeFilter<"OrderConfirmationGroup"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }, "id">
+
+  export type OrderConfirmationGroupOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    createdById?: SortOrder
+    summary?: SortOrder
+    createdAt?: SortOrder
+    _count?: OrderConfirmationGroupCountOrderByAggregateInput
+    _max?: OrderConfirmationGroupMaxOrderByAggregateInput
+    _min?: OrderConfirmationGroupMinOrderByAggregateInput
+  }
+
+  export type OrderConfirmationGroupScalarWhereWithAggregatesInput = {
+    AND?: OrderConfirmationGroupScalarWhereWithAggregatesInput | OrderConfirmationGroupScalarWhereWithAggregatesInput[]
+    OR?: OrderConfirmationGroupScalarWhereWithAggregatesInput[]
+    NOT?: OrderConfirmationGroupScalarWhereWithAggregatesInput | OrderConfirmationGroupScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"OrderConfirmationGroup"> | string
+    companyId?: StringWithAggregatesFilter<"OrderConfirmationGroup"> | string
+    createdById?: StringWithAggregatesFilter<"OrderConfirmationGroup"> | string
+    summary?: JsonWithAggregatesFilter<"OrderConfirmationGroup">
+    createdAt?: DateTimeWithAggregatesFilter<"OrderConfirmationGroup"> | Date | string
   }
 
   export type SaleLineWhereInput = {
@@ -91796,6 +93057,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -91846,6 +93108,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -91896,6 +93159,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -91946,6 +93210,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -94743,6 +96008,61 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type OrderConfirmationGroupCreateInput = {
+    id: string
+    createdById: string
+    summary: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutOrderGroupsInput
+  }
+
+  export type OrderConfirmationGroupUncheckedCreateInput = {
+    id: string
+    companyId: string
+    createdById: string
+    summary: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type OrderConfirmationGroupUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutOrderGroupsNestedInput
+  }
+
+  export type OrderConfirmationGroupUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrderConfirmationGroupCreateManyInput = {
+    id: string
+    companyId: string
+    createdById: string
+    summary: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type OrderConfirmationGroupUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrderConfirmationGroupUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type SaleLineCreateInput = {
@@ -98200,6 +99520,12 @@ export namespace Prisma {
     none?: SaleWhereInput
   }
 
+  export type OrderConfirmationGroupListRelationFilter = {
+    every?: OrderConfirmationGroupWhereInput
+    some?: OrderConfirmationGroupWhereInput
+    none?: OrderConfirmationGroupWhereInput
+  }
+
   export type ThreePackRuleListRelationFilter = {
     every?: ThreePackRuleWhereInput
     some?: ThreePackRuleWhereInput
@@ -98348,6 +99674,10 @@ export namespace Prisma {
   }
 
   export type SaleOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type OrderConfirmationGroupOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -100362,6 +101692,67 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
+  }
+  export type JsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type OrderConfirmationGroupCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    createdById?: SortOrder
+    summary?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type OrderConfirmationGroupMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type OrderConfirmationGroupMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
   }
 
   export type SaleScalarRelationFilter = {
@@ -102462,6 +103853,13 @@ export namespace Prisma {
     connect?: SaleWhereUniqueInput | SaleWhereUniqueInput[]
   }
 
+  export type OrderConfirmationGroupCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<OrderConfirmationGroupCreateWithoutCompanyInput, OrderConfirmationGroupUncheckedCreateWithoutCompanyInput> | OrderConfirmationGroupCreateWithoutCompanyInput[] | OrderConfirmationGroupUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: OrderConfirmationGroupCreateOrConnectWithoutCompanyInput | OrderConfirmationGroupCreateOrConnectWithoutCompanyInput[]
+    createMany?: OrderConfirmationGroupCreateManyCompanyInputEnvelope
+    connect?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+  }
+
   export type ThreePackRuleCreateNestedManyWithoutCompanyInput = {
     create?: XOR<ThreePackRuleCreateWithoutCompanyInput, ThreePackRuleUncheckedCreateWithoutCompanyInput> | ThreePackRuleCreateWithoutCompanyInput[] | ThreePackRuleUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: ThreePackRuleCreateOrConnectWithoutCompanyInput | ThreePackRuleCreateOrConnectWithoutCompanyInput[]
@@ -102676,6 +104074,13 @@ export namespace Prisma {
     connectOrCreate?: SaleCreateOrConnectWithoutCompanyInput | SaleCreateOrConnectWithoutCompanyInput[]
     createMany?: SaleCreateManyCompanyInputEnvelope
     connect?: SaleWhereUniqueInput | SaleWhereUniqueInput[]
+  }
+
+  export type OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<OrderConfirmationGroupCreateWithoutCompanyInput, OrderConfirmationGroupUncheckedCreateWithoutCompanyInput> | OrderConfirmationGroupCreateWithoutCompanyInput[] | OrderConfirmationGroupUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: OrderConfirmationGroupCreateOrConnectWithoutCompanyInput | OrderConfirmationGroupCreateOrConnectWithoutCompanyInput[]
+    createMany?: OrderConfirmationGroupCreateManyCompanyInputEnvelope
+    connect?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
   }
 
   export type ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput = {
@@ -103027,6 +104432,20 @@ export namespace Prisma {
     update?: SaleUpdateWithWhereUniqueWithoutCompanyInput | SaleUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: SaleUpdateManyWithWhereWithoutCompanyInput | SaleUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: SaleScalarWhereInput | SaleScalarWhereInput[]
+  }
+
+  export type OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<OrderConfirmationGroupCreateWithoutCompanyInput, OrderConfirmationGroupUncheckedCreateWithoutCompanyInput> | OrderConfirmationGroupCreateWithoutCompanyInput[] | OrderConfirmationGroupUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: OrderConfirmationGroupCreateOrConnectWithoutCompanyInput | OrderConfirmationGroupCreateOrConnectWithoutCompanyInput[]
+    upsert?: OrderConfirmationGroupUpsertWithWhereUniqueWithoutCompanyInput | OrderConfirmationGroupUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: OrderConfirmationGroupCreateManyCompanyInputEnvelope
+    set?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+    disconnect?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+    delete?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+    connect?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+    update?: OrderConfirmationGroupUpdateWithWhereUniqueWithoutCompanyInput | OrderConfirmationGroupUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: OrderConfirmationGroupUpdateManyWithWhereWithoutCompanyInput | OrderConfirmationGroupUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: OrderConfirmationGroupScalarWhereInput | OrderConfirmationGroupScalarWhereInput[]
   }
 
   export type ThreePackRuleUpdateManyWithoutCompanyNestedInput = {
@@ -103457,6 +104876,20 @@ export namespace Prisma {
     update?: SaleUpdateWithWhereUniqueWithoutCompanyInput | SaleUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: SaleUpdateManyWithWhereWithoutCompanyInput | SaleUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: SaleScalarWhereInput | SaleScalarWhereInput[]
+  }
+
+  export type OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<OrderConfirmationGroupCreateWithoutCompanyInput, OrderConfirmationGroupUncheckedCreateWithoutCompanyInput> | OrderConfirmationGroupCreateWithoutCompanyInput[] | OrderConfirmationGroupUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: OrderConfirmationGroupCreateOrConnectWithoutCompanyInput | OrderConfirmationGroupCreateOrConnectWithoutCompanyInput[]
+    upsert?: OrderConfirmationGroupUpsertWithWhereUniqueWithoutCompanyInput | OrderConfirmationGroupUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: OrderConfirmationGroupCreateManyCompanyInputEnvelope
+    set?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+    disconnect?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+    delete?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+    connect?: OrderConfirmationGroupWhereUniqueInput | OrderConfirmationGroupWhereUniqueInput[]
+    update?: OrderConfirmationGroupUpdateWithWhereUniqueWithoutCompanyInput | OrderConfirmationGroupUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: OrderConfirmationGroupUpdateManyWithWhereWithoutCompanyInput | OrderConfirmationGroupUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: OrderConfirmationGroupScalarWhereInput | OrderConfirmationGroupScalarWhereInput[]
   }
 
   export type ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput = {
@@ -107487,6 +108920,20 @@ export namespace Prisma {
     deleteMany?: ClientReturnScalarWhereInput | ClientReturnScalarWhereInput[]
   }
 
+  export type CompanyCreateNestedOneWithoutOrderGroupsInput = {
+    create?: XOR<CompanyCreateWithoutOrderGroupsInput, CompanyUncheckedCreateWithoutOrderGroupsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutOrderGroupsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutOrderGroupsNestedInput = {
+    create?: XOR<CompanyCreateWithoutOrderGroupsInput, CompanyUncheckedCreateWithoutOrderGroupsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutOrderGroupsInput
+    upsert?: CompanyUpsertWithoutOrderGroupsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutOrderGroupsInput, CompanyUpdateWithoutOrderGroupsInput>, CompanyUncheckedUpdateWithoutOrderGroupsInput>
+  }
+
   export type SaleCreateNestedOneWithoutLinesInput = {
     create?: XOR<SaleCreateWithoutLinesInput, SaleUncheckedCreateWithoutLinesInput>
     connectOrCreate?: SaleCreateOrConnectWithoutLinesInput
@@ -109412,6 +110859,24 @@ export namespace Prisma {
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
   }
+  export type NestedJsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
@@ -110289,6 +111754,29 @@ export namespace Prisma {
 
   export type SaleCreateManyCompanyInputEnvelope = {
     data: SaleCreateManyCompanyInput | SaleCreateManyCompanyInput[]
+  }
+
+  export type OrderConfirmationGroupCreateWithoutCompanyInput = {
+    id: string
+    createdById: string
+    summary: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type OrderConfirmationGroupUncheckedCreateWithoutCompanyInput = {
+    id: string
+    createdById: string
+    summary: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type OrderConfirmationGroupCreateOrConnectWithoutCompanyInput = {
+    where: OrderConfirmationGroupWhereUniqueInput
+    create: XOR<OrderConfirmationGroupCreateWithoutCompanyInput, OrderConfirmationGroupUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type OrderConfirmationGroupCreateManyCompanyInputEnvelope = {
+    data: OrderConfirmationGroupCreateManyCompanyInput | OrderConfirmationGroupCreateManyCompanyInput[]
   }
 
   export type ThreePackRuleCreateWithoutCompanyInput = {
@@ -111476,6 +112964,33 @@ export namespace Prisma {
     opId?: StringNullableFilter<"Sale"> | string | null
   }
 
+  export type OrderConfirmationGroupUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: OrderConfirmationGroupWhereUniqueInput
+    update: XOR<OrderConfirmationGroupUpdateWithoutCompanyInput, OrderConfirmationGroupUncheckedUpdateWithoutCompanyInput>
+    create: XOR<OrderConfirmationGroupCreateWithoutCompanyInput, OrderConfirmationGroupUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type OrderConfirmationGroupUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: OrderConfirmationGroupWhereUniqueInput
+    data: XOR<OrderConfirmationGroupUpdateWithoutCompanyInput, OrderConfirmationGroupUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type OrderConfirmationGroupUpdateManyWithWhereWithoutCompanyInput = {
+    where: OrderConfirmationGroupScalarWhereInput
+    data: XOR<OrderConfirmationGroupUpdateManyMutationInput, OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type OrderConfirmationGroupScalarWhereInput = {
+    AND?: OrderConfirmationGroupScalarWhereInput | OrderConfirmationGroupScalarWhereInput[]
+    OR?: OrderConfirmationGroupScalarWhereInput[]
+    NOT?: OrderConfirmationGroupScalarWhereInput | OrderConfirmationGroupScalarWhereInput[]
+    id?: StringFilter<"OrderConfirmationGroup"> | string
+    companyId?: StringFilter<"OrderConfirmationGroup"> | string
+    createdById?: StringFilter<"OrderConfirmationGroup"> | string
+    summary?: JsonFilter<"OrderConfirmationGroup">
+    createdAt?: DateTimeFilter<"OrderConfirmationGroup"> | Date | string
+  }
+
   export type ThreePackRuleUpsertWithWhereUniqueWithoutCompanyInput = {
     where: ThreePackRuleWhereUniqueInput
     update: XOR<ThreePackRuleUpdateWithoutCompanyInput, ThreePackRuleUncheckedUpdateWithoutCompanyInput>
@@ -111964,6 +113479,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -112013,6 +113529,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -112078,6 +113595,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -112127,6 +113645,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -112176,6 +113695,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -112225,6 +113745,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -112540,6 +114061,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -112589,6 +114111,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -112714,6 +114237,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -112763,6 +114287,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -113036,6 +114561,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -113085,6 +114611,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113221,6 +114748,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -113270,6 +114798,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -113372,6 +114901,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -113421,6 +114951,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113747,6 +115278,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -113796,6 +115328,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -114127,6 +115660,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -114176,6 +115710,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -114334,6 +115869,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -114383,6 +115919,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -114785,6 +116322,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -114834,6 +116372,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115371,6 +116910,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -115420,6 +116960,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -116138,6 +117679,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -116187,6 +117729,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116530,6 +118073,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -116579,6 +118123,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -116895,6 +118440,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -116944,6 +118490,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -117458,6 +119005,7 @@ export namespace Prisma {
     transfers?: TransferCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -117507,6 +119055,7 @@ export namespace Prisma {
     transfers?: TransferUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -117670,6 +119219,7 @@ export namespace Prisma {
     transfers?: TransferUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -117719,6 +119269,7 @@ export namespace Prisma {
     transfers?: TransferUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118088,6 +119639,7 @@ export namespace Prisma {
     transfers?: TransferCreateNestedManyWithoutCompanyInput
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -118137,6 +119689,7 @@ export namespace Prisma {
     transfers?: TransferUncheckedCreateNestedManyWithoutCompanyInput
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -118348,6 +119901,7 @@ export namespace Prisma {
     transfers?: TransferUpdateManyWithoutCompanyNestedInput
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -118397,6 +119951,7 @@ export namespace Prisma {
     transfers?: TransferUncheckedUpdateManyWithoutCompanyNestedInput
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118604,6 +120159,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -118653,6 +120209,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -118718,6 +120275,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -118767,6 +120325,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118816,6 +120375,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -118865,6 +120425,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -119306,6 +120867,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -119355,6 +120917,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119631,6 +121194,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -119680,6 +121244,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -119997,6 +121562,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -120046,6 +121612,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120316,6 +121883,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -120365,6 +121933,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -120944,6 +122513,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -120993,6 +122563,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122306,6 +123877,7 @@ export namespace Prisma {
     transfers?: TransferCreateNestedManyWithoutCompanyInput
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -122355,6 +123927,7 @@ export namespace Prisma {
     transfers?: TransferUncheckedCreateNestedManyWithoutCompanyInput
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -122929,6 +124502,7 @@ export namespace Prisma {
     transfers?: TransferUpdateManyWithoutCompanyNestedInput
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -122978,6 +124552,7 @@ export namespace Prisma {
     transfers?: TransferUncheckedUpdateManyWithoutCompanyNestedInput
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -123429,6 +125004,222 @@ export namespace Prisma {
     data: XOR<ClientReturnUpdateManyMutationInput, ClientReturnUncheckedUpdateManyWithoutSaleInput>
   }
 
+  export type CompanyCreateWithoutOrderGroupsInput = {
+    id?: string
+    name: string
+    phone?: string | null
+    address?: string | null
+    email?: string | null
+    rc?: string | null
+    nif?: string | null
+    ai?: string | null
+    nis?: string | null
+    bankName?: string | null
+    rib?: string | null
+    logoUrl?: string | null
+    signatureUrl?: string | null
+    stampUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    stores?: StoreCreateNestedManyWithoutCompanyInput
+    customers?: CustomerCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierCreateNestedManyWithoutCompanyInput
+    products?: ProductCreateNestedManyWithoutCompanyInput
+    seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
+    units?: UnitCreateNestedManyWithoutCompanyInput
+    priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
+    expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
+    secteurs?: SecteurCreateNestedManyWithoutCompanyInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutCompanyInput
+    supplierReturns?: SupplierReturnCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchCreateNestedManyWithoutCompanyInput
+    transfers?: TransferCreateNestedManyWithoutCompanyInput
+    stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
+    stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
+    sales?: SaleCreateNestedManyWithoutCompanyInput
+    threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
+    clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
+    closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
+    tournees?: TourneeCreateNestedManyWithoutCompanyInput
+    tourneePlans?: TourneePlanCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    versements?: VersementCreateNestedManyWithoutCompanyInput
+    distances?: ClientDistanceCreateNestedManyWithoutCompanyInput
+    deposits?: DepositCreateNestedManyWithoutCompanyInput
+    devices?: DeviceCreateNestedManyWithoutCompanyInput
+    syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
+    dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutOrderGroupsInput = {
+    id?: string
+    name: string
+    phone?: string | null
+    address?: string | null
+    email?: string | null
+    rc?: string | null
+    nif?: string | null
+    ai?: string | null
+    nis?: string | null
+    bankName?: string | null
+    rib?: string | null
+    logoUrl?: string | null
+    signatureUrl?: string | null
+    stampUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    stores?: StoreUncheckedCreateNestedManyWithoutCompanyInput
+    customers?: CustomerUncheckedCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
+    products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
+    seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
+    units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
+    priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
+    expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
+    secteurs?: SecteurUncheckedCreateNestedManyWithoutCompanyInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    supplierReturns?: SupplierReturnUncheckedCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCompanyInput
+    transfers?: TransferUncheckedCreateNestedManyWithoutCompanyInput
+    stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
+    stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
+    clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
+    closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
+    tournees?: TourneeUncheckedCreateNestedManyWithoutCompanyInput
+    tourneePlans?: TourneePlanUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    versements?: VersementUncheckedCreateNestedManyWithoutCompanyInput
+    distances?: ClientDistanceUncheckedCreateNestedManyWithoutCompanyInput
+    deposits?: DepositUncheckedCreateNestedManyWithoutCompanyInput
+    devices?: DeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
+    dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutOrderGroupsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutOrderGroupsInput, CompanyUncheckedCreateWithoutOrderGroupsInput>
+  }
+
+  export type CompanyUpsertWithoutOrderGroupsInput = {
+    update: XOR<CompanyUpdateWithoutOrderGroupsInput, CompanyUncheckedUpdateWithoutOrderGroupsInput>
+    create: XOR<CompanyCreateWithoutOrderGroupsInput, CompanyUncheckedCreateWithoutOrderGroupsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutOrderGroupsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutOrderGroupsInput, CompanyUncheckedUpdateWithoutOrderGroupsInput>
+  }
+
+  export type CompanyUpdateWithoutOrderGroupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    rc?: NullableStringFieldUpdateOperationsInput | string | null
+    nif?: NullableStringFieldUpdateOperationsInput | string | null
+    ai?: NullableStringFieldUpdateOperationsInput | string | null
+    nis?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    rib?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    stampUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    stores?: StoreUpdateManyWithoutCompanyNestedInput
+    customers?: CustomerUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
+    products?: ProductUpdateManyWithoutCompanyNestedInput
+    seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
+    units?: UnitUpdateManyWithoutCompanyNestedInput
+    priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
+    expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
+    secteurs?: SecteurUpdateManyWithoutCompanyNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutCompanyNestedInput
+    supplierReturns?: SupplierReturnUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUpdateManyWithoutCompanyNestedInput
+    transfers?: TransferUpdateManyWithoutCompanyNestedInput
+    stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
+    stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUpdateManyWithoutCompanyNestedInput
+    threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
+    clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
+    closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
+    tournees?: TourneeUpdateManyWithoutCompanyNestedInput
+    tourneePlans?: TourneePlanUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    versements?: VersementUpdateManyWithoutCompanyNestedInput
+    distances?: ClientDistanceUpdateManyWithoutCompanyNestedInput
+    deposits?: DepositUpdateManyWithoutCompanyNestedInput
+    devices?: DeviceUpdateManyWithoutCompanyNestedInput
+    syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
+    dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutOrderGroupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    rc?: NullableStringFieldUpdateOperationsInput | string | null
+    nif?: NullableStringFieldUpdateOperationsInput | string | null
+    ai?: NullableStringFieldUpdateOperationsInput | string | null
+    nis?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    rib?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    stampUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    stores?: StoreUncheckedUpdateManyWithoutCompanyNestedInput
+    customers?: CustomerUncheckedUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+    products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
+    seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
+    units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
+    priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
+    expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    secteurs?: SecteurUncheckedUpdateManyWithoutCompanyNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    supplierReturns?: SupplierReturnUncheckedUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUncheckedUpdateManyWithoutCompanyNestedInput
+    transfers?: TransferUncheckedUpdateManyWithoutCompanyNestedInput
+    stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
+    stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
+    clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
+    closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
+    tournees?: TourneeUncheckedUpdateManyWithoutCompanyNestedInput
+    tourneePlans?: TourneePlanUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    versements?: VersementUncheckedUpdateManyWithoutCompanyNestedInput
+    distances?: ClientDistanceUncheckedUpdateManyWithoutCompanyNestedInput
+    deposits?: DepositUncheckedUpdateManyWithoutCompanyNestedInput
+    devices?: DeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
   export type SaleCreateWithoutLinesInput = {
     id?: string
     seasonId?: string | null
@@ -123768,6 +125559,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
     tournees?: TourneeCreateNestedManyWithoutCompanyInput
@@ -123817,6 +125609,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
     tournees?: TourneeUncheckedCreateNestedManyWithoutCompanyInput
@@ -124134,6 +125927,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
     tournees?: TourneeUpdateManyWithoutCompanyNestedInput
@@ -124183,6 +125977,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
     tournees?: TourneeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124721,6 +126516,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -124770,6 +126566,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -125086,6 +126883,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -125135,6 +126933,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125963,6 +127762,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -126012,6 +127812,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -126234,6 +128035,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -126283,6 +128085,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126484,6 +128287,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -126533,6 +128337,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -126627,6 +128432,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -126676,6 +128482,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126759,6 +128566,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -126808,6 +128616,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -127031,6 +128840,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -127080,6 +128890,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127530,6 +129341,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -127579,6 +129391,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -127868,6 +129681,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -127917,6 +129731,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128214,6 +130029,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -128263,6 +130079,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -128437,6 +130254,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -128486,6 +130304,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128864,6 +130683,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -128913,6 +130733,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -129074,6 +130895,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -129123,6 +130945,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129280,6 +131103,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -129329,6 +131153,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -129529,6 +131354,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -129578,6 +131404,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129972,6 +131799,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -130021,6 +131849,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -130292,6 +132121,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -130341,6 +132171,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130620,6 +132451,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -130669,6 +132501,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -130809,6 +132642,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -130858,6 +132692,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130988,6 +132823,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -131037,6 +132873,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -131179,6 +133016,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -131228,6 +133066,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131360,6 +133199,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -131409,6 +133249,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -131600,6 +133441,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -131649,6 +133491,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131836,6 +133679,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
     tournees?: TourneeCreateNestedManyWithoutCompanyInput
@@ -131885,6 +133729,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
     tournees?: TourneeUncheckedCreateNestedManyWithoutCompanyInput
@@ -131975,6 +133820,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
     tournees?: TourneeUpdateManyWithoutCompanyNestedInput
@@ -132024,6 +133870,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
     tournees?: TourneeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132305,6 +134152,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     tournees?: TourneeCreateNestedManyWithoutCompanyInput
@@ -132354,6 +134202,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     tournees?: TourneeUncheckedCreateNestedManyWithoutCompanyInput
@@ -132641,6 +134490,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     tournees?: TourneeUpdateManyWithoutCompanyNestedInput
@@ -132690,6 +134540,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     tournees?: TourneeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133060,6 +134911,7 @@ export namespace Prisma {
     stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
     sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
@@ -133109,6 +134961,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
     stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
     sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
     threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
     clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
     closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
@@ -133331,6 +135184,7 @@ export namespace Prisma {
     stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
     sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
@@ -133380,6 +135234,7 @@ export namespace Prisma {
     stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
     stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
     sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
     threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
     clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
     closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133933,6 +135788,13 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     opId?: string | null
+  }
+
+  export type OrderConfirmationGroupCreateManyCompanyInput = {
+    id: string
+    createdById: string
+    summary: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
   }
 
   export type ThreePackRuleCreateManyCompanyInput = {
@@ -135022,6 +136884,27 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type OrderConfirmationGroupUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrderConfirmationGroupUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ThreePackRuleUpdateWithoutCompanyInput = {

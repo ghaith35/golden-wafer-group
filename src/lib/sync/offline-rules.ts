@@ -48,16 +48,21 @@ export type PendingEffects = {
   stock: Record<string, number>;
   /// Client balance delta (positive = owes more).
   balance: Record<string, number>;
+  /// Confirmed quantities released by queued deliveries.
+  held: Record<string, number>;
 };
 
 /// Effects of all queued (not yet synced) ops.
 export function pendingEffects(snap: VanSnapshot | null, ops: OutboxRow[], vanId?: string | null): PendingEffects {
   const stock: Record<string, number> = {};
   const balance: Record<string, number> = {};
+  const held: Record<string, number> = {};
+  const delivered = new Set<string>();
   const addStock = (pid: string, d: number) => { stock[pid] = (stock[pid] ?? 0) + d; };
   const addBal = (cid: string | null | undefined, d: number) => { if (cid) balance[cid] = (balance[cid] ?? 0) + d; };
 
   for (const op of ops) {
+    if (op.permanent) continue;
     const p = op.payload as Record<string, unknown>;
     if (op.kind === "ticket" || op.kind === "order") {
       const lines = Array.isArray(p.lines) ? (p.lines as Priced[]) : [];
@@ -65,13 +70,22 @@ export function pendingEffects(snap: VanSnapshot | null, ops: OutboxRow[], vanId
       for (const l of lines) {
         total += lineTotal(l);
         // A ticket moves stock immediately; a DRAFT order does not.
-        if (op.kind === "ticket") addStock(l.productId, -baseQtyOf(snap, l.productId, l.unitId, Number(l.qty)));
+        if (op.kind === "ticket" && (!vanId || !p.locationId || p.locationId === vanId)) {
+          addStock(l.productId, -baseQtyOf(snap, l.productId, l.unitId, Number(l.qty)));
+        }
       }
       total = Math.max(0, total - Number(p.remise ?? 0));
       if (op.kind === "ticket") {
         const paid = p.paid == null ? total : Number(p.paid);
         const due = total - paid;
         if (due > EPS) addBal(p.clientId as string | null, due);
+      }
+    } else if (op.kind === "order-deliver" && p.locationId === vanId && typeof p.saleId === "string") {
+      if (delivered.has(p.saleId)) continue;
+      delivered.add(p.saleId);
+      for (const [productId, qty] of Object.entries(reservedOrderStock(snap?.holds, p.saleId))) {
+        addStock(productId, -qty);
+        held[productId] = (held[productId] ?? 0) - qty;
       }
     } else if (op.kind === "versement") {
       addBal(p.clientId as string | null, -Number(p.amount ?? 0));
@@ -92,7 +106,28 @@ export function pendingEffects(snap: VanSnapshot | null, ops: OutboxRow[], vanId
       }
     }
   }
-  return { stock, balance };
+  return { stock, balance, held };
+}
+
+function reservedOrderStock(holds: VanSnapshot["holds"], orderId: string): Record<string, number> {
+  const required: Record<string, number> = {};
+  for (const row of holds ?? []) {
+    for (const order of row.orders ?? []) {
+      if (order.id === orderId) required[row.productId] = (required[row.productId] ?? 0) + Number(order.qty);
+    }
+  }
+  return required;
+}
+
+export function checkOfflineDelivery(snap: VanSnapshot | null, ops: OutboxRow[], vanId: string, orderId: string) {
+  if (ops.some((op) => !op.permanent && op.kind === "order-deliver" &&
+    op.payload.locationId === vanId && op.payload.saleId === orderId)) return "bad_status";
+  if (!Object.keys(reservedOrderStock(snap?.holds, orderId)).length) return "offline";
+  return orderStockIsShort(snap?.holds, orderId, effectiveStock(snap, ops, vanId)) ? "insufficient_stock" : null;
+}
+
+export function orderStockIsShort(holds: VanSnapshot["holds"], orderId: string, stock: Record<string, number>) {
+  return Object.entries(reservedOrderStock(holds, orderId)).some(([id, qty]) => (stock[id] ?? 0) + EPS < qty);
 }
 
 /// Effective van stock per product = snapshot stock − pending ticket sales.

@@ -6,11 +6,13 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // launcher remembers it forever (auto-connect on every launch, no rescan).
 // Per-client locked builds are still possible by re-adding server.url.
 const localLanTest = process.env.DISTRIBUILI_LOCAL_LAN_TEST === "1";
+const serverEdition = process.env.DISTRIBUILI_SERVER_APK === "1";
 const config: CapacitorConfig = {
-  appId: localLanTest ? "com.distribuili.van.localtest" : "com.distribuili.van",
-  appName: localLanTest ? "Golden Wafer Group Local Test" : "Golden Wafer Group",
+  appId: serverEdition ? "com.distribuili.van.server" : localLanTest ? "com.distribuili.van.localtest" : "com.distribuili.van",
+  appName: serverEdition ? "Golden Wafer Server" : localLanTest ? "Golden Wafer Group Local Test" : "Golden Wafer Group",
   webDir: "out-van",
   server: {
+    ...(serverEdition ? { url: "https://golden-wafer-group.khiatadz.com" } : {}),
     cleartext: localLanTest,
     // Permanent offline guard: ANY main-frame load failure (DNS, offline,
     // timeout, HTTP error) redirects to this LOCAL file instead of the

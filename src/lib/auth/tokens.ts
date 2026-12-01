@@ -53,3 +53,27 @@ export async function verifyToken(token: string) {
   const { payload } = await jwtVerify(token, secret());
   return payload;
 }
+
+export const STAFF_ROLES = ["Admin", "Vendeur", "Livreur"] as const;
+
+/// The ONLY way a verified JWT becomes a staff identity. Every secret here is
+/// shared (staff, refresh, portal and superadmin tokens are all signed with
+/// the same key), so the signature alone proves nothing about WHO the token is
+/// for: a client-portal token dropped into the `access_token` cookie used to be
+/// accepted as a staff session. We therefore require the full staff shape and
+/// the right `_type`: an access token carries none, a refresh token is
+/// "refresh", and portal / superadmin tokens (or anything else) are rejected.
+export function toStaffClaims(
+  payload: Record<string, unknown> | null | undefined,
+  kind: "access" | "refresh",
+): SessionPayload | null {
+  if (!payload) return null;
+  const t = payload._type;
+  if (kind === "access" ? t !== undefined : t !== "refresh") return null;
+  const { sub, companyId, username, role } = payload;
+  if (typeof sub !== "string" || !sub) return null;
+  if (typeof companyId !== "string" || !companyId) return null;
+  if (typeof username !== "string" || !username) return null;
+  if (typeof role !== "string" || !(STAFF_ROLES as readonly string[]).includes(role)) return null;
+  return { sub, companyId, username, role };
+}

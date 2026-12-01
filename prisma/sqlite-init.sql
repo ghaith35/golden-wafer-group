@@ -455,6 +455,16 @@ CREATE TABLE "sales" (
 );
 
 -- CreateTable
+CREATE TABLE "order_confirmation_groups" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "companyId" TEXT NOT NULL,
+    "createdById" TEXT NOT NULL,
+    "summary" JSONB NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "order_confirmation_groups_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
 CREATE TABLE "sale_lines" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "saleId" TEXT NOT NULL,
@@ -1161,6 +1171,9 @@ CREATE UNIQUE INDEX "sales_companyId_kind_number_key" ON "sales"("companyId", "k
 
 -- CreateIndex
 CREATE UNIQUE INDEX "sales_companyId_opId_key" ON "sales"("companyId", "opId");
+
+-- CreateIndex
+CREATE INDEX "order_confirmation_groups_companyId_createdAt_idx" ON "order_confirmation_groups"("companyId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "sale_lines_saleId_idx" ON "sale_lines"("saleId");

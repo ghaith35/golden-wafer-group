@@ -1,10 +1,11 @@
 "use client";
 
+import { App } from "@capacitor/app";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownUp } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { syncNow, prepareOfflinePages, getDeviceToken, failedOps, retryOutboxOp, discardOutboxOp, getVanSnapshot, getOfflineCred, getClockSkew, setDeviceToken, setVanId, type SyncPhase, type WebUpdateInfo } from "@/lib/sync/client";
+import { syncNow, checkOfflinePages, prepareOfflinePages, getDeviceToken, failedOps, retryOutboxOp, discardOutboxOp, getVanSnapshot, getOfflineCred, getClockSkew, setDeviceToken, setVanId, type SyncPhase, type WebUpdateInfo } from "@/lib/sync/client";
 import { applyWebUpdate } from "@/lib/sync/web-update";
 import type { OutboxRow } from "@/lib/sync/offline-db";
 import { DeviceSetup } from "@/components/sync/DeviceSetup";
@@ -60,17 +61,24 @@ export function SyncModal({
   /// First-scan zero-touch: pair + full sync ran automatically this open.
   const autoRan = useRef(false);
   /// Offline readiness: snapshot + credential + device token cached.
-  const [ready, setReady] = useState({ snap: false, cred: false, token: false });
+  const [apkLink, setApkLink] = useState("/apk/Distribuili-Van.apk");
+  useEffect(() => {
+    void App.getInfo().then(({ id }) => {
+      if (id === "com.distribuili.van.server") setApkLink("/apk/Golden-Wafer-Server.apk");
+    }).catch(() => {});
+  }, []);
+  const [ready, setReady] = useState({ snap: false, cred: false, token: false, pages: false });
   /// Phone-clock skew flagged by the last sync (misdates offline sales).
   const [skew, setSkew] = useState<number | null>(null);
   const runId = useRef(0);
 
   async function refreshReadiness() {
     try {
-      const [snap, cred, sk] = await Promise.all([
+      const [snap, cred, sk, pages] = await Promise.all([
         getVanSnapshot().catch(() => null),
         Promise.resolve(getOfflineCred()),
         getClockSkew().catch(() => null),
+        checkOfflinePages(offlinePages.locale, offlinePages.day, offlinePages.role),
       ]);
       let token = false;
       try {
@@ -78,7 +86,7 @@ export function SyncModal({
       } catch {
         token = false;
       }
-      setReady({ snap: !!snap, cred: !!cred, token });
+      setReady({ snap: !!snap, cred: !!cred, token, pages });
       setSkew(sk ? sk.skewMin : null);
     } catch {
       /* best-effort */
@@ -264,9 +272,10 @@ export function SyncModal({
             <span className={ready.snap ? "text-emerald-600" : "text-red-500"}>data {ready.snap ? "✓" : "✗"}</span>
             <span className={ready.cred ? "text-emerald-600" : "text-red-500"}>login {ready.cred ? "✓" : "✗"}</span>
             <span className={ready.token ? "text-emerald-600" : "text-red-500"}>phone {ready.token ? "✓" : "✗"}</span>
+            <span className={ready.pages ? "text-emerald-600" : "text-red-500"}>{labels.pages} {ready.pages ? "✓" : "✗"}</span>
           </span>
         </div>
-        {!ready.snap || !ready.cred || !ready.token ? (
+        {!ready.snap || !ready.cred || !ready.token || !ready.pages ? (
           <p className="rounded-xl bg-amber-500/10 p-2 text-[11px] font-bold text-amber-600">{labels.offlineNotReady ?? ""}</p>
         ) : null}
         <div className="grid grid-cols-2 gap-1.5 text-center text-xs font-black">
@@ -325,7 +334,7 @@ export function SyncModal({
             {webUpdate.nativeRequired ? (
               <div className="space-y-2">
                 <p className="text-[11px] font-bold opacity-70">{labels.nativeTitle ?? ""}</p>
-                <a href="/apk/Distribuili-Van.apk" download="Golden-Wafer-Group.apk" className="flex h-11 items-center justify-center rounded-xl bg-(--brand-500) px-4 text-sm font-black text-(--brand-contrast)">
+                <a href={apkLink} download className="flex h-11 items-center justify-center rounded-xl bg-(--brand-500) px-4 text-sm font-black text-(--brand-contrast)">
                   {labels.nativeGo ?? labels.downloadApk ?? "download"}
                 </a>
               </div>

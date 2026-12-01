@@ -106,7 +106,7 @@ async function priceLines(
   companyId: string,
   clientTierId: string | null,
   tierId: string | null,
-  lines: Array<{ productId: string; unitId?: string | null; qty: number; unitPrice?: number | null; remise?: number; bonusRuleId?: string | null }>,
+  lines: Array<{ productId: string; unitId?: string | null; qty: number; unitPrice?: number | null; priceLocked?: boolean; remise?: number; bonusRuleId?: string | null }>,
   allowRemise: boolean,
   allowPieces = true,
   pricingMode?: OrderInput["pricingMode"],
@@ -163,7 +163,7 @@ async function priceLines(
     });
     // 3pack gift lines (only the offline phone sends them) are always free.
     const isBonus = !!l.bonusRuleId;
-    const explicitPrice = pricingMode ? undefined : l.unitPrice;
+    const explicitPrice = !pricingMode || l.priceLocked === true ? l.unitPrice : undefined;
     const unitPrice = isBonus ? 0 : explicitPrice ?? auto.unitPrice;
     const remise = isBonus ? 0 : l.remise ?? 0;
     if (remise > 0 && !allowRemise) throw Object.assign(new Error("remise_disabled"), { status: 400 });
@@ -392,6 +392,29 @@ export async function deleteOrder(companyId: string, saleId: string) {
   return { ok: true };
 }
 
+export async function assertOrderConfirmationStock(
+  tx: Prisma.TransactionClient,
+  companyId: string,
+  order: { id: string; location: { id: string; kind: string } | null; lines: { productId: string; baseQty: Prisma.Decimal; product: { name: string } }[] },
+) {
+  if (order.location?.kind === "VAN") {
+    await assertVanOrderStock(tx, companyId, order.location.id, order.id, order.lines);
+    return;
+  }
+
+  // Legacy confirmation for depot orders checks company-wide stock.
+  const needs = new Map<string, { name: string; need: number }>();
+  for (const line of order.lines) {
+    const entry = needs.get(line.productId) ?? { name: line.product.name, need: 0 };
+    entry.need += Number(line.baseQty);
+    needs.set(line.productId, entry);
+  }
+  await lockStockProducts(tx, companyId, [...needs.keys()]);
+  const products = await tx.product.findMany({ where: { companyId, id: { in: [...needs.keys()] } }, select: { id: true, stockQty: true } });
+  const short = products.map((p) => ({ productId: p.id, ...needs.get(p.id)!, have: Number(p.stockQty) })).filter((p) => p.have + 1e-9 < p.need);
+  if (short.length) throw Object.assign(new Error("insufficient_stock"), { status: 400, short });
+}
+
 export async function confirmOrder(companyId: string, saleId: string) {
   const order = await prisma.sale.findFirst({
     where: { id: saleId, companyId, kind: "ORDER" },
@@ -403,21 +426,7 @@ export async function confirmOrder(companyId: string, saleId: string) {
     if (!await lockSaleForStatus(tx, companyId, saleId, "DRAFT")) throw Object.assign(new Error("bad_status"), { status: 409 });
     const current = await tx.sale.findUniqueOrThrow({ where: { id: saleId }, select: { updatedAt: true } });
     if (+current.updatedAt !== +order.updatedAt) throw Object.assign(new Error("order_changed"), { status: 409 });
-    if (order.location?.kind === "VAN") {
-      await assertVanOrderStock(tx, companyId, order.location.id, saleId, order.lines);
-    } else {
-      // Legacy confirmation for depot orders still checks company-wide stock.
-      const needs = new Map<string, { name: string; need: number }>();
-      for (const line of order.lines) {
-        const entry = needs.get(line.productId) ?? { name: line.product.name, need: 0 };
-        entry.need += Number(line.baseQty);
-        needs.set(line.productId, entry);
-      }
-      await lockStockProducts(tx, companyId, [...needs.keys()]);
-      const products = await tx.product.findMany({ where: { companyId, id: { in: [...needs.keys()] } }, select: { id: true, stockQty: true } });
-      const short = products.map((p) => ({ productId: p.id, ...needs.get(p.id)!, have: Number(p.stockQty) })).filter((p) => p.have + 1e-9 < p.need);
-      if (short.length) throw Object.assign(new Error("insufficient_stock"), { status: 400, short });
-    }
+    await assertOrderConfirmationStock(tx, companyId, order);
     return tx.sale.update({ where: { id: order.id }, data: { status: "CONFIRMED" } });
   });
 }
@@ -453,34 +462,17 @@ export async function deliverOrder(companyId: string, saleId: string, locationId
     const number = await nextDocNumber(tx, companyId, "sale_delivery", date.getFullYear(), SERIES.DELIVERY);
     const tourneeId = order.tournee?.locationId === locationId ? order.tourneeId : null;
 
-    // Consume stock per line (oversell → negative batch on vans when allowed).
     const costs: number[] = [];
     for (const l of order.lines) {
-      try {
-        const consumed = await consumeStock(tx, {
-          companyId,
-          locationId,
-          productId: l.productId,
-          qty: Number(l.baseQty),
-          fefo: settings.expiryEnabled,
-          orderId: order.id,
-        });
-        costs.push(weightedCost(consumed));
-      } catch (e) {
-        if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && location.kind === "VAN") {
-          const avail = (e as Error & { available?: number }).available ?? 0;
-          if (avail > 1e-9) {
-            const consumed = await consumeStock(tx, { companyId, locationId, productId: l.productId, qty: avail, fefo: settings.expiryEnabled, orderId: order.id });
-            costs.push(weightedCost(consumed));
-          } else {
-            costs.push(0);
-          }
-          const p = await tx.product.findUniqueOrThrow({ where: { id: l.productId } });
-          await addStock(tx, { companyId, locationId, productId: l.productId, qty: -(Number(l.baseQty) - avail), unitCost: Number(p.costPrice) });
-        } else {
-          throw e;
-        }
-      }
+      const consumed = await consumeStock(tx, {
+        companyId,
+        locationId,
+        productId: l.productId,
+        qty: Number(l.baseQty),
+        fefo: settings.expiryEnabled,
+        useVanStock: location.kind === "VAN",
+      });
+      costs.push(weightedCost(consumed));
       await tx.product.update({ where: { id: l.productId }, data: { stockQty: { decrement: Number(l.baseQty) } } });
     }
 
@@ -546,7 +538,7 @@ export async function createTicket(
   companyId: string,
   userId: string,
   input: TicketInput,
-  opts?: { opId?: string | null; occurredAt?: Date | null },
+  opts?: { opId?: string | null; occurredAt?: Date | null; live?: boolean },
 ) {
   const settings = await getOrCreateSettings(companyId);
   const channel = input.channel ?? "VAN";
@@ -616,7 +608,7 @@ export async function createTicket(
 
   const { priced: priced0, tierId } = await priceLines(companyId, client?.tierId ?? null, input.tierId ?? null, input.lines, settings.remiseEnabled, settings.pieceSalesEnabled);
   // 3pack: gifts are added server-side (sync ops keep the phone's capped gifts).
-  const priced = await applyThreePack(companyId, settings, priced0, { fromSync: !!opts?.opId });
+  const priced = await applyThreePack(companyId, settings, priced0, { fromSync: !!opts?.opId && !opts.live });
   const linesTotal = priced.reduce((s, l) => s + l.lineTotal, 0);
   const total = Math.max(0, linesTotal - (input.remise ?? 0));
   if ((input.remise ?? 0) > 0 && !settings.remiseEnabled) throw Object.assign(new Error("remise_disabled"), { status: 400 });
@@ -643,18 +635,19 @@ export async function createTicket(
         : computeSaleDistM(fixLat, fixLng, client?.gpsLat ?? null, client?.gpsLng ?? null, haversineM),
   };
   return prisma.$transaction(async (tx) => {
+    await lockStockProducts(tx, companyId, priced.map((line) => line.productId));
     const number = await nextDocNumber(tx, companyId, "sale_ticket", date.getFullYear(), SERIES.TICKET);
 
     const costs: number[] = [];
     for (const l of priced) {
       try {
-        const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: l.baseQty, fefo: settings.expiryEnabled });
+        const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: l.baseQty, fefo: settings.expiryEnabled, useVanStock: location.kind === "VAN" });
         costs.push(weightedCost(consumed));
       } catch (e) {
         if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && location.kind === "VAN") {
           const avail = (e as Error & { available?: number }).available ?? 0;
           if (avail > 1e-9) {
-            const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled });
+            const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled, useVanStock: location.kind === "VAN" });
             costs.push(weightedCost(consumed));
           } else {
             costs.push(0);
@@ -771,6 +764,7 @@ export async function updateTicket(
   if (isOverpaid(paid, total)) throw Object.assign(new Error("overpaid"), { status: 400 });
 
   return prisma.$transaction(async (tx) => {
+    await lockStockProducts(tx, companyId, [...sale.lines, ...priced].map((line) => line.productId));
     // 1. Reverse old postings (mirror cancelSale, without cancelling).
     if (sale.locationId) {
       for (const l of sale.lines) {
@@ -823,13 +817,13 @@ export async function updateTicket(
     const costs: number[] = [];
     for (const l of priced) {
       try {
-        const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: l.baseQty, fefo: settings.expiryEnabled });
+        const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: l.baseQty, fefo: settings.expiryEnabled, useVanStock: location.kind === "VAN" });
         costs.push(weightedCost(consumed));
       } catch (e) {
         if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && location.kind === "VAN") {
           const avail = (e as Error & { available?: number }).available ?? 0;
           if (avail > 1e-9) {
-            const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled });
+            const consumed = await consumeStock(tx, { companyId, locationId: location.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled, useVanStock: location.kind === "VAN" });
             costs.push(weightedCost(consumed));
           } else {
             costs.push(0);
@@ -1130,13 +1124,14 @@ export async function moveSale(companyId: string, saleId: string, newLocationId:
           productId: l.productId,
           qty: Number(l.baseQty),
           fefo: settings.expiryEnabled,
+          useVanStock: sale.kind === "TICKET" && target.kind === "VAN",
         });
         newCosts.push(weightedCost(consumed));
       } catch (e) {
         if ((e as Error).message === "insufficient_stock" && !(e as { reserved?: number }).reserved && settings.oversellAllowed && target.kind === "VAN") {
           const avail = (e as Error & { available?: number }).available ?? 0;
           if (avail > 1e-9) {
-            const consumed = await consumeStock(tx, { companyId, locationId: target.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled });
+            const consumed = await consumeStock(tx, { companyId, locationId: target.id, productId: l.productId, qty: avail, fefo: settings.expiryEnabled, useVanStock: sale.kind === "TICKET" && target.kind === "VAN" });
             newCosts.push(weightedCost(consumed));
           } else {
             newCosts.push(0);

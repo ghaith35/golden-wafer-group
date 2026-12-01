@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getOutbox } from "@/lib/sync/client";
+import { getOutbox, getVanSnapshot } from "@/lib/sync/client";
+import type { OutboxRow } from "@/lib/sync/offline-db";
 import { algiersDayKey } from "@/lib/tournees/days";
 
 export type DayStamp = { startedAt: string | null; finishedAt: string | null } | null;
@@ -26,28 +27,90 @@ export function journeeState(stamp: DayStamp, pendingStart: boolean, pendingFini
   return "idle";
 }
 
-/// Server stamp + the phone's queued (offline) départ/fin ops, so a tour
-/// started or ended with no connection counts immediately.
-export function useJourneeState(stamp: DayStamp, daySlug?: string): JourneeState {
-  const [pend, setPend] = useState({ start: false, finish: false });
+type LocalDay = { shifted: boolean; stamp: DayStamp };
+
+function dayKey(slug?: string) {
+  return slug?.split("-").map((part, index) => part.padStart(index ? 2 : 4, "0")).join("-")
+    ?? algiersDayKey(new Date());
+}
+
+export function queuedDayStamp(rows: OutboxRow[], daySlug?: string, tourId?: string | null): DayStamp {
+  const day = dayKey(daySlug);
+  let startedAt: string | null = null;
+  let finishedAt: string | null = null;
+  for (const row of rows) {
+    if (row.kind !== "day-start" && row.kind !== "day-finish") continue;
+    if (row.permanent || (row.payload.dateIso ?? algiersDayKey(new Date(row.ts))) !== day) continue;
+    if (tourId && row.payload.tourneeId !== tourId) continue;
+    const at = new Date(row.ts).toISOString();
+    if (row.kind === "day-start") {
+      startedAt = at;
+      finishedAt = null;
+    } else {
+      finishedAt = at;
+    }
+  }
+  return startedAt || finishedAt ? { startedAt, finishedAt } : null;
+}
+
+export function useLocalDay(daySlug?: string, tourId?: string | null): LocalDay {
+  const [local, setLocal] = useState<LocalDay>({ shifted: false, stamp: null });
   useEffect(() => {
-    let dead = false;
-    const read = () =>
-      getOutbox()
-        .then((rows) => {
-          if (dead) return;
-          setPend({
-            start: rows.some((r) => r.kind === "day-start"),
-            finish: rows.some((r) => r.kind === "day-finish"),
-          });
-        })
-        .catch(() => {});
-    void read();
-    const id = window.setInterval(read, 4000);
-    return () => {
-      dead = true;
-      window.clearInterval(id);
+    let live = true;
+    const read = async () => {
+      const shifted = !!(window as Window & { __DILI_DAY_SHIFTED?: string }).__DILI_DAY_SHIFTED;
+      const rows = await getOutbox().catch(() => []);
+      const stamp = queuedDayStamp(rows, daySlug, tourId);
+      if (live) setLocal((before) => before.shifted === shifted &&
+        before.stamp?.startedAt === stamp?.startedAt && before.stamp?.finishedAt === stamp?.finishedAt
+        ? before : { shifted, stamp });
     };
-  }, []);
-  return journeeState(stamp, pend.start, pend.finish, isPastDaySlug(daySlug));
+    void read();
+    const interval = window.setInterval(read, 1500);
+    window.addEventListener("dili-outbox-changed", read);
+    return () => {
+      live = false;
+      window.clearInterval(interval);
+      window.removeEventListener("dili-outbox-changed", read);
+    };
+  }, [daySlug, tourId]);
+  return local;
+}
+
+export function useJourneeState(stamp: DayStamp, daySlug?: string, tourId?: string | null): JourneeState {
+  const local = useLocalDay(daySlug, tourId);
+  const server = local.shifted ? null : stamp;
+  const started = local.stamp?.startedAt ?? server?.startedAt ?? null;
+  const finished = local.stamp?.finishedAt ?? (local.stamp?.startedAt ? null : server?.finishedAt) ?? null;
+  return journeeState({ startedAt: started, finishedAt: finished }, false, false, isPastDaySlug(daySlug));
+}
+
+export function useSavedDayTours(daySlug: string, enabled: boolean) {
+  const [tours, setTours] = useState<NonNullable<Awaited<ReturnType<typeof getVanSnapshot>>>["tournees"]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    const key = dayKey(daySlug);
+    const refresh = async () => {
+      const [snapshot, rows] = await Promise.all([getVanSnapshot(), getOutbox()]);
+      const matching = (snapshot?.tournees ?? []).filter((tour) => algiersDayKey(new Date(tour.date)) === key)
+        .map((tour) => {
+          const queued = queuedDayStamp(rows, daySlug, tour.id);
+          return queued ? {
+            ...tour,
+            startedAt: queued.startedAt ?? tour.startedAt,
+            finishedAt: queued.finishedAt,
+          } : tour;
+        });
+      if (live) setTours(matching);
+    };
+    const read = () => { void refresh().catch(() => {}); };
+    read();
+    window.addEventListener("dili-outbox-changed", read);
+    return () => {
+      live = false;
+      window.removeEventListener("dili-outbox-changed", read);
+    };
+  }, [daySlug, enabled]);
+  return tours ?? [];
 }

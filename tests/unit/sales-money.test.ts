@@ -23,6 +23,7 @@ vi.mock("@/lib/docs/sequences", () => ({
   ensureSeasonFor: vi.fn(async () => ({ id: "season1" })),
 }));
 vi.mock("@/lib/inventory/stock", () => ({
+  lockStockProducts: vi.fn(async () => {}),
   consumeStock: vi.fn(async () => [{ batchId: "b", qty: 1, unitCost: 60 }]),
   addStock: vi.fn(async () => ({})),
   weightedCost: vi.fn(() => 60),

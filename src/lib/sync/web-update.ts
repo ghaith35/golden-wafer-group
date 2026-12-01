@@ -30,16 +30,9 @@ export function shouldPromptWebUpdate(known: string | null, server: string): boo
   return !!server && !!known && known !== server;
 }
 
-/// Refresh page HTML while keeping the recovery entry and its hashed static
-/// assets usable if the server drops out during the update.
+/// The service worker fetches fresh documents first. Keep the last working
+/// pages and their assets until a replacement has been downloaded.
 export async function applyWebUpdate(buildId: string): Promise<void> {
-  try {
-    if ("caches" in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => /^dili-sw-.*-pages$/.test(k)).map((k) => caches.delete(k)));
-    }
-    if (buildId) rememberBuild(buildId);
-  } finally {
-    window.location.reload();
-  }
+  if (buildId) rememberBuild(buildId);
+  window.location.reload();
 }

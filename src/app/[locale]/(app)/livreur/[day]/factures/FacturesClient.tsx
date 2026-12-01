@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { TicketView, type TicketLabels, type TicketVM } from "@/components/sales/TicketView";
 import { TicketEditForm } from "./TicketEditForm";
-import { queueOp, goPage, getUnsyncedDocKeys, getPendingDocs, discardOutboxOp, queueErrText, saveCachedDetail, getCachedDetail, type PendingDoc } from "@/lib/sync/client";
+import { offlineFetch, queueOp, goPage, getUnsyncedDocKeys, getPendingDocs, discardOutboxOp, queueErrText, saveCachedDetail, getCachedDetail, type PendingDoc } from "@/lib/sync/client";
 import { PdfViewer } from "@/components/sales/PdfViewer";
 import { printTicketNative } from "@/lib/print-ticket";
 
@@ -173,7 +173,7 @@ export function FacturesClient({
       }
     }
     try {
-      const res = await fetch(`/api/sales/${r.id}`, { cache: "no-store" });
+      const res = await offlineFetch(`/api/sales/${r.id}`, { cache: "no-store" });
       const d = await res.json().catch(() => null);
       if (res.ok && d?.id) {
         setDetail(d);
@@ -310,7 +310,7 @@ export function FacturesClient({
       setNotice(labels.factureConfirmedOk ?? "✓");
     };
     try {
-      const res = await fetch(`/api/sales/${target.id}`, {
+      const res = await offlineFetch(`/api/sales/${target.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "validate" }),
@@ -352,7 +352,7 @@ export function FacturesClient({
     let lastErr = "";
     for (const r of targets) {
       try {
-        const res = await fetch(`/api/sales/${r.id}`, {
+        const res = await offlineFetch(`/api/sales/${r.id}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: kind === "confirm" ? "validate" : "cancel" }),
@@ -409,7 +409,7 @@ export function FacturesClient({
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(`/api/sales/${deleting.id}`, {
+      const res = await offlineFetch(`/api/sales/${deleting.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "cancel" }),

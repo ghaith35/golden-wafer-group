@@ -5,7 +5,7 @@
 // build/stage/ (gitignored) so electron-builder picks it up, then builds with
 // a per-client artifact name: Distribuili-<client>-<version>-<arch>.dmg/.exe
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const ROOT = process.cwd();
@@ -29,9 +29,7 @@ if (!id.client || !id.domain) {
 const STAGE = resolve(ROOT, "build/stage");
 rmSync(STAGE, { recursive: true, force: true });
 mkdirSync(resolve(STAGE, "bin"), { recursive: true });
-import("node:fs").then(({ writeFileSync }) => {
-  writeFileSync(resolve(STAGE, "build-client.json"), JSON.stringify(id, null, 2) + "\n");
-});
+writeFileSync(resolve(STAGE, "build-client.json"), JSON.stringify(id, null, 2) + "\n");
 
 // Stage the connector binary for this target (fatal if missing — a client
 // installer without its tunnel cannot serve phones over the internet).
@@ -45,7 +43,7 @@ if (!existsSync(src)) {
   process.exit(1);
 }
 cpSync(src, resolve(STAGE, BIN[1]));
-if (target === "mac") execSync(`chmod +x ${resolve(STAGE, BIN[1])}`);
+if (target === "mac") chmodSync(resolve(STAGE, BIN[1]), 0o755);
 
 const pkg = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8"));
 const ext = target === "mac" ? "dmg" : "exe";
@@ -87,8 +85,11 @@ const feedOverride = `-c.publish.url='${feedUrl}'`;
 // scripts/fix-standalone-win.mjs) — without it the server child crashes on
 // missing win32-x64 bindings even when the arch is right.
 const archFlag = target === "mac" ? "--arm64" : "--x64";
+const signingOverrides = target === "mac" && process.argv.includes("--adhoc-sign")
+  ? " -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false"
+  : "";
 
 execSync(
-  `npx electron-builder --${target} ${archFlag} --config electron-builder.local.yml ` + cliOverrides + ` ${feedOverride}`,
+  `npx electron-builder --${target} ${archFlag} --config electron-builder.local.yml --publish never ` + cliOverrides + ` ${feedOverride}${signingOverrides}`,
   { stdio: "inherit", cwd: ROOT },
 );

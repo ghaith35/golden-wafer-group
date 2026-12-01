@@ -1,3 +1,4 @@
+import { requestOperationId } from "@/lib/sync/validation";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
@@ -37,6 +38,13 @@ export async function POST(req: Request) {
   const parsed = clientSchema.safeParse(raw);
   if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
   const d = parsed.data;
+  const opId = requestOperationId(req);
+  const existing = () => opId ? prisma.customer.findFirst({
+    where: { companyId: session.companyId, opId, createdById: session.userId },
+    include: { tier: true, secteur: true, wilaya: true },
+  }) : null;
+  const prior = await existing();
+  if (prior) return NextResponse.json(prior, { status: 201 });
 
   // Explicit null selects the base sale price. Older callers may omit the tier.
   let tierId = d.tierId ?? null;
@@ -102,6 +110,7 @@ export async function POST(req: Request) {
           portalSecretHash: await bcrypt.hash(secret, 10),
           isActive: d.isActive ?? true,
           createdById: session.userId,
+          opId,
         },
         include: { tier: true, secteur: true, wilaya: true },
       });
@@ -109,6 +118,8 @@ export async function POST(req: Request) {
     await addClientToDayTour(session, row.id, raw?.day);
     return NextResponse.json({ ...row, portalSecret: secret }, { status: 201 });
   } catch (e) {
+    const prior = await existing();
+    if (prior) return NextResponse.json(prior, { status: 201 });
     const msg = String(e);
     if (!minted && msg.includes("customers_companyId_code_key") && attempt === 0) continue;
     if (msg.includes("customers_companyId_phone_key")) {

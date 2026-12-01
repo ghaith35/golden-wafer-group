@@ -166,3 +166,8 @@ export function ladderLine(
   const r = priceForQty(input);
   return { ...r, hint: nextRungHint(input), hasLadder: ladderOf(rungs, input.unitKey).length >= 2, factor: input.factor };
 }
+
+/// Van quantity pricing starts from retail, regardless of the customer's tier.
+export function vanPriceForLine(product: LadderProduct, unitId: string | null | undefined, qty: number, manualTierId?: string | null) {
+  return ladderLine(product, unitId, qty, null, manualTierId);
+}

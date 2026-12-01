@@ -38,10 +38,10 @@ export async function vanStockAvailability(tx: Tx, companyId: string, vanId: str
 /// Throws insufficient_stock. Holding batches (transferId set) are never touched.
 export async function consumeStock(
   tx: Tx,
-  opts: { companyId: string; locationId: string; productId: string; qty: number; fefo: boolean; orderId?: string; physicalAdjustment?: boolean },
+  opts: { companyId: string; locationId: string; productId: string; qty: number; fefo: boolean; orderId?: string; physicalAdjustment?: boolean; useVanStock?: boolean },
 ): Promise<Consumed[]> {
   await lockStockProducts(tx, opts.companyId, [opts.productId]);
-  const held = opts.physicalAdjustment ? null : await tx.saleLine.aggregate({
+  const held = opts.physicalAdjustment || opts.useVanStock ? null : await tx.saleLine.aggregate({
     where: { ...heldVanLines(opts.companyId, opts.locationId, opts.orderId), productId: opts.productId },
     _sum: { baseQty: true },
   });
@@ -53,7 +53,7 @@ export async function consumeStock(
       : { createdAt: "asc" },
   });
   const positiveQty = batches.reduce((s, b) => s + Number(b.qty), 0);
-  const available = reserved > 0
+  const available = reserved > 0 || opts.useVanStock
     ? Math.max(0, Math.min(positiveQty, await locationQty(tx, opts.companyId, opts.locationId, opts.productId) - reserved))
     : positiveQty;
   if (available < opts.qty - 1e-9) {

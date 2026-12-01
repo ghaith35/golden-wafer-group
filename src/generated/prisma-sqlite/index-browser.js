@@ -492,6 +492,14 @@ exports.Prisma.SaleScalarFieldEnum = {
   opId: 'opId'
 };
 
+exports.Prisma.OrderConfirmationGroupScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  createdById: 'createdById',
+  summary: 'summary',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SaleLineScalarFieldEnum = {
   id: 'id',
   saleId: 'saleId',
@@ -975,6 +983,10 @@ exports.Prisma.NullableJsonNullValueInput = {
   JsonNull: Prisma.JsonNull
 };
 
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
+};
+
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
@@ -1021,6 +1033,7 @@ exports.Prisma.ModelName = {
   ProductTierPrice: 'ProductTierPrice',
   ProductQtyTier: 'ProductQtyTier',
   Sale: 'Sale',
+  OrderConfirmationGroup: 'OrderConfirmationGroup',
   SaleLine: 'SaleLine',
   ClientReturn: 'ClientReturn',
   ClientReturnLine: 'ClientReturnLine',

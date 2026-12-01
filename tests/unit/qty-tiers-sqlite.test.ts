@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sanitizeQtyTiers } from "@/lib/products/qty-tiers";
+import { orderSchema, staffDraftChangesSchema } from "@/lib/sales/validation";
 
 // Quantity ladder, end to end on the offline (SQLite) engine: the real sales
 // service prices blank-price lines by the product's per-colisage ladder.
@@ -97,6 +98,25 @@ describe("quantity ladder — server prices blank-price lines per colisage", () 
     expect(Number((await request("category", custom.id, 60)).total)).toBe(66240);
     expect(Number((await request("category", null, 10)).total)).toBe(14400);
     expect(Number((await request("quantity", custom.id, 10)).total)).toBe(13200);
+  });
+  it("retains mixed retail and wholesale prices when creating and editing a driver order", async () => {
+    const productId = ids.pA;
+    const input = orderSchema.parse({
+      clientId: ids.client, pricingMode: "category", tierId: ids.gros,
+      lines: [
+        { productId, qty: 2, unitPrice: 120, priceLocked: true },
+        { productId, qty: 3, unitPrice: 110, priceLocked: true },
+      ],
+    });
+    const order = await svc.createOrder(ids.co, input);
+    expect(order.lines.map((line) => Number(line.unitPrice)).sort()).toEqual([110, 120]);
+    const changes = staffDraftChangesSchema.parse({
+      ...input, tierId: null, lines: input.lines.map((line) => ({ ...line, qty: line.qty + 1 })),
+    });
+    await svc.updateOrder(ids.co, order.id, { ...changes, clientId: ids.client });
+    const saved = await prisma.sale.findUniqueOrThrow({ where: { id: order.id }, include: { lines: true } });
+    expect(saved.lines.map((line) => Number(line.unitPrice)).sort()).toEqual([110, 120]);
+    expect(Number(saved.total)).toBe(800);
   });
   it("deleting a tier drops its rung to the base price instead of breaking the line", async () => {
     await prisma.priceTier.delete({ where: { id: ids.superGros } });

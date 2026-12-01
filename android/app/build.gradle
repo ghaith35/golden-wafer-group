@@ -4,11 +4,11 @@ android {
     namespace = "com.distribuili.van"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.distribuili.van"
+        applicationId (project.hasProperty("goldenWaferServer") ? "com.distribuili.van.server" : "com.distribuili.van")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 23
-        versionName "1.22"
+        versionCode 24
+        versionName "1.23"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

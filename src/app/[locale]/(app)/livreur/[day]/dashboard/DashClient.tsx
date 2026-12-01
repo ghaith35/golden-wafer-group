@@ -9,14 +9,16 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { ErrText } from "@/components/ui/ErrText";
-import { useJourneeState } from "@/lib/journee";
-import { queueOp, getLastSync, pendingCount, getPendingClients, goPage, warmJourneePages } from "@/lib/sync/client";
+import { useLocalDay, useSavedDayTours } from "@/lib/journee";
+import { findSavedClient, offlineFetch, queueOp, getLastSync, pendingCount, getPendingClients, getPendingDocs, getOutbox, goPage, warmJourneePages } from "@/lib/sync/client";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
 import { SyncModal } from "@/components/sync/SyncModal";
 import { FirstRunWarmup } from "@/components/sync/FirstRunWarmup";
 import { dzMoney } from "@/lib/format";
 import { canSell } from "@/lib/staff-permissions";
 import { cn } from "@/lib/utils";
+import { algiersDayKey } from "@/lib/tournees/days";
+import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { todaySlug } from "../../_days";
 import { ClosedShopButton, useClosedIds } from "@/components/livreur/ClosedShopButton";
 import { NewClient } from "../clients/new/NewClient";
@@ -62,20 +64,16 @@ export function DashClient({
   labels: Record<string, string>;
 }) {
   const router = useRouter();
-  /// Offline on a NEW day the service worker relabels the last cached copy
-  /// (window.__DILI_DAY_SHIFTED): its server-side figures belong to the old
-  /// day, so today starts clean — no old totals, no old tour to stamp.
-  /// Read after mount so hydration still matches the served HTML.
-  const [shifted, setShifted] = useState(false);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount gate
-    if ((window as unknown as { __DILI_DAY_SHIFTED?: string }).__DILI_DAY_SHIFTED) setShifted(true);
-  }, []);
-  const dayCount = shifted ? 0 : dayCountP;
-  const dayTotal = shifted ? 0 : dayTotalP;
-  const tournee = shifted ? null : tourneeP;
-  const dueCash = shifted ? 0 : dueCashP;
-  const declared = shifted ? null : declaredP;
+  const today = todaySlug();
+  const localDay = useLocalDay(today);
+  const savedTours = useSavedDayTours(today, localDay.shifted);
+  const tournee = localDay.shifted ? pickCurrentTour(savedTours) : tourneeP;
+  const shifted = localDay.shifted;
+  const [summary, setSummary] = useState({ count: 0, total: 0, cash: 0, declared: null as number | null });
+  const dayCount = (shifted ? 0 : dayCountP) + summary.count;
+  const dayTotal = (shifted ? 0 : dayTotalP) + summary.total;
+  const dueCash = (shifted ? 0 : dueCashP) + summary.cash;
+  const declared = summary.declared ?? (shifted ? null : declaredP);
   /// New-client popup (no page navigation).
   const [addingClient, setAddingClient] = useState(false);
   const [pending, setPending] = useState(0);
@@ -93,14 +91,16 @@ export function DashClient({
   const [dayAuto, setDayAuto] = useState(false);
   /// Sync popup (both directions + progress bar).
   const [syncOpen, setSyncOpen] = useState(false);
-  const [stampRaw, setStamp] = useState<{ startedAt: string | null; finishedAt: string | null } | null>(
+  const [serverStamp, setStamp] = useState<{ startedAt: string | null; finishedAt: string | null } | null>(
     tournee ? { startedAt: tournee.startedAt, finishedAt: tournee.finishedAt } : null
   );
   const [stamping, setStamping] = useState(false);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset once the day is known to be a relabelled copy
-    if (shifted) setStamp(null);
-  }, [shifted]);
+  const localStamp = localDay.stamp;
+  const stampRaw = shifted && tournee
+    ? { startedAt: tournee.startedAt, finishedAt: tournee.finishedAt }
+    : localStamp
+      ? { startedAt: localStamp.startedAt ?? (shifted ? null : serverStamp?.startedAt ?? null), finishedAt: localStamp.finishedAt }
+      : shifted ? null : serverStamp;
   /// Fin-journée recap (warns, never blocks).
   const [finishOpen, setFinishOpen] = useState(false);
   // Live elapsed counter while the day is open.
@@ -138,12 +138,10 @@ export function DashClient({
     let dead = false;
     (async () => {
       try {
-        const m = /[?&]client=(pending%3A[^&]+|pending:[^&]+)/.exec(window.location.search);
-        if (!m) return;
-        const id = decodeURIComponent(m[1]);
-        const pend = await getPendingClients();
-        const hit = pend.find((p) => `pending:${p.opId}` === id);
-        if (hit && !dead) setPendClient({ id, name: hit.name, code: hit.code, phone: hit.phone, balance: 0 });
+        const id = new URLSearchParams(window.location.search).get("client");
+        if (!id) return;
+        const hit = await findSavedClient(id);
+        if (hit && !dead) setPendClient({ id, name: hit.name, code: hit.code, phone: hit.phone, balance: hit.balance });
       } catch { /* stay client-less */ }
     })();
     return () => { dead = true; };
@@ -189,13 +187,18 @@ export function DashClient({
   }, []);
 
   async function stampDay(kind: "start" | "finish") {
-    if (!tournee || stamping) return;
+    if (stamping) return;
+    if (!tournee && kind === "start" && !shifted) {
+      goPage(router, `/${locale}/livreur/${today}/start`);
+      return;
+    }
     setStamping(true);
     setDayError(null);
     const pos = await stampPos();
     const geo = pos ? { lat: pos.lat, lng: pos.lng } : {};
     try {
-      const res = await fetch(`/api/tournees/${tournee.id}`, {
+      if (!tournee) throw new Error("server_unreachable");
+      const res = await offlineFetch(`/api/tournees/${tournee.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: kind, ...geo }),
@@ -214,13 +217,14 @@ export function DashClient({
     } catch {
       // Offline: queue the stamp, show it optimistically as pending.
       try {
-        await queueOp(kind === "start" ? "day-start" : "day-finish", { tourneeId: tournee.id, ...geo });
+        await queueOp(kind === "start" ? "day-start" : "day-finish", { tourneeId: tournee?.id, dateIso: algiersDayKey(new Date()), ...geo });
         const now = new Date().toISOString();
         setStamp((s) => ({
           startedAt: kind === "start" ? now : (s?.startedAt ?? null),
           finishedAt: kind === "finish" ? now : (s?.finishedAt ?? null),
         }));
         setDayPending(true);
+        void refreshSync();
         if (kind === "finish") setFinishOpen(false);
       } catch {
         setDayError("save_failed");
@@ -243,6 +247,24 @@ export function DashClient({
     try {
       setPending(await pendingCount());
       setLastSync(getLastSync());
+      const [docs, ops] = await Promise.all([getPendingDocs(), getOutbox()]);
+      const key = algiersDayKey(new Date());
+      const todayDocs = docs.filter((doc) => doc.kind === "ticket" && algiersDayKey(new Date(doc.ts)) === key);
+      const todayOps = ops.filter((op) => !op.permanent && (op.payload.expenseDate ?? algiersDayKey(new Date(op.ts))) === key);
+      const amount = (value: unknown) => Number(value) || 0;
+      let cash = todayDocs.reduce((total, doc) => total + amount(doc.paid), 0);
+      let declared: number | null = null;
+      for (const op of todayOps) {
+        if (op.kind === "versement") cash += amount(op.payload.amount);
+        if (op.kind === "expense") cash -= amount(op.payload.amount);
+        if (op.kind === "order-deliver") cash += amount(op.payload.paid);
+        if (op.kind === "cash-declare") declared = amount(op.payload.amount);
+      }
+      setSummary({
+        count: todayDocs.length,
+        total: todayDocs.reduce((total, doc) => total + amount(doc.total), 0),
+        cash, declared,
+      });
     } catch { /* no indexeddb */ }
   }
   useEffect(() => {
@@ -251,6 +273,9 @@ export function DashClient({
     // The exact current URL first (query included: dashboard?client=X is a
     // different cache entry than the bare dashboard).
     warmJourneePages(locale, day, role);
+    const refresh = () => void refreshSync();
+    window.addEventListener("dili-outbox-changed", refresh);
+    return () => window.removeEventListener("dili-outbox-changed", refresh);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -260,9 +285,8 @@ export function DashClient({
   function openTill() {
     setTillMsg(null);
     setTillError(null);
-    if (tillAmount === "" && Number.isFinite(dueCash) && dueCash > 0) {
-      setTillAmount(String(Math.round(dueCash * 100) / 100));
-    }
+    const suggested = declared ?? dueCash;
+    setTillAmount(suggested > 0 ? String(Math.round(suggested * 100) / 100) : "");
     setTillOpen(true);
   }
   async function submitTill() {
@@ -271,10 +295,10 @@ export function DashClient({
     setTillError(null);
     setTillMsg(null);
     const now = new Date();
-    const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const iso = algiersDayKey(now);
     const body = { vanId, date: iso, amount: Number(tillAmount), notes: tillNotes.trim() || null };
     try {
-      const res = await fetch("/api/cash-daily/declare", {
+      const res = await offlineFetch("/api/cash-daily/declare", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -304,7 +328,7 @@ export function DashClient({
 
   /// Tour workflow: sales/orders only while the tour runs (admins are never
   /// locked). Goods requests are open at any time, tour running or not.
-  const jstate = useJourneeState(stamp, todaySlug());
+  const jstate = stamp?.startedAt && !stamp.finishedAt ? "active" : "idle";
   const lockedKeys: string[] = role === "Admin" ? [] : jstate === "active" ? [] : ["sale", "order"];
 
   const tiles: Array<{ key: string; label: string; badge?: number; Icon: typeof Plus; cls: string; go: () => void }> = [
@@ -391,7 +415,7 @@ export function DashClient({
         </div>
       </div>
 
-      {tournee && tournee.status === "OPEN" ? (
+      {(!tournee || tournee.status === "OPEN") ? (
         <div className="rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-3">
           <div className="mb-2 flex items-center justify-between text-xs font-bold opacity-60">
             <span>{labels.startDay}</span>
@@ -439,7 +463,7 @@ export function DashClient({
           {dayPending && (
             <p className="mt-2 rounded-xl bg-amber-500/10 p-2 text-xs font-bold text-amber-600">{labels.dayQueued ?? ""}</p>
           )}
-          {(dayAuto || tournee?.autoClosed || (pastEnd && !stampRaw?.finishedAt)) && (
+          {(dayAuto || (tournee && "autoClosed" in tournee ? tournee.autoClosed : false) || (pastEnd && !stampRaw?.finishedAt)) && (
             <p className="mt-2 rounded-xl bg-red-500/10 p-2 text-xs font-bold text-red-500">⚠ {labels.autoClosedDay ?? ""}</p>
           )}
           {dayError && (

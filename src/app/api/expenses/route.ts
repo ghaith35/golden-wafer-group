@@ -1,3 +1,4 @@
+import { requestOperationId } from "@/lib/sync/validation";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
@@ -67,6 +68,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
   }
+  const opId = requestOperationId(req);
+  const existing = () => opId ? prisma.expense.findFirst({
+    where: { companyId: session.companyId, opId, locationId },
+    include: { type: true, location: { select: { id: true, name: true } } },
+  }) : null;
+  const prior = await existing();
+  if (prior) return NextResponse.json(prior, { status: 201 });
   const date = d.expenseDate ? new Date(d.expenseDate) : new Date();
   const season = await ensureSeasonFor(session.companyId, date);
   const row = await prisma.expense.create({
@@ -79,8 +87,15 @@ export async function POST(req: Request) {
       description: d.description?.trim() || null,
       amount: d.amount,
       expenseDate: date,
+      opId,
     },
     include: { type: true, location: true },
+  }).catch(async (error) => {
+    if ((error as { code?: string }).code === "P2002") {
+      const prior = await existing();
+      if (prior) return prior;
+    }
+    throw error;
   });
   return NextResponse.json(row, { status: 201 });
 }

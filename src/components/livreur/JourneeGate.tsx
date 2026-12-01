@@ -54,7 +54,7 @@ export function JourneeGate({
       <p className="max-w-xs text-sm text-(--text-secondary)">{toStart ? labels.gateStartM : labels.gateEndM}</p>
       <Button
         className="h-12 w-full max-w-xs"
-        onClick={() => goPage(router, toStart ? `/${locale}/livreur` : `/${locale}/livreur/${day}/dashboard`)}
+        onClick={() => goPage(router, toStart ? `/${locale}/livreur/${todaySlug()}/start` : `/${locale}/livreur/${day}/dashboard`)}
       >
         <span className="flex items-center gap-2">
           {toStart ? <Play size={18} /> : <Route size={18} />}

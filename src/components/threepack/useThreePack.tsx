@@ -122,7 +122,7 @@ export type DealtLine<L> = L & { origPrice: number; deal?: AppliedDeal };
 /// function the server uses, so an offline sale is priced exactly as the PC
 /// would price it. `enabled=false` (e.g. editing a saved ticket whose prices are
 /// already final) returns the lines untouched.
-export function useDealLines<L extends { productId: string; unitId?: string | null; qty: number; unitPrice: number }>(
+export function useDealLines<L extends { productId: string; unitId?: string | null; qty: number; unitPrice: number; manualPrice?: boolean }>(
   rules: ThreePackRuleLite[],
   products: GiftProduct[],
   lines: L[],
@@ -137,6 +137,7 @@ export function useDealLines<L extends { productId: string; unitId?: string | nu
       qty: l.qty,
       baseQty: lineBaseQty(products, l),
       unitPrice: l.unitPrice,
+      manualPrice: l.manualPrice,
       remise: 0,
       lineTotal: l.qty * l.unitPrice,
     }));

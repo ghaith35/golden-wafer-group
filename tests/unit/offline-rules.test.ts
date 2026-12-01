@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkOfflineClient, checkOfflineSale, effectiveStock, pendingEffects } from "@/lib/sync/offline-rules";
+import { checkOfflineClient, checkOfflineDelivery, checkOfflineSale, effectiveStock, pendingEffects } from "@/lib/sync/offline-rules";
 import type { VanSnapshot } from "@/lib/sync/client";
 import type { OutboxRow } from "@/lib/sync/offline-db";
 
@@ -97,5 +97,31 @@ describe("offline-rules — client guard", () => {
   });
   it("accepts a valid new phone", () => {
     expect(checkOfflineClient(snap(), [], { phone: "0661112233" }).ok).toBe(true);
+  });
+});
+
+describe("offline sales and confirmed order stock", () => {
+  it("sells into reservations and counts a queued delivery once against physical stock", () => {
+    const snapshot = snap({
+      settings: { ...settings, oversellAllowed: false },
+      stock: [{ productId: "p1", qty: 24 }],
+      holds: [{
+        productId: "p1", vanStock: 24, held: 16, free: 8,
+        orders: [
+          { id: "first", number: "1", clientName: "A", qty: 8 },
+          { id: "second", number: "2", clientName: "B", qty: 8 },
+        ],
+      }],
+    });
+    const lines = [{ productId: "p1", unitId: "u2", qty: 1, unitPrice: 100 }];
+    expect(checkOfflineSale({ snap: snapshot, ops: [], channel: "VAN", clientId: null, lines, vanId: "van" }).ok).toBe(true);
+    const ticket = op("ticket", { lines });
+    const delivery = op("order-deliver", { saleId: "first", locationId: "van" });
+    expect(checkOfflineDelivery(snapshot, [ticket], "van", "first")).toBeNull();
+    expect(checkOfflineDelivery(snapshot, [ticket, delivery], "van", "second")).toBe("insufficient_stock");
+    expect(effectiveStock(snapshot, [ticket, delivery, delivery], "van").p1).toBe(4);
+    expect(pendingEffects(snapshot, [ticket, delivery], "van").held.p1).toBe(-8);
+    expect(checkOfflineSale({ snap: snapshot, ops: [ticket, delivery], channel: "VAN", clientId: null, lines, vanId: "van" }))
+      .toMatchObject({ ok: false, error: "insufficient_stock" });
   });
 });

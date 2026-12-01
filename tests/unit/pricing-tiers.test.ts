@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeTiers, resolveTierPrice } from "@/lib/pricing";
+import { mergeTiers, resolveTierPrice, vanPriceForLine } from "@/lib/pricing";
 
 describe("resolveTierPrice (van tier toggle)", () => {
   const tiers = [
@@ -125,4 +125,23 @@ describe("quantity ladder (per colisage)", () => {
     expect(nextRungHint({ ...base, unitKey: "ctn", qty: 60 })).toBeNull();
     expect(nextRungHint({ ...base, unitKey: "other", qty: 1 })).toBeNull();
   });
+});
+
+it("reprices by each sale unit's quantity and keeps manually selected prices fixed", () => {
+  const product = {
+    baseUnitId: "piece",
+    salePrice: 150,
+    tierPrices: [{ tierId: "gros", price: 130 }, { tierId: "super", price: 120 }],
+    conversions: [{ unitId: "carton", factor: 6 }],
+    qtyTiers: [
+      { unitKey: "carton", minQty: 2, tierId: "gros" },
+      { unitKey: "carton", minQty: 5, tierId: "super" },
+      { unitKey: "", minQty: 10, tierId: "gros" },
+    ],
+  };
+  expect([1, 2, 5, 4, 1].map((qty) => vanPriceForLine(product, "carton", qty).unitPrice))
+    .toEqual([900, 780, 720, 780, 900]);
+  expect([9, 10].map((qty) => vanPriceForLine(product, "piece", qty).unitPrice)).toEqual([150, 130]);
+  expect(vanPriceForLine(product, "carton", 1, "gros").unitPrice).toBe(780);
+  expect(vanPriceForLine(product, "carton", 5, null).unitPrice).toBe(900);
 });

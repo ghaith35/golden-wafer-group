@@ -10,7 +10,8 @@ export function SwRegister() {
     // browsers never get a worker; any worker/caches left from earlier visits
     // are removed so that page can never appear on the web.
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-    const isApk = !!cap && (typeof cap.isNativePlatform !== "function" || cap.isNativePlatform());
+    const isApk = !!(window as unknown as { androidBridge?: unknown }).androidBridge ||
+      (!!cap && (typeof cap.isNativePlatform !== "function" || cap.isNativePlatform()));
     if ("serviceWorker" in navigator) {
       if (isApk) {
         if (process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {});

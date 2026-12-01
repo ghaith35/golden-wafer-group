@@ -1,5 +1,7 @@
 "use client";
 
+import { newOperationId } from "@/lib/sync/client";
+
 import { useCallback, useEffect, useState } from "react";
 import { ApkOnly } from "@/components/layout/ApkOnly";
 import { useRouter } from "next/navigation";
@@ -267,10 +269,11 @@ export function VanExpensesClient({
     setOkMsg(null);
     // The stored label is the type name; the optional note goes to the description.
     const body = { label: tName, typeId, description: note.trim() || null, amount: a, expenseDate: date, vanId };
+    const writeId = newOperationId();
     try {
       const res = await fetch("/api/expenses", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": writeId },
         credentials: "same-origin",
         body: JSON.stringify(body),
       });
@@ -279,7 +282,7 @@ export function VanExpensesClient({
       await reload();
     } catch {
       try {
-        await queueOp("expense", { ...body });
+        await queueOp("expense", { ...body }, writeId);
         resetCreate();
         setOkMsg(labels.queuedOk);
         await reload();

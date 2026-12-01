@@ -24,6 +24,9 @@ import { dzMoney } from "@/lib/format";
 import { canSell } from "@/lib/staff-permissions";
 import { NewClient } from "./clients/new/NewClient";
 import type { AreaScope } from "@/lib/users/area-scope";
+import { useLocalDay, useSavedDayTours } from "@/lib/journee";
+import { pickCurrentTour } from "@/lib/tournees/day-tours";
+import { todaySlug } from "../_days";
 import { cn } from "@/lib/utils";
 import { ClientName } from "@/components/clients/ClientName";
 import { proximityOf, PROX_CARD } from "@/lib/proximity";
@@ -52,14 +55,14 @@ export function DayClients({
   visitDayAt,
   noSaleVisitReasons,
   hasTournee,
-  hasStarted,
+  hasStarted: serverHasStarted,
   closedToday = [],
   tours = [],
   tourId = null,
   tourSecteurId = null,
   days,
   sectorName,
-  clients,
+  clients: serverClients,
   companyId,
   refs,
   role,
@@ -98,6 +101,24 @@ export function DayClients({
   labels: Record<string, string>;
 }) {
   const router = useRouter();
+  const local = useLocalDay(todaySlug());
+  const hasStarted = local.stamp ? !!local.stamp.startedAt && !local.stamp.finishedAt : !local.shifted && serverHasStarted;
+  const savedTours = useSavedDayTours(day, local.shifted);
+  const savedTour = pickCurrentTour(savedTours);
+  const [savedClients, setSavedClients] = useState<Client[]>([]);
+  useEffect(() => {
+    if (!local.shifted) return;
+    let live = true;
+    const ids = new Set(savedTour?.stops.map((stop) => stop.client.id) ?? []);
+    void getVanSnapshot().then((snapshot) => {
+      if (!live) return;
+      setSavedClients((snapshot?.clients ?? [])
+        .filter((client) => !savedTour || ids.has(client.id))
+        .map((client) => ({ ...client, gpsLat: client.gpsLat == null ? null : Number(client.gpsLat), gpsLng: client.gpsLng == null ? null : Number(client.gpsLng), days: [day] })));
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [day, local.shifted, savedTour]);
+  const clients = local.shifted ? savedClients : serverClients;
   const [q, setQ] = useState("");
   /// "" = all clients; otherwise one day slug.
   const [dayFilter, setDayFilter] = useState("");
@@ -129,7 +150,7 @@ export function DayClients({
   });
   const [offlineVisitClient, setOfflineVisitClient] = useState<Client | null>(null);
   const returningClient = returningVisit
-    ? [offlineVisitClient, ...clients].find((entry) => entry?.id === returningVisit.clientId)
+    ? [offlineVisitClient, ...clients, ...serverClients].find((entry) => entry?.id === returningVisit.clientId)
     : null;
 
   function closeClientDetails() {
@@ -446,7 +467,7 @@ export function DayClients({
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("offlineClient");
     if (!id) return;
-    const cached = clients.find((client) => client.id === id);
+    const cached = serverClients.find((client) => client.id === id);
     if (cached) void showDetail(cached);
     else void findSavedClient(id).then((client) => {
       if (client) void showDetail({ ...client, gpsLat: client.gpsLat == null ? null : Number(client.gpsLat), gpsLng: client.gpsLng == null ? null : Number(client.gpsLng), days: [day] });

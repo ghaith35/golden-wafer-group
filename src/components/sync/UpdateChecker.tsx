@@ -13,16 +13,6 @@ type Feed = {
   apk: { versionCode: number; versionName: string; size: number; builtAt: string; url: string } | null;
 };
 
-async function installedCode(): Promise<number | null> {
-  try {
-    const info = await App.getInfo();
-    const n = Number(info.build);
-    return Number.isFinite(n) && n > 0 ? n : null;
-  } catch {
-    return null; // browser: no APK to compare
-  }
-}
-
 /// Phone updater: web UI refresh (no reinstall) + APK download when the
 /// native shell itself changed. Fed by /api/apk-info (public).
 export function UpdateChecker({ labels }: { labels: Record<string, string> }) {
@@ -36,15 +26,14 @@ export function UpdateChecker({ labels }: { labels: Record<string, string> }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/apk-info", { cache: "no-store" });
+      const info = await App.getInfo().catch(() => null);
+      const query = info?.id ? `?appId=${encodeURIComponent(info.id)}` : "";
+      const res = await fetch(`/api/apk-info${query}`, { cache: "no-store" });
       if (!res.ok) throw new Error("failed");
       const d = (await res.json()) as Feed;
       setFeed(d);
-      try {
-        setMine(await installedCode());
-      } catch {
-        setMine(null);
-      }
+      const installed = Number(info?.build);
+      setMine(Number.isFinite(installed) && installed > 0 ? installed : null);
       const server = d.web.buildId || "";
       const known = storedBuild();
       if (!server) {

@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { checkGpsPermission, requestGpsPermission, type GpsPerm } from "@/lib/gps-permission";
-import { queueOp, goPage, warmJourneePages } from "@/lib/sync/client";
+import { offlineFetch, queueOp, goPage, warmJourneePages } from "@/lib/sync/client";
 import { daySlug, todaySlug } from "../../_days";
+import { useLocalDay, useSavedDayTours } from "@/lib/journee";
+import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { cn } from "@/lib/utils";
 
 /// Start-of-day gate: live clock + validate to stamp départ, then clients.
@@ -36,37 +38,27 @@ export function StartClient({
   labels: Record<string, string>;
 }) {
   const router = useRouter();
-  /// Offline on a new day: the cached copy is relabelled by the service
-  /// worker (window.__DILI_DAY_SHIFTED) — its tour belongs to the old day.
-  /// Today has no tour yet: stamp with the real date of THIS day instead.
-  const [shifted, setShifted] = useState(false);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount gate
-    if ((window as unknown as { __DILI_DAY_SHIFTED?: string }).__DILI_DAY_SHIFTED) setShifted(true);
-  }, []);
-  const dayMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(day);
-  // Display date = the picked day; the journée itself is stamped on TODAY.
-  const dateIso = dateIsoP;
-  const tm = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(todaySlug());
-  const todayKey = tm ? `${tm[1]}-${tm[2].padStart(2, "0")}-${tm[3].padStart(2, "0")}` : dateIsoP.slice(0, 10);
-  void dayMatch;
-  const multi = !shifted && tours.length >= 2;
+  const today = todaySlug();
+  const { shifted, stamp: localStamp } = useLocalDay(today);
+  const savedTours = useSavedDayTours(today, shifted);
+  const saved = pickCurrentTour(savedTours);
+  const viewTours = shifted ? savedTours.map((tour) => ({ ...tour, secteurName: null, stopsCount: tour.stops.length })) : tours;
+  const todayKey = today.split("-").map((part, index) => part.padStart(index ? 2 : 4, "0")).join("-");
+  const dateIso = shifted ? `${todayKey}T12:00:00+01:00` : dateIsoP;
+  const multi = viewTours.length >= 2;
   const [selId, setSelId] = useState<string | null>(tourneeIdP);
-  const selTour = multi ? (tours.find((x) => x.id === selId) ?? tours[0]) : null;
-  const tourneeId = shifted ? null : multi ? selTour!.id : tourneeIdP;
-  const stopsCount = shifted ? 0 : multi ? selTour!.stopsCount : stopsCountP;
+  const selTour = multi ? (viewTours.find((x) => x.id === (selId ?? saved?.id)) ?? viewTours[0]) : null;
+  const tourneeId = selTour?.id ?? (shifted ? saved?.id ?? null : tourneeIdP);
+  const stopsCount = selTour?.stopsCount ?? (shifted ? saved?.stops.length ?? 0 : stopsCountP);
   /// One tour of the day is in progress: the other must wait for its end.
-  const otherRunning = multi && tours.some((x) => x.id !== selTour!.id && !!x.startedAt && !x.finishedAt);
+  const otherRunning = multi && viewTours.some((x) => x.id !== selTour!.id && !!x.startedAt && !x.finishedAt);
   const selFinished = !!selTour?.finishedAt;
   /// Live clock: null until mounted so server and client render the same
   /// placeholder (a ticking Date in state always mismatches hydration).
   const [now, setNow] = useState<Date | null>(null);
   const [busy, setBusy] = useState(false);
-  const [started, setStarted] = useState<string | null>(startedAtP);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset once the day is known to be a relabelled copy
-    if (shifted) setStarted(null);
-  }, [shifted]);
+  const [serverStarted, setStarted] = useState<string | null>(startedAtP);
+  const started = shifted && tourneeId ? (selTour ?? saved)?.startedAt ?? null : localStamp?.startedAt ?? serverStarted;
   const [startQueued, setStartQueued] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   /// Location permission state (asked once here, then lazily per feature).
@@ -98,7 +90,7 @@ export function StartClient({
   }
 
   function pickTour(id: string) {
-    const tr = tours.find((x) => x.id === id);
+    const tr = viewTours.find((x) => x.id === id);
     if (!tr) return;
     setSelId(id);
     setStarted(tr.startedAt);
@@ -129,7 +121,7 @@ export function StartClient({
     if (!stampId) {
       setBusy(true);
       try {
-        const res = await fetch("/api/tournees", {
+        const res = await offlineFetch("/api/tournees", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ date: todayKey, locationId: "__mine__", findOrCreate: true }),
@@ -151,6 +143,7 @@ export function StartClient({
           setStartQueued(true);
         } catch {
           setStartError("save_failed");
+          return;
         } finally {
           setBusy(false);
         }
@@ -162,7 +155,7 @@ export function StartClient({
     if (stampId) {
       setBusy(true);
       try {
-        const res = await fetch(`/api/tournees/${stampId}`, {
+        const res = await offlineFetch(`/api/tournees/${stampId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "start", ...stamp }),
@@ -177,7 +170,7 @@ export function StartClient({
       } catch {
         // Offline: queue the start, continue into the day anyway.
         try {
-          await queueOp("day-start", { tourneeId: stampId, ...stamp });
+          await queueOp("day-start", { tourneeId: stampId, dateIso: todayKey, ...stamp });
           setStarted(new Date().toISOString());
           setStartQueued(true);
         } catch {
@@ -237,7 +230,7 @@ export function StartClient({
       {/* Two tours today: each with its own clients and its own start/end. */}
       {multi && (
         <div className="w-full max-w-xs space-y-2" role="radiogroup" aria-label={(labels.tourOf ?? "").replace("{n}", "").trim()}>
-          {tours.map((tr, i) => {
+          {viewTours.map((tr, i) => {
             const running = !!tr.startedAt && !tr.finishedAt;
             const done = !!tr.finishedAt;
             const on = (selTour?.id ?? "") === tr.id;

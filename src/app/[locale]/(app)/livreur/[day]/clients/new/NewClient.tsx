@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Crosshair, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { queueOp, discardOutboxOp, getVanSnapshot, getOutbox, goPage, saleErrText, queueErrText } from "@/lib/sync/client";
+import { newOperationId, offlineFetch, queueOp, discardOutboxOp, getVanSnapshot, getOutbox, goPage, saleErrText, queueErrText } from "@/lib/sync/client";
 import { checkOfflineClient } from "@/lib/sync/offline-rules";
 import { clientQrPayload, generateOfflineClientCode } from "@/lib/clients/validation";
 import { compareNatural } from "@/lib/sort";
@@ -253,10 +253,11 @@ export function NewClient({
       savingRef.current = false;
       return;
     }
+    const writeId = newOperationId();
     try {
-      const res = await fetch("/api/clients", {
+      const res = await offlineFetch("/api/clients", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": writeId },
         body: JSON.stringify({ ...body, day }),
       });
       if (!res.ok) {
@@ -270,7 +271,7 @@ export function NewClient({
       onCreated?.();
     } catch {
       try {
-        const opId = await queueOp("client", { ...body, day });
+        const opId = await queueOp("client", { ...body, day }, writeId);
         setQueued(true);
         setCreated({ code, name: name.trim(), qr, offline: true, opId });
         onCreated?.();

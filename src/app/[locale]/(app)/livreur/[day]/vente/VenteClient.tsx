@@ -2,6 +2,8 @@
 
 import { currentCustomerVisit, recordVisitDocument } from "@/lib/livreur/visit-session";
 
+import { findSavedClient, newOperationId, offlineFetch } from "@/lib/sync/client";
+
 import { QtyLadderHint } from "@/components/sales/QtyLadderHint";
 import { useFlip } from "@/lib/useFlip";
 import { matchClient } from "@/lib/clients/display";
@@ -21,12 +23,12 @@ import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import { CameraBox } from "@/components/scan/CameraBox";
 import { TicketView, type TicketLabels, type TicketVM } from "@/components/sales/TicketView";
 import { factorOf, normFactor, saleUnits } from "@/components/products/UnitQty";
-import { ladderLine, mergeTiers } from "@/lib/pricing";
+import { vanPriceForLine, mergeTiers } from "@/lib/pricing";
 import { PriceCategoryPicker } from "@/components/sales/PriceCategoryPicker";
 import { beepAdd, beepConfirm } from "@/lib/beep";
 import { dzMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { getVanSnapshot, getOutbox, getPendingClients, findScannedClient, serverUnreachable, queueOp, goPage, saleErrText, queueErrText, type VanSnapshot } from "@/lib/sync/client";
+import { getVanSnapshot, getOutbox, getPendingClients, findScannedClient, serverUnreachable, queueStockOp, goPage, saleErrText, queueErrText, type VanSnapshot } from "@/lib/sync/client";
 import { PdfViewer } from "@/components/sales/PdfViewer";
 import { printTicketNative } from "@/lib/print-ticket";
 
@@ -34,6 +36,7 @@ import { checkOfflineSale, pendingEffects } from "@/lib/sync/offline-rules";
 import { DealChip, GiftLineRow, colisMap, giftBodyLines, giftProductsFrom, lineBaseQty, useDealLines, useGifts, useThreePackRules } from "@/components/threepack/useThreePack";
 import type { OutboxRow } from "@/lib/sync/offline-db";
 
+import { useDataVersion } from "@/lib/data-sync";
 import { ErrText } from "@/components/ui/ErrText";
 type Client = { id: string; name: string; code: string; phone: string | null; gpsLat?: number | string | null; gpsLng?: number | string | null; tierId: string | null; balance: unknown };
 type Prod = {
@@ -47,7 +50,7 @@ type Prod = {
   conversions: Array<{ unitId: string; factor: unknown; unit: { name: string } }>;
   category: { id: string; name: string } | null;
 };
-type Line = { productId: string; unitId: string | null; qty: number; unitPrice: number; tierId: string | null };
+type Line = { productId: string; unitId: string | null; qty: number; unitPrice: number; tierId: string | null; manualPrice?: boolean };
 
 /// Whole-number box for the quantity popup: he can type the number (never above
 /// `max`, the stock the van still holds) as well as use the +/− buttons.
@@ -142,8 +145,7 @@ export function VenteClient({
   const [client, setClient] = useState<Client | null>(initialClient);
   // Undefined enables quantity pricing. Null explicitly selects retail.
   const [manualTierId, setManualTierId] = useState<string | null>();
-  const clientTierId = client?.tierId ?? null;
-  const saleTierId = manualTierId === undefined ? clientTierId : manualTierId;
+  const saleTierId = manualTierId ?? null;
   /// Category filter removed from the UI (the sale screen is one long list).
   const cat = "";
   const [searchOpen, setSearchOpen] = useState(false);
@@ -151,7 +153,7 @@ export function VenteClient({
   const [pq, setPq] = useState("");
   const cartRef = useFlip<HTMLDivElement>();
   const [lines, setLines] = useState<Line[]>(
-    editingTicket?.lines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, tierId: null })) ?? []
+    editingTicket?.lines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, tierId: null, manualPrice: true })) ?? []
   );
   const [showFacture, setShowFacture] = useState(false);
   /// On-screen keyboard height: the cart bar hides while typing (search).
@@ -250,10 +252,8 @@ export function VenteClient({
   const [ticketQr, setTicketQr] = useState<string | null>(null);
   const [gallery, setGallery] = useState<Prod | null>(null);
   const [gIdx, setGIdx] = useState(0);
-  const [freshStock, setFreshStock] = useState<number | null>(null);
-  /// Free-to-sell per product (van total − held for commandes). Sales cap
-  /// here: locked commande stock is never sellable.
-  const [freeMap, setFreeMap] = useState<Record<string, number> | null>(null);
+  const dataVersion = useDataVersion();
+  const [liveStock, setLiveStock] = useState<Record<string, number> | null>(null);
   const [heldMap, setHeldMap] = useState<Record<string, number>>({});
   /// Offline snapshot (first sync seeds the whole catalog): used whenever a
   /// fetch fails so the van keeps selling with zero connection.
@@ -267,12 +267,17 @@ export function VenteClient({
   const [ops, setOps] = useState<OutboxRow[]>([]);
 
   useEffect(() => {
-    getVanSnapshot().then(setSnap).catch(() => {});
-    getOutbox().then(setOps).catch(() => {});
+    const refresh = () => {
+      getVanSnapshot().then(setSnap).catch(() => {});
+      getOutbox().then(setOps).catch(() => {});
+    };
+    refresh();
+    window.addEventListener("dili-outbox-changed", refresh);
     // Warm this exact page URL (query included) so back-navigation works offline.
     try {
       void import("@/lib/sync/client").then((m) => m.prefetchPages([window.location.href])).catch(() => {});
     } catch { /* never break the page */ }
+    return () => window.removeEventListener("dili-outbox-changed", refresh);
   }, []);
   const pressTimer = useRef(0);
   const touchX = useRef<number | null>(null);
@@ -307,21 +312,14 @@ export function VenteClient({
           }
         }).catch(() => {});
       });
-    // Free/held split for this van (locked commande stock is unsellable).
-    fetch(`/api/vans/${vanId}/holds`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (dead || !d || !Array.isArray(d.holds)) return;
-        applyHolds(d.holds);
-      })
-      .catch(() => {
-        // Offline: snapshot holds from the last sync.
-        if (!dead) getVanSnapshot().then((s) => {
-          if (s?.holds) applyHolds(s.holds);
-        }).catch(() => {});
-      });
     return () => { dead = true; };
   }, [vanId]);
+
+  useEffect(() => {
+    let dead = false;
+    void refreshVanStock(() => dead);
+    return () => { dead = true; };
+  }, [vanId, dataVersion]);
 
   /// Manual client pick (strict OFF): the full client list shows as soon as
   /// the popup opens; typing filters it. Snapshot + pending clients offline.
@@ -349,15 +347,17 @@ export function VenteClient({
     return () => { dead = true; window.clearTimeout(id); };
   }, [clientQ, scanOpen, qrStrict, snap]);
 
-  function applyHolds(list: Array<{ productId: string; free: number; held: number }>) {
-    const free: Record<string, number> = {};
-    const held: Record<string, number> = {};
-    for (const h of list) {
-      free[h.productId] = Number(h.free);
-      if (Number(h.held) > 0) held[h.productId] = Number(h.held);
+  async function refreshVanStock(discard = () => false) {
+    try {
+      const response = await offlineFetch(`/api/vans/${vanId}/holds`, { cache: "no-store" });
+      if (!response.ok || discard()) return;
+      const data = await response.json() as { holds: Array<{ productId: string; vanStock: number; held: number }> };
+      if (discard()) return;
+      setLiveStock(Object.fromEntries(data.holds.map((row) => [row.productId, Number(row.vanStock)])));
+      setHeldMap(Object.fromEntries(data.holds.map((row) => [row.productId, Number(row.held)])));
+    } catch {
+      // Keep the most recent successful read if the van loses its connection.
     }
-    setFreeMap(free);
-    setHeldMap(held);
   }
 
   /// Offline fallbacks from the synced snapshot (first sync seeds it all).
@@ -386,36 +386,29 @@ export function VenteClient({
   const giftProducts = useMemo(() => giftProductsFrom(products, snap?.products), [products, snap]);
   const gifts = useGifts(tpRules, giftProducts, lines);
   const giftLines = useMemo(() => giftBodyLines(gifts), [gifts]);
-  // % off / new-price deals: the cart is re-priced here (same function as the
-  // server) so an offline sale shows and queues the final prices.
-  // The same per-unit pricing feeds the cart, ticket preview and sync payload.
-  // A saved ticket keeps its recorded prices until the driver selects a tier.
-  const pricedLines = useMemo<Line[]>(
-    () => editingTicket && manualTierId === undefined
-      ? lines
-      : lines.map((line) => {
-          const product = effProducts.find((p) => p.id === line.productId);
-          if (!product) return line;
-          const { unitPrice, tierId } = ladderLine(product, line.unitId, line.qty, clientTierId, manualTierId);
-          return { ...line, unitPrice, tierId };
-        }),
-    [lines, effProducts, editingTicket, clientTierId, manualTierId],
-  );
+  const pricedLines = lines.map((line) => {
+    const product = effProducts.find((entry) => entry.id === line.productId);
+    return !product || line.manualPrice ? line : { ...line, ...vanPriceForLine(product, line.unitId, line.qty, manualTierId) };
+  });
   const effLines = useDealLines(tpRules, giftProducts, pricedLines, !editingTicket);
-  const snapStock = (() => {
-    if (!snap) return null;
-    const m: Record<string, number> = {};
-    for (const b of snap.stock ?? []) m[b.productId] = Number(b.qty);
-    return m;
-  })();
-  /// Pending (unsynced) effects: sold-but-not-synced units are already gone.
-  const pendingStock = pendingEffects(snap, ops, vanId).stock;
-  /// Base stock without pending effects (server/snapshot truth).
-  const baseOf = (pid: string) => vanStock[pid] ?? snapStock?.[pid] ?? 0;
-  const stockOf = (pid: string) => baseOf(pid) + (pendingStock[pid] ?? 0);
-  /// Sellable right now (free): holds split when present, else the total —
-  /// pending applied EXACTLY once (stockOf already includes it).
-  const freeOf = (pid: string) => (freeMap ? (freeMap[pid] ?? 0) : baseOf(pid)) + (pendingStock[pid] ?? 0);
+  const snapStock = snap && Object.fromEntries(snap.stock.map((row) => [row.productId, Number(row.qty)]));
+  const pending = pendingEffects(snap, ops, vanId);
+  const baseStock = liveStock ?? snapStock ?? vanStock;
+  const stockOf = (pid: string) => (baseStock[pid] ?? 0) + (pending.stock[pid] ?? 0);
+  const heldOf = (pid: string) => Math.max(0, (liveStock
+    ? heldMap[pid] ?? 0
+    : snap?.holds?.find((row) => row.productId === pid)?.held ?? 0) + (pending.held[pid] ?? 0));
+
+  const cartStock = new Map<string, number>();
+  for (const line of effLines) {
+    cartStock.set(line.productId, (cartStock.get(line.productId) ?? 0) + lineBaseQty(giftProducts, line));
+  }
+  for (const line of giftLines) {
+    cartStock.set(line.productId, (cartStock.get(line.productId) ?? 0) + lineBaseQty(giftProducts, line));
+  }
+  const leavesOrdersShort = !editingTicket && [...cartStock].some(([id, qty]) =>
+    heldOf(id) > 0 && stockOf(id) - qty + 1e-9 < heldOf(id),
+  );
 
   const filteredProducts = effProducts.filter(
     (p) =>
@@ -450,18 +443,16 @@ export function VenteClient({
     let dead = false;
     (async () => {
       try {
-        const m = /[?&]client=(pending%3A[^&]+|pending:[^&]+)/.exec(window.location.search);
-        if (!m) return;
-        const id = decodeURIComponent(m[1]);
-        const pend = await getPendingClients();
-        const hit = pend.find((p) => `pending:${p.opId}` === id);
+        const id = new URLSearchParams(window.location.search).get("client");
+        if (!id) return;
+        const hit = await findSavedClient(id);
         if (hit && !dead) {
           setClient({
             id, name: hit.name, code: hit.code,
-            phone: hit.phone, tierId: hit.tierId, balance: 0,
+            phone: hit.phone, tierId: hit.tierId, balance: hit.balance,
           });
-          setScanned(true);
-          setScanOpen(false);
+          setScanned(id.startsWith("pending:"));
+          setScanOpen(qrStrict && !id.startsWith("pending:"));
         }
       } catch { /* stay on scan */ }
     })();
@@ -503,30 +494,14 @@ export function VenteClient({
       setQtyPacks(hasPack ? 1 : 0);
       setQtyUnits(hasPack ? 0 : 1);
     }
-    setFreshStock(null);
-    // Fresh FREE stock for this product (cards may be stale).
-    fetch(`/api/vans/${vanId}/holds`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        const hit = d?.holds?.find((h: { productId: string; vanStock: number; free: number }) => h.productId === p.id);
-        if (hit) setFreshStock(Number(hit.free ?? hit.vanStock));
-        else if (snap?.holds) {
-          const s = snap.holds.find((h) => h.productId === p.id);
-          if (s) setFreshStock(Number(s.free));
-        }
-      })
-      .catch(() => {
-        // Offline: snapshot holds from the last sync.
-        const s = snap?.holds?.find((h) => h.productId === p.id);
-        if (s) setFreshStock(Number(s.free));
-      });
+    void refreshVanStock();
   }
 
   function addQty() {
     if (!qtyFor) return;
     const p = qtyFor;
     const pack = packOf(p);
-    const live = freshStock ?? freeOf(p.id);
+    const live = stockOf(p.id);
     // Editing: the line's current qty goes back to the available pool.
     const cur = editingIdx != null ? lines[editingIdx] ?? null : null;
     const f = pack ? normFactor(Number(pack.factor)) : 0;
@@ -544,10 +519,9 @@ export function VenteClient({
       closeQty();
       return;
     }
-    const { unitPrice, tierId } = editingTicket && cur?.unitId === unitId
-      ? cur
-      : ladderLine(p, unitId, qty, clientTierId);
-    const row = { productId: p.id, unitId, qty, unitPrice, tierId };
+    const manualPrice = cur?.unitId === unitId && cur.manualPrice;
+    const { unitPrice, tierId } = manualPrice ? cur : vanPriceForLine(p, unitId, qty, manualTierId);
+    const row = { productId: p.id, unitId, qty, unitPrice, tierId, manualPrice };
     if (editingIdx != null) {
       setLines((prev) => prev.map((l, j) => (j === editingIdx ? row : l)));
     } else {
@@ -581,7 +555,7 @@ export function VenteClient({
     if (!l) return 0;
     const uf = ufOfLine(l) || 1;
     const others = lines.reduce((sum, x, j) => (j !== i && x.productId === l.productId ? sum + x.qty * ufOfLine(x) : sum), 0);
-    const room = freeOf(l.productId) - others;
+    const room = stockOf(l.productId) - others;
     return Math.max(0, Math.floor((room + 1e-9) / uf));
   }
   function typeQty(i: number, raw: string) {
@@ -603,14 +577,6 @@ export function VenteClient({
     });
   }
 
-  /// "Add N more" hint tap: jump to the quantity that unlocks the next price (capped by van stock).
-  function jumpQty(i: number, q: number) {
-    const cap = maxQtyFor(i);
-    const next = cap > 0 ? Math.min(q, cap) : q;
-    setQtyDraft({});
-    setLines((prev) => prev.map((l, j) => (j === i ? { ...l, qty: next } : l)));
-  }
-
   function bump(i: number, d: number) {
     setQtyDraft({});
     setLines((prev) =>
@@ -630,7 +596,7 @@ export function VenteClient({
       const paidNow = paid === "" ? total : Number(paid);
       // Mirror the server's rules locally so an offline sale the PC would
       // reject is caught BEFORE goods change hands.
-      const check = checkOfflineSale({
+      const offlineSale = {
         snap: snap && liveQr !== null ? { ...snap, settings: { ...snap.settings, qrStrictMode: liveQr } } : snap,
         ops,
         channel: "VAN",
@@ -646,10 +612,11 @@ export function VenteClient({
         bonus: {
           rules: tpRules,
           colis: colisMap(giftProducts),
-          baseQtyOf: (l) => lineBaseQty(giftProducts, l),
+          baseQtyOf: (l: { productId: string; unitId?: string | null; qty: number }) => lineBaseQty(giftProducts, l),
         },
-      });
-      if (!check.ok) {
+      };
+      const check = checkOfflineSale(offlineSale);
+      if (!check.ok && check.error !== "insufficient_stock") {
         setError(saleErrText(labels, check.error) ?? "failed");
         if (check.error === "qr_required") setScanOpen(true);
         return;
@@ -731,10 +698,11 @@ export function VenteClient({
         paid: paidNow,
         lines: [...effLines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, remise: 0, tierId: l.tierId ?? null })), ...giftLines],
       };
+      const writeId = newOperationId();
       try {
-        const res = await fetch("/api/sales/tickets", {
+        const res = await offlineFetch("/api/sales/tickets", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Idempotency-Key": writeId },
           body: JSON.stringify(body),
         });
         const d = await res.json().catch(() => null);
@@ -779,11 +747,28 @@ export function VenteClient({
         setPaid("");
         setPaidTouched(false);
         endClientSelection();
+        const remainingStock = { ...baseStock };
+        for (const [productId, qty] of cartStock) remainingStock[productId] = (remainingStock[productId] ?? 0) - qty;
+        if (!liveStock) setHeldMap(Object.fromEntries((snap?.holds ?? []).map((row) => [row.productId, Number(row.held)])));
+        setLiveStock(remainingStock);
+        void refreshVanStock();
       } catch {
         // Offline: queue the ticket, it syncs as an immediate sale later.
         // Preview renders from the local snapshot (number assigned on sync).
         try {
-          await queueOp("ticket", body as unknown as Record<string, unknown>);
+          const stockError = await queueStockOp("ticket", body, (latest, pendingOps) => {
+            if (!latest) return "offline";
+            const stock = liveStock
+              ? Object.entries(liveStock).map(([productId, qty]) => ({ productId, qty }))
+              : latest.stock;
+            const settings = liveQr === null ? latest.settings : { ...latest.settings, qrStrictMode: liveQr };
+            const validated = checkOfflineSale({ ...offlineSale, snap: { ...latest, stock, settings }, ops: pendingOps });
+            return validated.ok ? null : validated.error;
+          }, writeId);
+          if (stockError) {
+            setError(stockError === "offline" ? labels.offline ?? "offline" : saleErrText(labels, stockError) ?? "failed");
+            return;
+          }
           recordVisitDocument(day, body.clientId);
           setOps(await getOutbox());
         } catch (e) {
@@ -980,14 +965,14 @@ export function VenteClient({
           <div className="grid grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-2">
             {filteredProducts.map((p) => {
               const img = p.images[0]?.url;
-              const base = ladderLine(p, p.baseUnitId, 1, clientTierId, manualTierId).unitPrice;
+              const base = vanPriceForLine(p, p.baseUnitId, 1, manualTierId).unitPrice;
               const pack = p.conversions.filter((c) => Number(c.factor) > 1).sort((a, b) => Number(a.factor) - Number(b.factor))[0];
-              const stock = freeOf(p.id);
-              const held = heldMap[p.id] ?? 0;
+              const stock = stockOf(p.id);
+              const held = heldOf(p.id);
               const f = pack ? normFactor(Number(pack.factor)) : 0;
               const whole = f ? Math.floor(stock / f) : 0;
               const rest = f ? Math.round((stock - whole * f) * 1000) / 1000 : 0;
-              const packPrice = pack ? ladderLine(p, pack.unitId, 1, clientTierId, manualTierId).unitPrice : 0;
+              const packPrice = pack ? vanPriceForLine(p, pack.unitId, 1, manualTierId).unitPrice : 0;
               const inSale = lines.find((l) => l.productId === p.id);
               return (
                 <div
@@ -1081,6 +1066,7 @@ export function VenteClient({
             <span className="shrink-0 text-sm font-bold opacity-70">{labels.paid}</span>
             <Input value={paid} onChange={(e) => { setPaid(e.target.value); setPaidTouched(e.target.value.trim() !== ""); }} inputMode="decimal" placeholder={String(Math.round(total * 100) / 100)} dir="ltr" />
           </div>
+          {leavesOrdersShort && <p className="rounded-lg bg-amber-500/10 p-2 text-sm text-amber-800 dark:text-amber-300">{labels.saleOrderStockWarning}</p>}
           {error && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
           <Button onClick={() => void confirmSale()} disabled={saving || !lines.length} data-testid="confirm-sale" className="h-12 w-full text-base">
             {saving ? "…" : `${labels.confirm} · ${totalTxt}`}
@@ -1120,7 +1106,7 @@ export function VenteClient({
                       <div className="min-w-0 flex-1 text-[13px] font-bold leading-tight">
                         <span className="line-clamp-2 break-words">{p?.name ?? l.productId.slice(-4)}</span>
                         <span className="mt-0.5 block w-fit max-w-full break-words rounded-full bg-(--bg-sunken) px-1.5 py-px text-[10px] font-black leading-tight opacity-70">
-                          {tierName(pricedLines[i].tierId)}
+                          {tierName(effLines[i].tierId)}
                         </span>
                       </div>
                       <div className="shrink-0 whitespace-nowrap text-sm font-black tabular-nums" dir="ltr">{dzMoney(l.qty * effLines[i].unitPrice)}</div>
@@ -1133,7 +1119,7 @@ export function VenteClient({
                         </span>
                       )}
                       <span className="rounded-md bg-(--bg-sunken) px-1.5 py-0.5">
-                        {effLines[i].deal && <span className="me-1 opacity-40 line-through">{dzMoney(pricedLines[i]?.unitPrice ?? l.unitPrice)}</span>}
+                        {effLines[i].deal && <span className="me-1 opacity-40 line-through">{dzMoney(effLines[i].origPrice)}</span>}
                         <bdi className="opacity-60">{uName}</bdi> <b className={effLines[i].deal ? "text-amber-700" : undefined}>{dzMoney(upr)}</b>
                       </span>
                       {isPack && (
@@ -1143,17 +1129,6 @@ export function VenteClient({
                       )}
                       <DealChip deal={effLines[i].deal} money={dzMoney(effLines[i].unitPrice)} />
                     </div>
-                    {p && !editingTicket && manualTierId === undefined && (
-                      <QtyLadderHint
-                        product={p}
-                        unitId={l.unitId}
-                        qty={l.qty}
-                        fallbackTierId={clientTierId}
-                        tierName={tierName}
-                        onJump={(q) => jumpQty(i, q)}
-                        className="!mt-1.5"
-                      />
-                    )}
                     {/* Quantity row: pieces total on the start side, big thumb-friendly stepper on the end. */}
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate text-[11px] font-bold opacity-60 tabular-nums">
@@ -1295,9 +1270,13 @@ export function VenteClient({
       {qtyFor && (() => {
         const pack = packOf(qtyFor);
         // Price at the quantity being chosen (ladder), shelf price while it is 0.
-        const padPack = pack ? ladderLine(qtyFor, pack.unitId, Math.max(1, qtyPacks), clientTierId, manualTierId) : null;
-        const padUnit = ladderLine(qtyFor, qtyFor.baseUnitId, Math.max(1, qtyUnits), clientTierId, manualTierId);
-        const live = freshStock ?? freeOf(qtyFor.id);
+        const existing = editingIdx === null ? undefined : lines[editingIdx];
+        const quote = (unitId: string | null, qty: number) => existing?.unitId === unitId && existing.manualPrice
+          ? existing
+          : vanPriceForLine(qtyFor, unitId, Math.max(1, qty), manualTierId);
+        const padPack = pack ? quote(pack.unitId, qtyPacks) : null;
+        const padUnit = quote(qtyFor.baseUnitId, qtyUnits);
+        const live = stockOf(qtyFor.id);
         const avail = Math.max(0, live);
         const f = pack ? normFactor(Number(pack.factor)) : 0;
         const packs = f ? Math.floor(avail / f) : 0;
@@ -1347,12 +1326,12 @@ export function VenteClient({
                   </div>
                 </div>
               )}
-              {pack && manualTierId === undefined && (
+              {pack && manualTierId === undefined && !existing?.manualPrice && (
                 <QtyLadderHint
                   product={qtyFor}
                   unitId={pack.unitId}
                   qty={qtyPacks}
-                  fallbackTierId={clientTierId}
+                  fallbackTierId={null}
                   tierName={tierName}
                   onJump={(q) => setQtyPacks(Math.min(maxPacks, q))}
                   className="!-mt-1 mb-2"
@@ -1375,12 +1354,12 @@ export function VenteClient({
                 </div>
               </div>
               )}
-              {(!pack || allowPieces) && manualTierId === undefined && (
+              {(!pack || allowPieces) && manualTierId === undefined && !existing?.manualPrice && (
                 <QtyLadderHint
                   product={qtyFor}
                   unitId={qtyFor.baseUnitId}
                   qty={qtyUnits}
-                  fallbackTierId={clientTierId}
+                  fallbackTierId={null}
                   tierName={tierName}
                   onJump={(q) => setQtyUnits(Math.min(maxUnits, q))}
                   className="!mt-1.5"

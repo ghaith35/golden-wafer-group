@@ -1,5 +1,7 @@
 "use client";
 
+import { offlineFetch } from "@/lib/sync/client";
+
 import { ClientName } from "@/components/clients/ClientName";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -73,16 +75,22 @@ export function VanStockClient({
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
   /// Sold-but-not-synced units: subtracted once so this page agrees with
   /// the sale popup (which caps by the same effective stock).
-  const [pending, setPending] = useState<Record<string, number>>({});
+  const dataV = useDataVersion();
+  const [pending, setPending] = useState(() => pendingEffects(null, [], vanId));
   useEffect(() => {
-    getOutbox()
-      .then(async (ops) => {
-        const snap = await getVanSnapshot().catch(() => null);
-        setPending(pendingEffects(snap, ops, vanId).stock);
-      })
-      .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vanId]);
+    let active = true;
+    const refresh = () => {
+      void Promise.all([getVanSnapshot(), getOutbox()]).then(([snapshot, ops]) => {
+        if (active) setPending(pendingEffects(snapshot, ops, vanId));
+      }).catch(() => {});
+    };
+    refresh();
+    window.addEventListener("dili-outbox-changed", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("dili-outbox-changed", refresh);
+    };
+  }, [vanId, dataV]);
 
   function syncAge(): string {
     if (!syncedAt) return "";
@@ -98,10 +106,9 @@ export function VanStockClient({
     }
   }
 
-  const dataV = useDataVersion();
   useEffect(() => {
     let dead = false;
-    fetch(`/api/vans/${vanId}/holds`, { cache: "no-store" })
+    offlineFetch(`/api/vans/${vanId}/holds`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (dead || !d) return;
@@ -185,8 +192,9 @@ export function VanStockClient({
   const depotView = q
     ? depotList.filter((h) => h.name.includes(q))
     : depotList;
-  /// Effective free stock = holds free − queued sales (same math as vente).
-  const effFree = (h: Hold) => h.free + (pending[h.productId] ?? 0);
+  const physical = (h: Hold) => h.vanStock + (pending.stock[h.productId] ?? 0);
+  const reserved = (h: Hold) => Math.max(0, h.held + (pending.held[h.productId] ?? 0));
+  const shortage = (h: Hold) => Math.max(0, reserved(h) - Math.max(0, physical(h)));
 
   return (
     <div className="space-y-3 p-4 pb-8 md:p-5">
@@ -249,11 +257,11 @@ export function VanStockClient({
               <div className="flex items-center justify-center gap-0.5 text-[10px] font-black uppercase opacity-60">
                 <Lock size={10} /> {labels.held ?? "held"}
               </div>
-              <div className="text-xs font-black tabular-nums sm:text-sm text-amber-600">{breakdown(h.held, h)}</div>
+              <div className="text-xs font-black tabular-nums sm:text-sm text-amber-600">{breakdown(reserved(h), h)}</div>
             </div>
             <div className="rounded-lg bg-emerald-500/10 px-1 py-1.5">
               <div className="text-[10px] font-black uppercase opacity-60">{labels.free ?? "free"}</div>
-              <div className={cn("text-sm font-black tabular-nums", effFree(h) < 0 ? "text-red-500" : "text-emerald-600")}>{breakdown(effFree(h), h)}</div>
+              <div className={cn("text-sm font-black tabular-nums", physical(h) < 0 ? "text-red-500" : "text-emerald-600")}>{breakdown(physical(h), h)}</div>
             </div>
             <div className="rounded-lg bg-(--bg-sunken) px-1 py-1.5">
               <div className="flex items-center justify-center gap-0.5 text-[10px] font-black uppercase opacity-60">
@@ -262,6 +270,9 @@ export function VanStockClient({
               <div className="text-xs font-black tabular-nums sm:text-sm">{breakdown(depot[h.productId] ?? 0, h)}</div>
             </div>
           </div>
+          {shortage(h) > 1e-9 && (
+            <p className="mt-1 text-xs font-bold text-red-600">{labels.orderStockShortage} · {breakdown(shortage(h), h)}</p>
+          )}
           {h.orders.length > 0 && (
             <div className="mt-1.5 space-y-0.5 border-t border-(--border-subtle) pt-1.5">
               {h.orders.map((o) => (

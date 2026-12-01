@@ -22,7 +22,9 @@ export function AutoUpdate() {
     let dead = false;
     (async () => {
       try {
-        const res = await fetch("/api/apk-info", { cache: "no-store" });
+        const info = await App.getInfo().catch(() => null);
+        const query = info?.id ? `?appId=${encodeURIComponent(info.id)}` : "";
+        const res = await fetch(`/api/apk-info${query}`, { cache: "no-store" });
         if (!res.ok || dead) return;
         const d = await res.json().catch(() => null);
         if (!d || dead) return;
@@ -43,8 +45,7 @@ export function AutoUpdate() {
         // 2. Native shell: banner when outdated (native only).
         let mine: number | null = null;
         try {
-          const info = await App.getInfo();
-          const n = Number(info.build);
+          const n = Number(info?.build);
           mine = Number.isFinite(n) && n > 0 ? n : null;
         } catch {
           mine = null;

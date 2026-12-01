@@ -87,22 +87,29 @@ describe("Van stock reservation when accepting an order", () => {
     expect(await prisma.transfer.count({ where: { companyId } })).toBe(1);
   });
 
-  it("protects reserved units from ordinary van sales and releases them on cancellation or delivery", async () => {
+  it("sells reserved stock, fulfills a physically available order and rejects a short delivery", async () => {
     const { companyId, userId, vanId, depotId, productId, order, stock } = await fixture(10, 1);
     const first = await order(4);
     const second = await order(4);
     for (const sale of [first, second]) {
       await load.confirmAndLoadOrder(companyId, userId, sale.id, vanId, { [productId]: 4 });
     }
-    await expect(sales.createTicket(companyId, userId, {
+    await prisma.companySettings.update({ where: { companyId }, data: { oversellAllowed: false } });
+    await sales.createTicket(companyId, userId, {
       locationId: vanId, channel: "VAN", lines: [{ productId, qty: 3 }],
+    });
+    expect((await vanHolds(companyId, vanId)).holds[0]).toMatchObject({ vanStock: 7, held: 8, free: -1 });
+    await expect(sales.createTicket(companyId, userId, {
+      locationId: vanId, channel: "VAN", lines: [{ productId, qty: 8 }],
     })).rejects.toThrow("insufficient_stock");
-    expect(await stock(vanId)).toBe(10);
     await sales.deliverOrder(companyId, first.id, vanId, 4);
-    expect(await stock(vanId)).toBe(6);
-    expect((await vanHolds(companyId, vanId)).holds[0]).toMatchObject({ held: 4, free: 2 });
+    expect((await vanHolds(companyId, vanId)).holds[0]).toMatchObject({ vanStock: 3, held: 4, free: -1 });
+    await prisma.companySettings.update({ where: { companyId }, data: { oversellAllowed: true } });
+    await expect(sales.deliverOrder(companyId, second.id, vanId, 4)).rejects.toThrow("insufficient_stock");
+    expect(await prisma.sale.findUnique({ where: { id: second.id } })).toMatchObject({ status: "CONFIRMED" });
+    expect(await stock(vanId)).toBe(3);
     await sales.cancelSale(companyId, second.id);
-    expect((await vanHolds(companyId, vanId)).holds[0]).toMatchObject({ held: 0, free: 6 });
+    expect((await vanHolds(companyId, vanId)).holds[0]).toMatchObject({ held: 0, free: 3 });
     expect(await stock(depotId)).toBe(1);
     expect(await prisma.transfer.count({ where: { companyId } })).toBe(0);
   });
@@ -336,5 +343,71 @@ describe("Order draft amendments", () => {
     const result = await prisma.sale.findUniqueOrThrow({ where: { id: created.id }, include: { lines: true } });
     expect(result.notes).toBe("Phone");
     expect(result.lines.map((line) => Number(line.qty))).toEqual([4]);
+  });
+});
+
+describe("Order confirmation groups", () => {
+  async function groupRequest(body: object) {
+    const api = await import("@/app/api/sales/order-groups/route");
+    return api.POST(new Request("http://localhost/api/sales/order-groups", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    }));
+  }
+
+  it("reviews base-unit quantities, then saves one company-scoped group across retries", async () => {
+    const { companyId, userId, clientId, vanId, productId, order, stock } = await fixture(15, 10);
+    const baseUnit = await prisma.unit.create({ data: { companyId, name: "Piece" } });
+    const carton = await prisma.unit.create({ data: { companyId, name: "Carton" } });
+    await prisma.product.update({ where: { id: productId }, data: { baseUnitId: baseUnit.id } });
+    await prisma.productUnitConversion.create({ data: { productId, unitId: carton.id, factor: 5 } });
+    const first = await sales.createOrder(companyId, {
+      clientId, locationId: vanId, channel: "VAN", lines: [{ productId, unitId: carton.id, qty: 2 }],
+    });
+    const second = await order(2, 1);
+    getSession.mockResolvedValue({ companyId, userId, role: "Admin" });
+    const preview = await groupRequest({ action: "preview", ids: [first.id, second.id] });
+    expect(preview.status).toBe(200);
+    const { id, summary } = await preview.json() as {
+      id: string; summary: import("@/lib/sales/order-groups").OrderGroupSummary;
+    };
+    expect(summary.products).toEqual([{ id: productId, name: "Wafers", reference: null, unit: "Piece", quantity: 13 }]);
+    expect(summary.orders.find((entry) => entry.id === second.id)?.items).toEqual([{ productId, quantity: 3 }]);
+    expect(await prisma.sale.count({ where: { companyId, status: "DRAFT" } })).toBe(2);
+
+    const confirmation = { action: "confirm", id, versions: Object.fromEntries(summary.orders.map((entry) => [entry.id, entry.version])) };
+    expect((await groupRequest(confirmation)).status).toBe(200);
+    expect((await groupRequest(confirmation)).status).toBe(200);
+    expect(await prisma.sale.count({ where: { companyId, status: "CONFIRMED" } })).toBe(2);
+    expect(await stock(vanId)).toBe(15);
+
+    const { GET } = await import("@/app/api/sales/order-groups/route");
+    const history = new Request("http://localhost/api/sales/order-groups");
+    expect(await (await GET(history)).json()).toMatchObject({ groups: [{ id, summary }], next: null });
+    const other = await fixture(0, 0);
+    getSession.mockResolvedValue({ companyId: other.companyId, userId: other.userId, role: "Admin" });
+    expect(await (await GET(history)).json()).toEqual({ groups: [], next: null });
+    expect((await groupRequest({ action: "preview", ids: [first.id] })).status).toBe(409);
+  });
+
+  it("leaves every order in draft when combined van demand is short or the preview is stale", async () => {
+    const { companyId, userId, order } = await fixture(5, 10);
+    const first = await order(3);
+    const second = await order(3);
+    getSession.mockResolvedValue({ companyId, userId, role: "Admin" });
+    const preview = await groupRequest({ action: "preview", ids: [first.id, second.id] });
+    expect(preview.status).toBe(200);
+    const { id, summary } = await preview.json() as {
+      id: string; summary: import("@/lib/sales/order-groups").OrderGroupSummary;
+    };
+    const request = { action: "confirm", id, versions: Object.fromEntries(summary.orders.map((entry) => [entry.id, entry.version])) };
+    const short = await groupRequest(request);
+    expect(await short.json()).toMatchObject({ error: "insufficient_stock" });
+    expect(short.status).toBe(400);
+    await prisma.sale.update({ where: { id: first.id }, data: { updatedAt: new Date(+first.updatedAt + 1000) } });
+    const stale = await groupRequest(request);
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toMatchObject({ error: "order_changed" });
+    expect(await prisma.sale.count({ where: { companyId, status: "DRAFT" } })).toBe(2);
+    expect(await prisma.orderConfirmationGroup.count({ where: { companyId } })).toBe(0);
   });
 });

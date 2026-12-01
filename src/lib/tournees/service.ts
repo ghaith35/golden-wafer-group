@@ -278,19 +278,22 @@ export async function finishDay(
   const tournee = await assertCanStamp(companyId, userId, role, tourneeId);
   // Already ended (manually or by the system): idempotent success, and an
   // auto-close flag is NEVER cleared by a late stamp.
-  if (tournee.finishedAt) return tournee;
+  if (tournee.finishedAt) {
+    if (!tournee.autoClosed || !occurredAt || occurredAt >= tournee.finishedAt ||
+      algiersDayKey(occurredAt) !== algiersDayKey(new Date(tournee.date))) return tournee;
+  }
   if (tournee.status !== "OPEN") throw Object.assign(new Error("bad_status"), { status: 400 });
   if (!tournee.startedAt) throw Object.assign(new Error("not_started"), { status: 400 });
   const lat = cleanCoord(stamp?.lat);
   const lng = cleanCoord(stamp?.lng);
   // A journée finished after its own calendar day counts as unended-in-time:
   // record the stamp but keep it flagged for the admin.
-  const late = isPastAlgiersDay(new Date(tournee.date));
+  const late = isPastAlgiersDay(new Date(tournee.date), occurredAt ?? new Date());
   return prisma.tournee.update({
     where: { id: tournee.id },
     data: {
       finishedAt: occurredAt ?? new Date(),
-      ...(late ? { autoClosed: true } : {}),
+      autoClosed: late,
       ...(lat != null && lng != null ? { finishedLat: lat, finishedLng: lng } : {}),
     },
   });

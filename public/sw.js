@@ -62,38 +62,36 @@ function isCacheablePage(res) {
   }
 }
 
-/// Keep the page cache bounded: date-stamped journée URLs accumulate daily —
-/// retain the 60 most recent, drop older days (re-fetched on next visit).
-function trimPages() {
-  caches.open(PAGE_CACHE).then((cache) =>
-    cache.keys().then((keys) => {
-      const days = keys
-        .map((r) => r.url)
-        .filter((u) => /\/livreur\/\d{4}-\d{1,2}-\d{1,2}/.test(u))
-        .sort()
-        .reverse();
-      const stale = days.slice(60);
-      if (stale.length) {
-        stale.forEach((u) => cache.delete(u).catch(() => {}));
-      }
-      // Absolute backstop for everything else.
-      if (keys.length > 400) {
-        keys.slice(0, keys.length - 400).forEach((r) => cache.delete(r).catch(() => {}));
-      }
-    }).catch(() => {})
-  ).catch(() => {});
+// Keep the newest copy of every driver screen and a bounded history. Compare
+// numerical dates so November 10 comes after November 9.
+async function trimPages() {
+  const cache = await caches.open(PAGE_CACHE);
+  const keys = await cache.keys();
+  const dated = keys.map((request) => ({ request, url: new URL(request.url) }))
+    .filter(({ url }) => DAYPAGE.test(url.pathname))
+    .sort((a, b) => dayNum(b.url.pathname) - dayNum(a.url.pathname));
+  const screens = new Set();
+  const history = dated.filter(({ url }) => {
+    const m = DAYPAGE.exec(url.pathname);
+    const identity = [m[1], m[5] || "", url.search === "?ready=1" ? url.search : ""].join("/");
+    if (screens.has(identity)) return true;
+    screens.add(identity);
+    return false;
+  });
+  await Promise.allSettled(history.slice(120).map(({ request }) => cache.delete(request)));
 }
 
 async function putPage(req, res) {
   if (!isCacheablePage(res)) return;
   const url = new URL(req.url);
   url.hash = "";
+  if (/^\/(?:ar|fr|en)?\/?$/.test(url.pathname)) return;
   const key = url.href;
   const entry = url.search ? null : recoveryKey(url);
   const recoveryCopy = entry ? res.clone() : null;
   const writes = [caches.open(PAGE_CACHE).then(async (cache) => {
     await cache.put(key, res);
-    trimPages();
+    if (DAYPAGE.test(url.pathname)) await trimPages();
   })];
   if (recoveryCopy) {
     writes.push(caches.open(RECOVERY_CACHE).then((cache) => cache.put(entry, recoveryCopy)));
@@ -107,7 +105,7 @@ async function newestCachedDashboard() {
     .filter((url) => url.origin === location.origin && !url.search && dashboardDate(url.pathname))
     .sort((a, b) => dashboardDate(b.pathname) - dashboardDate(a.pathname));
   for (const url of urls) {
-    const hit = await caches.match(url.href);
+    const hit = await cachedDocument(url.href);
     if (hit) return hit;
   }
   return null;
@@ -128,7 +126,7 @@ async function shiftToDay(hit, requestedUrl) {
     const to = DAYSLUG.exec(requestedUrl.pathname);
     if (!from || !to) return null;
     if (from[1] === to[1]) return hit;
-    const re = new RegExp("(?<![\\d-])" + from[1] + "(?!\\d)", "g");
+    const re = new RegExp("(?<![\\d-])" + from[1] + "(?![\\dT-])", "g");
     let html = await hit.clone().text();
     html = html.replace(re, to[1]);
     const marker = `<script>window.__DILI_DAY_SHIFTED=${JSON.stringify(from[1])};</script>`;
@@ -140,24 +138,24 @@ async function shiftToDay(hit, requestedUrl) {
 }
 
 /// Newest cached copy of the same journée screen (same locale + sub-page),
-/// whatever its day. History is kept (60 days) so any past sync can serve.
+/// whatever its day. Use the most recent complete copy.
 function dayNum(path) {
   const m = DAYPAGE.exec(path);
   return m ? Number(m[2]) * 10000 + Number(m[3]) * 100 + Number(m[4]) : 0;
 }
 
-async function newestCachedSibling(locale, suffix) {
+async function newestCachedSibling(locale, suffix, search = "") {
   try {
     const keys = await (await caches.open(PAGE_CACHE)).keys();
     const urls = keys.map((key) => new URL(key.url))
       .filter((u) => {
-        if (u.origin !== location.origin || u.search) return false;
+        if (u.origin !== location.origin || u.search !== search) return false;
         const m = DAYPAGE.exec(u.pathname);
         return !!m && m[1] === locale && (m[5] || "") === suffix;
       })
       .sort((a, b) => dayNum(b.pathname) - dayNum(a.pathname));
     for (const u of urls) {
-      const hit = await caches.match(u.href);
+      const hit = await cachedDocument(u.href);
       if (hit) return hit;
     }
   } catch {
@@ -170,34 +168,59 @@ async function openCachedDashboard(hit, requestedUrl) {
   const target = new URL(hit.url);
   if (target.origin !== requestedUrl.origin || !DASHBOARD.test(target.pathname)) return null;
   if (target.pathname === requestedUrl.pathname) return hit;
-  // Dashboard asked for another day → same page, relabelled. Any other
-  // journée page that has no copy yet → land on the cached dashboard.
+  // Dashboard recovery retains its own route and is never served as another screen.
   if (DASHBOARD.test(requestedUrl.pathname)) return shiftToDay(hit, requestedUrl);
-  return Response.redirect(target.href, 302);
+  return null;
+}
+
+async function cachedDocument(request, options) {
+  const hit = await caches.match(request, options);
+  if (!hit) return null;
+  const html = await hit.clone().text();
+  const urls = [...html.matchAll(/(?:src|href)=["'](\/_next\/static\/[^"'<>]+?\.(?:js|css)(?:\?[^"'<>]*)?)["']/g)]
+    .map((match) => match[1].replaceAll("&amp;", "&"));
+  const assets = await Promise.all([...new Set(urls)].map((url) => caches.match(url)));
+  return assets.every(Boolean) ? hit : null;
 }
 
 async function offlineFallback(req) {
   try {
     const url = new URL(req.url);
-    const exact = await caches.match(req);
-    if (exact) return exact;
+    const exact = await cachedDocument(req);
+    if (exact && !/^\/(?:ar|fr|en)?\/?$/.test(url.pathname)) return exact;
     const bare = url.origin + url.pathname;
-    const withoutQuery = url.search ? await caches.match(bare) : null;
+    const dayRoute = DAYPAGE.exec(url.pathname);
+    const ready = url.searchParams.get("ready") === "1" && dayRoute?.[5] === "/commandes";
+    const withoutQuery = url.search && !ready ? await cachedDocument(bare) : null;
     if (withoutQuery) return withoutQuery;
 
     if (LOGIN.test(url.pathname)) {
-      const login = await caches.match(bare, { cacheName: RECOVERY_CACHE });
+      const login = await cachedDocument(bare, { cacheName: RECOVERY_CACHE });
       if (login) return login;
     }
 
     // A warmup fetch must never report a different page as a successful hit.
-    if (req.mode === "navigate" && /^\/(ar|fr|en)\/livreur(?:\/|$)/.test(url.pathname)) {
-      const locale = url.pathname.split("/")[1];
+    const root = /^\/(ar|fr|en)?\/?$/.test(url.pathname);
+    if (req.mode === "navigate" && (root || /^\/(ar|fr|en)\/livreur(?:\/|$)/.test(url.pathname))) {
+      const locale = url.pathname.split("/")[1] || "ar";
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Algiers", year: "numeric", month: "numeric", day: "numeric",
+      }).formatToParts(now);
+      const field = (type) => Number(parts.find((part) => part.type === type)?.value);
+      const day = [field("year"), field("month"), field("day")].join("-");
+      if (root || /^\/(ar|fr|en)\/livreur\/?$/.test(url.pathname)) {
+        const suffix = root ? "/dashboard" : "/start";
+        const target = new URL(`/${locale}/livreur/${day}${suffix}`, location.origin);
+        const saved = await cachedDocument(target.href) || await newestCachedSibling(locale, suffix);
+        if (saved || root) return Response.redirect(target.href, 302);
+      }
       const locales = [locale, ...["ar", "fr", "en"].filter((l) => l !== locale)];
       // Same screen, any earlier day (the phone synced days ago): relabel it.
       const dm = DAYPAGE.exec(url.pathname);
       if (dm) {
-        const sibling = await newestCachedSibling(dm[1], dm[5] || "");
+        const sibling = await newestCachedSibling(dm[1], dm[5] || "", ready ? "?ready=1" : "")
+          ?? (ready ? await newestCachedSibling(dm[1], "/commandes") : null);
         if (!sibling && dm[5]?.startsWith("/client/")) {
           return Response.redirect(new URL(`/${dm[1]}/livreur/${dm[2]}-${dm[3]}-${dm[4]}?offlineClient=${encodeURIComponent(decodeURIComponent(dm[5].slice(8)))}`, location.origin).href, 302);
         }
@@ -212,17 +235,15 @@ async function offlineFallback(req) {
           if (shifted) return shifted;
         }
       }
-      const now = new Date();
-      const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
       for (const l of locales) {
-        const hit = await caches.match(`/${l}/livreur/${day}/dashboard`);
+        const hit = await cachedDocument(`/${l}/livreur/${day}/dashboard`);
         if (hit) {
           const response = await openCachedDashboard(hit, url);
           if (response) return response;
         }
       }
 
-      const entry = await caches.match(`/${locale}/livreur/offline-entry`, { cacheName: RECOVERY_CACHE });
+      const entry = await cachedDocument(`/${locale}/livreur/offline-entry`, { cacheName: RECOVERY_CACHE });
       if (entry) {
         const response = await openCachedDashboard(entry, url);
         if (response) return response;
@@ -238,7 +259,7 @@ async function offlineFallback(req) {
         }
       }
       for (const l of locales.slice(1)) {
-        const hit = await caches.match(`/${l}/livreur/offline-entry`, { cacheName: RECOVERY_CACHE });
+        const hit = await cachedDocument(`/${l}/livreur/offline-entry`, { cacheName: RECOVERY_CACHE });
         if (hit) {
           const response = await openCachedDashboard(hit, url);
           if (response) return response;
@@ -256,7 +277,8 @@ async function offlineFallback(req) {
 function docResponse(event) {
   const req = event.request;
   try {
-    return fetch(req).then(
+    const signal = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(12000) : undefined;
+    return fetch(req, { signal }).then(
       (res) => {
         // Phone online but server/tunnel down: Cloudflare answers the
         // navigation itself (HTTP 530 / Error 1033 page) so fetch

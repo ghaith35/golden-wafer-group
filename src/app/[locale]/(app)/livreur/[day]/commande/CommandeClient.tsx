@@ -16,7 +16,7 @@ import { normFactor, saleUnits } from "@/components/products/UnitQty";
 import { amendDraftOrder, findSavedClient, newOperationId, offlineFetch, queueOp, getVanSnapshot, getLastSync, getPendingClients, findScannedClient, serverUnreachable, goPage, saleErrText, queueErrText, getOrderOutbox, getCachedDetail, saveCachedDetail, type DraftOrderSnapshot, type VanSnapshot } from "@/lib/sync/client";
 import { beepAdd, beepConfirm } from "@/lib/beep";
 import { dzMoney } from "@/lib/format";
-import { ladderLine, mergeTiers, type QtyRung } from "@/lib/pricing";
+import { vanPriceForLine, mergeTiers, type QtyRung } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { matchClient } from "@/lib/clients/display";
 import { DealChip, GiftLineRow, giftBodyLines, giftProductsFrom, useDealLines, useGifts, useThreePackRules } from "@/components/threepack/useThreePack";
@@ -33,7 +33,7 @@ type Prod = {
   images: Array<{ url: string }>;
   conversions: Array<{ unitId: string; factor: unknown; unit: { name: string } }>;
 };
-type Line = { productId: string; unitId: string | null; qty: number; unitPrice?: number };
+type Line = { productId: string; unitId: string | null; qty: number; unitPrice: number; tierId?: string | null; manualPrice?: boolean };
 
 /// Livreur "طلب جديد" — like the sales flow (scan → products → qty → recap)
 /// Order prices are shown without recording a payment. Lands as a DRAFT for the
@@ -138,7 +138,7 @@ export function CommandeClient({
       const amendment = ops.find((row) => row.kind === "order-draft-update" && !row.permanent && row.payload.saleId === id);
       if (amendment && amendment.payload.__unsentOrder !== true) throw new Error("order_draft_sync_pending");
       let selected: Client | null;
-      let rawLines: Array<{ productId: string; unitId?: string | null; qty: string | number; unitPrice?: string | number; bonusRuleId?: string | null; isBonus?: boolean }>;
+      let rawLines: Array<{ productId: string; unitId?: string | null; qty: string | number; unitPrice?: string | number; tierId?: string | null; bonusRuleId?: string | null; isBonus?: boolean }>;
       let draftNotes: string | null;
       let pricingMode: unknown;
       let draftTierId: unknown;
@@ -189,7 +189,7 @@ export function CommandeClient({
       if (!selected || !Array.isArray(rawLines)) throw new Error("order_draft_changed");
       setClient(selected);
       setLines(rawLines.filter((line) => !(line.isBonus || line.bonusRuleId))
-        .map((line) => ({ productId: line.productId, unitId: line.unitId ?? null, qty: Number(line.qty), unitPrice: Number(line.unitPrice ?? 0) })));
+        .map((line) => ({ productId: line.productId, unitId: line.unitId ?? null, qty: Number(line.qty), unitPrice: Number(line.unitPrice ?? 0), tierId: line.tierId, manualPrice: true })));
       setManualTierId(pricingMode === "category" ? (typeof draftTierId === "string" ? draftTierId : null) : undefined);
       setNotes(draftNotes ?? "");
       setOriginalNames(names);
@@ -222,7 +222,7 @@ export function CommandeClient({
   const effTiers = mergeTiers(tiers, snap?.tiers);
   const tierName = (id: string | null) => effTiers.find((tier) => tier.id === id)?.name ?? labels.tierBaseBtn;
   const price = (product: Prod, unitId: string | null, qty: number) =>
-    ladderLine(product, unitId, qty, client?.tierId ?? null, manualTierId);
+    vanPriceForLine(product, unitId, qty, manualTierId);
 
   // 3pack: free colis appear on their own in the recap (read-only, price 0).
   // Rules: live from the server when reachable, else the synced snapshot.
@@ -232,8 +232,7 @@ export function CommandeClient({
   const gifts = useGifts(tpRules, giftProducts, lines);
   const pricedLines = lines.map((line) => {
     const product = productById.get(line.productId);
-    const pricing = product ? price(product, line.unitId, line.qty) : { unitPrice: line.unitPrice ?? 0, tierId: manualTierId ?? null };
-    return { ...line, ...pricing };
+    return !product || line.manualPrice ? line : { ...line, ...price(product, line.unitId, line.qty) };
   });
   const cartLines = useDealLines(tpRules, giftProducts, pricedLines);
   const total = cartLines.reduce((sum, line) => sum + line.qty * line.unitPrice, 0);
@@ -381,7 +380,14 @@ export function CommandeClient({
     const line = pack && packs > 0 ? { productId: p.id, unitId: pack.unitId, qty: packs }
       : { productId: p.id, unitId: opts.some((o) => o.id === p.baseUnitId) ? p.baseUnitId : null, qty: units };
     if (line.qty <= 0) return;
-    setLines((prev) => qtyLineIndex === null ? [...prev, line] : prev.map((item, i) => i === qtyLineIndex ? line : item));
+    const existing = qtyLineIndex === null ? undefined : lines[qtyLineIndex];
+    const priced = {
+      ...line,
+      ...(existing?.unitId === line.unitId && existing.manualPrice
+        ? { unitPrice: existing.unitPrice, tierId: existing.tierId, manualPrice: existing.manualPrice }
+        : price(p, line.unitId, line.qty)),
+    };
+    setLines((prev) => qtyLineIndex === null ? [...prev, priced] : prev.map((item, i) => i === qtyLineIndex ? priced : item));
     beepAdd();
     setQtyFor(null);
   }
@@ -404,7 +410,7 @@ export function CommandeClient({
       pricingMode: manualTierId === undefined ? "quantity" as const : "category" as const,
       tierId: manualTierId ?? null,
       __orderTotal: Math.round(total * 100) / 100,
-      lines: cartLines.map(({ productId, unitId, qty, unitPrice }) => ({ productId, unitId, qty, unitPrice })),
+      lines: cartLines.map(({ productId, unitId, qty, unitPrice, tierId }) => ({ productId, unitId, qty, unitPrice, tierId, priceLocked: true })),
     };
     if (editId && editDraft) {
       try {
@@ -634,7 +640,7 @@ export function CommandeClient({
                     <bdi className="shrink-0 text-sm font-black tabular-nums">{dzMoney(l.qty * l.unitPrice, 2)}</bdi>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] font-bold">
-                    <span className="rounded-md bg-(--brand-500)/10 px-1.5 py-0.5 text-(--brand-600)">{tierName(l.tierId)}</span>
+                    {l.tierId !== undefined && <span className="rounded-md bg-(--brand-500)/10 px-1.5 py-0.5 text-(--brand-600)">{tierName(l.tierId)}</span>}
                     <span className="rounded-md bg-(--bg-sunken) px-1.5 py-0.5">
                       <bdi>{dzMoney(l.unitPrice, 2)}</bdi> {p ? unitName(p, l.unitId) : ""}
                     </span>
@@ -768,7 +774,9 @@ export function CommandeClient({
         const unitFull = qtyUnits >= maxUnits;
         const selectedPack = pack && qtyPacks > 0;
         const draftQty = selectedPack ? Math.min(qtyPacks, maxPacks) : Math.min(qtyUnits, maxUnits);
-        const quote = price(qtyFor, selectedPack ? pack.unitId : qtyFor.baseUnitId, draftQty);
+        const unitId = selectedPack ? pack.unitId : qtyFor.baseUnitId;
+        const existing = qtyLineIndex === null ? undefined : lines[qtyLineIndex];
+        const quote = existing?.unitId === unitId && existing.manualPrice ? existing : price(qtyFor, unitId, draftQty);
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <button type="button" aria-label={labels.cancel} onClick={() => setQtyFor(null)} className="absolute inset-0 bg-black/55" />
@@ -826,7 +834,7 @@ export function CommandeClient({
               )}
               <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-(--brand-500)/10 p-2.5">
                 <div className="text-xs font-bold">
-                  <span className="block text-(--brand-600)">{tierName(quote.tierId)}</span>
+                  {quote.tierId !== undefined && <span className="block text-(--brand-600)">{tierName(quote.tierId)}</span>}
                   <bdi>{dzMoney(quote.unitPrice, 2)}</bdi>
                 </div>
                 <bdi className="text-base font-black" data-testid="order-quantity-total">{dzMoney(quote.unitPrice * draftQty, 2)}</bdi>

@@ -6,6 +6,7 @@ export const saleLineSchema = z.object({
   qty: z.coerce.number().finite().positive(),
   /// If omitted, resolved from tier price (client tier or chosen tier) or salePrice.
   unitPrice: z.coerce.number().finite().min(0).nullish(),
+  priceLocked: z.boolean().optional(),
   remise: z.coerce.number().finite().min(0).optional(),
   /// 3pack gift line. Only the offline van phone sends it (the server computes
   /// gifts itself for online sales and strips anything sent).
@@ -26,7 +27,10 @@ export const orderSchema = z.object({
 });
 
 export const staffDraftChangesSchema = orderSchema.pick({ notes: true, lines: true, tierId: true, pricingMode: true }).extend({
-  lines: z.array(saleLineSchema.pick({ productId: true, unitId: true, qty: true })).min(1).max(200),
+  lines: z.array(saleLineSchema.pick({ productId: true, unitId: true, qty: true, unitPrice: true, priceLocked: true })
+    .transform(({ unitPrice, priceLocked, ...line }) => priceLocked && unitPrice != null
+      ? { ...line, unitPrice, priceLocked }
+      : line)).min(1).max(200),
 });
 
 export const staffDraftVersionSchema = z.iso.datetime();

@@ -66,8 +66,18 @@ export default async function CommandesPage({
         title: t("title"), new: t("new"), pending: t("pending"), confirmed: t("confirmed"),
         search: t("search"), all: t("all"), allVans: t("allVans"), confirm: t("confirm"),
         view: t("view"), empty: t("empty"), lines: t("lines"), stockShort: t("stockShort"), total: t("total"),
+        selectNew: t("selectNew"),
         stDraft: ts("draft"), stConfirmed: ts("confirmed"), stDelivered: ts("delivered"), stCancelled: ts("cancelled"),
         unsynced: ts("unsynced"),
+      }}
+      groupLabels={{
+        printBatch: t("groups.printBatch"), review: t("groups.review"), history: t("groups.history"), saved: t("groups.saved"),
+        orders: t("groups.orders"), products: t("groups.products"), pickList: t("groups.pickList"),
+        explanation: t("groups.explanation"), changed: t("groups.changed"), error: t("groups.error"),
+        required: t("groups.required"), available: t("groups.available"), retry: t("groups.retry"),
+        loading: t("groups.loading"), empty: t("groups.empty"), more: t("groups.more"),
+        clear: t("groups.clear"), unassigned: t("groups.unassigned"), total: t("total"), stockShort: t("stockShort"),
+        selected: t("selected", { n: "{n}" }), confirm: t("confirmSel"),
       }}
       detailLabels={{
         client: ts("client"), walkin: ts("walkin"), total: ts("total"), paid: ts("paid"), due: ts("due"),

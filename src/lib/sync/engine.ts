@@ -15,7 +15,7 @@ import { updateStop } from "@/lib/tournees/service";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
 import { z } from "zod";
 import { loadRules } from "@/lib/threepack/service";
-import { algiersDayKey } from "@/lib/tournees/days";
+import { algiersDayKey, algiersDayRange } from "@/lib/tournees/days";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { syncSchema } from "@/lib/sync/validation";
 import { getApkMeta, getMinNativeVersion, getWebBuildId, isForceWebUpdate } from "@/lib/update-feed";
@@ -108,15 +108,11 @@ async function ensureVanDayTournee(companyId: string, vanId: string, day: string
   if (!vanId) throw Object.assign(new Error("bad_van"), { status: 400 });
   const d = day instanceof Date ? new Date(day) : new Date(String(day));
   if (Number.isNaN(d.getTime())) throw Object.assign(new Error("bad_date"), { status: 400 });
-  const s = new Date(d);
-  s.setHours(0, 0, 0, 0);
-  const end = new Date(s);
-  end.setDate(end.getDate() + 1);
+  const { gte: s, lt: end } = algiersDayRange(d);
   // The day may already have its (planned) tours — one or two: use the one
   // being driven, else the next waiting.
   const { ensureDayTours } = await import("@/lib/tournees/plans");
-  const { algiersDayKey } = await import("@/lib/tournees/days");
-  await ensureDayTours(companyId, vanId, algiersDayKey(s));
+  await ensureDayTours(companyId, vanId, algiersDayKey(d));
   const existing = pickCurrentTour(
     await prisma.tournee.findMany({
       where: { companyId, locationId: vanId, status: "OPEN", date: { gte: s, lt: end } },
@@ -126,7 +122,7 @@ async function ensureVanDayTournee(companyId: string, vanId: string, day: string
   if (existing) return existing.id;
   const { createTournee } = await import("@/lib/tournees/service");
   try {
-    const row = await createTournee(companyId, { date: s.toISOString(), locationId: vanId });
+    const row = await createTournee(companyId, { date: algiersDayKey(d), locationId: vanId });
     return row.id;
   } catch (err) {
     // Lost a concurrent create race — take the winner's row.
@@ -199,6 +195,16 @@ async function resolveTillAttribution(
   return { locationId, tourneeId };
 }
 
+async function saleTour(companyId: string, vanId: string | null, rawId: unknown, at: Date) {
+  if (!vanId) return null;
+  const candidates = await prisma.tournee.findMany({
+    where: { companyId, locationId: vanId, date: algiersDayRange(at) },
+    select: { id: true, startedAt: true, finishedAt: true },
+  });
+  return candidates.find((tour) => tour.startedAt && tour.startedAt <= at && (!tour.finishedAt || tour.finishedAt >= at))?.id
+    ?? candidates.find((tour) => tour.id === rawId)?.id ?? null;
+}
+
 async function applyOp(
   companyId: string,
   deviceId: string,
@@ -246,7 +252,7 @@ async function applyOp(
           tierId: (p.tierId as string) ?? null,
           channel: (p.channel as "VAN" | "POS" | "DEPOT") ?? "VAN",
           qrScanned: Boolean(p.qrScanned),
-          tourneeId: (p.tourneeId as string) ?? null,
+          tourneeId: await saleTour(companyId, (p.locationId as string) ?? vanId, p.tourneeId, occurredAt),
           listTourneeId: (p.listTourneeId as string) ?? null,
           remise: Number(p.remise ?? 0),
           paid: p.paid == null ? null : Number(p.paid),
@@ -263,6 +269,8 @@ async function applyOp(
       // van (locationId) so the admin sees whose vendeur took it.
       const pricing = orderSchema.shape.pricingMode.safeParse(p.pricingMode);
       if (!pricing.success) throw Object.assign(new Error("validation_error"), { status: 400 });
+      const lines = orderSchema.shape.lines.safeParse(p.lines);
+      if (!lines.success) throw Object.assign(new Error("validation_error"), { status: 400 });
       const row = await createOrder(
         companyId,
         {
@@ -271,11 +279,11 @@ async function applyOp(
           pricingMode: pricing.data,
           locationId: ((p.locationId as string) ?? vanId) as string | undefined,
           channel: (p.channel as "VAN" | "POS" | "DEPOT") ?? "VAN",
-          tourneeId: (p.tourneeId as string) ?? null,
+          tourneeId: await saleTour(companyId, (p.locationId as string) ?? vanId, p.tourneeId, occurredAt),
           remise: Number(p.remise ?? 0),
           paid: p.paid == null ? 0 : Number(p.paid),
           notes: (p.notes as string) ?? null,
-          lines: p.lines as never,
+          lines: lines.data,
         },
         { createdBy: userId, opId: op.opId, occurredAt },
       );
@@ -495,7 +503,7 @@ async function applyOp(
       const { startDay, finishDay } = await import("@/lib/tournees/service");
       const staffer = await prisma.user.findFirst({ where: { id: userId, companyId }, select: { role: true } });
       let stampTourneeId = p.tourneeId as string | undefined;
-      if (op.kind === "day-start" && !stampTourneeId) {
+      if (!stampTourneeId) {
         stampTourneeId = await ensureVanDayTournee(companyId, ((p.vanId as string) ?? vanId) as string, (p.dateIso as string) ?? occurredAt);
       }
       const row = op.kind === "day-start"
@@ -509,7 +517,7 @@ async function applyOp(
       // file the declaration under the wrong day.
       const { declareCash } = await import("@/lib/cash/daily");
       const staffer = await prisma.user.findFirst({ where: { id: userId, companyId }, select: { role: true } });
-      const iso = `${occurredAt.getFullYear()}-${String(occurredAt.getMonth() + 1).padStart(2, "0")}-${String(occurredAt.getDate()).padStart(2, "0")}`;
+      const iso = algiersDayKey(occurredAt);
       const row = await declareCash(
         companyId, userId, staffer?.role ?? "Vendeur",
         (p.vanId as string) ?? vanId ?? "",
@@ -863,13 +871,13 @@ export async function handleSync(input: SyncInput) {
   // Recurring tours are generated on demand: make sure this van's coming days
   // exist before the phone downloads them (so an offline day is never empty).
   if (vanId) {
-    const { materializePlans, LOOKAHEAD_DAYS } = await import("@/lib/tournees/plans");
+    const { materializePlans } = await import("@/lib/tournees/plans");
     const { algiersDayKey, addDaysKey } = await import("@/lib/tournees/days");
     const todayKey = algiersDayKey(new Date());
-    await materializePlans(companyId, { fromKey: todayKey, toKey: addDaysKey(todayKey, LOOKAHEAD_DAYS), vanId }).catch(() => {});
+    await materializePlans(companyId, { fromKey: todayKey, toKey: addDaysKey(todayKey, 35), vanId }).catch(() => {});
   }
   const ordersSnapshotAt = new Date().toISOString();
-  const [products, units, tiers, categories, secteurs, wilayas, clients, batches, depotBatches, transfers, tournees, vans, assignedOrders, orderDrafts, holds, company, webBuildId, apkMeta] = await Promise.all([
+  const [products, units, tiers, categories, secteurs, wilayas, clients, depotBatches, transfers, tournees, vans, assignedOrders, orderDrafts, holds, company, webBuildId, apkMeta] = await Promise.all([
     prisma.product.findMany({
       where: { companyId, isActive: true },
       include: { images: { orderBy: { sortOrder: "asc" } }, tierPrices: true, qtyTiers: true, conversions: { include: { unit: true } }, baseUnit: true },
@@ -888,13 +896,6 @@ export async function handleSync(input: SyncInput) {
         secteurId: true, gpsLat: true, gpsLng: true,
       },
     }),
-    vanId
-      ? prisma.stockBatch.groupBy({
-          by: ["productId"],
-          where: { companyId, storeId: vanId, transferId: null, qty: { gt: 0 } },
-          _sum: { qty: true },
-        })
-      : [],
     prisma.stockBatch.groupBy({
       by: ["productId"],
       where: { companyId, transferId: null, location: { kind: "DEPOT" } },
@@ -914,7 +915,7 @@ export async function handleSync(input: SyncInput) {
           where: { companyId, locationId: vanId, status: "OPEN", date: { gte: new Date(Date.now() - 36 * 3600_000) } },
           include: { stops: { include: { client: { select: { id: true, name: true, code: true, gpsLat: true, gpsLng: true, tierId: true } } }, orderBy: { position: "asc" } } },
           orderBy: [{ date: "asc" }, { slot: "asc" }],
-          take: 60,
+          take: 80,
         })
       : [],
     prisma.store.findMany({ where: { companyId, kind: "VAN", isActive: true }, select: { id: true, name: true, matricule: true } }),
@@ -1029,7 +1030,7 @@ export async function handleSync(input: SyncInput) {
         balance: Number(c.balance ?? 0),
         creditLimit: Number(c.creditLimit ?? 0),
       })),
-      stock: batches.map((b) => ({ productId: b.productId, qty: Number(b._sum.qty ?? 0) })),
+      stock: holds.map(({ productId, vanStock }) => ({ productId, qty: vanStock })),
       depotStock: depotBatches.map((b) => ({ productId: b.productId, qty: Number(b._sum.qty ?? 0) })),
       holds,
       assignedOrders,

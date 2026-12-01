@@ -70,8 +70,8 @@ export async function vanHolds(
       byProduct.set(l.productId, e);
     }
   }
-  // Free-to-sell rows for stocked products without holds too.
-  const missing = [...stock.keys()].filter((pid) => !byProduct.has(pid) && (stock.get(pid) ?? 0) > 1e-9);
+  // Include every nonzero van balance, including negative balances from oversell.
+  const missing = [...stock.keys()].filter((pid) => !byProduct.has(pid) && Math.abs(stock.get(pid) ?? 0) > 1e-9);
   if (missing.length) {
     const names = await prisma.product.findMany({ where: { id: { in: missing } }, select: { id: true, name: true } });
     const byId = new Map(names.map((p) => [p.id, p.name]));

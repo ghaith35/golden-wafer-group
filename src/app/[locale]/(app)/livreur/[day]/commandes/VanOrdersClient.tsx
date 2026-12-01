@@ -11,15 +11,16 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { UnsyncedBadge } from "@/components/sync/UnsyncedBadge";
 import { TicketView, type TicketLabels, type TicketVM } from "@/components/sales/TicketView";
-import { amendDraftOrder, offlineFetch, queueOp, goPage, getOutbox, getVanSnapshot, serverUnreachable, getUnsyncedDocKeys, getPendingDocs, discardOutboxOp, queueErrText, saveCachedDetail, getCachedDetail, getOrderOutbox, isDraftAmendment, type PendingDoc } from "@/lib/sync/client";
+import { amendDraftOrder, offlineFetch, queueOp, queueStockOp, goPage, getOutbox, getVanSnapshot, serverUnreachable, getUnsyncedDocKeys, getPendingDocs, discardOutboxOp, queueErrText, saveCachedDetail, getCachedDetail, getOrderOutbox, isDraftAmendment, type PendingDoc, type VanSnapshot } from "@/lib/sync/client";
 import { canEditOwnOrders, canSell } from "@/lib/staff-permissions";
+import { checkOfflineDelivery, effectiveStock, orderStockIsShort } from "@/lib/sync/offline-rules";
 import type { OutboxRow } from "@/lib/sync/offline-db";
 import { PdfViewer } from "@/components/sales/PdfViewer";
 import { printTicketNative } from "@/lib/print-ticket";
 
 import { dzMoney, fmtDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useSyncedState } from "@/lib/data-sync";
+import { useDataVersion, useSyncedState } from "@/lib/data-sync";
 
 import { ErrText } from "@/components/ui/ErrText";
 import { ReadyOrders } from "./ReadyOrders";
@@ -74,6 +75,40 @@ export function VanOrdersClient({
   const [reopenArmed, setReopenArmed] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [detailRow, setDetailRow] = useState<Row | null>(null);
+  const dataVersion = useDataVersion();
+  const [shortOrderId, setShortOrderId] = useState<string | null>(null);
+  const confirmedOrderId = detail?.status === "CONFIRMED" ? detail.id : null;
+
+  useEffect(() => {
+    if (!confirmedOrderId) return;
+    let active = true;
+    const refresh = async () => {
+      const [snapshot, ops, live] = await Promise.all([
+        getVanSnapshot().catch(() => null),
+        getOutbox(),
+        offlineFetch(`/api/vans/${vanId}/holds`, { cache: "no-store" })
+          .then((response) => response.ok ? response.json() as Promise<{ holds: VanSnapshot["holds"] }> : null)
+          .catch(() => null),
+      ]);
+      if (!active) return;
+      const holds = live?.holds ?? snapshot?.holds;
+      const baseline = live
+        ? Object.fromEntries((live.holds ?? []).map((row) => [row.productId, Number(row.vanStock)]))
+        : Object.fromEntries((snapshot?.stock ?? []).map((row) => [row.productId, Number(row.qty)]));
+      const stock = effectiveStock(snapshot && {
+        ...snapshot, holds, stock: Object.entries(baseline).map(([productId, qty]) => ({ productId, qty })),
+      }, ops, vanId);
+      setShortOrderId(holds && orderStockIsShort(holds, confirmedOrderId, snapshot ? stock : baseline) ? confirmedOrderId : null);
+    };
+    const load = () => { void refresh().catch(() => {}); };
+    load();
+    window.addEventListener("dili-outbox-changed", load);
+    return () => {
+      active = false;
+      window.removeEventListener("dili-outbox-changed", load);
+    };
+  }, [vanId, confirmedOrderId, dataVersion]);
+
   const [detailSource, setDetailSource] = useState<"full" | "cached" | "summary">("full");
   const detailRequest = useRef<AbortController | null>(null);
   const [paid, setPaid] = useState("");
@@ -484,7 +519,15 @@ export function VanOrdersClient({
     } catch {
       // Offline: queue the delivery (+ cash), no facture popup until sync.
       try {
-        await queueOp("order-deliver", { saleId: detail.id, locationId: vanId, paid: extra, orderVersion });
+        const stockError = await queueStockOp(
+          "order-deliver",
+          { saleId: detail.id, locationId: vanId, paid: extra, orderVersion },
+          (snapshot, ops) => checkOfflineDelivery(snapshot, ops, vanId, detail.id),
+        );
+        if (stockError) {
+          setError(stockError);
+          return;
+        }
         const doneId = detail.id;
         closeDetail();
         setRows((prev) => prev.filter((x) => x.id !== doneId));
@@ -724,6 +767,9 @@ export function VanOrdersClient({
               <p role="status" className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-800 dark:text-amber-300">
                 {detailSource === "cached" ? labels.staleData : t("orderOfflineSummary")}
               </p>
+            )}
+            {confirmedOrderId && shortOrderId === confirmedOrderId && (
+              <p role="status" className="rounded-lg bg-amber-500/10 p-2 text-sm font-semibold text-amber-800 dark:text-amber-300">{t("orderStockShortage")}</p>
             )}
             <OrderDetails detail={detail} showLines={detailSource !== "summary"} />
           </div>

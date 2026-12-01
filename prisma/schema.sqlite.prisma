@@ -54,6 +54,7 @@ model Company {
   stockCounts      StockCount[]
   stockLosses      StockLoss[]
   sales            Sale[]
+  orderGroups      OrderConfirmationGroup[]
   threePackRules   ThreePackRule[]
   clientReturns    ClientReturn[]
   closedVisits     ClosedVisit[]
@@ -757,6 +758,18 @@ model Sale {
   @@index([companyId, clientId])
   @@index([companyId, status])
   @@map("sales")
+}
+
+model OrderConfirmationGroup {
+  id          String   @id
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdById String
+  summary     Json
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@map("order_confirmation_groups")
 }
 
 model SaleLine {

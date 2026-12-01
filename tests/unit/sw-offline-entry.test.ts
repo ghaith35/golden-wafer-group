@@ -18,11 +18,11 @@ function setup() {
     }
     return entries;
   };
-  const savedPage = (href: string) => {
-    const page = new Response("driver dashboard", { headers: { "content-type": "text/html" } });
+  const savedPage = (href: string, body = "driver dashboard") => {
+    const page = new Response(body, { headers: { "content-type": "text/html" } });
     Object.defineProperties(page, {
       url: { value: href },
-      clone: { value: () => savedPage(href) },
+      clone: { value: () => savedPage(href, body) },
     });
     return page;
   };
@@ -46,6 +46,7 @@ function setup() {
         return {
           async keys() { return [...entries.keys()].map((url) => ({ url })); },
           async put(input: string, page: Response) { entries.set(address(input), page); },
+          async delete(input: Request | string) { return entries.delete(address(input)); },
         };
       },
     },
@@ -56,7 +57,7 @@ function setup() {
   });
   runInContext(worker, context);
   return {
-    save(href: string) { store(cacheName).set(href, savedPage(href)); },
+    save(href: string, body?: string) { store(cacheName).set(href, savedPage(href, body)); },
     setOnline(value: boolean) { online = value; },
     disconnect() { rejectNetwork = true; },
     dropRollingPages() { stores.delete(cacheName); },
@@ -125,6 +126,31 @@ describe("offline driver startup", () => {
     const response = await app.request(dashboard("2026-11-17"), "cors");
     expect(response.headers.get("location")).toBeNull();
     expect(await response.text()).not.toBe("driver dashboard");
+  });
+
+  it("opens the proper ready queue a month later and preserves document timestamps", async () => {
+    const app = setup();
+    const old = `${origin}/ar/livreur/2026-10-12/commandes`;
+    app.save(old, "regular orders");
+    app.save(old + "?ready=1", "ready orders 2026-10-12T10:30:00.000Z");
+    const response = await app.request(`${origin}/ar/livreur/2026-11-9/commandes?ready=1`);
+    expect(await response.text()).toContain("ready orders 2026-10-12T10:30:00.000Z");
+  });
+
+  it("falls back to a working page when the latest page references a missing script", async () => {
+    const app = setup();
+    app.save(dashboard("2026-10-12"));
+    app.save(dashboard("2026-10-13"), '<script src="/_next/static/missing.js"></script>');
+    const response = await app.request(dashboard("2026-11-13"));
+    expect(await response.text()).toContain('__DILI_DAY_SHIFTED="2026-10-12"');
+  });
+
+  it("routes a cold start through the offline dashboard", async () => {
+    const app = setup();
+    app.save(dashboard("2026-10-12"));
+    const response = await app.request(origin + "/");
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(dashboard("2026-11-17"));
   });
 
   it("relabels any cached journée screen of an older day (vente, factures…) for today", async () => {

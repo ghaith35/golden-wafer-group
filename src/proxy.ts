@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { jwtVerify, SignJWT } from "jose";
 import { routing } from "@/i18n/routing";
-import { ACCESS_MAX_AGE, ACCESS_SLIDE_WINDOW } from "@/lib/auth/tokens";
+import { ACCESS_MAX_AGE, ACCESS_SLIDE_WINDOW, toStaffClaims } from "@/lib/auth/tokens";
 import { isLocalMode, localEntitledCached, isDesktopUserAgent } from "@/lib/license/gate";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -89,13 +89,16 @@ async function readSuperAdmin(request: NextRequest): Promise<boolean> {
   }
 }
 
-async function readClaims(token: string): Promise<Claims | null> {
+/// Verified AND shaped like a staff token of the expected kind — a portal or
+/// superadmin token (same signing key) must never count as a staff identity.
+async function readClaims(token: string, kind: "access" | "refresh"): Promise<Claims | null> {
   const secret = process.env.JWT_SECRET;
   if (!secret) return null;
   try {
     const { payload } = await jwtVerify(token, new TextEncoder().encode(secret));
-    if (typeof payload.sub !== "string") return null;
-    return payload as unknown as Claims;
+    const c = toStaffClaims(payload as Record<string, unknown>, kind);
+    if (!c) return null;
+    return { ...c, exp: typeof payload.exp === "number" ? payload.exp : undefined, _type: kind === "refresh" ? "refresh" : undefined };
   } catch {
     return null;
   }
@@ -139,15 +142,15 @@ export async function proxy(request: NextRequest) {
   // near expiry); an expired one is re-minted from the refresh cookie.
   // Only a missing/invalid refresh cookie sends you back to login.
   const now = Math.floor(Date.now() / 1000);
-  let claims = accessToken ? await readClaims(accessToken) : null;
+  let claims = accessToken ? await readClaims(accessToken, "access") : null;
   let renewed: string | null = null;
   if (claims && claims.exp != null && claims.exp - now < ACCESS_SLIDE_WINDOW) {
     renewed = await mintAccess(claims);
     if (!renewed) claims = null;
   }
   if (!claims && refreshToken) {
-    const r = await readClaims(refreshToken);
-    if (r && r._type === "refresh") {
+    const r = await readClaims(refreshToken, "refresh");
+    if (r) {
       renewed = await mintAccess(r);
       if (renewed) claims = { sub: r.sub, companyId: r.companyId, username: r.username, role: r.role };
       else claims = null;
@@ -182,12 +185,14 @@ export async function proxy(request: NextRequest) {
     }
     // Central API authorization (permanent, method-aware). Route-level
     // requireAdmin calls remain as defense in depth.
-    if (claims && claims.role !== "Admin") {
-      const denied = ADMIN_APIS.some(
-        ({ p, m }) => isPath(routePath, p) && (m === null || m.includes(request.method))
-      );
-      if (denied) return NextResponse.json({ error: "forbidden" }, { status: 403 });
-    }
+    // No recognised staff identity (missing, expired, or a token of another
+    // kind such as a client-portal one) must NEVER skip this gate: it used to,
+    // and the route then only needed "some session". Admin areas answer 401.
+    const adminArea = ADMIN_APIS.some(
+      ({ p, m }) => isPath(routePath, p) && (m === null || m.includes(request.method))
+    );
+    if (adminArea && !claims) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    if (adminArea && claims && claims.role !== "Admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
     return renewed ? withAccessCookie(NextResponse.next(), renewed, refreshToken) : NextResponse.next();
   }
 

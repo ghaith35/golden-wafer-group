@@ -156,7 +156,7 @@ export default async function LivreurVentePage({
         empty: t("empty"), saved: t("saved"), stock: t("stock"), clients: t("clients"),
         gallery: t("gallery"), qrNotFound: t("qrNotFound"),
         backToDash: t("backToDash"), scan: t("scan"), camNeedHttps: t("camNeedHttps"),
-        camDenied: t("camDenied"), camUnsupported: t("camUnsupported"), held: t("held"),
+        camDenied: t("camDenied"), camUnsupported: t("camUnsupported"), held: t("held"), saleOrderStockWarning: t("saleOrderStockWarning"),
         ticketQueued: t("ticketQueued"), offline: t("offline"),
         errRemise: t("errRemise"), errQr: t("errQr"), errStock: t("errStock"), errBonus: t("errBonus"),
         errCashOnly: t("errCashOnly"), errDebtOff: t("errDebtOff"),

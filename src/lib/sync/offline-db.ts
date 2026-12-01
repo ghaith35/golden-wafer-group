@@ -279,7 +279,8 @@ async function mergedOutboxList(): Promise<OutboxRow[]> {
 export const db = {
   kvGet: async (key: string) => {
     try {
-      return await driver().kvGet(key);
+      const value = await driver().kvGet(key);
+      return value ?? (isNative() ? await webDriver.kvGet(key) : null);
     } catch (e) {
       if (isNative() && typeof window !== "undefined" && !nativeBroken) {
         markNativeBroken(e);

@@ -18,7 +18,7 @@ export type DraftOrderChanges = {
   pricingMode: "quantity" | "category";
   tierId: string | null;
   __orderTotal: number;
-  lines: Array<{ productId: string; unitId: string | null; qty: number; unitPrice: number }>;
+  lines: Array<{ productId: string; unitId: string | null; qty: number; unitPrice: number; tierId?: string | null; priceLocked?: boolean }>;
 };
 
 export type DraftOrderSnapshot = {
@@ -812,6 +812,24 @@ export async function queueOp(kind: string, payload: Record<string, unknown>, op
   return opId;
 }
 
+/// Validate and enqueue against the same snapshot and outbox, serialized with sync.
+export function queueStockOp(
+  kind: "ticket" | "order-deliver",
+  payload: Record<string, unknown>,
+  validate: (snapshot: VanSnapshot | null, ops: OutboxRow[]) => string | null,
+  opId?: string,
+): Promise<string | null> {
+  return withSyncLock(async () => {
+    const origin = currentServerOrigin();
+    const [snapshot, outbox] = await Promise.all([getVanSnapshot(), getOutbox()]);
+    const ops = outbox.filter((row) => !row.server || !origin || row.server === origin);
+    const error = validate(snapshot, ops);
+    if (error) return error;
+    await queueOp(kind, payload, opId);
+    return null;
+  });
+}
+
 function notifyOutboxChanged() {
   if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
     window.dispatchEvent(new Event("dili-outbox-changed"));
@@ -1352,6 +1370,51 @@ export async function warmAndVerify(urls: string[]): Promise<Array<{ url: string
     return worker.controller ? results : failed();
   } catch {
     return failed();
+  }
+}
+
+export async function checkOfflinePages(locale: string, day: string, role: string): Promise<boolean> {
+  try {
+    if (!navigator.serviceWorker?.controller) return false;
+    const [pages, assets] = await Promise.all([
+      caches.open(`${WARM_SW_VERSION}-pages`),
+      caches.open(`${WARM_SW_VERSION}-static`),
+    ]);
+    const requests = await pages.keys();
+    const identity = (url: URL) =>
+      url.pathname.replace(/\/livreur\/\d{4}-\d{1,2}-\d{1,2}(?=\/|$)/, "/livreur/day") + url.search;
+    const cached = new Map<string, Request[]>();
+    for (const request of requests) {
+      const key = identity(new URL(request.url));
+      const matches = cached.get(key) ?? [];
+      matches.push(request);
+      cached.set(key, matches);
+    }
+    const exists = new Map<string, Promise<boolean>>();
+    const ready = await Promise.all(warmManifest(locale, day, role).map(async (path) => {
+      const candidates = cached.get(identity(new URL(path, window.location.origin))) ?? [];
+      for (const candidate of candidates.reverse()) {
+        const saved = await pages.match(candidate);
+        if (!saved) continue;
+        const document = new DOMParser().parseFromString(await saved.text(), "text/html");
+        const urls = Array.from(document.querySelectorAll("script[src], link[href]"), (element) =>
+          new URL(element.getAttribute("src") ?? element.getAttribute("href")!, candidate.url))
+          .filter((url) => url.origin === window.location.origin && /^\/_next\/static\/.*\.(?:js|css)$/.test(url.pathname));
+        const present = await Promise.all(urls.map((url) => {
+          let result = exists.get(url.href);
+          if (!result) {
+            result = assets.match(url.href).then(Boolean);
+            exists.set(url.href, result);
+          }
+          return result;
+        }));
+        if (present.length && present.every(Boolean)) return true;
+      }
+      return false;
+    }));
+    return ready.every(Boolean);
+  } catch {
+    return false;
   }
 }
 
