@@ -33,7 +33,7 @@ type Prod = {
   images: Array<{ url: string }>;
   conversions: Array<{ unitId: string; factor: unknown; unit: { name: string } }>;
 };
-type Line = { productId: string; unitId: string | null; qty: number; unitPrice: number; tierId?: string | null; manualPrice?: boolean };
+type Line = { productId: string; unitId: string | null; qty: number; unitPrice: number; tierId?: string | null; manualPrice?: boolean; quantityPricing?: boolean; quantityBaseTierId?: string | null };
 
 /// Livreur "طلب جديد" — like the sales flow (scan → products → qty → recap)
 /// Order prices are shown without recording a payment. Lands as a DRAFT for the
@@ -220,9 +220,11 @@ export function CommandeClient({
   const productById = useMemo(() => new Map([...snapProds, ...products].map((p) => [p.id, p])), [snapProds, products]);
   const effProducts = products.length > 0 ? products : snapProds;
   const effTiers = mergeTiers(tiers, snap?.tiers);
+  const defaultTierId = effTiers.find((tier) => tier.id === client?.tierId)?.id ?? null;
+  const selectedTierId = manualTierId === undefined ? defaultTierId : manualTierId;
   const tierName = (id: string | null) => effTiers.find((tier) => tier.id === id)?.name ?? labels.tierBaseBtn;
   const price = (product: Prod, unitId: string | null, qty: number) =>
-    vanPriceForLine(product, unitId, qty, manualTierId);
+    vanPriceForLine(product, unitId, qty, manualTierId, defaultTierId);
 
   // 3pack: free colis appear on their own in the recap (read-only, price 0).
   // Rules: live from the server when reachable, else the synced snapshot.
@@ -232,7 +234,7 @@ export function CommandeClient({
   const gifts = useGifts(tpRules, giftProducts, lines);
   const pricedLines = lines.map((line) => {
     const product = productById.get(line.productId);
-    return !product || line.manualPrice ? line : { ...line, ...price(product, line.unitId, line.qty) };
+    return !product || !line.quantityPricing ? line : { ...line, ...vanPriceForLine(product, line.unitId, line.qty, undefined, line.quantityBaseTierId) };
   });
   const cartLines = useDealLines(tpRules, giftProducts, pricedLines);
   const total = cartLines.reduce((sum, line) => sum + line.qty * line.unitPrice, 0);
@@ -285,6 +287,7 @@ export function CommandeClient({
         return;
       }
       setScanError(null);
+      setManualTierId(undefined);
       setClient(hit);
       setScanOpen(false);
       beepAdd();
@@ -303,6 +306,7 @@ export function CommandeClient({
         if (!id) return;
         const hit = await findSavedClient(id);
         if (hit && !dead) {
+          setManualTierId(undefined);
           setClient({
             id, name: hit.name, code: hit.code,
             phone: hit.phone, tierId: hit.tierId, balance: hit.balance,
@@ -381,11 +385,16 @@ export function CommandeClient({
       : { productId: p.id, unitId: opts.some((o) => o.id === p.baseUnitId) ? p.baseUnitId : null, qty: units };
     if (line.qty <= 0) return;
     const existing = qtyLineIndex === null ? undefined : lines[qtyLineIndex];
+    const quantityPricing = existing ? existing.quantityPricing === true : manualTierId === undefined;
+    const tier = existing ? existing.tierId ?? null : manualTierId;
+    const quantityBaseTierId = existing ? existing.quantityBaseTierId ?? null : defaultTierId;
     const priced = {
       ...line,
-      ...(existing?.unitId === line.unitId && existing.manualPrice
+      quantityPricing,
+      quantityBaseTierId,
+      ...(!quantityPricing && existing && existing.unitId === line.unitId
         ? { unitPrice: existing.unitPrice, tierId: existing.tierId, manualPrice: existing.manualPrice }
-        : price(p, line.unitId, line.qty)),
+        : vanPriceForLine(p, line.unitId, line.qty, quantityPricing ? undefined : tier, quantityBaseTierId)),
     };
     setLines((prev) => qtyLineIndex === null ? [...prev, priced] : prev.map((item, i) => i === qtyLineIndex ? priced : item));
     beepAdd();
@@ -537,8 +546,8 @@ export function CommandeClient({
           </div>
         )}
         <PriceCategoryPicker
-            tiers={effTiers} selection={manualTierId} onSelect={setManualTierId} inert={ghost}
-            label={labels.tierBase} quantityLabel={labels.tierByQuantity} retailLabel={labels.tierBaseBtn ?? labels.tierBase ?? ""}
+            tiers={effTiers} selection={selectedTierId} onSelect={(tier) => setManualTierId(tier === defaultTierId ? undefined : tier)} inert={ghost}
+            label={labels.tierBase} retailLabel={labels.tierBaseBtn ?? labels.tierBase ?? ""}
         />
     </>
   );
@@ -740,7 +749,7 @@ export function CommandeClient({
                     <li key={c.id}>
                       <button
                         type="button"
-                        onClick={() => { setClient(c); setScanError(null); setScanOpen(false); setClientQ(""); }}
+                        onClick={() => { setManualTierId(undefined); setClient(c); setScanError(null); setScanOpen(false); setClientQ(""); }}
                         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-(--bg-sunken) px-3 py-2 text-start text-sm font-bold hover:bg-(--brand-500)/10"
                       >
                         <span className="min-w-0 truncate">{c.name}</span>
@@ -776,7 +785,12 @@ export function CommandeClient({
         const draftQty = selectedPack ? Math.min(qtyPacks, maxPacks) : Math.min(qtyUnits, maxUnits);
         const unitId = selectedPack ? pack.unitId : qtyFor.baseUnitId;
         const existing = qtyLineIndex === null ? undefined : lines[qtyLineIndex];
-        const quote = existing?.unitId === unitId && existing.manualPrice ? existing : price(qtyFor, unitId, draftQty);
+        const quantityPricing = existing ? existing.quantityPricing === true : manualTierId === undefined;
+        const tier = existing ? existing.tierId ?? null : manualTierId;
+        const quantityBaseTierId = existing ? existing.quantityBaseTierId ?? null : defaultTierId;
+        const quote = !quantityPricing && existing && existing.unitId === unitId
+          ? existing
+          : vanPriceForLine(qtyFor, unitId, draftQty, quantityPricing ? undefined : tier, quantityBaseTierId);
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <button type="button" aria-label={labels.cancel} onClick={() => setQtyFor(null)} className="absolute inset-0 bg-black/55" />

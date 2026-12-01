@@ -144,4 +144,7 @@ it("reprices by each sale unit's quantity and keeps manually selected prices fix
   expect([9, 10].map((qty) => vanPriceForLine(product, "piece", qty).unitPrice)).toEqual([150, 130]);
   expect(vanPriceForLine(product, "carton", 1, "gros").unitPrice).toBe(780);
   expect(vanPriceForLine(product, "carton", 5, null).unitPrice).toBe(900);
+  expect(vanPriceForLine(product, "carton", 1, undefined, "gros").unitPrice).toBe(780);
+  expect(vanPriceForLine(product, "carton", 5, undefined, "gros").unitPrice).toBe(720);
+  expect(vanPriceForLine(product, "carton", 1, null, "gros").unitPrice).toBe(900);
 });

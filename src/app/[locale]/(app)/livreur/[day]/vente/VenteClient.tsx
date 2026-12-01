@@ -50,7 +50,7 @@ type Prod = {
   conversions: Array<{ unitId: string; factor: unknown; unit: { name: string } }>;
   category: { id: string; name: string } | null;
 };
-type Line = { productId: string; unitId: string | null; qty: number; unitPrice: number; tierId: string | null; manualPrice?: boolean };
+type Line = { productId: string; unitId: string | null; qty: number; unitPrice: number; tierId: string | null; quantityPricing?: boolean; quantityBaseTierId?: string | null };
 
 /// Whole-number box for the quantity popup: he can type the number (never above
 /// `max`, the stock the van still holds) as well as use the +/− buttons.
@@ -145,7 +145,6 @@ export function VenteClient({
   const [client, setClient] = useState<Client | null>(initialClient);
   // Undefined enables quantity pricing. Null explicitly selects retail.
   const [manualTierId, setManualTierId] = useState<string | null>();
-  const saleTierId = manualTierId ?? null;
   /// Category filter removed from the UI (the sale screen is one long list).
   const cat = "";
   const [searchOpen, setSearchOpen] = useState(false);
@@ -153,7 +152,7 @@ export function VenteClient({
   const [pq, setPq] = useState("");
   const cartRef = useFlip<HTMLDivElement>();
   const [lines, setLines] = useState<Line[]>(
-    editingTicket?.lines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, tierId: null, manualPrice: true })) ?? []
+    editingTicket?.lines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, tierId: null })) ?? []
   );
   const [showFacture, setShowFacture] = useState(false);
   /// On-screen keyboard height: the cart bar hides while typing (search).
@@ -260,6 +259,9 @@ export function VenteClient({
   const [snap, setSnap] = useState<VanSnapshot | null>(null);
   /// Tier catalogue: server props merged with the fresher snapshot.
   const effTiers = mergeTiers(tiers, snap?.tiers);
+  const defaultTierId = effTiers.find((tier) => tier.id === client?.tierId)?.id ?? null;
+  const selectedTierId = manualTierId === undefined ? defaultTierId : manualTierId;
+  const saleTierId = selectedTierId;
   const tierName = (id: string | null) =>
     id == null ? (labels.tierBase ?? "") : (effTiers.find((t) => t.id === id)?.name ?? labels.tierBase ?? "");
   /// Queued (unsynced) ops — their effects are subtracted from local stock so
@@ -388,7 +390,7 @@ export function VenteClient({
   const giftLines = useMemo(() => giftBodyLines(gifts), [gifts]);
   const pricedLines = lines.map((line) => {
     const product = effProducts.find((entry) => entry.id === line.productId);
-    return !product || line.manualPrice ? line : { ...line, ...vanPriceForLine(product, line.unitId, line.qty, manualTierId) };
+    return !product || !line.quantityPricing ? line : { ...line, ...vanPriceForLine(product, line.unitId, line.qty, undefined, line.quantityBaseTierId) };
   });
   const effLines = useDealLines(tpRules, giftProducts, pricedLines, !editingTicket);
   const snapStock = snap && Object.fromEntries(snap.stock.map((row) => [row.productId, Number(row.qty)]));
@@ -427,6 +429,7 @@ export function VenteClient({
         return;
       }
       setScanError(null);
+      setManualTierId(undefined);
       setClient(hit);
       setScanned(true);
       setScanOpen(false);
@@ -447,6 +450,7 @@ export function VenteClient({
         if (!id) return;
         const hit = await findSavedClient(id);
         if (hit && !dead) {
+          setManualTierId(undefined);
           setClient({
             id, name: hit.name, code: hit.code,
             phone: hit.phone, tierId: hit.tierId, balance: hit.balance,
@@ -519,9 +523,13 @@ export function VenteClient({
       closeQty();
       return;
     }
-    const manualPrice = cur?.unitId === unitId && cur.manualPrice;
-    const { unitPrice, tierId } = manualPrice ? cur : vanPriceForLine(p, unitId, qty, manualTierId);
-    const row = { productId: p.id, unitId, qty, unitPrice, tierId, manualPrice };
+    const quantityPricing = cur ? cur.quantityPricing === true : manualTierId === undefined;
+    const tier = cur ? cur.tierId : manualTierId;
+    const quantityBaseTierId = cur ? cur.quantityBaseTierId ?? null : defaultTierId;
+    const { unitPrice, tierId } = !quantityPricing && cur && cur.unitId === unitId
+      ? cur
+      : vanPriceForLine(p, unitId, qty, quantityPricing ? undefined : tier, quantityBaseTierId);
+    const row = { productId: p.id, unitId, qty, unitPrice, tierId, quantityPricing, quantityBaseTierId };
     if (editingIdx != null) {
       setLines((prev) => prev.map((l, j) => (j === editingIdx ? row : l)));
     } else {
@@ -933,8 +941,8 @@ export function VenteClient({
         )}
         {effTiers.length > 0 && (
           <PriceCategoryPicker
-            tiers={effTiers} selection={manualTierId} onSelect={setManualTierId} inert={ghost}
-            label={labels.tierBase} quantityLabel={labels.tierByQuantity} retailLabel={labels.tierBaseBtn ?? labels.tierBase ?? ""}
+            tiers={effTiers} selection={selectedTierId} onSelect={(tier) => setManualTierId(tier === defaultTierId ? undefined : tier)} inert={ghost}
+            label={labels.tierBase} retailLabel={labels.tierBaseBtn ?? labels.tierBase ?? ""}
           />
         )}
     </>
@@ -965,14 +973,14 @@ export function VenteClient({
           <div className="grid grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-2">
             {filteredProducts.map((p) => {
               const img = p.images[0]?.url;
-              const base = vanPriceForLine(p, p.baseUnitId, 1, manualTierId).unitPrice;
+              const base = vanPriceForLine(p, p.baseUnitId, 1, manualTierId, defaultTierId).unitPrice;
               const pack = p.conversions.filter((c) => Number(c.factor) > 1).sort((a, b) => Number(a.factor) - Number(b.factor))[0];
               const stock = stockOf(p.id);
               const held = heldOf(p.id);
               const f = pack ? normFactor(Number(pack.factor)) : 0;
               const whole = f ? Math.floor(stock / f) : 0;
               const rest = f ? Math.round((stock - whole * f) * 1000) / 1000 : 0;
-              const packPrice = pack ? vanPriceForLine(p, pack.unitId, 1, manualTierId).unitPrice : 0;
+              const packPrice = pack ? vanPriceForLine(p, pack.unitId, 1, manualTierId, defaultTierId).unitPrice : 0;
               const inSale = lines.find((l) => l.productId === p.id);
               return (
                 <div
@@ -1244,7 +1252,7 @@ export function VenteClient({
                     <li key={c.id}>
                       <button
                         type="button"
-                        onClick={() => { setClient(c); setScanned(false); setScanError(null); setScanOpen(false); setClientQ(""); }}
+                        onClick={() => { setManualTierId(undefined); setClient(c); setScanned(false); setScanError(null); setScanOpen(false); setClientQ(""); }}
                         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-(--bg-sunken) px-3 py-2 text-start text-sm font-bold hover:bg-(--brand-500)/10"
                       >
                         <span className="min-w-0 truncate">{c.name}</span>
@@ -1271,9 +1279,12 @@ export function VenteClient({
         const pack = packOf(qtyFor);
         // Price at the quantity being chosen (ladder), shelf price while it is 0.
         const existing = editingIdx === null ? undefined : lines[editingIdx];
-        const quote = (unitId: string | null, qty: number) => existing?.unitId === unitId && existing.manualPrice
+        const quantityPricing = existing ? existing.quantityPricing === true : manualTierId === undefined;
+        const tier = existing ? existing.tierId : manualTierId;
+        const quantityBaseTierId = existing ? existing.quantityBaseTierId ?? null : defaultTierId;
+        const quote = (unitId: string | null, qty: number) => !quantityPricing && existing && existing.unitId === unitId
           ? existing
-          : vanPriceForLine(qtyFor, unitId, Math.max(1, qty), manualTierId);
+          : vanPriceForLine(qtyFor, unitId, Math.max(1, qty), quantityPricing ? undefined : tier, quantityBaseTierId);
         const padPack = pack ? quote(pack.unitId, qtyPacks) : null;
         const padUnit = quote(qtyFor.baseUnitId, qtyUnits);
         const live = stockOf(qtyFor.id);
@@ -1326,12 +1337,12 @@ export function VenteClient({
                   </div>
                 </div>
               )}
-              {pack && manualTierId === undefined && !existing?.manualPrice && (
+              {pack && quantityPricing && (
                 <QtyLadderHint
                   product={qtyFor}
                   unitId={pack.unitId}
                   qty={qtyPacks}
-                  fallbackTierId={null}
+                  fallbackTierId={quantityBaseTierId}
                   tierName={tierName}
                   onJump={(q) => setQtyPacks(Math.min(maxPacks, q))}
                   className="!-mt-1 mb-2"
@@ -1354,12 +1365,12 @@ export function VenteClient({
                 </div>
               </div>
               )}
-              {(!pack || allowPieces) && manualTierId === undefined && !existing?.manualPrice && (
+              {(!pack || allowPieces) && quantityPricing && (
                 <QtyLadderHint
                   product={qtyFor}
                   unitId={qtyFor.baseUnitId}
                   qty={qtyUnits}
-                  fallbackTierId={null}
+                  fallbackTierId={quantityBaseTierId}
                   tierName={tierName}
                   onJump={(q) => setQtyUnits(Math.min(maxUnits, q))}
                   className="!mt-1.5"

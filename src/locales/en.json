@@ -1489,7 +1489,6 @@
     "errDupPhone": "This number is already used",
     "clientName": "Client name",
     "tierBase": "Prix de détail",
-    "tierByQuantity": "By quantity",
     "tierBaseBtn": "Prix de détail",
     "restock": "Request stock",
     "restockHint": "Pick from depot stock — sent to your van after approval",

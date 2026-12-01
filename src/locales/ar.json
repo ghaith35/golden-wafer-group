@@ -1489,7 +1489,6 @@
     "errDupPhone": "هذا الرقم مستعمل عند زبون آخر",
     "clientName": "اسم الزبون",
     "tierBase": "Prix de détail",
-    "tierByQuantity": "حسب الكمية",
     "tierBaseBtn": "Prix de détail",
     "restock": "طلب سلعة",
     "restockHint": "اختر المنتجات من مخزون المستودع — تُرسل الكمية إلى شاحنتك بعد موافقة الإدارة",

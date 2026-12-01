@@ -123,7 +123,7 @@ export default async function LivreurCommandePage({
         total: t("total"), stock: t("stock"), stockDepot: t("stockDepot"), empty: t("empty"), saved: t("saved"),
         clients: t("clients"), backToProducts: t("backToProducts"),
         request: t("request"), sendRequest: t("sendRequest"), save: tc("save"), loading: tc("loading"),
-        tierBase: t("tierBase"), tierBaseBtn: t("tierBaseBtn"), tierByQuantity: t("tierByQuantity"),
+        tierBase: t("tierBase"), tierBaseBtn: t("tierBaseBtn"),
         orderSaved: t("orderSaved"), orderQueued: t("orderQueued"),
         notes: t("notes"), commandes: t("commandes"), offline: t("offline"),
         errRemise: t("errRemise"), errQr: t("errQr"), errStock: t("errStock"), errBonus: t("errBonus"),
