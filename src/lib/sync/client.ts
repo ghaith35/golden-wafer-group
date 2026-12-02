@@ -161,6 +161,7 @@ export type VanSnapshot = {
   company: SnapshotCompany;
   settings: {
     noSaleVisitReasons?: string;
+    requireTourCompletion?: boolean;
     remiseEnabled: boolean;
     creditSalesEnabled: boolean;
     qrStrictMode: boolean;
@@ -198,6 +199,7 @@ export type VanSnapshot = {
     id: string; date: string; secteurId: string | null; startedAt: string | null;
     finishedAt: string | null; status: string; slot: number;
     stops: Array<{ client: { id: string } }>;
+    progress?: import("@/lib/tournees/progress").TourProgress;
   }>;
   /// Declared transfers touching this van (for offline confirm/reject).
   transfers?: Array<{

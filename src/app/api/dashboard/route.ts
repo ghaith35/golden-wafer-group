@@ -14,13 +14,13 @@ export async function GET() {
 
   const [todaySales, monthSales, clientDebts, supplierDebts, vans] = await Promise.all([
     prisma.sale.aggregate({
-      where: { companyId, kind: { in: ["DELIVERY", "TICKET"] }, status: "DELIVERED", date: { gte: dayStart } },
+      where: { companyId, kind: { in: ["DELIVERY", "TICKET"] }, status: { in: ["DELIVERED", "INVOICED"] }, date: { gte: dayStart } },
       _sum: { total: true, paid: true },
       _count: true,
     }),
     prisma.sale.findMany({
-      where: { companyId, kind: { in: ["DELIVERY", "TICKET"] }, status: "DELIVERED", date: { gte: monthStart } },
-      select: { total: true, locationId: true, lines: { select: { baseQty: true, unitCost: true } } },
+      where: { companyId, kind: { in: ["DELIVERY", "TICKET"] }, status: { in: ["DELIVERED", "INVOICED"] }, date: { gte: monthStart } },
+      select: { total: true, locationId: true, salesVanId: true, lines: { select: { baseQty: true, unitCost: true } } },
     }),
     prisma.customer.aggregate({ where: { companyId, balance: { gt: 0 } }, _sum: { balance: true }, _count: true }),
     prisma.supplier.aggregate({ where: { companyId, balance: { gt: 0 } }, _sum: { balance: true }, _count: true }),
@@ -34,11 +34,12 @@ export async function GET() {
   );
   const perVan = new Map<string, { total: number; count: number }>();
   for (const s of monthSales) {
-    if (!s.locationId) continue;
-    const e = perVan.get(s.locationId) ?? { total: 0, count: 0 };
+    const vanId = s.salesVanId ?? s.locationId;
+    if (!vanId) continue;
+    const e = perVan.get(vanId) ?? { total: 0, count: 0 };
     e.total += Number(s.total);
     e.count += 1;
-    perVan.set(s.locationId, e);
+    perVan.set(vanId, e);
   }
   const vanRanking = vans
     .map((v) => ({ ...v, ...(perVan.get(v.id) ?? { total: 0, count: 0 }) }))

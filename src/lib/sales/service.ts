@@ -187,6 +187,27 @@ async function priceLines(
 /// the invoice total raises `overpaid`.
 const MONEY_EPS = 0.005;
 const isOverpaid = (paid: number, total: number): boolean => paid - total > MONEY_EPS;
+const ticketMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
+
+function ticketPaid(received: number | null | undefined, fallback: number, total: number) {
+  const amount = received ?? fallback;
+  if (!Number.isFinite(amount) || amount < 0) throw Object.assign(new Error("validation_error"), { status: 400 });
+  const paid = ticketMoney(amount);
+  if (isOverpaid(paid, total)) throw Object.assign(new Error("overpaid"), { status: 400 });
+  return paid;
+}
+
+function checkDriverTicket(
+  sale: { kind: string; channel: string; createdById: string | null; confirmedAt: Date | null; location: { kind: string; userId: string | null } | null },
+  userId: string,
+  allowConfirmed = false,
+) {
+  if (sale.kind !== "TICKET" || sale.channel !== "VAN" || sale.location?.kind !== "VAN"
+    || (sale.createdById !== userId && sale.location.userId !== userId)) {
+    throw Object.assign(new Error("forbidden"), { status: 403 });
+  }
+  if (sale.confirmedAt && !allowConfirmed) throw Object.assign(new Error("ticket_confirmed"), { status: 403 });
+}
 
 /// Credit guard: unpaid amounts need credit ON + client. A positive ceiling
 /// caps the debt; 0 means unlimited (no cap).
@@ -195,12 +216,13 @@ async function checkCredit(
   clientId: string | null,
   due: number,
   settings: { creditSalesEnabled: boolean; debtTrackingEnabled: boolean },
+  db: Prisma.TransactionClient = prisma,
 ) {
   if (due <= 1e-9) return;
   if (!settings.creditSalesEnabled) throw Object.assign(new Error("cash_only"), { status: 400 });
   if (!settings.debtTrackingEnabled) throw Object.assign(new Error("debt_disabled"), { status: 400 });
   if (!clientId) throw Object.assign(new Error("client_required"), { status: 400 });
-  const client = await prisma.customer.findFirst({ where: { id: clientId, companyId } });
+  const client = await db.customer.findFirst({ where: { id: clientId, companyId } });
   if (!client) throw Object.assign(new Error("bad_client"), { status: 400 });
   const limit = Number(client.creditLimit);
   if (limit > 0 && Number(client.balance) + due > limit + 1e-9) {
@@ -236,10 +258,12 @@ export async function createOrder(
   // Van attribution: orders taken by a vendeur carry their van (sidebar,
   // van loading, debts). Validated when present, otherwise plain depot order.
   let locationId: string | null = null;
+  let salesVanId: string | null = null;
   if (input.locationId) {
-    const loc = await prisma.store.findFirst({ where: { id: input.locationId, companyId } });
+    const loc = await prisma.store.findFirst({ where: { id: input.locationId, companyId }, include: { user: { select: { role: true } } } });
     if (!loc) throw Object.assign(new Error("bad_location"), { status: 400 });
     locationId = loc.id;
+    if (loc.kind === "VAN" && loc.userId === opts?.createdBy && loc.user?.role === "Vendeur") salesVanId = loc.id;
   }
   return prisma.$transaction(async (tx) => {
     const number = await nextDocNumber(tx, companyId, "sale_order", date.getFullYear(), SERIES.ORDER);
@@ -254,6 +278,7 @@ export async function createOrder(
         number,
         clientId: client.id,
         locationId,
+        salesVanId,
         tierId,
         tourneeId: input.tourneeId ?? null,
         isPortal: opts?.portal ?? false,
@@ -432,7 +457,7 @@ export async function confirmOrder(companyId: string, saleId: string) {
 }
 
 /// Deliver an order: consume stock, snapshot COGS, create BL, book client debt.
-export async function deliverOrder(companyId: string, saleId: string, locationId: string, extraPaid = 0, opts?: OrderAction & { opId?: string; at?: Date }) {
+export async function deliverOrder(companyId: string, saleId: string, locationId: string, extraPaid = 0, opts?: OrderAction & { opId?: string; at?: Date; deliveredById?: string }) {
   const settings = await getOrCreateSettings(companyId);
   const order = await prisma.sale.findFirst({
     where: { id: saleId, companyId, kind: "ORDER" },
@@ -489,6 +514,9 @@ export async function deliverOrder(companyId: string, saleId: string, locationId
         tierId: order.tierId,
         tourneeId,
         sourceId: order.id,
+        createdById: order.createdById,
+        deliveredById: opts?.deliveredById ?? opts?.staffUserId ?? null,
+        salesVanId: order.salesVanId,
         opId: opts?.opId ?? null,
         remise: order.remise,
         total: order.total,
@@ -610,11 +638,10 @@ export async function createTicket(
   // 3pack: gifts are added server-side (sync ops keep the phone's capped gifts).
   const priced = await applyThreePack(companyId, settings, priced0, { fromSync: !!opts?.opId && !opts.live });
   const linesTotal = priced.reduce((s, l) => s + l.lineTotal, 0);
-  const total = Math.max(0, linesTotal - (input.remise ?? 0));
+  const total = ticketMoney(Math.max(0, linesTotal - (input.remise ?? 0)));
   if ((input.remise ?? 0) > 0 && !settings.remiseEnabled) throw Object.assign(new Error("remise_disabled"), { status: 400 });
-  const paid = input.paid ?? total;
-  if (isOverpaid(paid, total)) throw Object.assign(new Error("overpaid"), { status: 400 });
-  await checkCredit(companyId, client?.id ?? null, total - paid, settings);
+  const paid = ticketPaid(input.paid, actor?.role === "Livreur" && channel === "VAN" ? 0 : total, total);
+  const due = ticketMoney(total - paid);
 
   const date = opts?.occurredAt ?? new Date();
   const season = await ensureSeasonFor(companyId, date);
@@ -637,6 +664,10 @@ export async function createTicket(
   return prisma.$transaction(async (tx) => {
     await lockStockProducts(tx, companyId, priced.map((line) => line.productId));
     const number = await nextDocNumber(tx, companyId, "sale_ticket", date.getFullYear(), SERIES.TICKET);
+    if (due > 0 && client) {
+      await tx.$executeRaw`UPDATE "customers" SET "balance" = "balance" WHERE "id" = ${client.id}`;
+    }
+    await checkCredit(companyId, client?.id ?? null, due, settings, tx);
 
     const costs: number[] = [];
     for (const l of priced) {
@@ -701,8 +732,7 @@ export async function createTicket(
       include: { lines: { include: { product: true } }, client: { include: { tier: true } }, location: true },
     });
 
-    const due = total - paid;
-    if (due > 1e-9 && client && settings.debtTrackingEnabled) {
+    if (due > 0 && client) {
       await tx.customer.update({ where: { id: client.id }, data: { balance: { increment: due } } });
     }
     // Tournée progress: mark the stop visited + sold.
@@ -730,14 +760,19 @@ export async function updateTicket(
   companyId: string,
   saleId: string,
   input: TicketInput,
+  staffUserId?: string,
 ) {
   const settings = await getOrCreateSettings(companyId);
   const sale = await prisma.sale.findFirst({
     where: { id: saleId, companyId, kind: "TICKET" },
-    include: { lines: true },
+    include: { lines: true, location: { select: { kind: true, userId: true } } },
   });
   if (!sale) throw Object.assign(new Error("not_found"), { status: 404 });
-  if (sale.status === "CANCELLED") throw Object.assign(new Error("bad_status"), { status: 400 });
+  if (staffUserId) {
+    checkDriverTicket(sale, staffUserId);
+    if (input.locationId !== sale.locationId) throw Object.assign(new Error("forbidden"), { status: 403 });
+  }
+  if (sale.status !== "DELIVERED") throw Object.assign(new Error("bad_status"), { status: 400 });
   const liveChildren = await prisma.sale.count({
     where: { companyId, sourceId: sale.id, status: { not: "CANCELLED" } },
   });
@@ -758,12 +793,21 @@ export async function updateTicket(
   const { priced: priced0, tierId } = await priceLines(companyId, client?.tierId ?? null, input.tierId ?? null, input.lines, settings.remiseEnabled, settings.pieceSalesEnabled);
   const priced = await applyThreePack(companyId, settings, priced0, { fromSync: false });
   const linesTotal = priced.reduce((s, l) => s + l.lineTotal, 0);
-  const total = Math.max(0, linesTotal - (input.remise ?? 0));
+  const total = ticketMoney(Math.max(0, linesTotal - (input.remise ?? 0)));
   if ((input.remise ?? 0) > 0 && !settings.remiseEnabled) throw Object.assign(new Error("remise_disabled"), { status: 400 });
-  const paid = input.paid ?? total;
-  if (isOverpaid(paid, total)) throw Object.assign(new Error("overpaid"), { status: 400 });
+  const paid = ticketPaid(input.paid, staffUserId ? 0 : total, total);
+  const due = ticketMoney(total - paid);
 
   return prisma.$transaction(async (tx) => {
+    if (!await lockSaleForStatus(tx, companyId, sale.id, "DELIVERED")) {
+      throw Object.assign(new Error("bad_status"), { status: 409 });
+    }
+    const current = await tx.sale.findUniqueOrThrow({
+      where: { id: sale.id },
+      include: { location: { select: { kind: true, userId: true } } },
+    });
+    if (staffUserId) checkDriverTicket(current, staffUserId);
+    if (+current.updatedAt !== +sale.updatedAt) throw Object.assign(new Error("order_changed"), { status: 409 });
     await lockStockProducts(tx, companyId, [...sale.lines, ...priced].map((line) => line.productId));
     // 1. Reverse old postings (mirror cancelSale, without cancelling).
     if (sale.locationId) {
@@ -779,7 +823,7 @@ export async function updateTicket(
       }
     }
     const oldDue = Number(sale.total) - Number(sale.paid);
-    if (oldDue > 1e-9 && sale.clientId && settings.debtTrackingEnabled) {
+    if (oldDue > 1e-9 && sale.clientId) {
       await tx.customer.update({ where: { id: sale.clientId }, data: { balance: { decrement: oldDue } } });
     }
     await tx.saleLine.deleteMany({ where: { saleId: sale.id } });
@@ -796,22 +840,11 @@ export async function updateTicket(
       }
     }
 
-    // 2. Credit check against the reversed balance (an edit that lowers the
-    // due must not trip on the pre-edit balance). Read inside the tx so the
-    // reversal above is visible.
-    {
-      const fresh = client ? await tx.customer.findUnique({ where: { id: client.id } }) : null;
-      const due = total - paid;
-      if (due > 1e-9) {
-        if (!settings.creditSalesEnabled) throw Object.assign(new Error("cash_only"), { status: 400 });
-        if (!settings.debtTrackingEnabled) throw Object.assign(new Error("debt_disabled"), { status: 400 });
-        if (!fresh) throw Object.assign(new Error("bad_client"), { status: 400 });
-        const limit = Number(fresh.creditLimit);
-        if (limit > 0 && Number(fresh.balance) + due > limit + 1e-9) {
-          throw Object.assign(new Error("credit_limit_exceeded"), { status: 400 });
-        }
-      }
+    // A credit edit is checked after the original debt has been reversed.
+    if (due > 0 && oldDue <= 1e-9 && client) {
+      await tx.$executeRaw`UPDATE "customers" SET "balance" = "balance" WHERE "id" = ${client.id}`;
     }
+    await checkCredit(companyId, client?.id ?? null, due, settings, tx);
 
     // 3. Apply new lines (mirror createTicket consume loop, VAN oversell incl.).
     const costs: number[] = [];
@@ -864,8 +897,7 @@ export async function updateTicket(
       include: { lines: { include: { product: true } }, client: { include: { tier: true } }, location: true },
     });
 
-    const due = total - paid;
-    if (due > 1e-9 && client && settings.debtTrackingEnabled) {
+    if (due > 0 && client) {
       await tx.customer.update({ where: { id: client.id }, data: { balance: { increment: due } } });
     }
     if (sale.tourneeId && client) {
@@ -913,6 +945,9 @@ export async function createInvoice(companyId: string, deliveryId: string) {
         locationId: delivery.locationId,
         tierId: delivery.tierId,
         sourceId: delivery.id,
+        createdById: delivery.createdById,
+        deliveredById: delivery.deliveredById,
+        salesVanId: delivery.salesVanId,
         remise: delivery.remise,
         total: delivery.total,
         paid: delivery.paid,
@@ -953,7 +988,7 @@ async function reverseDelivery(
     await tx.product.update({ where: { id: line.productId }, data: { stockQty: { increment: Number(line.baseQty) } } });
   }
   const due = Number(sale.total) - Number(sale.paid);
-  if (due > 1e-9 && sale.clientId && debtTrackingEnabled) {
+  if (due > 1e-9 && sale.clientId && (sale.kind === "TICKET" || debtTrackingEnabled)) {
     await tx.customer.update({ where: { id: sale.clientId }, data: { balance: { decrement: due } } });
   }
 }
@@ -977,10 +1012,10 @@ export async function cancelSale(companyId: string, saleId: string, action: Orde
         throw Object.assign(new Error("bad_status"), { status: 409 });
       }
     } else if (action.staffUserId) {
-      if (sale.kind !== "TICKET" || sale.channel !== "VAN" || sale.location?.userId !== action.staffUserId) {
-        throw Object.assign(new Error("forbidden"), { status: 403 });
+      checkDriverTicket(sale, action.staffUserId);
+      if (sale.status !== "CANCELLED" && action.before && sale.updatedAt > action.before) {
+        throw Object.assign(new Error("order_changed"), { status: 409 });
       }
-      if (sale.confirmedAt) throw Object.assign(new Error("ticket_confirmed"), { status: 403 });
     }
     if (sale.status === "CANCELLED") return { ok: true };
     if (!locked || sale.status === "INVOICED") throw Object.assign(new Error("bad_status"), { status: 409 });
@@ -1243,11 +1278,18 @@ export type { ReturnInput };
 /// driver may still edit / delete it (stock + debt are already posted and get
 /// reversed by those actions). Confirming makes it final: from then on only an
 /// admin can edit or cancel it. Idempotent.
-export async function confirmTicket(companyId: string, saleId: string) {
-  const sale = await prisma.sale.findFirst({ where: { id: saleId, companyId, kind: "TICKET" }, select: { id: true, status: true, confirmedAt: true } });
-  if (!sale) throw Object.assign(new Error("not_found"), { status: 404 });
-  if (sale.status !== "DELIVERED") throw Object.assign(new Error("bad_status"), { status: 400 });
-  if (sale.confirmedAt) return { ok: true, confirmedAt: sale.confirmedAt };
-  const row = await prisma.sale.update({ where: { id: sale.id }, data: { confirmedAt: new Date() }, select: { confirmedAt: true } });
-  return { ok: true, confirmedAt: row.confirmedAt };
+export async function confirmTicket(companyId: string, saleId: string, staffUserId?: string) {
+  return prisma.$transaction(async (tx) => {
+    const locked = await lockSaleForStatus(tx, companyId, saleId, "DELIVERED");
+    const sale = await tx.sale.findFirst({
+      where: { id: saleId, companyId, kind: "TICKET" },
+      include: { location: { select: { kind: true, userId: true } } },
+    });
+    if (!sale) throw Object.assign(new Error("not_found"), { status: 404 });
+    if (staffUserId) checkDriverTicket(sale, staffUserId, true);
+    if (!locked) throw Object.assign(new Error("bad_status"), { status: 400 });
+    if (sale.confirmedAt) return { ok: true, confirmedAt: sale.confirmedAt };
+    const row = await tx.sale.update({ where: { id: sale.id }, data: { confirmedAt: new Date() }, select: { confirmedAt: true } });
+    return { ok: true, confirmedAt: row.confirmedAt };
+  });
 }

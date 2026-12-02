@@ -55,22 +55,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   const staffUserId = session.role === "Admin" ? undefined : session.userId;
   try {
-    // Staff (driver) may only touch tickets on their OWN van, and only while
-    // the ticket is ON HOLD. Confirmed tickets are final: admin only.
-    if (staffUserId && ["edit", "validate"].includes(String(action))) {
-      const target = await prisma.sale.findFirst({
-        where: { id, companyId: session.companyId, kind: "TICKET", channel: "VAN" },
-        select: { confirmedAt: true, location: { select: { userId: true } } },
-      });
-      if (!target || target.location?.userId !== session.userId) {
-        return NextResponse.json({ error: "forbidden" }, { status: 403 });
-      }
-      if (target.confirmedAt && action !== "validate") {
-        return NextResponse.json({ error: "ticket_confirmed" }, { status: 403 });
-      }
-    }
     if (action === "validate") {
-      return NextResponse.json(await confirmTicket(session.companyId, id));
+      if (session.role === "Vendeur") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      return NextResponse.json(await confirmTicket(session.companyId, id, staffUserId));
     }
     if (action === "confirm") {
       return NextResponse.json(await confirmOrder(session.companyId, id));
@@ -78,7 +65,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (action === "deliver") {
       const parsed = deliverSchema.extend({ orderVersion: orderVersionSchema }).safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
-      return NextResponse.json(await deliverOrder(session.companyId, id, parsed.data.locationId, parsed.data.paid ?? 0, { staffUserId, orderVersion: parsed.data.orderVersion }));
+      return NextResponse.json(await deliverOrder(session.companyId, id, parsed.data.locationId, parsed.data.paid ?? 0, { staffUserId, deliveredById: session.userId, orderVersion: parsed.data.orderVersion }));
     }
     if (action === "invoice") {
       return NextResponse.json(await createInvoice(session.companyId, id));
@@ -136,21 +123,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       ));
     }
     if (action === "edit") {
-      // Admin always. Staff (vendeur/livreur) may edit tickets on their OWN
-      // van only — the Shop hardware stays the audit boundary for the rest.
-      // Online only by nature: the server reverses + re-applies postings.
-      if (session.role !== "Admin") {
-        const target = await prisma.sale.findFirst({
-          where: { id, companyId: session.companyId, kind: "TICKET", channel: "VAN" },
-          include: { location: { select: { userId: true } } },
-        });
-        if (!target || target.location?.userId !== session.userId) {
-          return NextResponse.json({ error: "forbidden" }, { status: 403 });
-        }
-      }
       const parsed = ticketSchema.safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
-      return NextResponse.json(await updateTicket(session.companyId, id, parsed.data));
+      return NextResponse.json(await updateTicket(session.companyId, id, parsed.data, staffUserId));
     }
     return NextResponse.json({ error: "bad_action" }, { status: 400 });
   } catch (e) {

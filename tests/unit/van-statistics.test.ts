@@ -96,3 +96,23 @@ it("uses Algiers periods, actual van sales and the current tour's completed stop
   expect(periods.month).toMatchObject({ from: "2026-12-01", sales: 7 });
   expect(periods.month.products[0]).toMatchObject({ id: a.id, qty: 41 });
 });
+
+it("credits a delivered order to the selling van while counting dispatch on the fulfillment van", async () => {
+  const { id: companyId } = await prisma.company.create({ data: { name: "Van attribution QA" } });
+  const [seller, dispatcher] = await Promise.all(["Seller", "Dispatcher"].map((name) =>
+    prisma.store.create({ data: { companyId, name, kind: "VAN" } }),
+  ));
+  const date = new Date("2026-12-08T09:00:00Z");
+  const now = new Date("2026-12-08T11:00:00Z");
+  const order = await prisma.sale.create({ data: {
+    companyId, number: "CMD-X", kind: "ORDER", status: "DELIVERED", channel: "VAN", date,
+    salesVanId: seller.id, locationId: dispatcher.id, total: 500,
+  } });
+  await prisma.sale.create({ data: {
+    companyId, number: "BL-X", sourceId: order.id, kind: "DELIVERY", status: "INVOICED", channel: "VAN", date,
+    salesVanId: seller.id, locationId: dispatcher.id, total: 500,
+  } });
+  const [selling, dispatching] = await Promise.all([loadStats(companyId, seller.id, now), loadStats(companyId, dispatcher.id, now)]);
+  expect(selling.periods.day).toMatchObject({ sales: 1, deliveries: 0, salesTotal: 500, orderStats: { delivered: 1 } });
+  expect(dispatching.periods.day).toMatchObject({ sales: 0, deliveries: 1, salesTotal: 0, orderStats: { delivered: 0 } });
+});

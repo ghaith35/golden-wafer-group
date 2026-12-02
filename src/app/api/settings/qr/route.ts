@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/settings/helpers";
 
-/// Per-van QR rules: scan the client QR to sell / to create an order.
+/// Per-van QR scanning and tour completion rules.
 export async function GET() {
   const auth = await requireAdmin();
   if (!auth.ok) return auth.response;
@@ -15,6 +15,7 @@ export async function GET() {
       matricule: true,
       qrSellRequired: true,
       qrOrderRequired: true,
+      requireTourCompletion: true,
       user: { select: { fullName: true } },
     },
     orderBy: { name: "asc" },
@@ -27,6 +28,7 @@ const patchSchema = z.object({
   all: z.boolean().optional(),
   qrSellRequired: z.boolean().optional(),
   qrOrderRequired: z.boolean().optional(),
+  requireTourCompletion: z.boolean().optional(),
 });
 
 export async function PATCH(req: Request) {
@@ -34,13 +36,14 @@ export async function PATCH(req: Request) {
   if (!auth.ok) return auth.response;
   const parsed = patchSchema.safeParse(await req.json().catch(() => ({})));
   const d = parsed.success ? parsed.data : null;
-  if (!d || (!d.vanId && !d.all) || (d.qrSellRequired === undefined && d.qrOrderRequired === undefined)) {
+  if (!d || (!d.vanId && !d.all) || (d.qrSellRequired === undefined && d.qrOrderRequired === undefined && d.requireTourCompletion === undefined)) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
   const { count } = await prisma.store.updateMany({
     where: { companyId: auth.session.companyId, kind: "VAN", ...(d.all ? {} : { id: d.vanId }) },
     data: {
       ...(d.qrSellRequired !== undefined ? { qrSellRequired: d.qrSellRequired } : {}),
+      ...(d.requireTourCompletion !== undefined ? { requireTourCompletion: d.requireTourCompletion } : {}),
       ...(d.qrOrderRequired !== undefined ? { qrOrderRequired: d.qrOrderRequired } : {}),
     },
   });

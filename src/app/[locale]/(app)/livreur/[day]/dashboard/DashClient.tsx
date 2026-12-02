@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { ErrText } from "@/components/ui/ErrText";
-import { useLocalDay, useSavedDayTours } from "@/lib/journee";
-import { findSavedClient, offlineFetch, queueOp, getLastSync, pendingCount, getPendingClients, getPendingDocs, getOutbox, goPage, warmJourneePages } from "@/lib/sync/client";
+import { queuedDayStamp, useLocalDay, useSavedDayTours } from "@/lib/journee";
+import { findSavedClient, getVanSnapshot, offlineFetch, queueOp, getLastSync, pendingCount, getPendingClients, getPendingDocs, getOutbox, goPage, warmJourneePages } from "@/lib/sync/client";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
 import { SyncModal } from "@/components/sync/SyncModal";
 import { FirstRunWarmup } from "@/components/sync/FirstRunWarmup";
@@ -19,6 +19,8 @@ import { dzMoney } from "@/lib/format";
 import { canSell } from "@/lib/staff-permissions";
 import { cn } from "@/lib/utils";
 import { algiersDayKey } from "@/lib/tournees/days";
+import { tourProgressCounts, type TourProgress } from "@/lib/tournees/progress";
+import type { OutboxRow } from "@/lib/sync/offline-db";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { todaySlug } from "../../_days";
 import { ClosedShopButton, useClosedIds } from "@/components/livreur/ClosedShopButton";
@@ -37,6 +39,8 @@ export function DashClient({
   dayTotal: dayTotalP,
   readyCount,
   tournee: tourneeP,
+  tourProgress,
+  requireTourCompletion,
   dueCash: dueCashP,
   declared: declaredP,
   role,
@@ -53,6 +57,8 @@ export function DashClient({
   dayTotal: number;
   readyCount: number;
   tournee: { id: string; status: string; startedAt: string | null; finishedAt: string | null; autoClosed?: boolean | null } | null;
+  tourProgress: TourProgress | null;
+  requireTourCompletion: boolean;
   dueCash: number;
   declared: number | null;
   role: string;
@@ -64,6 +70,7 @@ export function DashClient({
   };
   labels: Record<string, string>;
 }) {
+  const tProgress = useTranslations("tourProgress");
   const tStats = useTranslations("vanStatistics");
   const router = useRouter();
   const today = todaySlug();
@@ -93,17 +100,32 @@ export function DashClient({
   const [dayAuto, setDayAuto] = useState(false);
   /// Sync popup (both directions + progress bar).
   const [syncOpen, setSyncOpen] = useState(false);
-  const [serverStamp, setStamp] = useState<{ startedAt: string | null; finishedAt: string | null } | null>(
-    tournee ? { startedAt: tournee.startedAt, finishedAt: tournee.finishedAt } : null
-  );
+  const [updatedStamp, setStamp] = useState<{ id?: string; startedAt: string | null; finishedAt: string | null } | null>(null);
+  const serverStamp = updatedStamp && updatedStamp.id === tournee?.id ? updatedStamp : tournee;
+  const [offlineTours, setOfflineTours] = useState<{
+    required?: boolean; progress: TourProgress[]; ops: OutboxRow[];
+  }>({ progress: [], ops: [] });
   const [stamping, setStamping] = useState(false);
-  const localStamp = localDay.stamp;
+  const localStamp = queuedDayStamp(offlineTours.ops, today, tournee?.id);
   const stampRaw = shifted && tournee
     ? { startedAt: tournee.startedAt, finishedAt: tournee.finishedAt }
     : localStamp
       ? { startedAt: localStamp.startedAt ?? (shifted ? null : serverStamp?.startedAt ?? null), finishedAt: localStamp.finishedAt }
       : shifted ? null : serverStamp;
-  /// Fin-journée recap (warns, never blocks).
+  const cachedProgress = offlineTours.progress.find((row) => row.tourneeId === tournee?.id);
+  const baseProgress = (shifted ? cachedProgress : tourProgress) ?? cachedProgress;
+  const progress = baseProgress && baseProgress.tourneeId === tournee?.id ? tourProgressCounts({
+    ...baseProgress,
+    documentClientIds: [...baseProgress.documentClientIds, ...offlineTours.ops.flatMap((row) =>
+      (row.kind === "ticket" || row.kind === "order") && row.payload.locationId === vanId
+        && row.payload.tourneeId === tournee.id && typeof row.payload.clientId === "string" ? [row.payload.clientId] : [])],
+    noSaleClientIds: [...baseProgress.noSaleClientIds, ...offlineTours.ops.flatMap((row) =>
+      row.kind === "client-no-sale-visit" && row.payload.locationId === vanId && typeof row.payload.clientId === "string"
+        && algiersDayKey(new Date(row.ts)) === today && stampRaw?.startedAt && row.ts >= Date.parse(stampRaw.startedAt)
+        && (!stampRaw.finishedAt || row.ts <= Date.parse(stampRaw.finishedAt)) ? [row.payload.clientId] : [])],
+  }) : null;
+  const mustComplete = role !== "Admin" && (shifted ? offlineTours.required ?? requireTourCompletion : requireTourCompletion);
+  /// Fin-journée recap.
   const [finishOpen, setFinishOpen] = useState(false);
   // Live elapsed counter while the day is open.
   const [nowTick, setNowTick] = useState(() => Date.now());
@@ -207,7 +229,7 @@ export function DashClient({
       });
       const d = await res.json().catch(() => null);
       if (res.ok && d) {
-        setStamp({ startedAt: d.startedAt ?? null, finishedAt: d.finishedAt ?? null });
+        setStamp({ id: tournee.id, startedAt: d.startedAt ?? null, finishedAt: d.finishedAt ?? null });
         setDayPending(false);
         // The system ended a past journée (he never closed it in time) —
         // say so plainly instead of a silent finished state.
@@ -217,14 +239,13 @@ export function DashClient({
       }
       setDayError(d?.error ?? "failed");
     } catch {
-      // Offline: queue the stamp, show it optimistically as pending.
+      // The server rechecks queued finishes after applying the preceding visits.
+      if (kind === "finish" && role !== "Admin" && (mustComplete || offlineTours.required) && (!progress || progress.remaining > 0)) {
+        setDayError(progress ? "tour_incomplete" : "tour_progress_unavailable");
+        return;
+      }
       try {
         await queueOp(kind === "start" ? "day-start" : "day-finish", { tourneeId: tournee?.id, dateIso: algiersDayKey(new Date()), ...geo });
-        const now = new Date().toISOString();
-        setStamp((s) => ({
-          startedAt: kind === "start" ? now : (s?.startedAt ?? null),
-          finishedAt: kind === "finish" ? now : (s?.finishedAt ?? null),
-        }));
         setDayPending(true);
         void refreshSync();
         if (kind === "finish") setFinishOpen(false);
@@ -237,19 +258,24 @@ export function DashClient({
   }
 
   /// Open the fin-journée recap with a fresh pending-ops count.
-  async function openFinish() {
+  function openFinish() {
     setDayError(null);
-    try {
-      setPending(await pendingCount());
-    } catch { /* keep last known */ }
     setFinishOpen(true);
+    void pendingCount().then(setPending).catch(() => {});
   }
 
   async function refreshSync() {
     try {
       setPending(await pendingCount());
       setLastSync(getLastSync());
-      const [docs, ops] = await Promise.all([getPendingDocs(), getOutbox()]);
+      const [docs, ops, snapshot] = await Promise.all([getPendingDocs(), getOutbox(), getVanSnapshot()]);
+      setOfflineTours({
+        required: snapshot?.settings.requireTourCompletion,
+        progress: (snapshot?.tournees ?? []).map((tour) => tour.progress ?? {
+          tourneeId: tour.id, clientIds: tour.stops.map((stop) => stop.client.id), documentClientIds: [], noSaleClientIds: [],
+        }),
+        ops: ops.filter((op) => !op.permanent),
+      });
       const key = algiersDayKey(new Date());
       const todayDocs = docs.filter((doc) => doc.kind === "ticket" && algiersDayKey(new Date(doc.ts)) === key);
       const todayOps = ops.filter((op) => !op.permanent && (op.payload.expenseDate ?? algiersDayKey(new Date(op.ts))) === key);
@@ -427,6 +453,21 @@ export function DashClient({
         <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-(--brand-600) rtl:rotate-180" />
       </button>
 
+      {progress && (
+        <section className="rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-3" data-testid="tour-progress">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <h2 className="text-sm font-black">{tProgress("title")}</h2>
+            <strong className="text-sm tabular-nums">{tProgress("visited", { count: progress.visited, total: progress.total })}</strong>
+          </div>
+          <progress aria-label={tProgress("title")} value={progress.visited} max={progress.total || 1} className="mt-2 h-2 w-full accent-(--brand-500)" />
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold text-(--text-secondary)">
+            <span>{tProgress("withDocument", { count: progress.withDocument })}</span>
+            <span>{tProgress("withoutSale", { count: progress.withoutSale })}</span>
+            <span>{tProgress("remaining", { count: progress.remaining })}</span>
+          </div>
+        </section>
+      )}
+
       {(!tournee || tournee.status === "OPEN") ? (
         <div className="rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-3">
           <div className="mb-2 flex items-center justify-between text-xs font-bold opacity-60">
@@ -467,7 +508,7 @@ export function DashClient({
                 {labels.startDay}
               </Button>
             ) : !stamp?.finishedAt ? (
-              <Button onClick={() => void openFinish()} disabled={stamping} variant="secondary" className="h-12 flex-1 text-base">
+              <Button onClick={openFinish} disabled={stamping} variant="secondary" data-testid="open-finish-tour" className="h-12 flex-1 text-base">
                 {labels.finishDay}
               </Button>
             ) : null}
@@ -646,6 +687,11 @@ export function DashClient({
           </div>
           {declared == null && (
             <p className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-600">{labels.recapNotDeclared ?? ""}</p>
+          )}
+          {mustComplete && progress && progress.remaining > 0 && (
+            <p className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-600">
+              {tProgress("finishHint", { count: progress.remaining })}
+            </p>
           )}
           {pending > 0 && (
             <p className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-600">

@@ -97,7 +97,7 @@ it("records an eligible visit once, preserves its day, and rejects distance, rem
   });
   const occurredAt = new Date("2026-12-01T11:12:00Z");
   const startedAt = +occurredAt - 120_000;
-  const tour = await prisma.tournee.create({ data: { companyId, locationId: vanId, date: occurredAt } });
+  const tour = await prisma.tournee.create({ data: { companyId, locationId: vanId, date: occurredAt, startedAt: new Date(startedAt - 10_000) } });
   const stop = await prisma.tourneeStop.create({ data: { tourneeId: tour.id, clientId, position: 0 } });
   const input = { companyId, userId, vanId, clientId, opId: "visit-op-1", occurredAt, startedAt, lat: 36.7, lng: 3.1, reason: "No need" };
   await expect(visits.createNoSaleVisit({ ...input, lat: 36.701 })).rejects.toThrow("visit_out_of_range");
@@ -113,4 +113,52 @@ it("records an eligible visit once, preserves its day, and rejects distance, rem
     data: { companyId, clientId, createdById: userId, locationId: vanId, kind: "ORDER", channel: "VAN", number: "ORD-1", date: new Date(startedAt + 1000) },
   });
   await expect(visits.createNoSaleVisit({ ...input, opId: "visit-op-2" })).rejects.toThrow("visit_has_document");
+});
+
+it("requires every assigned client on the exact van tour, counting orders and typed reasons once", async () => {
+  const { finishDay } = await import("@/lib/tournees/service");
+  const { readTourProgress } = await import("@/lib/tournees/progress.server");
+  const { tourProgressCounts } = await import("@/lib/tournees/progress");
+  const company = await prisma.company.create({ data: { name: "Tour completion" } });
+  const companyId = company.id;
+  const user = await prisma.user.create({
+    data: { companyId, username: "vendor", fullName: "Vendor", passwordHash: "x", role: "Vendeur" },
+  });
+  const van = await prisma.store.create({ data: { companyId, name: "Route van", kind: "VAN", userId: user.id, requireTourCompletion: true } });
+  const otherVan = await prisma.store.create({ data: { companyId, name: "Other van", kind: "VAN" } });
+  const [buyer, visitor, outsider] = await Promise.all(["Buy", "Visit", "Other"].map((name) =>
+    prisma.customer.create({ data: { companyId, code: name, name, gpsLat: 36.7, gpsLng: 3.1 } }),
+  ));
+  const now = new Date();
+  const startedAt = new Date(+now - 3000);
+  const earlier = await prisma.tournee.create({ data: {
+    companyId, locationId: van.id, date: now, startedAt: new Date(+now - 6000), finishedAt: new Date(+now - 4000),
+    stops: { create: { clientId: visitor.id } },
+  } });
+  const tour = await prisma.tournee.create({ data: {
+    companyId, locationId: van.id, date: now, startedAt, slot: 1,
+    stops: { create: [{ clientId: buyer.id }, { clientId: visitor.id }] },
+  } });
+  const order = (clientId: string, tourneeId: string, locationId: string, number: string, date = now) => prisma.sale.create({
+    data: { companyId, tourneeId, locationId, clientId, number, date, kind: "ORDER", channel: "VAN" },
+  });
+  await order(visitor.id, earlier.id, van.id, "EARLIER", new Date(+now - 5000));
+  await order(outsider.id, tour.id, van.id, "UNASSIGNED");
+  await order(visitor.id, tour.id, otherVan.id, "OTHER-VAN");
+  await order(buyer.id, tour.id, van.id, "BUY-1");
+  await order(buyer.id, tour.id, van.id, "BUY-2");
+  await expect(finishDay(companyId, user.id, "Vendeur", tour.id, now)).rejects.toThrow("tour_incomplete");
+  expect(tourProgressCounts(await readTourProgress(tour))).toMatchObject({ total: 2, visited: 1, remaining: 1 });
+
+  const visitId = await visits.createNoSaleVisit({
+    companyId, userId: user.id, vanId: van.id, clientId: visitor.id, opId: "typed-reason",
+    note: "Client has enough stock", startedAt: +startedAt, occurredAt: now, lat: 36.7, lng: 3.1,
+  });
+  expect(await prisma.closedVisit.findUnique({ where: { id: visitId } })).toMatchObject({
+    tourneeId: tour.id, noSaleReason: "Client has enough stock",
+  });
+  expect(await prisma.tourneeStop.findUnique({ where: { tourneeId_clientId: { tourneeId: earlier.id, clientId: visitor.id } } }))
+    .toMatchObject({ visited: false });
+  expect(tourProgressCounts(await readTourProgress(tour))).toEqual({ total: 2, visited: 2, withDocument: 1, withoutSale: 1, remaining: 0 });
+  await expect(finishDay(companyId, user.id, "Vendeur", tour.id, now)).resolves.toMatchObject({ finishedAt: now });
 });

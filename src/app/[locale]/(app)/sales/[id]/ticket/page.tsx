@@ -84,7 +84,7 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
         labels={{
           total: t("total"),
           paid: t("paid"),
-          due: t("due"),
+          due: t("saleDue"),
           remise: t("remise"),
           thanks: t("thanks"),
           seller: t("seller"),

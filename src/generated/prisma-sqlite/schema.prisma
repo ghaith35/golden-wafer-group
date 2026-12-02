@@ -300,35 +300,36 @@ model SuperAdminAudit {
 // ─── Distribution domain (minimal foundation) ────────────────────────────────
 
 model Store {
-  id                String    @id @default(cuid())
-  companyId         String
-  company           Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name              String
-  address           String?
+  id                    String    @id @default(cuid())
+  companyId             String
+  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name                  String
+  address               String?
   /// DEPOT = fixed warehouse, VAN = van stock (marque + matricule).
-  kind              String    @default("DEPOT")
-  marque            String?
-  matricule         String?
+  kind                  String    @default("DEPOT")
+  marque                String?
+  matricule             String?
   /// Van photo (uploads/vans/…). Null = placeholder icon.
-  imageUrl          String?
-  userId            String?
-  user              User?     @relation("AssignedVan", fields: [userId], references: [id], onDelete: SetNull)
-  isActive          Boolean   @default(true)
+  imageUrl              String?
+  userId                String?
+  user                  User?     @relation("AssignedVan", fields: [userId], references: [id], onDelete: SetNull)
+  isActive              Boolean   @default(true)
   /// Live GPS tracking (APK reports via POST /api/track).
-  lastLat           Float?
-  lastLng           Float?
-  lastSeenAt        DateTime?
+  lastLat               Float?
+  lastLng               Float?
+  lastSeenAt            DateTime?
   /// What the phone says about its own tracking health (permissions, battery…), JSON.
-  lastTrackState    String?
+  lastTrackState        String?
   /// Admin pressed "request location" (POST /api/vans/[id]/locate).
   /// The APK polls it and reports immediately; cleared on next report.
-  locateRequestedAt DateTime?
+  locateRequestedAt     DateTime?
   /// Per-van QR rules (Settings → QR): must the driver scan the client QR
   /// to sell / to create an order.
-  qrSellRequired    Boolean   @default(true)
-  qrOrderRequired   Boolean   @default(true)
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  qrSellRequired        Boolean   @default(true)
+  qrOrderRequired       Boolean   @default(true)
+  requireTourCompletion Boolean   @default(false)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   batches       StockBatch[]
   transfersFrom Transfer[]     @relation("TransferFrom")
@@ -703,6 +704,10 @@ model Sale {
   /// Staff member who created the doc (vendeur order, van ticket). Null = back-office/legacy.
   createdById        String?
   createdBy          User?      @relation("CreatedSales", fields: [createdById], references: [id], onDelete: SetNull)
+  /// Commercial van before the order is assigned to a delivery van.
+  salesVanId         String?
+  /// Operator who fulfilled the order, independently of its seller.
+  deliveredById      String?
   tourneeId          String?
   tournee            Tournee?   @relation(fields: [tourneeId], references: [id], onDelete: SetNull)
   /// Source doc in the chain (delivery ← order, invoice ← delivery).
@@ -747,6 +752,7 @@ model Sale {
   @@unique([companyId, opId])
   @@index([companyId, clientId])
   @@index([companyId, status])
+  @@index([companyId, salesVanId, date])
   @@map("sales")
 }
 
@@ -1496,6 +1502,7 @@ model ClosedVisit {
   opId         String?
   note         String?
   noSaleReason String?
+  tourneeId    String?
   /// Where the phone was when the photo was taken.
   lat          Float?
   lng          Float?
@@ -1506,6 +1513,7 @@ model ClosedVisit {
 
   @@unique([companyId, opId])
   @@index([companyId, occurredAt])
+  @@index([tourneeId, customerId])
   @@index([customerId])
   @@map("closed_visits")
 }

@@ -96,11 +96,12 @@ export async function closedClientIdsToday(companyId: string, vanId: string, now
   return [...new Set(rows.map((r) => r.customerId))];
 }
 
-export async function createNoSaleVisit(i: Omit<ClosedVisitInput, "photos" | "note"> & { reason: unknown; startedAt: unknown }) {
+export async function createNoSaleVisit(i: Omit<ClosedVisitInput, "photos" | "note"> & { reason?: unknown; startedAt: unknown; note?: unknown }) {
   const fail = (code: string): never => { throw Object.assign(new Error(code), { status: 400 }); };
   const vanId = i.vanId;
   if (!vanId) return fail("bad_van");
   const reason = typeof i.reason === "string" ? i.reason : "";
+  const note = typeof i.note === "string" ? i.note.trim().slice(0, 500) : "";
   const startedAt = typeof i.startedAt === "number" ? new Date(i.startedAt) : null;
   if (!startedAt || !Number.isFinite(+startedAt) || startedAt > i.occurredAt) return fail("bad_visit_time");
   const day = algiersDayRange(i.occurredAt);
@@ -112,7 +113,7 @@ export async function createNoSaleVisit(i: Omit<ClosedVisitInput, "photos" | "no
       select: { id: true },
     });
     if (previous) return previous.id;
-    const [client, settings, document] = await Promise.all([
+    const [client, settings, document, tour] = await Promise.all([
       tx.customer.findFirst({
         where: { id: i.clientId, companyId: i.companyId, isActive: true },
         select: { id: true, gpsLat: true, gpsLng: true },
@@ -129,9 +130,17 @@ export async function createNoSaleVisit(i: Omit<ClosedVisitInput, "photos" | "no
         },
         select: { id: true },
       }),
+      tx.tournee.findFirst({
+        where: {
+          companyId: i.companyId, locationId: vanId, date: day, startedAt: { lte: i.occurredAt },
+          OR: [{ finishedAt: null }, { finishedAt: { gte: i.occurredAt } }],
+        },
+        orderBy: [{ startedAt: "desc" }, { slot: "asc" }],
+        select: { id: true },
+      }),
     ]);
     if (!client) return fail("bad_client");
-    if (!visitReasons(settings?.noSaleVisitReasons).includes(reason)) return fail("bad_visit_reason");
+    if (reason ? !visitReasons(settings?.noSaleVisitReasons).includes(reason) : !note) return fail("bad_visit_reason");
     if (document) return fail("visit_has_document");
     const phone = i.lat != null && i.lng != null ? { lat: i.lat, lng: i.lng } : null;
     const customer = client.gpsLat != null && client.gpsLng != null ? { lat: client.gpsLat, lng: client.gpsLng } : null;
@@ -140,12 +149,12 @@ export async function createNoSaleVisit(i: Omit<ClosedVisitInput, "photos" | "no
     const visit = await tx.closedVisit.create({
       data: {
         companyId: i.companyId, customerId: i.clientId, locationId: vanId, userId: i.userId,
-        opId: i.opId, noSaleReason: reason, lat: i.lat, lng: i.lng, occurredAt: i.occurredAt,
+        opId: i.opId, tourneeId: tour?.id, noSaleReason: reason || note, note: reason && note ? note : null, lat: i.lat, lng: i.lng, occurredAt: i.occurredAt,
       },
       select: { id: true },
     });
-    await tx.tourneeStop.updateMany({
-      where: { clientId: i.clientId, tournee: { companyId: i.companyId, locationId: vanId, date: day } },
+    if (tour) await tx.tourneeStop.updateMany({
+      where: { clientId: i.clientId, tourneeId: tour.id },
       data: { visited: true },
     });
     return visit.id;

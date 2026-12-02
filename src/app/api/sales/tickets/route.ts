@@ -17,15 +17,22 @@ export async function POST(req: Request) {
     where: { companyId: session.companyId, opId, kind: "TICKET", createdById: session.userId },
     include: { lines: { include: { product: true } }, client: { include: { tier: true } }, location: true },
   }) : null;
+  const replay = (row: NonNullable<Awaited<ReturnType<typeof existing>>>) => {
+    const newDebt = row.client ? Number(row.client.balance) : null;
+    const due = row.status === "DELIVERED" ? Number(row.total) - Number(row.paid) : 0;
+    return NextResponse.json({ ...row, oldDebt: newDebt === null ? null : newDebt - due, newDebt }, { status: 201 });
+  };
   const prior = await existing();
-  if (prior) return NextResponse.json(prior, { status: 201 });
+  if (prior) return replay(prior);
   try {
     const row = await createTicket(session.companyId, session.userId, parsed.data, { opId, live: true });
-    return NextResponse.json(row, { status: 201 });
+    const oldDebt = row.client ? Number(row.client.balance) : null;
+    const due = Number(row.total) - Number(row.paid);
+    return NextResponse.json({ ...row, oldDebt, newDebt: oldDebt === null ? null : oldDebt + due }, { status: 201 });
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") {
       const prior = await existing();
-      if (prior) return NextResponse.json(prior, { status: 201 });
+      if (prior) return replay(prior);
     }
     const err = e as Error & { status?: number };
     return NextResponse.json({ error: err.message }, { status: err.status ?? 500 });

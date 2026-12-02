@@ -1,3 +1,4 @@
+import { salesVanFilter } from "@/lib/sales/attribution";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
@@ -25,11 +26,11 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
   const previous = { day: addDaysKey(today, -1), week: addDaysKey(starts.week, -7), month: monthBefore(starts.month) };
   const first = startOf(starts.week < starts.month ? starts.week : starts.month);
   const saleWindow = {
-    companyId, locationId: vanId,
+    companyId, ...salesVanFilter([vanId]),
     kind: { in: ["TICKET", "DELIVERY"] },
     status: { notIn: ["DRAFT", "CANCELLED"] },
   } satisfies Prisma.SaleWhereInput;
-  const [tours, sales, orders, rankings] = await Promise.all([
+  const [tours, sales, orders, rankings, delivered] = await Promise.all([
     prisma.tournee.findMany({
       where: { companyId, locationId: vanId, date: { gte: new Date(first), lt: algiersDayRange(now).lt } },
       select: {
@@ -50,7 +51,7 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
       select: { date: true, clientId: true, total: true, kind: true },
     }),
     prisma.sale.findMany({
-      where: { companyId, locationId: vanId, kind: "ORDER", date: { gte: new Date(first), lte: now } },
+      where: { companyId, ...salesVanFilter([vanId]), kind: "ORDER", date: { gte: new Date(first), lte: now } },
       select: { date: true, status: true, total: true },
     }),
     Promise.all(periods.map((period) => prisma.saleLine.groupBy({
@@ -63,6 +64,10 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
       orderBy: [{ _sum: { baseQty: "desc" } }, { productId: "asc" }],
       take: 10,
     }))),
+    prisma.sale.findMany({
+      where: { companyId, locationId: vanId, kind: "DELIVERY", status: { in: ["DELIVERED", "INVOICED"] }, date: { gte: new Date(first), lte: now } },
+      select: { date: true },
+    }),
   ]);
   const currentTour = pickCurrentTour(tours.filter((tour) => algiersDayKey(tour.date) === today));
 
@@ -135,7 +140,7 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
       previousTo: algiersDayKey(new Date(Math.max(priorStart, priorEnd - 1))),
       sales: salesCount,
       tickets,
-      deliveries: salesCount - tickets,
+      deliveries: delivered.filter((document) => document.date.getTime() >= start).length,
       salesTotal: money(salesTotal),
       buyingCustomers: buyers.size,
       averageSale: salesCount ? money(salesTotal / salesCount) : 0,

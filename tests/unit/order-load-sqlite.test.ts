@@ -87,6 +87,29 @@ describe("Van stock reservation when accepting an order", () => {
     expect(await prisma.transfer.count({ where: { companyId } })).toBe(1);
   });
 
+  it("preserves the pre-vendor through reassignment, delivery and invoicing", async () => {
+    const { companyId, userId, driverId, vanId, clientId, productId, stock } = await fixture(8, 0);
+    const seller = await prisma.user.create({
+      data: { companyId, username: "seller", fullName: "Seller", passwordHash: "x", role: "Vendeur" },
+    });
+    const sellingVan = await prisma.store.create({
+      data: { companyId, name: "Selling van", kind: "VAN", userId: seller.id },
+    });
+    const order = await sales.createOrder(companyId, {
+      clientId, locationId: sellingVan.id, channel: "VAN", lines: [{ productId, qty: 4 }],
+    }, { createdBy: seller.id });
+    await load.confirmAndLoadOrder(companyId, userId, order.id, vanId, { [productId]: 4 });
+    const delivery = await sales.deliverOrder(companyId, order.id, vanId, 4, { staffUserId: driverId });
+    const invoice = await sales.createInvoice(companyId, delivery.id);
+    for (const document of [delivery, invoice]) {
+      expect(document).toMatchObject({
+        createdById: seller.id, deliveredById: driverId, salesVanId: sellingVan.id, locationId: vanId,
+      });
+    }
+    expect(await stock(vanId)).toBe(4);
+    expect(await stock(sellingVan.id)).toBe(0);
+  });
+
   it("sells reserved stock, fulfills a physically available order and rejects a short delivery", async () => {
     const { companyId, userId, vanId, depotId, productId, order, stock } = await fixture(10, 1);
     const first = await order(4);

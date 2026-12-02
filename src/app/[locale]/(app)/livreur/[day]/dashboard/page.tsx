@@ -1,3 +1,4 @@
+import { salesVanFilter } from "@/lib/sales/attribution";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
@@ -6,6 +7,7 @@ import { getLivreurVan } from "../../_data";
 import { parseDay, todaySlug } from "../../_days";
 import { closeStaleDays } from "@/lib/tournees/service";
 import { ensureDayTours } from "@/lib/tournees/plans";
+import { readTourProgress } from "@/lib/tournees/progress.server";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { algiersDayKey } from "@/lib/tournees/days";
 import { vanDayCash } from "@/lib/cash/daily";
@@ -61,10 +63,9 @@ export default async function LivreurDashPage({
     prisma.sale.aggregate({
       where: {
         companyId: session.companyId,
-        locationId: van.id,
+        ...salesVanFilter([van.id]),
         kind: { in: ["DELIVERY", "TICKET"] },
-        // Real invoices only — same rule as the van's cash till (vanDayCash):
-        // cancelled (and unsaved draft) sales never count.
+        // Posted sales only. Cash continues to belong to the fulfillment van.
         status: { notIn: ["CANCELLED", "DRAFT"] },
         date: { gte: dayStart, lte: dayEnd },
       },
@@ -76,7 +77,8 @@ export default async function LivreurDashPage({
     }),
     prisma.tournee.findMany({
       where: { companyId: session.companyId, locationId: van.id, date: { gte: dayStart, lte: dayEnd } },
-      select: { id: true, status: true, startedAt: true, finishedAt: true, autoClosed: true, slot: true, createdAt: true, secteurId: true },
+      select: { id: true, status: true, startedAt: true, finishedAt: true, autoClosed: true, slot: true, createdAt: true, secteurId: true, date: true, locationId: true, companyId: true,
+        location: { select: { requireTourCompletion: true } } },
     }),
     // Live till math for the auto-filled declaration (from his sales).
     vanDayCash(session.companyId, van.id, date).catch(() => null),
@@ -104,7 +106,7 @@ export default async function LivreurDashPage({
     ? await prisma.sale.aggregate({
         where: {
           companyId: session.companyId,
-          locationId: van.id,
+          ...salesVanFilter([van.id]),
           kind: { in: ["DELIVERY", "TICKET"] },
           status: { notIn: ["CANCELLED", "DRAFT"] },
           date: { gt: handoverAt, lte: dayEnd },
@@ -116,6 +118,7 @@ export default async function LivreurDashPage({
 
   // Up to two tours today: the dashboard follows the one being driven (else the next waiting).
   const tournee = pickCurrentTour(dayTours);
+  const progress = tournee ? await readTourProgress(tournee) : null;
   const closedToday = await closedClientIdsToday(session.companyId, van.id).catch(() => [] as string[]);
 
   return (
@@ -130,6 +133,8 @@ export default async function LivreurDashPage({
       dayTotal={Number(today._sum.total ?? 0)}
       readyCount={readyCount}
       tournee={tournee ? JSON.parse(JSON.stringify(tournee)) : null}
+      tourProgress={progress}
+      requireTourCompletion={tournee?.location.requireTourCompletion ?? false}
       dueCash={handoverAt ? Math.max(0, dueAll - remittedAll) : dueAll}
       declared={handoverAt ? null : (() => {
         const d = closeRow?.declared;

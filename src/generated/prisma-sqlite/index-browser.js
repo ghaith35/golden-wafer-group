@@ -279,6 +279,7 @@ exports.Prisma.StoreScalarFieldEnum = {
   locateRequestedAt: 'locateRequestedAt',
   qrSellRequired: 'qrSellRequired',
   qrOrderRequired: 'qrOrderRequired',
+  requireTourCompletion: 'requireTourCompletion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -471,6 +472,8 @@ exports.Prisma.SaleScalarFieldEnum = {
   locationId: 'locationId',
   tierId: 'tierId',
   createdById: 'createdById',
+  salesVanId: 'salesVanId',
+  deliveredById: 'deliveredById',
   tourneeId: 'tourneeId',
   sourceId: 'sourceId',
   remise: 'remise',
@@ -932,6 +935,7 @@ exports.Prisma.ClosedVisitScalarFieldEnum = {
   opId: 'opId',
   note: 'note',
   noSaleReason: 'noSaleReason',
+  tourneeId: 'tourneeId',
   lat: 'lat',
   lng: 'lng',
   occurredAt: 'occurredAt',

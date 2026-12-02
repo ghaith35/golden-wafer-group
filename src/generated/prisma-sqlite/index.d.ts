@@ -23395,6 +23395,7 @@ export namespace Prisma {
     locateRequestedAt: Date | null
     qrSellRequired: boolean | null
     qrOrderRequired: boolean | null
+    requireTourCompletion: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -23417,6 +23418,7 @@ export namespace Prisma {
     locateRequestedAt: Date | null
     qrSellRequired: boolean | null
     qrOrderRequired: boolean | null
+    requireTourCompletion: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -23439,6 +23441,7 @@ export namespace Prisma {
     locateRequestedAt: number
     qrSellRequired: number
     qrOrderRequired: number
+    requireTourCompletion: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -23473,6 +23476,7 @@ export namespace Prisma {
     locateRequestedAt?: true
     qrSellRequired?: true
     qrOrderRequired?: true
+    requireTourCompletion?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -23495,6 +23499,7 @@ export namespace Prisma {
     locateRequestedAt?: true
     qrSellRequired?: true
     qrOrderRequired?: true
+    requireTourCompletion?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -23517,6 +23522,7 @@ export namespace Prisma {
     locateRequestedAt?: true
     qrSellRequired?: true
     qrOrderRequired?: true
+    requireTourCompletion?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -23626,6 +23632,7 @@ export namespace Prisma {
     locateRequestedAt: Date | null
     qrSellRequired: boolean
     qrOrderRequired: boolean
+    requireTourCompletion: boolean
     createdAt: Date
     updatedAt: Date
     _count: StoreCountAggregateOutputType | null
@@ -23667,6 +23674,7 @@ export namespace Prisma {
     locateRequestedAt?: boolean
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -23706,6 +23714,7 @@ export namespace Prisma {
     locateRequestedAt?: boolean
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -23730,6 +23739,7 @@ export namespace Prisma {
     locateRequestedAt?: boolean
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -23754,11 +23764,12 @@ export namespace Prisma {
     locateRequestedAt?: boolean
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type StoreOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "name" | "address" | "kind" | "marque" | "matricule" | "imageUrl" | "userId" | "isActive" | "lastLat" | "lastLng" | "lastSeenAt" | "lastTrackState" | "locateRequestedAt" | "qrSellRequired" | "qrOrderRequired" | "createdAt" | "updatedAt", ExtArgs["result"]["store"]>
+  export type StoreOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "name" | "address" | "kind" | "marque" | "matricule" | "imageUrl" | "userId" | "isActive" | "lastLat" | "lastLng" | "lastSeenAt" | "lastTrackState" | "locateRequestedAt" | "qrSellRequired" | "qrOrderRequired" | "requireTourCompletion" | "createdAt" | "updatedAt", ExtArgs["result"]["store"]>
   export type StoreInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     user?: boolean | Store$userArgs<ExtArgs>
@@ -23845,6 +23856,7 @@ export namespace Prisma {
        */
       qrSellRequired: boolean
       qrOrderRequired: boolean
+      requireTourCompletion: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["store"]>
@@ -24303,6 +24315,7 @@ export namespace Prisma {
     readonly locateRequestedAt: FieldRef<"Store", 'DateTime'>
     readonly qrSellRequired: FieldRef<"Store", 'Boolean'>
     readonly qrOrderRequired: FieldRef<"Store", 'Boolean'>
+    readonly requireTourCompletion: FieldRef<"Store", 'Boolean'>
     readonly createdAt: FieldRef<"Store", 'DateTime'>
     readonly updatedAt: FieldRef<"Store", 'DateTime'>
   }
@@ -42474,6 +42487,8 @@ export namespace Prisma {
     locationId: string | null
     tierId: string | null
     createdById: string | null
+    salesVanId: string | null
+    deliveredById: string | null
     tourneeId: string | null
     sourceId: string | null
     remise: Decimal | null
@@ -42507,6 +42522,8 @@ export namespace Prisma {
     locationId: string | null
     tierId: string | null
     createdById: string | null
+    salesVanId: string | null
+    deliveredById: string | null
     tourneeId: string | null
     sourceId: string | null
     remise: Decimal | null
@@ -42540,6 +42557,8 @@ export namespace Prisma {
     locationId: number
     tierId: number
     createdById: number
+    salesVanId: number
+    deliveredById: number
     tourneeId: number
     sourceId: number
     remise: number
@@ -42593,6 +42612,8 @@ export namespace Prisma {
     locationId?: true
     tierId?: true
     createdById?: true
+    salesVanId?: true
+    deliveredById?: true
     tourneeId?: true
     sourceId?: true
     remise?: true
@@ -42626,6 +42647,8 @@ export namespace Prisma {
     locationId?: true
     tierId?: true
     createdById?: true
+    salesVanId?: true
+    deliveredById?: true
     tourneeId?: true
     sourceId?: true
     remise?: true
@@ -42659,6 +42682,8 @@ export namespace Prisma {
     locationId?: true
     tierId?: true
     createdById?: true
+    salesVanId?: true
+    deliveredById?: true
     tourneeId?: true
     sourceId?: true
     remise?: true
@@ -42779,6 +42804,8 @@ export namespace Prisma {
     locationId: string | null
     tierId: string | null
     createdById: string | null
+    salesVanId: string | null
+    deliveredById: string | null
     tourneeId: string | null
     sourceId: string | null
     remise: Decimal
@@ -42831,6 +42858,8 @@ export namespace Prisma {
     locationId?: boolean
     tierId?: boolean
     createdById?: boolean
+    salesVanId?: boolean
+    deliveredById?: boolean
     tourneeId?: boolean
     sourceId?: boolean
     remise?: boolean
@@ -42875,6 +42904,8 @@ export namespace Prisma {
     locationId?: boolean
     tierId?: boolean
     createdById?: boolean
+    salesVanId?: boolean
+    deliveredById?: boolean
     tourneeId?: boolean
     sourceId?: boolean
     remise?: boolean
@@ -42915,6 +42946,8 @@ export namespace Prisma {
     locationId?: boolean
     tierId?: boolean
     createdById?: boolean
+    salesVanId?: boolean
+    deliveredById?: boolean
     tourneeId?: boolean
     sourceId?: boolean
     remise?: boolean
@@ -42955,6 +42988,8 @@ export namespace Prisma {
     locationId?: boolean
     tierId?: boolean
     createdById?: boolean
+    salesVanId?: boolean
+    deliveredById?: boolean
     tourneeId?: boolean
     sourceId?: boolean
     remise?: boolean
@@ -42976,7 +43011,7 @@ export namespace Prisma {
     opId?: boolean
   }
 
-  export type SaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "kind" | "status" | "channel" | "number" | "clientId" | "locationId" | "tierId" | "createdById" | "tourneeId" | "sourceId" | "remise" | "total" | "paid" | "offList" | "qrScanned" | "isPortal" | "staffDraftEditable" | "orderPricingMode" | "saleLat" | "saleLng" | "saleDistM" | "confirmedAt" | "notes" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["sale"]>
+  export type SaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "kind" | "status" | "channel" | "number" | "clientId" | "locationId" | "tierId" | "createdById" | "salesVanId" | "deliveredById" | "tourneeId" | "sourceId" | "remise" | "total" | "paid" | "offList" | "qrScanned" | "isPortal" | "staffDraftEditable" | "orderPricingMode" | "saleLat" | "saleLng" | "saleDistM" | "confirmedAt" | "notes" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["sale"]>
   export type SaleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | Sale$clientArgs<ExtArgs>
@@ -43038,6 +43073,14 @@ export namespace Prisma {
        * Staff member who created the doc (vendeur order, van ticket). Null = back-office/legacy.
        */
       createdById: string | null
+      /**
+       * Commercial van before the order is assigned to a delivery van.
+       */
+      salesVanId: string | null
+      /**
+       * Operator who fulfilled the order, independently of its seller.
+       */
+      deliveredById: string | null
       tourneeId: string | null
       /**
        * Source doc in the chain (delivery ← order, invoice ← delivery).
@@ -43532,6 +43575,8 @@ export namespace Prisma {
     readonly locationId: FieldRef<"Sale", 'String'>
     readonly tierId: FieldRef<"Sale", 'String'>
     readonly createdById: FieldRef<"Sale", 'String'>
+    readonly salesVanId: FieldRef<"Sale", 'String'>
+    readonly deliveredById: FieldRef<"Sale", 'String'>
     readonly tourneeId: FieldRef<"Sale", 'String'>
     readonly sourceId: FieldRef<"Sale", 'String'>
     readonly remise: FieldRef<"Sale", 'Decimal'>
@@ -81178,6 +81223,7 @@ export namespace Prisma {
     opId: string | null
     note: string | null
     noSaleReason: string | null
+    tourneeId: string | null
     lat: number | null
     lng: number | null
     occurredAt: Date | null
@@ -81193,6 +81239,7 @@ export namespace Prisma {
     opId: string | null
     note: string | null
     noSaleReason: string | null
+    tourneeId: string | null
     lat: number | null
     lng: number | null
     occurredAt: Date | null
@@ -81208,6 +81255,7 @@ export namespace Prisma {
     opId: number
     note: number
     noSaleReason: number
+    tourneeId: number
     lat: number
     lng: number
     occurredAt: number
@@ -81235,6 +81283,7 @@ export namespace Prisma {
     opId?: true
     note?: true
     noSaleReason?: true
+    tourneeId?: true
     lat?: true
     lng?: true
     occurredAt?: true
@@ -81250,6 +81299,7 @@ export namespace Prisma {
     opId?: true
     note?: true
     noSaleReason?: true
+    tourneeId?: true
     lat?: true
     lng?: true
     occurredAt?: true
@@ -81265,6 +81315,7 @@ export namespace Prisma {
     opId?: true
     note?: true
     noSaleReason?: true
+    tourneeId?: true
     lat?: true
     lng?: true
     occurredAt?: true
@@ -81367,6 +81418,7 @@ export namespace Prisma {
     opId: string | null
     note: string | null
     noSaleReason: string | null
+    tourneeId: string | null
     lat: number | null
     lng: number | null
     occurredAt: Date
@@ -81401,6 +81453,7 @@ export namespace Prisma {
     opId?: boolean
     note?: boolean
     noSaleReason?: boolean
+    tourneeId?: boolean
     lat?: boolean
     lng?: boolean
     occurredAt?: boolean
@@ -81422,6 +81475,7 @@ export namespace Prisma {
     opId?: boolean
     note?: boolean
     noSaleReason?: boolean
+    tourneeId?: boolean
     lat?: boolean
     lng?: boolean
     occurredAt?: boolean
@@ -81441,6 +81495,7 @@ export namespace Prisma {
     opId?: boolean
     note?: boolean
     noSaleReason?: boolean
+    tourneeId?: boolean
     lat?: boolean
     lng?: boolean
     occurredAt?: boolean
@@ -81460,13 +81515,14 @@ export namespace Prisma {
     opId?: boolean
     note?: boolean
     noSaleReason?: boolean
+    tourneeId?: boolean
     lat?: boolean
     lng?: boolean
     occurredAt?: boolean
     createdAt?: boolean
   }
 
-  export type ClosedVisitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "customerId" | "locationId" | "userId" | "opId" | "note" | "noSaleReason" | "lat" | "lng" | "occurredAt" | "createdAt", ExtArgs["result"]["closedVisit"]>
+  export type ClosedVisitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "customerId" | "locationId" | "userId" | "opId" | "note" | "noSaleReason" | "tourneeId" | "lat" | "lng" | "occurredAt" | "createdAt", ExtArgs["result"]["closedVisit"]>
   export type ClosedVisitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
@@ -81509,6 +81565,7 @@ export namespace Prisma {
       opId: string | null
       note: string | null
       noSaleReason: string | null
+      tourneeId: string | null
       /**
        * Where the phone was when the photo was taken.
        */
@@ -81955,6 +82012,7 @@ export namespace Prisma {
     readonly opId: FieldRef<"ClosedVisit", 'String'>
     readonly note: FieldRef<"ClosedVisit", 'String'>
     readonly noSaleReason: FieldRef<"ClosedVisit", 'String'>
+    readonly tourneeId: FieldRef<"ClosedVisit", 'String'>
     readonly lat: FieldRef<"ClosedVisit", 'Float'>
     readonly lng: FieldRef<"ClosedVisit", 'Float'>
     readonly occurredAt: FieldRef<"ClosedVisit", 'DateTime'>
@@ -86182,6 +86240,7 @@ export namespace Prisma {
     locateRequestedAt: 'locateRequestedAt',
     qrSellRequired: 'qrSellRequired',
     qrOrderRequired: 'qrOrderRequired',
+    requireTourCompletion: 'requireTourCompletion',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -86419,6 +86478,8 @@ export namespace Prisma {
     locationId: 'locationId',
     tierId: 'tierId',
     createdById: 'createdById',
+    salesVanId: 'salesVanId',
+    deliveredById: 'deliveredById',
     tourneeId: 'tourneeId',
     sourceId: 'sourceId',
     remise: 'remise',
@@ -86976,6 +87037,7 @@ export namespace Prisma {
     opId: 'opId',
     note: 'note',
     noSaleReason: 'noSaleReason',
+    tourneeId: 'tourneeId',
     lat: 'lat',
     lng: 'lng',
     occurredAt: 'occurredAt',
@@ -88250,6 +88312,7 @@ export namespace Prisma {
     locateRequestedAt?: DateTimeNullableFilter<"Store"> | Date | string | null
     qrSellRequired?: BoolFilter<"Store"> | boolean
     qrOrderRequired?: BoolFilter<"Store"> | boolean
+    requireTourCompletion?: BoolFilter<"Store"> | boolean
     createdAt?: DateTimeFilter<"Store"> | Date | string
     updatedAt?: DateTimeFilter<"Store"> | Date | string
     company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
@@ -88288,6 +88351,7 @@ export namespace Prisma {
     locateRequestedAt?: SortOrderInput | SortOrder
     qrSellRequired?: SortOrder
     qrOrderRequired?: SortOrder
+    requireTourCompletion?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     company?: CompanyOrderByWithRelationInput
@@ -88330,6 +88394,7 @@ export namespace Prisma {
     locateRequestedAt?: DateTimeNullableFilter<"Store"> | Date | string | null
     qrSellRequired?: BoolFilter<"Store"> | boolean
     qrOrderRequired?: BoolFilter<"Store"> | boolean
+    requireTourCompletion?: BoolFilter<"Store"> | boolean
     createdAt?: DateTimeFilter<"Store"> | Date | string
     updatedAt?: DateTimeFilter<"Store"> | Date | string
     company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
@@ -88368,6 +88433,7 @@ export namespace Prisma {
     locateRequestedAt?: SortOrderInput | SortOrder
     qrSellRequired?: SortOrder
     qrOrderRequired?: SortOrder
+    requireTourCompletion?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: StoreCountOrderByAggregateInput
@@ -88398,6 +88464,7 @@ export namespace Prisma {
     locateRequestedAt?: DateTimeNullableWithAggregatesFilter<"Store"> | Date | string | null
     qrSellRequired?: BoolWithAggregatesFilter<"Store"> | boolean
     qrOrderRequired?: BoolWithAggregatesFilter<"Store"> | boolean
+    requireTourCompletion?: BoolWithAggregatesFilter<"Store"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Store"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Store"> | Date | string
   }
@@ -89688,6 +89755,8 @@ export namespace Prisma {
     locationId?: StringNullableFilter<"Sale"> | string | null
     tierId?: StringNullableFilter<"Sale"> | string | null
     createdById?: StringNullableFilter<"Sale"> | string | null
+    salesVanId?: StringNullableFilter<"Sale"> | string | null
+    deliveredById?: StringNullableFilter<"Sale"> | string | null
     tourneeId?: StringNullableFilter<"Sale"> | string | null
     sourceId?: StringNullableFilter<"Sale"> | string | null
     remise?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
@@ -89731,6 +89800,8 @@ export namespace Prisma {
     locationId?: SortOrderInput | SortOrder
     tierId?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
+    salesVanId?: SortOrderInput | SortOrder
+    deliveredById?: SortOrderInput | SortOrder
     tourneeId?: SortOrderInput | SortOrder
     sourceId?: SortOrderInput | SortOrder
     remise?: SortOrder
@@ -89779,6 +89850,8 @@ export namespace Prisma {
     locationId?: StringNullableFilter<"Sale"> | string | null
     tierId?: StringNullableFilter<"Sale"> | string | null
     createdById?: StringNullableFilter<"Sale"> | string | null
+    salesVanId?: StringNullableFilter<"Sale"> | string | null
+    deliveredById?: StringNullableFilter<"Sale"> | string | null
     tourneeId?: StringNullableFilter<"Sale"> | string | null
     sourceId?: StringNullableFilter<"Sale"> | string | null
     remise?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
@@ -89822,6 +89895,8 @@ export namespace Prisma {
     locationId?: SortOrderInput | SortOrder
     tierId?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
+    salesVanId?: SortOrderInput | SortOrder
+    deliveredById?: SortOrderInput | SortOrder
     tourneeId?: SortOrderInput | SortOrder
     sourceId?: SortOrderInput | SortOrder
     remise?: SortOrder
@@ -89863,6 +89938,8 @@ export namespace Prisma {
     locationId?: StringNullableWithAggregatesFilter<"Sale"> | string | null
     tierId?: StringNullableWithAggregatesFilter<"Sale"> | string | null
     createdById?: StringNullableWithAggregatesFilter<"Sale"> | string | null
+    salesVanId?: StringNullableWithAggregatesFilter<"Sale"> | string | null
+    deliveredById?: StringNullableWithAggregatesFilter<"Sale"> | string | null
     tourneeId?: StringNullableWithAggregatesFilter<"Sale"> | string | null
     sourceId?: StringNullableWithAggregatesFilter<"Sale"> | string | null
     remise?: DecimalWithAggregatesFilter<"Sale"> | Decimal | DecimalJsLike | number | string
@@ -92694,6 +92771,7 @@ export namespace Prisma {
     opId?: StringNullableFilter<"ClosedVisit"> | string | null
     note?: StringNullableFilter<"ClosedVisit"> | string | null
     noSaleReason?: StringNullableFilter<"ClosedVisit"> | string | null
+    tourneeId?: StringNullableFilter<"ClosedVisit"> | string | null
     lat?: FloatNullableFilter<"ClosedVisit"> | number | null
     lng?: FloatNullableFilter<"ClosedVisit"> | number | null
     occurredAt?: DateTimeFilter<"ClosedVisit"> | Date | string
@@ -92714,6 +92792,7 @@ export namespace Prisma {
     opId?: SortOrderInput | SortOrder
     note?: SortOrderInput | SortOrder
     noSaleReason?: SortOrderInput | SortOrder
+    tourneeId?: SortOrderInput | SortOrder
     lat?: SortOrderInput | SortOrder
     lng?: SortOrderInput | SortOrder
     occurredAt?: SortOrder
@@ -92738,6 +92817,7 @@ export namespace Prisma {
     opId?: StringNullableFilter<"ClosedVisit"> | string | null
     note?: StringNullableFilter<"ClosedVisit"> | string | null
     noSaleReason?: StringNullableFilter<"ClosedVisit"> | string | null
+    tourneeId?: StringNullableFilter<"ClosedVisit"> | string | null
     lat?: FloatNullableFilter<"ClosedVisit"> | number | null
     lng?: FloatNullableFilter<"ClosedVisit"> | number | null
     occurredAt?: DateTimeFilter<"ClosedVisit"> | Date | string
@@ -92758,6 +92838,7 @@ export namespace Prisma {
     opId?: SortOrderInput | SortOrder
     note?: SortOrderInput | SortOrder
     noSaleReason?: SortOrderInput | SortOrder
+    tourneeId?: SortOrderInput | SortOrder
     lat?: SortOrderInput | SortOrder
     lng?: SortOrderInput | SortOrder
     occurredAt?: SortOrder
@@ -92781,6 +92862,7 @@ export namespace Prisma {
     opId?: StringNullableWithAggregatesFilter<"ClosedVisit"> | string | null
     note?: StringNullableWithAggregatesFilter<"ClosedVisit"> | string | null
     noSaleReason?: StringNullableWithAggregatesFilter<"ClosedVisit"> | string | null
+    tourneeId?: StringNullableWithAggregatesFilter<"ClosedVisit"> | string | null
     lat?: FloatNullableWithAggregatesFilter<"ClosedVisit"> | number | null
     lng?: FloatNullableWithAggregatesFilter<"ClosedVisit"> | number | null
     occurredAt?: DateTimeWithAggregatesFilter<"ClosedVisit"> | Date | string
@@ -94267,6 +94349,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -94305,6 +94388,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -94339,6 +94423,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -94377,6 +94462,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -94413,6 +94499,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -94433,6 +94520,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -94455,6 +94543,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -95781,6 +95870,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -95822,6 +95913,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -95853,6 +95946,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -95894,6 +95989,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -95930,6 +96027,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -95958,6 +96057,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -95989,6 +96090,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -99030,6 +99133,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -99050,6 +99154,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -99062,6 +99167,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -99082,6 +99188,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -99098,6 +99205,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -99109,6 +99217,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -99124,6 +99233,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -100534,6 +100644,7 @@ export namespace Prisma {
     locateRequestedAt?: SortOrder
     qrSellRequired?: SortOrder
     qrOrderRequired?: SortOrder
+    requireTourCompletion?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -100561,6 +100672,7 @@ export namespace Prisma {
     locateRequestedAt?: SortOrder
     qrSellRequired?: SortOrder
     qrOrderRequired?: SortOrder
+    requireTourCompletion?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -100583,6 +100695,7 @@ export namespace Prisma {
     locateRequestedAt?: SortOrder
     qrSellRequired?: SortOrder
     qrOrderRequired?: SortOrder
+    requireTourCompletion?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -101581,6 +101694,8 @@ export namespace Prisma {
     locationId?: SortOrder
     tierId?: SortOrder
     createdById?: SortOrder
+    salesVanId?: SortOrder
+    deliveredById?: SortOrder
     tourneeId?: SortOrder
     sourceId?: SortOrder
     remise?: SortOrder
@@ -101623,6 +101738,8 @@ export namespace Prisma {
     locationId?: SortOrder
     tierId?: SortOrder
     createdById?: SortOrder
+    salesVanId?: SortOrder
+    deliveredById?: SortOrder
     tourneeId?: SortOrder
     sourceId?: SortOrder
     remise?: SortOrder
@@ -101656,6 +101773,8 @@ export namespace Prisma {
     locationId?: SortOrder
     tierId?: SortOrder
     createdById?: SortOrder
+    salesVanId?: SortOrder
+    deliveredById?: SortOrder
     tourneeId?: SortOrder
     sourceId?: SortOrder
     remise?: SortOrder
@@ -103538,6 +103657,7 @@ export namespace Prisma {
     opId?: SortOrder
     note?: SortOrder
     noSaleReason?: SortOrder
+    tourneeId?: SortOrder
     lat?: SortOrder
     lng?: SortOrder
     occurredAt?: SortOrder
@@ -103558,6 +103678,7 @@ export namespace Prisma {
     opId?: SortOrder
     note?: SortOrder
     noSaleReason?: SortOrder
+    tourneeId?: SortOrder
     lat?: SortOrder
     lng?: SortOrder
     occurredAt?: SortOrder
@@ -103573,6 +103694,7 @@ export namespace Prisma {
     opId?: SortOrder
     note?: SortOrder
     noSaleReason?: SortOrder
+    tourneeId?: SortOrder
     lat?: SortOrder
     lng?: SortOrder
     occurredAt?: SortOrder
@@ -110963,6 +111085,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     user?: UserCreateNestedOneWithoutAssignedVansInput
@@ -110999,6 +111122,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -111684,6 +111808,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -111723,6 +111849,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -111860,6 +111988,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -111878,6 +112007,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -112374,6 +112504,7 @@ export namespace Prisma {
     locateRequestedAt?: DateTimeNullableFilter<"Store"> | Date | string | null
     qrSellRequired?: BoolFilter<"Store"> | boolean
     qrOrderRequired?: BoolFilter<"Store"> | boolean
+    requireTourCompletion?: BoolFilter<"Store"> | boolean
     createdAt?: DateTimeFilter<"Store"> | Date | string
     updatedAt?: DateTimeFilter<"Store"> | Date | string
   }
@@ -112943,6 +113074,8 @@ export namespace Prisma {
     locationId?: StringNullableFilter<"Sale"> | string | null
     tierId?: StringNullableFilter<"Sale"> | string | null
     createdById?: StringNullableFilter<"Sale"> | string | null
+    salesVanId?: StringNullableFilter<"Sale"> | string | null
+    deliveredById?: StringNullableFilter<"Sale"> | string | null
     tourneeId?: StringNullableFilter<"Sale"> | string | null
     sourceId?: StringNullableFilter<"Sale"> | string | null
     remise?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
@@ -113086,6 +113219,7 @@ export namespace Prisma {
     opId?: StringNullableFilter<"ClosedVisit"> | string | null
     note?: StringNullableFilter<"ClosedVisit"> | string | null
     noSaleReason?: StringNullableFilter<"ClosedVisit"> | string | null
+    tourneeId?: StringNullableFilter<"ClosedVisit"> | string | null
     lat?: FloatNullableFilter<"ClosedVisit"> | number | null
     lng?: FloatNullableFilter<"ClosedVisit"> | number | null
     occurredAt?: DateTimeFilter<"ClosedVisit"> | Date | string
@@ -114444,6 +114578,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -114483,6 +114619,8 @@ export namespace Prisma {
     clientId?: string | null
     locationId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -116012,6 +116150,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -116048,6 +116187,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -116113,6 +116253,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -116131,6 +116272,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -116154,6 +116296,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -116193,6 +116337,8 @@ export namespace Prisma {
     clientId?: string | null
     locationId?: string | null
     tierId?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -117236,6 +117382,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -117275,6 +117423,8 @@ export namespace Prisma {
     clientId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -117354,6 +117504,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -117372,6 +117523,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -118160,6 +118312,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -118197,6 +118350,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -118235,6 +118389,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -118272,6 +118427,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -118533,6 +118689,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -118570,6 +118727,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -118614,6 +118772,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -118651,6 +118810,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -119092,6 +119252,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -119129,6 +119290,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -119312,6 +119474,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -119349,6 +119512,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -119726,6 +119890,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -119763,6 +119928,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -119994,6 +120160,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -120031,6 +120198,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -120567,6 +120735,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -120585,6 +120754,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -120608,6 +120778,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -120647,6 +120819,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -124041,6 +124215,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -124078,6 +124253,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -124232,6 +124408,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -124272,6 +124450,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -124307,6 +124487,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -124347,6 +124529,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
@@ -124678,6 +124862,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -124715,6 +124900,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -124893,6 +125079,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -124933,6 +125121,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -125227,6 +125417,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -125267,6 +125459,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -125384,6 +125578,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -125424,6 +125620,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -125713,6 +125911,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -125753,6 +125953,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -125797,6 +125999,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -125834,6 +126037,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -126093,6 +126297,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -126133,6 +126339,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -126183,6 +126391,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -126220,6 +126429,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -126602,6 +126812,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -126639,6 +126850,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -126765,6 +126977,8 @@ export namespace Prisma {
     status?: string
     channel?: string
     number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
     paid?: Decimal | DecimalJsLike | number | string
@@ -126805,6 +127019,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
@@ -126975,6 +127191,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -127012,6 +127229,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -127848,6 +128066,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -127885,6 +128104,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -128127,6 +128347,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -128164,6 +128385,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -129499,6 +129721,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -129536,6 +129759,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     transfersFrom?: TransferUncheckedCreateNestedManyWithoutFromLocationInput
@@ -129851,6 +130075,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -129888,6 +130113,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transfersFrom?: TransferUncheckedUpdateManyWithoutFromLocationNestedInput
@@ -130790,6 +131016,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -130827,6 +131054,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -131014,6 +131242,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -131051,6 +131280,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -132537,6 +132767,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -132574,6 +132805,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -132734,6 +132966,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -132771,6 +133004,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -134315,6 +134549,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -134352,6 +134587,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -134665,6 +134901,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -134702,6 +134939,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -134805,6 +135043,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -134824,6 +135063,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -134851,6 +135091,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -134870,6 +135111,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -134997,6 +135239,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -135034,6 +135277,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -135276,6 +135520,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -135313,6 +135558,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -135399,6 +135645,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutStoresInput
@@ -135436,6 +135683,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     batches?: StockBatchUncheckedCreateNestedManyWithoutLocationInput
@@ -135485,6 +135733,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -135522,6 +135771,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -135571,6 +135821,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -135769,6 +136020,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -135832,6 +136085,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -136066,6 +136320,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneWithoutAssignedVansNestedInput
@@ -136102,6 +136357,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -136137,6 +136393,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -136791,6 +137048,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -136830,6 +137089,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -136865,6 +137126,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -136997,6 +137260,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -137015,6 +137279,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -137030,6 +137295,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -137912,6 +138178,8 @@ export namespace Prisma {
     clientId?: string | null
     locationId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -138086,6 +138354,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -138125,6 +138395,8 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -138160,6 +138432,8 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -138909,6 +139183,7 @@ export namespace Prisma {
     locateRequestedAt?: Date | string | null
     qrSellRequired?: boolean
     qrOrderRequired?: boolean
+    requireTourCompletion?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -138932,6 +139207,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -138949,6 +139225,8 @@ export namespace Prisma {
     clientId?: string | null
     locationId?: string | null
     tierId?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -139043,6 +139321,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutStoresNestedInput
@@ -139079,6 +139358,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     batches?: StockBatchUncheckedUpdateManyWithoutLocationNestedInput
@@ -139114,6 +139394,7 @@ export namespace Prisma {
     locateRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qrSellRequired?: BoolFieldUpdateOperationsInput | boolean
     qrOrderRequired?: BoolFieldUpdateOperationsInput | boolean
+    requireTourCompletion?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -139158,6 +139439,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -139176,6 +139458,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -139191,6 +139474,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -139204,6 +139488,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -139243,6 +139529,8 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -139278,6 +139566,8 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -139419,6 +139709,8 @@ export namespace Prisma {
     clientId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -139463,6 +139755,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -139791,6 +140084,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -139830,6 +140125,8 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -139865,6 +140162,8 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -139938,6 +140237,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -139956,6 +140256,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -139971,6 +140272,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -140455,6 +140757,7 @@ export namespace Prisma {
     opId?: string | null
     note?: string | null
     noSaleReason?: string | null
+    tourneeId?: string | null
     lat?: number | null
     lng?: number | null
     occurredAt: Date | string
@@ -140472,6 +140775,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
@@ -140586,6 +140891,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -140604,6 +140910,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -140619,6 +140926,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     noSaleReason?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     lat?: NullableFloatFieldUpdateOperationsInput | number | null
     lng?: NullableFloatFieldUpdateOperationsInput | number | null
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -140632,6 +140940,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -140671,6 +140981,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -140706,6 +141018,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -141775,6 +142089,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     tourneeId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
@@ -141831,6 +142147,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -141871,6 +142189,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -141906,6 +142226,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -142069,6 +142391,8 @@ export namespace Prisma {
     locationId?: string | null
     tierId?: string | null
     createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
     sourceId?: string | null
     remise?: Decimal | DecimalJsLike | number | string
     total?: Decimal | DecimalJsLike | number | string
@@ -142126,6 +142450,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     channel?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -142166,6 +142492,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -142201,6 +142529,8 @@ export namespace Prisma {
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tierId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
     sourceId?: NullableStringFieldUpdateOperationsInput | string | null
     remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string

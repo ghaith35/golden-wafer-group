@@ -28,6 +28,18 @@ describe("aggregateVanReport (sales by van)", () => {
     expect(r.top).toMatchObject({ qty: 10, revenue: 1000, profit: 400 });
   });
 
+  it("includes document discounts in van profit and keeps product line profit", () => {
+    const report = aggregateVanReport({
+      sales: [{ total: 90, paid: 70 }],
+      lines: [{ productId: "p1", baseQty: 2, lineTotal: 100, unitCost: 30, product: null }],
+      expenses: [],
+      tournees: [],
+    });
+
+    expect(report).toMatchObject({ cost: 60, profit: 30, due: 20 });
+    expect(report.products[0].profit).toBe(40);
+  });
+
   it("empty van → zeros, null top, never NaN on garbage", () => {
     const r = aggregateVanReport({
       sales: [], lines: [], expenses: [], tournees: [{ startedAt: "xx", finishedAt: null }],

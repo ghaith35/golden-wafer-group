@@ -331,6 +331,7 @@ model Store {
   /// to sell / to create an order.
   qrSellRequired    Boolean      @default(true)
   qrOrderRequired   Boolean      @default(true)
+  requireTourCompletion Boolean  @default(false)
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
@@ -713,6 +714,10 @@ model Sale {
   /// Staff member who created the doc (vendeur order, van ticket). Null = back-office/legacy.
   createdById String?
   createdBy   User?       @relation("CreatedSales", fields: [createdById], references: [id], onDelete: SetNull)
+  /// Commercial van before the order is assigned to a delivery van.
+  salesVanId String?
+  /// Operator who fulfilled the order, independently of its seller.
+  deliveredById String?
   tourneeId   String?
   tournee     Tournee?    @relation(fields: [tourneeId], references: [id], onDelete: SetNull)
   /// Source doc in the chain (delivery ← order, invoice ← delivery).
@@ -757,6 +762,7 @@ model Sale {
   @@unique([companyId, opId])
   @@index([companyId, clientId])
   @@index([companyId, status])
+  @@index([companyId, salesVanId, date])
   @@map("sales")
 }
 
@@ -1512,6 +1518,7 @@ model ClosedVisit {
   opId       String?
   note       String?
   noSaleReason String?
+  tourneeId    String?
   /// Where the phone was when the photo was taken.
   lat        Float?
   lng        Float?
@@ -1522,6 +1529,7 @@ model ClosedVisit {
 
   @@unique([companyId, opId])
   @@index([companyId, occurredAt])
+  @@index([tourneeId, customerId])
   @@index([customerId])
   @@map("closed_visits")
 }

@@ -12,12 +12,12 @@ type Van = {
   matricule: string | null;
   qrSellRequired: boolean;
   qrOrderRequired: boolean;
+  requireTourCompletion: boolean;
   user: { fullName: string } | null;
 };
-type Key = "qrSellRequired" | "qrOrderRequired";
+type Key = "qrSellRequired" | "qrOrderRequired" | "requireTourCompletion";
 
-/// Per-van QR rules: one switch to require the client QR scan when selling,
-/// one when creating an order (كوموند).
+/// Per-van rules for QR scanning and completing tours.
 export default function QrSettingsPage() {
   const t = useTranslations("settings");
   const tc = useTranslations("common");
@@ -62,6 +62,11 @@ export default function QrSettingsPage() {
               <Switch checked={allOn("qrOrderRequired")} onChange={(v) => save("all", "qrOrderRequired", v)} label={t("qrOrder")} />
             </div>
           </SettingRow>
+          <SettingRow label={t("requireTourCompletion")} description={t("requireTourCompletionHint")}>
+            <div className="flex sm:justify-end">
+              <Switch checked={allOn("requireTourCompletion")} onChange={(v) => save("all", "requireTourCompletion", v)} label={t("requireTourCompletion")} />
+            </div>
+          </SettingRow>
         </SettingsCard>
       )}
       {rows.length === 0 && <p className="px-1 py-6 text-sm opacity-60">{t("qrEmpty")}</p>}
@@ -79,6 +84,11 @@ export default function QrSettingsPage() {
           <SettingRow label={t("qrOrder")} description={t("qrOrderHint")}>
             <div className="flex sm:justify-end">
               <Switch checked={v.qrOrderRequired} onChange={(x) => save([v.id], "qrOrderRequired", x)} label={`${v.name} · ${t("qrOrder")}`} />
+            </div>
+          </SettingRow>
+          <SettingRow label={t("requireTourCompletion")} description={t("requireTourCompletionHint")}>
+            <div className="flex sm:justify-end">
+              <Switch checked={v.requireTourCompletion} onChange={(x) => save([v.id], "requireTourCompletion", x)} label={`${v.name} · ${t("requireTourCompletion")}`} />
             </div>
           </SettingRow>
         </SettingsCard>

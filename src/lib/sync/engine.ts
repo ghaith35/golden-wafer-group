@@ -17,6 +17,7 @@ import { z } from "zod";
 import { loadRules } from "@/lib/threepack/service";
 import { algiersDayKey, algiersDayRange } from "@/lib/tournees/days";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
+import { readTourProgress } from "@/lib/tournees/progress.server";
 import { syncSchema } from "@/lib/sync/validation";
 import { getApkMeta, getMinNativeVersion, getWebBuildId, isForceWebUpdate } from "@/lib/update-feed";
 import { checkClientArea } from "@/lib/users/area-scope";
@@ -636,7 +637,7 @@ async function applyOp(
           companyId, saleId, locationId,
           Number(p.paid ?? 0),
           {
-            opId: op.opId, at: occurredAt, staffUserId: actor.role === "Admin" ? undefined : userId,
+            opId: op.opId, at: occurredAt, deliveredById: userId, staffUserId: actor.role === "Admin" ? undefined : userId,
             orderVersion: typeof p.orderVersion === "string" ? p.orderVersion : undefined,
             before: op.occurredAt ? occurredAt : undefined,
           },
@@ -662,10 +663,9 @@ async function applyOp(
       const { confirmTicket } = await import("@/lib/sales/service");
       const saleId = p.saleId as string;
       if (!saleId) throw Object.assign(new Error("bad_sale"), { status: 400 });
-      const own = await prisma.sale.findFirst({ where: { id: saleId, companyId, kind: "TICKET" }, select: { location: { select: { userId: true } } } });
-      if (!own) throw Object.assign(new Error("not_found"), { status: 404 });
-      if (own.location?.userId !== userId) throw Object.assign(new Error("forbidden"), { status: 403 });
-      await confirmTicket(companyId, saleId);
+      const actor = await prisma.user.findFirst({ where: { id: userId, companyId }, select: { role: true } });
+      if (!actor || actor.role === "Vendeur") throw Object.assign(new Error("forbidden"), { status: 403 });
+      await confirmTicket(companyId, saleId, actor.role === "Admin" ? undefined : userId);
       id = saleId;
     } else if (op.kind === "sale-reopen") {
       // Offline redelivery fix: reopen a DELIVERED order back to CONFIRMED.
@@ -758,7 +758,7 @@ async function applyOp(
       if (!clientId) throw Object.assign(new Error("bad_client"), { status: 400 });
       id = await createNoSaleVisit({
         companyId, userId, vanId, clientId, opId: op.opId, occurredAt,
-        reason: p.reason, startedAt: p.startedAt,
+        reason: p.reason, startedAt: p.startedAt, note: p.note,
         lat: typeof p.lat === "number" ? p.lat : null,
         lng: typeof p.lng === "number" ? p.lng : null,
       });
@@ -955,13 +955,18 @@ export async function handleSync(input: SyncInput) {
 
   // 3pack: active rules ride the snapshot so the phone computes the gift offline
   // (product colis units come from the snapshot's own conversions).
-  const vanRow = vanId ? await prisma.store.findFirst({ where: { id: vanId, companyId }, select: { qrSellRequired: true, qrOrderRequired: true } }) : null;
+  const vanRow = vanId ? await prisma.store.findFirst({ where: { id: vanId, companyId }, select: { qrSellRequired: true, qrOrderRequired: true, requireTourCompletion: true } }) : null;
   const vanQr = { sell: vanRow?.qrSellRequired ?? false, order: vanRow?.qrOrderRequired ?? true };
   const threePackRules = settings.threePackEnabled ? await loadRules(companyId) : [];
 
   const { noSaleVisitIds } = await import("@/lib/closed-visits/service");
   const visitDate = new Date();
   const visitClientIds = vanId ? await noSaleVisitIds(companyId, vanId, visitDate) : [];
+  const today = algiersDayKey(visitDate);
+  const toursWithProgress = await Promise.all(tournees.map(async (tour) => ({
+    ...tour,
+    ...(algiersDayKey(tour.date) === today ? { progress: await readTourProgress(tour) } : {}),
+  })));
 
   return {
     applied,
@@ -979,6 +984,7 @@ export async function handleSync(input: SyncInput) {
       noSaleVisits: { day: algiersDayKey(visitDate), vanId, clientIds: visitClientIds },
       settings: {
         noSaleVisitReasons: settings.noSaleVisitReasons,
+        requireTourCompletion: vanRow?.requireTourCompletion ?? false,
         remiseEnabled: settings.remiseEnabled,
         creditSalesEnabled: settings.creditSalesEnabled,
         // Per-van rules (Settings → QR). `qrStrictMode` keeps its old name for
@@ -1037,7 +1043,7 @@ export async function handleSync(input: SyncInput) {
       ordersSnapshotAt,
       orderDrafts: orderDrafts.map((order) => ({ ...order, canEditDraft: isStaffOrderDraft(order, userId, order.location) })),
       transfers,
-      tournees,
+      tournees: toursWithProgress,
       vans,
     },
   };

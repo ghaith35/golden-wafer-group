@@ -7,7 +7,8 @@ import { requestOperationId } from "@/lib/sync/validation";
 
 const bodySchema = z.object({
   clientId: z.string().min(1),
-  reason: z.string().min(1).max(100),
+  reason: z.string().min(1).max(100).nullable().optional(),
+  note: z.string().trim().max(500).optional(),
   startedAt: z.number(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),

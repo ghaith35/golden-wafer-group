@@ -29,7 +29,10 @@ test.describe("admin van sales report", () => {
     });
 
     await login(page);
+    await page.evaluate(() => localStorage.setItem("dili_ui_zoom", "150"));
     await page.goto("/ar/reports", { timeout: 20_000 });
+    await expect(page.locator("html")).toHaveAttribute("data-ui-zoom", "150");
+    await expect(page.getByRole("heading", { name: "أداء أسطول المركبات" })).toBeVisible();
     // Removed sections stay gone (no tabs, no CSV, no debt/margin UI).
     await expect(page.locator("body")).not.toContainText(/تصدير CSV|Export CSV/, { timeout: 10_000 });
     await page.getByTestId("van-e2evanrep00000000000001").click();
@@ -40,6 +43,20 @@ test.describe("admin van sales report", () => {
     await expect(report).toContainText(/30/, { timeout: 10_000 });
     await expect(report).toContainText(/8/, { timeout: 10_000 });
     await expect(report).toContainText(/منتج تجريبي/, { timeout: 10_000 });
+
+    await expect(report).toContainText("REP-0001");
+    await expect(report).toContainText("Fuel test");
+
+    const filter = new URLSearchParams({ report: "van-detail", van: "e2evanrep00000000000001", from: "2026-10-11", to: "2026-10-11" });
+    const filtered = await page.request.get(`/api/reports?${filter}`);
+    expect(filtered.ok()).toBe(true);
+    expect(await filtered.json()).toMatchObject({ total: 200, paid: 150, profit: 80, expenses: 30, hours: 8 });
+
+    filter.set("from", "2026-10-12");
+    filter.set("to", "2026-10-12");
+    const empty = await page.request.get(`/api/reports?${filter}`);
+    expect(empty.ok()).toBe(true);
+    expect(await empty.json()).toMatchObject({ sales: 0, expenses: 0, hours: 0 });
 
     expect(errors.filter((e) => !e.includes("favicon"))).toEqual([]);
   });

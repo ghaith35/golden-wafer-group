@@ -184,6 +184,7 @@ CREATE TABLE "stores" (
     "locateRequestedAt" DATETIME,
     "qrSellRequired" BOOLEAN NOT NULL DEFAULT true,
     "qrOrderRequired" BOOLEAN NOT NULL DEFAULT true,
+    "requireTourCompletion" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL,
     CONSTRAINT "stores_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
@@ -426,6 +427,8 @@ CREATE TABLE "sales" (
     "locationId" TEXT,
     "tierId" TEXT,
     "createdById" TEXT,
+    "salesVanId" TEXT,
+    "deliveredById" TEXT,
     "tourneeId" TEXT,
     "sourceId" TEXT,
     "remise" DECIMAL NOT NULL DEFAULT 0,
@@ -984,6 +987,7 @@ CREATE TABLE "closed_visits" (
     "opId" TEXT,
     "note" TEXT,
     "noSaleReason" TEXT,
+    "tourneeId" TEXT,
     "lat" REAL,
     "lng" REAL,
     "occurredAt" DATETIME NOT NULL,
@@ -1167,6 +1171,9 @@ CREATE INDEX "sales_companyId_clientId_idx" ON "sales"("companyId", "clientId");
 CREATE INDEX "sales_companyId_status_idx" ON "sales"("companyId", "status");
 
 -- CreateIndex
+CREATE INDEX "sales_companyId_salesVanId_date_idx" ON "sales"("companyId", "salesVanId", "date");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "sales_companyId_kind_number_key" ON "sales"("companyId", "kind", "number");
 
 -- CreateIndex
@@ -1333,6 +1340,9 @@ CREATE INDEX "three_pack_items_productId_idx" ON "three_pack_items"("productId")
 
 -- CreateIndex
 CREATE INDEX "closed_visits_companyId_occurredAt_idx" ON "closed_visits"("companyId", "occurredAt");
+
+-- CreateIndex
+CREATE INDEX "closed_visits_tourneeId_customerId_idx" ON "closed_visits"("tourneeId", "customerId");
 
 -- CreateIndex
 CREATE INDEX "closed_visits_customerId_idx" ON "closed_visits"("customerId");

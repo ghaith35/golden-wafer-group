@@ -57,7 +57,7 @@ export default async function LivreurFacturesPage({
         factures: t("factures"), empty: t("empty"), viewSale: t("viewSale"),
         deleteSale: t("deleteSale"), confirmDelete: t("confirmDelete"),
         yes: t("yes"), no: t("no"), queuedOk: t("queuedOk"),
-        print: t("print"), total: t("total"), paid: t("paid"),
+        print: t("print"), total: t("total"), paid: t("paid"), payAll: t("payAll"), saleDue: tt("saleDue"),
         qty: ts("qty"), price: ts("price"), unitPrice: ts("unitPrice"), client: ts("client"), remise: ts("remise"),
         articles: ts("articles"), packs: ts("packs"), dateLbl: tc("date"),
         invClose: t("invClose"), invRemaining: t("invRemaining"), invSettled: t("invSettled"), invPieces: t("invPieces"), invNoLines: t("invNoLines"),
@@ -71,7 +71,7 @@ export default async function LivreurFacturesPage({
         notes: t("notes"), addLine: ts("addLine"),
       }}
       ticketLabels={{
-        total: tt("total"), paid: tt("paid"), due: tt("due"), remise: tt("remise"),
+        total: tt("total"), paid: tt("paid"), due: tt("saleDue"), remise: tt("remise"),
         thanks: tt("thanks"), seller: tt("seller"), client: tt("client"), share: tt("share"),
         copied: tt("copied"), shareFail: tt("shareFail"),
         printFail: tt("printFail"),

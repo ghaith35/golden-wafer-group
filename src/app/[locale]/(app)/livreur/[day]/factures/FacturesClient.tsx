@@ -774,11 +774,11 @@ export function FacturesClient({
                 </div>
                 <div className="flex items-center justify-between border-t border-(--border-default) px-3 py-2 text-sm font-bold">
                   <span className="opacity-70">{labels.paid}</span>
-                  <span className="tabular-nums" dir="ltr">{dzMoney(paid)}</span>
+                  <span className="tabular-nums" dir="ltr">{dzMoney(paid, 2)}</span>
                 </div>
                 <div className={cn("flex items-center justify-between border-t border-(--border-default) px-3 py-2 text-sm font-black", remaining > 0.005 ? "bg-red-500/10 text-red-600" : "bg-emerald-600/10 text-emerald-600")}>
                   <span>{remaining > 0.005 ? labels.invRemaining : labels.invSettled}</span>
-                  {remaining > 0.005 && <span className="tabular-nums" dir="ltr">{dzMoney(remaining)}</span>}
+                  {remaining > 0.005 && <span className="tabular-nums" dir="ltr">{dzMoney(remaining, 2)}</span>}
                 </div>
               </div>
               {detail.notes && (

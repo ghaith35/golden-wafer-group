@@ -238,18 +238,29 @@ export function TicketEditForm({
       </div>
       <div className="flex items-center justify-between rounded-xl bg-(--brand-500)/10 px-3 py-2 text-sm font-black">
         <span>{labels.total}</span>
-        <span dir="ltr">{dzMoney(Math.round(total * 100) / 100)}</span>
+        <span dir="ltr">{dzMoney(total, 2)}</span>
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.paid}</label>
-          <Input type="number" min={0} step="any" value={paid} onChange={(e) => setPaid(e.target.value)} dir="ltr" inputMode="decimal" />
+          <div className="flex items-center gap-2">
+            <Input className="min-w-0" type="number" min={0} step="any" value={paid} onChange={(e) => setPaid(e.target.value)} dir="ltr" inputMode="decimal" />
+            <Button type="button" variant="outline" className="shrink-0 whitespace-nowrap px-2.5" onClick={() => setPaid(String(Math.round(total * 100) / 100))}>
+              {labels.payAll}
+            </Button>
+          </div>
         </div>
         <div>
           <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.notes}</label>
           <Input value={notes} onChange={(e) => setNotes(e.target.value)} dir="auto" />
         </div>
       </div>
+      {labels.saleDue && (
+        <div className="flex items-center justify-between rounded-xl bg-(--bg-sunken) px-3 py-2 text-sm font-black">
+          <span>{labels.saleDue}</span>
+          <span dir="ltr">{dzMoney(Math.max(0, Math.round(total * 100) - Math.round(Number(paid) * 100)) / 100, 2)}</span>
+        </div>
+      )}
       <div className="flex gap-2">
         <Button variant="secondary" onClick={onClose} className="flex-1">
           <X size={16} />

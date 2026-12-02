@@ -4,6 +4,8 @@ import { tourneeSchema, tourneeStopsSchema, stopUpdateSchema } from "@/lib/sales
 import { algiersDayKey, algiersDayRange, endOfAlgiersDay, isPastAlgiersDay } from "./days";
 import { deletePlan, updatePlanStops, ensureDayTours } from "./plans";
 import { pickCurrentTour } from "./day-tours";
+import { readTourProgress } from "./progress.server";
+import { tourProgressCounts } from "./progress";
 
 type TourneeInput = z.infer<typeof tourneeSchema>;
 
@@ -286,16 +288,30 @@ export async function finishDay(
   if (!tournee.startedAt) throw Object.assign(new Error("not_started"), { status: 400 });
   const lat = cleanCoord(stamp?.lat);
   const lng = cleanCoord(stamp?.lng);
-  // A journée finished after its own calendar day counts as unended-in-time:
-  // record the stamp but keep it flagged for the admin.
-  const late = isPastAlgiersDay(new Date(tournee.date), occurredAt ?? new Date());
-  return prisma.tournee.update({
-    where: { id: tournee.id },
-    data: {
-      finishedAt: occurredAt ?? new Date(),
-      autoClosed: late,
-      ...(lat != null && lng != null ? { finishedLat: lat, finishedLng: lng } : {}),
-    },
+  const finishedAt = occurredAt ?? new Date();
+  return prisma.$transaction(async (tx) => {
+    // Serialize competing finish stamps before checking and recording completion.
+    await tx.$executeRaw`UPDATE "tournees" SET "status" = "status" WHERE "id" = ${tournee.id}`;
+    const current = await tx.tournee.findUniqueOrThrow({
+      where: { id: tournee.id },
+      include: { location: { select: { requireTourCompletion: true } } },
+    });
+    if (current.finishedAt && (!current.autoClosed || !occurredAt || occurredAt >= current.finishedAt)) return current;
+    if (current.status !== "OPEN" || !current.startedAt) throw Object.assign(new Error("bad_status"), { status: 400 });
+    if (role !== "Admin" && current.location.requireTourCompletion) {
+      const progress = await readTourProgress(current, tx, finishedAt);
+      if (tourProgressCounts(progress).remaining > 0) {
+        throw Object.assign(new Error("tour_incomplete"), { status: 409 });
+      }
+    }
+    return tx.tournee.update({
+      where: { id: tournee.id },
+      data: {
+        finishedAt,
+        autoClosed: isPastAlgiersDay(current.date, finishedAt),
+        ...(lat != null && lng != null ? { finishedLat: lat, finishedLng: lng } : {}),
+      },
+    });
   });
 }
 

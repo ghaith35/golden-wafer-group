@@ -71,6 +71,8 @@ test.describe("offline pending docs (ticket + order)", () => {
     await expect(page.locator("body")).toContainText(/Gros/, { timeout: 10_000 });
     // Each line has its own delete button (no more qty-to-zero dance).
     await expect(page.getByRole("button", { name: /إزالة|Remove|Retirer/ })).toHaveCount(2);
+    await page.getByTestId("pay-all").click();
+    await expect(page.getByTestId("facture-sheet").getByPlaceholder("0", { exact: true })).toHaveValue("320");
     await page.getByTestId("confirm-sale").click();
     // Preview renders from the local snapshot (number assigned on sync).
     await expect(page.locator("body")).toContainText(/320/, { timeout: 10_000 });

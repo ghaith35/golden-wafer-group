@@ -151,7 +151,7 @@ export default async function LivreurVentePage({
         chooseClient: t("chooseClient"), searchClient: t("searchClient"),
         products: t("products"), searchProduct: t("searchProduct"), allCats: t("allCats"),
         qty: t("qty"), colis: t("colis"), confirm: t("confirm"), cancel: t("cancel"),
-        facture: t("facture"), total: t("total"), paid: t("paid"), print: t("print"),
+        facture: t("facture"), total: t("total"), paid: t("paid"), payAll: t("payAll"), saleDue: tt("saleDue"), print: t("print"),
         printTitle: t("printTitle"), printHint: t("printHint"), backToProducts: t("backToProducts"),
         empty: t("empty"), saved: t("saved"), stock: t("stock"), clients: t("clients"),
         gallery: t("gallery"), qrNotFound: t("qrNotFound"),
@@ -165,7 +165,7 @@ export default async function LivreurVentePage({
         syncFirst: t("syncFirst"), tierBase: t("tierBase"), tierBaseBtn: t("tierBaseBtn"),
       }}
       ticketLabels={{
-        total: tt("total"), paid: tt("paid"), due: tt("due"), remise: tt("remise"),
+        total: tt("total"), paid: tt("paid"), due: tt("saleDue"), remise: tt("remise"),
         thanks: tt("thanks"), seller: tt("seller"), client: tt("client"), share: tt("share"),
         copied: tt("copied"), shareFail: tt("shareFail"),
         printFail: tt("printFail"),

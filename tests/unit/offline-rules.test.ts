@@ -47,6 +47,14 @@ describe("offline-rules — pending effects", () => {
     expect(effectiveStock(snap(), ops).p1).toBe(5);
   });
 
+  it.each([[undefined, 200], [150.25, 49.75]])("queues the unpaid amount for van payment %s", (paid, due) => {
+    const ticket = op("ticket", {
+      channel: "VAN", clientId: "c1", paid,
+      lines: [{ productId: "p1", qty: 2, unitPrice: 100 }],
+    });
+    expect(pendingEffects(snap(), [ticket]).balance.c1).toBe(due);
+  });
+
   it("a queued payment reduces the debt", () => {
     const ops = [op("versement", { clientId: "c1", amount: 200 })];
     expect(pendingEffects(snap(), ops).balance.c1).toBe(-200);

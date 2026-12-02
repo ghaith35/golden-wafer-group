@@ -76,7 +76,7 @@ export function pendingEffects(snap: VanSnapshot | null, ops: OutboxRow[], vanId
       }
       total = Math.max(0, total - Number(p.remise ?? 0));
       if (op.kind === "ticket") {
-        const paid = p.paid == null ? total : Number(p.paid);
+        const paid = p.paid == null ? (p.channel == null || p.channel === "VAN" ? 0 : total) : Number(p.paid);
         const due = total - paid;
         if (due > EPS) addBal(p.clientId as string | null, due);
       }

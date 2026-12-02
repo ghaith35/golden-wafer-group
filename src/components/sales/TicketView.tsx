@@ -111,9 +111,9 @@ export function TicketView({
   const total = num(ticket.total);
   const paid = num(ticket.paid);
   const remise = num(ticket.remise);
-  const due = total - paid;
+  const due = Math.round((total - paid) * 100) / 100;
   // dzMoney already carries the DA suffix — never append currency again.
-  const money = (v: number) => dzMoney(v);
+  const money = (v: number) => dzMoney(v, 2);
   const packs = ticket.lines.reduce((s, l) => {
     const f = packFactor(l);
     return s + (f > 1 ? num(l.qty) : 0);
@@ -220,9 +220,15 @@ export function TicketView({
             <span className="shrink-0 tabular-nums" dir="ltr">{money(paid)}</span>
           </div>
           <div className="flex items-center justify-between gap-2 px-2 py-1.5 text-base font-black">
-            <span className="min-w-0 whitespace-nowrap">{showDebts ? (lang === "fr" ? "NOUVELLE DETTE" : "الدين الجديد") : labels.due}</span>
-            <span className="shrink-0 tabular-nums" dir="ltr">{money(showDebts ? num(ticket.newDebt) : due)}</span>
+            <span className="min-w-0">{labels.due}</span>
+            <span className="shrink-0 tabular-nums" dir="ltr">{money(due)}</span>
           </div>
+          {showDebts && (
+            <div className="flex items-center justify-between gap-2 border-t border-dashed border-black/60 px-2 py-1 text-sm font-bold">
+              <span className="min-w-0">{labels.newDebt}</span>
+              <span className="shrink-0 tabular-nums" dir="ltr">{money(num(ticket.newDebt))}</span>
+            </div>
+          )}
         </div>
         <Ornament />
         {qrDataUrl && (

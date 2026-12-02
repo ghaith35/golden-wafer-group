@@ -1,3 +1,4 @@
+import { salesVanFilter } from "@/lib/sales/attribution";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -56,9 +57,9 @@ export default async function DashboardPage({ params, searchParams }: { params: 
     const vans = vanIds.length ? selectedVans : allVans;
     const [sales, expenses, clientDebts, supplierDebts, products, salaryByUser] = await Promise.all([
       prisma.sale.findMany({
-        where: { companyId, kind: { in: KINDS }, status: "DELIVERED", date: { gte: since }, ...locationFilter },
+        where: { companyId, kind: { in: KINDS }, status: { in: ["DELIVERED", "INVOICED"] }, date: { gte: since }, ...(vanIds.length ? salesVanFilter(vanIds) : {}) },
         select: {
-          id: true, number: true, date: true, total: true, paid: true, channel: true, locationId: true, clientId: true,
+          id: true, number: true, date: true, total: true, paid: true, channel: true, locationId: true, salesVanId: true, clientId: true,
           client: { select: { name: true, gpsLat: true, gpsLng: true } },
           lines: { select: { productId: true, baseQty: true, lineTotal: true, unitCost: true, product: { select: { name: true } } } },
         },
@@ -90,7 +91,7 @@ export default async function DashboardPage({ params, searchParams }: { params: 
     const data = buildDashboard({
       now,
       custom,
-      sales,
+      sales: sales.map((sale) => ({ ...sale, locationId: sale.salesVanId ?? sale.locationId })),
       expenses: expenses.map((expense) => ({ ...expense, isPayroll: payrollExpenseIds.has(expense.id) })),
       monthlySalary,
       showAllProvidedVans: vanIds.length > 0,
@@ -130,12 +131,12 @@ export default async function DashboardPage({ params, searchParams }: { params: 
 
   const [todaySales, monthSales, clientDebts, supplierDebts] = await Promise.all([
     prisma.sale.aggregate({
-      where: { companyId, kind: { in: ["DELIVERY", "TICKET"] }, status: "DELIVERED", date: { gte: dayStart } },
+      where: { companyId, kind: { in: ["DELIVERY", "TICKET"] }, status: { in: ["DELIVERED", "INVOICED"] }, date: { gte: dayStart } },
       _sum: { total: true },
       _count: true,
     }),
     prisma.sale.findMany({
-      where: { companyId, kind: { in: ["DELIVERY", "TICKET"] }, status: "DELIVERED", date: { gte: monthStart } },
+      where: { companyId, kind: { in: ["DELIVERY", "TICKET"] }, status: { in: ["DELIVERED", "INVOICED"] }, date: { gte: monthStart } },
       select: { total: true, locationId: true, lines: { select: { baseQty: true, unitCost: true } } },
     }),
     prisma.customer.aggregate({ where: { companyId, balance: { gt: 0 } }, _sum: { balance: true } }),

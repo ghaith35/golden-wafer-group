@@ -185,10 +185,6 @@ export function VenteClient({
   /// line — one line per product, never duplicates.
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [paid, setPaid] = useState(editingTicket ? String(editingTicket.paid) : "");
-  /// true once the driver typed his OWN received amount (partial payment).
-  /// Until then "المقبوض" always equals "المجموع" — it follows every cart change
-  /// (qty +/-, added line, deal/gift repricing), never a stale first total.
-  const [paidTouched, setPaidTouched] = useState(!!editingTicket);
   /// The order in progress is backed up in this tab's session storage, so a
   /// reload for ANY reason (offline switch, app update, accidental refresh)
   /// never costs the driver his selection. Per van + client; cleared the moment
@@ -207,18 +203,17 @@ export function VenteClient({
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore on mount
       setLines(d.lines);
       if (d.manualTierId === null || typeof d.manualTierId === "string") setManualTierId(d.manualTierId);
-      if (typeof d.paid === "string") setPaid(d.paid);
-      if (d.paidTouched) setPaidTouched(true);
+      if (d.paidTouched && typeof d.paid === "string") setPaid(d.paid);
     } catch { /* corrupt draft: ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (editingTicket) return;
     try {
-      if (lines.length) sessionStorage.setItem(draftKey, JSON.stringify({ t: Date.now(), lines, paid, paidTouched, manualTierId }));
+      if (lines.length) sessionStorage.setItem(draftKey, JSON.stringify({ t: Date.now(), lines, paid, paidTouched: !!paid.trim(), manualTierId }));
       else sessionStorage.removeItem(draftKey);
     } catch { /* storage full / private mode */ }
-  }, [lines, paid, paidTouched, draftKey, editingTicket, manualTierId]);
+  }, [lines, paid, draftKey, editingTicket, manualTierId]);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -542,11 +537,9 @@ export function VenteClient({
   const total = effLines.reduce((s, l) => s + l.qty * l.unitPrice, 0);
   // Exact total (decimals kept when there are any) — same text everywhere it is shown.
   const totalTxt = dzMoney(total, Math.round(total * 100) % 100 !== 0 ? 2 : 0);
-  // "المقبوض" follows "المجموع" until the driver types his own amount.
-  useEffect(() => {
-    if (paidTouched) return;
-    setPaid(total > 0 ? String(Math.round(total * 100) / 100) : "");
-  }, [total, paidTouched]);
+  const paidNow = Number(paid.trim().replace(",", "."));
+  const validPayment = Number.isFinite(paidNow) && paidNow >= 0;
+  const dueNow = validPayment ? Math.max(0, Math.round(total * 100) - Math.round(paidNow * 100)) / 100 : null;
 
   /// Quantity typed straight into the invoice line (instead of only +/−).
   /// The text is kept as a draft while typing (empty / "2." are allowed), the
@@ -601,7 +594,10 @@ export function VenteClient({
         setScanOpen(true);
         return;
       }
-      const paidNow = paid === "" ? total : Number(paid);
+      if (!validPayment) {
+        setError("validation_error");
+        return;
+      }
       // Mirror the server's rules locally so an offline sale the PC would
       // reject is caught BEFORE goods change hands.
       const offlineSale = {
@@ -611,7 +607,7 @@ export function VenteClient({
         clientId: client?.id ?? null,
         lines: [...effLines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, remise: 0, tierId: l.tierId ?? null })), ...giftLines],
         remise: 0,
-        paid: paidNow,
+        paid: Math.round(paidNow * 100) / 100,
         // Edit mode rewrites server-side (no QR rule there) — don't force a
         // rescan for a ticket that was already accepted.
         qrScanned: scanned || !!editingTicket,
@@ -623,12 +619,6 @@ export function VenteClient({
           baseQtyOf: (l: { productId: string; unitId?: string | null; qty: number }) => lineBaseQty(giftProducts, l),
         },
       };
-      const check = checkOfflineSale(offlineSale);
-      if (!check.ok && check.error !== "insufficient_stock") {
-        setError(saleErrText(labels, check.error) ?? "failed");
-        if (check.error === "qr_required") setScanOpen(true);
-        return;
-      }
       // Edit mode: rewrite the posted ticket, then back to the factures
       // list (no print preview — it prints from there). Online only: there is
       // no offline edit op, so say so loudly instead of dying silently.
@@ -648,7 +638,7 @@ export function VenteClient({
               clientId: client?.id ?? null,
               locationId: vanId,
               tierId: saleTierId,
-              paid: paidNow,
+              paid: Math.round(paidNow * 100) / 100,
               notes: editingTicket.notes,
               lines: [...effLines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, remise: 0, tierId: l.tierId ?? null })), ...giftLines],
             }),
@@ -666,6 +656,12 @@ export function VenteClient({
         } finally {
           setSaving(false);
         }
+        return;
+      }
+      const check = checkOfflineSale(offlineSale);
+      if (!check.ok && check.error !== "insufficient_stock") {
+        setError(saleErrText(labels, check.error) ?? "failed");
+        if (check.error === "qr_required") setScanOpen(true);
         return;
       }
       // Snapshot for the print preview (lines/client are cleared below).
@@ -687,8 +683,11 @@ export function VenteClient({
         })),
       );
       const snapClient = client;
-      const snapTotal = total;
-      const snapPaid = paidNow;
+      const priorOfflineDebt = snapClient
+        ? Number(snap?.clients.find((row) => row.id === snapClient.id)?.balance ?? snapClient.balance ?? 0) + (pending.balance[snapClient.id] ?? 0)
+        : null;
+      const snapTotal = Math.round(total * 100) / 100;
+      const snapPaid = Math.round(paidNow * 100) / 100;
       setSaving(true);
       setError(null);
       // Silent sale-site fix (admin eyes only): whatever fix is warm, or
@@ -703,7 +702,7 @@ export function VenteClient({
         listTourneeId,
         qrScanned: scanned,
         ...(fix ? { saleLat: fix.lat, saleLng: fix.lng } : {}),
-        paid: paidNow,
+        paid: Math.round(paidNow * 100) / 100,
         lines: [...effLines.map((l) => ({ productId: l.productId, unitId: l.unitId, qty: l.qty, unitPrice: l.unitPrice, remise: 0, tierId: l.tierId ?? null })), ...giftLines],
       };
       const writeId = newOperationId();
@@ -734,9 +733,8 @@ export function VenteClient({
           total: d.total,
           paid: d.paid,
           remise: d.remise ?? 0,
-          // Server balance is read before posting → old debt as returned.
-          oldDebt: d.client ? Number(d.client.balance ?? 0) : null,
-          newDebt: d.client ? Number(d.client.balance ?? 0) + (Number(d.total) - Number(d.paid)) : null,
+          oldDebt: d.oldDebt ?? null,
+          newDebt: d.newDebt ?? null,
           client: d.client ? { name: d.client.name, code: d.client.code, phone: d.client.phone ?? null, tierName: d.client.tier?.name ?? null } : null,
           location: d.location ? { name: d.location.name } : { name: vanName },
           seller: driver?.fullName ?? null,
@@ -753,7 +751,6 @@ export function VenteClient({
         setLines([]);
         setShowFacture(false);
         setPaid("");
-        setPaidTouched(false);
         endClientSelection();
         const remainingStock = { ...baseStock };
         for (const [productId, qty] of cartStock) remainingStock[productId] = (remainingStock[productId] ?? 0) - qty;
@@ -792,8 +789,8 @@ export function VenteClient({
           total: snapTotal,
           paid: snapPaid,
           remise: 0,
-          oldDebt: snapClient ? Number(snapClient.balance ?? 0) : null,
-          newDebt: snapClient ? Number(snapClient.balance ?? 0) + (snapTotal - snapPaid) : null,
+          oldDebt: priorOfflineDebt,
+          newDebt: priorOfflineDebt === null ? null : priorOfflineDebt + snapTotal - snapPaid,
           client: snapClient ? { name: snapClient.name, code: snapClient.code, phone: snapClient.phone, tierName: null } : null,
           location: { name: vanName },
           seller: driver?.fullName ?? null,
@@ -803,7 +800,6 @@ export function VenteClient({
         setLines([]);
         setShowFacture(false);
         setPaid("");
-        setPaidTouched(false);
         endClientSelection();
       } finally {
         setSaving(false);
@@ -1072,8 +1068,17 @@ export function VenteClient({
           </div>
           <div className="flex items-center gap-2">
             <span className="shrink-0 text-sm font-bold opacity-70">{labels.paid}</span>
-            <Input value={paid} onChange={(e) => { setPaid(e.target.value); setPaidTouched(e.target.value.trim() !== ""); }} inputMode="decimal" placeholder={String(Math.round(total * 100) / 100)} dir="ltr" />
+            <Input className="min-w-0" value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" placeholder="0" dir="ltr" />
+            <Button type="button" variant="outline" className="shrink-0 whitespace-nowrap px-2.5" onClick={() => setPaid(String(Math.round(total * 100) / 100))} data-testid="pay-all">
+              {labels.payAll}
+            </Button>
           </div>
+          {dueNow !== null && (
+            <div className="flex items-center justify-between rounded-xl bg-(--bg-sunken) px-3 py-2 text-sm font-black">
+              <span>{labels.saleDue}</span>
+              <span dir="ltr">{dzMoney(dueNow, 2)}</span>
+            </div>
+          )}
           {leavesOrdersShort && <p className="rounded-lg bg-amber-500/10 p-2 text-sm text-amber-800 dark:text-amber-300">{labels.saleOrderStockWarning}</p>}
           {error && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
           <Button onClick={() => void confirmSale()} disabled={saving || !lines.length} data-testid="confirm-sale" className="h-12 w-full text-base">

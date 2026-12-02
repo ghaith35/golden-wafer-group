@@ -93,14 +93,18 @@ export function TrendChart({
     const n = max / mag;
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
   })();
+  const min = Math.min(0, ...data.map((d) => Math.min(d.revenue, d.profit)));
+  const tickSize = niceMax / 4;
+  const niceMin = Math.floor(min / tickSize) * tickSize;
   const n = data.length;
   const step = iw / Math.max(1, n);
   const bw = Math.max(3, Math.min(26, step * 0.62));
   const x = (i: number) => padL + step * (rtl ? n - 1 - i : i) + step / 2;
-  const y = (v: number) => padT + ih - (Math.max(0, v) / niceMax) * ih;
+  const y = (v: number) => padT + ih - ((v - niceMin) / (niceMax - niceMin)) * ih;
+  const baseline = y(0);
   const linePath = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d.profit).toFixed(1)}`).join(" ");
-  const areaPath = n ? `${linePath} L${x(n - 1).toFixed(1)},${padT + ih} L${x(0).toFixed(1)},${padT + ih} Z` : "";
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
+  const areaPath = n ? `${linePath} L${x(n - 1).toFixed(1)},${baseline} L${x(0).toFixed(1)},${baseline} Z` : "";
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((fraction) => niceMin + (niceMax - niceMin) * fraction);
   const labelEvery = w < 520 ? 7 : w < 900 ? 4 : 3;
   const hv = hover !== null ? data[hover] : null;
 
@@ -120,25 +124,26 @@ export function TrendChart({
           </defs>
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={padL} x2={w - padR} y1={y(niceMax * t)} y2={y(niceMax * t)} style={{ stroke: "var(--border-default)" }} strokeDasharray={t === 0 ? undefined : "3 5"} />
-              <text x={rtl ? w - padR + 8 : padL - 8} y={y(niceMax * t) + 4} textAnchor={rtl ? "start" : "end"} fontSize="11" fontWeight="700" style={{ fill: "var(--text-tertiary)" }}>
-                {compactNum(niceMax * t)}
+              <line x1={padL} x2={w - padR} y1={y(t)} y2={y(t)} style={{ stroke: "var(--border-default)" }} strokeDasharray={t === 0 ? undefined : "3 5"} />
+              <text x={rtl ? w - padR + 8 : padL - 8} y={y(t) + 4} textAnchor={rtl ? "start" : "end"} fontSize="11" fontWeight="700" style={{ fill: "var(--text-tertiary)" }}>
+                {compactNum(t)}
               </text>
             </g>
           ))}
+          {niceMin < 0 && <line x1={padL} x2={w - padR} y1={baseline} y2={baseline} style={{ stroke: "var(--border-strong)" }} />}
           {data.map((d, i) => (
             <g key={d.label + i}>
               {hover === i && <rect x={x(i) - step / 2} y={padT} width={step} height={ih} style={{ fill: "var(--brand-500)" }} opacity={0.08} />}
               <rect
                 className="gw-bar-rise"
                 x={x(i) - bw / 2}
-                y={y(d.revenue)}
+                y={Math.min(y(d.revenue), baseline)}
                 width={bw}
-                height={Math.max(0, padT + ih - y(d.revenue))}
+                height={Math.abs(baseline - y(d.revenue))}
                 rx={Math.min(5, bw / 2)}
                 fill="url(#gw-bar)"
                 opacity={hover === null || hover === i ? 1 : 0.55}
-                style={{ animationDelay: `${i * 18}ms`, transformOrigin: `${x(i)}px ${padT + ih}px` }}
+                style={{ animationDelay: `${i * 18}ms`, transformOrigin: `${x(i)}px ${baseline}px` }}
               />
               {(n - 1 - i) % labelEvery === 0 ? (
                 <text x={x(i)} y={height - 8} textAnchor="middle" fontSize="11" fontWeight="700" style={{ fill: "var(--text-tertiary)" }}>
