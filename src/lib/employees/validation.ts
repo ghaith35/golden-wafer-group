@@ -2,11 +2,16 @@ import { z } from "zod";
 
 const money = z.coerce.number().finite().min(0).max(100_000_000);
 const allowance = z.object({ enabled: z.boolean(), amount: money });
+export const objectiveTiersSchema = z.array(z.object({
+  target: money.positive().multipleOf(0.01),
+  rateBps: z.number().int().min(1).max(10_000),
+})).min(1).refine((tiers) => new Set(tiers.map((tier) => tier.target)).size === tiers.length);
 const compensation = z.object({
   discipline: allowance,
   responsibility: allowance,
   seniority: allowance,
   objectiveEnabled: z.boolean(),
+  objectiveTiers: objectiveTiersSchema.nullish(),
 });
 
 export const employeeCreateSchema = z.object({
@@ -40,6 +45,7 @@ export const payslipSchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100),
   month: z.coerce.number().int().min(1).max(12),
   bonus: money.default(0),
+  includeObjective: z.union([z.boolean(), z.enum(["true", "false"]).transform((value) => value === "true")]).default(false),
   deduction: money.default(0),
   expectedNet: z.number().finite().nonnegative().optional(),
   deductionNote: z.string().trim().max(200).nullish(),

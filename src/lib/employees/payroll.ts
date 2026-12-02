@@ -10,15 +10,29 @@ export const OBJECTIVE_FIRST = 2_000_000;
 export const OBJECTIVE_STEP = 1_000_000;
 
 export type Allowance = (typeof ALLOWANCES)[number];
-export type Compensation = Record<Allowance, { enabled: boolean; amount: number }> & { objectiveEnabled: boolean };
+export type ObjectiveTier = { target: number; rateBps: number };
+export type Compensation = Record<Allowance, { enabled: boolean; amount: number }> & {
+  objectiveEnabled: boolean;
+  objectiveTiers?: ObjectiveTier[] | null;
+};
 
-export function computeObjective(sales: number) {
-  const level = Math.floor(r2(Math.max(0, sales)) / OBJECTIVE_STEP);
-  const rateBps = level < 2 ? 0 : level * 50;
+export function computeObjective(sales: number, tiers?: ObjectiveTier[] | null) {
+  const roundedSales = r2(Math.max(0, sales));
+  const level = Math.floor(roundedSales / OBJECTIVE_STEP);
+  const defaultNextTarget = Math.max(OBJECTIVE_FIRST, (level + 1) * OBJECTIVE_STEP);
+  const ordered = tiers?.slice().sort((a, b) => a.target - b.target);
+  const rateBps = ordered
+    ? ordered.filter((tier) => tier.target <= roundedSales).at(-1)?.rateBps ?? 0
+    : level < 2 ? 0 : level * 50;
+  const next = ordered
+    ? ordered.find((tier) => tier.target > roundedSales)
+    : { target: defaultNextTarget, rateBps: defaultNextTarget / OBJECTIVE_STEP * 50 };
   return {
     rateBps,
     bonus: r2(sales * rateBps / 10_000),
-    nextTarget: Math.max(OBJECTIVE_FIRST, (level + 1) * OBJECTIVE_STEP),
+    nextTarget: next?.target ?? null,
+    nextRateBps: next?.rateBps ?? null,
+    goal: next ?? ordered?.at(-1),
   };
 }
 

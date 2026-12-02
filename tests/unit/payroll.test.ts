@@ -9,7 +9,13 @@ describe("monthly van objective", () => {
     [3_000_000, 150, 45_000, 4_000_000],
     [4_200_000, 200, 84_000, 5_000_000],
   ])("uses the highest achieved rate at %d DA", (sales, rateBps, bonus, nextTarget) => {
-    expect(computeObjective(sales)).toEqual({ rateBps, bonus, nextTarget });
+    expect(computeObjective(sales)).toMatchObject({ rateBps, bonus, nextTarget });
+  });
+  it("uses custom targets and shows progress through the last configured tier", () => {
+    const tiers = [{ target: 2_400_000, rateBps: 150 }, { target: 1_600_000, rateBps: 100 }];
+    expect(computeObjective(1_599_999.99, tiers)).toMatchObject({ rateBps: 0, bonus: 0, nextTarget: 1_600_000 });
+    expect(computeObjective(1_600_000, tiers)).toMatchObject({ rateBps: 100, bonus: 16_000, nextTarget: 2_400_000, nextRateBps: 150 });
+    expect(computeObjective(3_000_000, tiers)).toMatchObject({ rateBps: 150, bonus: 45_000, nextTarget: null, goal: tiers[0] });
   });
   it("begins the next payroll month at midnight in Algiers", () => {
     expect(payrollMonthRange(2027, 1)).toEqual({

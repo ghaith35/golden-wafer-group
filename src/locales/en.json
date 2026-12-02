@@ -1395,6 +1395,11 @@
     }
   },
   "vanStatistics": {
+    "monthlyObjective": "Monthly sales target",
+    "objectiveSales": "Sales toward target",
+    "objectiveRate": "Rate reached",
+    "objectiveReached": "Final target reached",
+    "objectiveNextTarget": "Next target",
     "orders": {
       "title": "Orders",
       "value": "Non-cancelled order value",
@@ -2487,6 +2492,16 @@
     "tapHint": "Tap to see details"
   },
   "employees": {
+    "objectiveSchedule": "Bonus schedule",
+    "objectiveStandard": "Standard targets",
+    "objectiveCustom": "Custom targets (approve in payroll)",
+    "objectiveTarget": "Target (DA)",
+    "objectiveRate": "Rate (%)",
+    "objectiveRemoveTier": "Remove",
+    "objectiveAddTier": "Add tier",
+    "objectiveInvalidTiers": "Enter a different sales target for each tier and a rate between 0.01% and 100%.",
+    "objectiveEligibleBonus": "Eligible target bonus",
+    "objectiveInclude": "Include target bonus in this payslip",
     "title": "Employees",
     "subtitle": "Payroll for your drivers and sellers",
     "kpiHeadcount": "On payroll",

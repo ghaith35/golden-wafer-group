@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
+import { loadDriverObjective } from "@/lib/employees/service";
 import { loadVanStatistics } from "@/lib/livreur/van-statistics";
 import { algiersDayKey } from "@/lib/tournees/days";
 import { ensureDayTours } from "@/lib/tournees/plans";
@@ -17,7 +18,10 @@ export default async function VanStatisticsPage({ params }: { params: Promise<{ 
   const van = await getLivreurVan(session.companyId, session.userId);
   if (!van) redirect(`/${locale}/livreur`);
   const now = new Date();
-  await ensureDayTours(session.companyId, van.id, algiersDayKey(now));
-  const data = await loadVanStatistics(session.companyId, van.id, now);
-  return <VanStatisticsClient locale={locale} day={day} vanName={van.name} data={data} />;
+  const today = algiersDayKey(now);
+  const [data, objective] = await Promise.all([
+    ensureDayTours(session.companyId, van.id, today).then(() => loadVanStatistics(session.companyId, van.id, now)),
+    loadDriverObjective(session.companyId, session.userId, van.id, today),
+  ]);
+  return <VanStatisticsClient locale={locale} day={day} vanName={van.name} data={data} objective={objective} />;
 }

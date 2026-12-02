@@ -1329,6 +1329,7 @@ model Employee {
   seniorityEnabled      Boolean @default(false)
   seniorityAmount       Decimal @default(1000) @db.Decimal(14, 2)
   objectiveEnabled      Boolean @default(true)
+  objectiveTiers        String?
   hireDate   DateTime  @default(now())
   endDate    DateTime?
   position   String?

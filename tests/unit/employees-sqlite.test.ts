@@ -152,4 +152,36 @@ describe("employees (SQLite e2e)", () => {
     expect(slip).toMatchObject({ baseSalary: 50_000, objectiveSales: 3_000_000, objectiveBonus: 45_000, net: 104_000 });
     expect((await svc.monthlyPayrollByUser(ids.co, 2027, 1)).get(ids.seller)).toBe(104_000);
   });
+
+  it("shows the custom target to the driver and includes it in pay only when selected", async () => {
+    const { id: userId } = await prisma.user.create({ data: {
+      companyId: ids.co, username: "custom-driver", fullName: "Custom Driver", passwordHash: "x", role: "Livreur",
+    } });
+    const employee = await svc.enableEmployee(ids.co, { userId, salary: 60_000, hireDate: "2027-03-01" });
+    const van = await prisma.store.create({ data: { companyId: ids.co, name: "Custom van", kind: "VAN", userId } });
+    await svc.updateEmployee(ids.co, employee.id, { compensation: {
+      discipline: { enabled: false, amount: 6000 },
+      responsibility: { enabled: false, amount: 2000 },
+      seniority: { enabled: false, amount: 1000 },
+      objectiveEnabled: true,
+      objectiveTiers: [{ target: 1_600_000, rateBps: 100 }],
+    } });
+    await prisma.sale.create({ data: {
+      companyId: ids.co, locationId: van.id, number: "Custom target", date: new Date("2027-03-10"),
+      kind: "TICKET", status: "DELIVERED", total: 1_600_000,
+    } });
+    const month = { year: 2027, month: 3 };
+    expect(await svc.loadDriverObjective(ids.other, userId, van.id, "2027-03-10")).toBeNull();
+    expect(await svc.loadDriverObjective(ids.co, userId, van.id, "2027-03-10")).toMatchObject({
+      sales: 1_600_000, rateBps: 100, nextTarget: null,
+    });
+    expect(await svc.previewPayslip(ids.co, employee.id, month)).toMatchObject({
+      objectiveManual: true, objectiveEligibleBonus: 16_000, objectiveBonus: 0, net: 60_000,
+    });
+    const input = { ...month, includeObjective: true };
+    const preview = await svc.previewPayslip(ids.co, employee.id, input);
+    expect(preview).toMatchObject({ objectiveBonus: 16_000, net: 76_000 });
+    const slip = await svc.payPayslip(ids.co, employee.id, { ...input, expectedNet: preview.net });
+    expect(Number(slip.objectiveBonus)).toBe(16_000);
+  });
 });

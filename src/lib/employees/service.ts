@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
-import { allocateFifo, computeNet, computeObjective, money2, payrollMonthRange, type Compensation } from "./payroll";
+import { allocateFifo, computeNet, computeObjective, money2, payrollMonthRange, type Compensation, type ObjectiveTier } from "./payroll";
+import { objectiveTiersSchema } from "./validation";
 
 /// Payroll service. Every call is company-scoped. Money always flows through
 /// the regular `Expense` table (type "Salaires") so cash and reports stay right.
@@ -25,7 +26,12 @@ type CompensationFields = {
   responsibilityEnabled: boolean; responsibilityAmount: unknown;
   seniorityEnabled: boolean; seniorityAmount: unknown;
   objectiveEnabled: boolean;
+  objectiveTiers: string | null;
 };
+
+function tiersOf(employee: { objectiveTiers: string | null }): ObjectiveTier[] | null {
+  return employee.objectiveTiers ? objectiveTiersSchema.parse(JSON.parse(employee.objectiveTiers)) : null;
+}
 
 function profileOf(e: CompensationFields): Compensation {
   return {
@@ -33,6 +39,7 @@ function profileOf(e: CompensationFields): Compensation {
     responsibility: { enabled: e.responsibilityEnabled, amount: num(e.responsibilityAmount) },
     seniority: { enabled: e.seniorityEnabled, amount: num(e.seniorityAmount) },
     objectiveEnabled: e.objectiveEnabled,
+    objectiveTiers: tiersOf(e),
   };
 }
 
@@ -43,6 +50,7 @@ function profileData(p: Compensation | undefined) {
     responsibilityEnabled: p.responsibility.enabled, responsibilityAmount: money2(p.responsibility.amount),
     seniorityEnabled: p.seniority.enabled, seniorityAmount: money2(p.seniority.amount),
     objectiveEnabled: p.objectiveEnabled,
+    objectiveTiers: p.objectiveTiers === undefined ? undefined : p.objectiveTiers && JSON.stringify(p.objectiveTiers),
   };
 }
 
@@ -64,16 +72,31 @@ async function salesForVans(db: Pick<Tx, "sale">, companyId: string, vanIds: str
   return new Map(rows.flatMap((row) => row.locationId ? [[row.locationId, money2(num(row._sum.total))] as const] : []));
 }
 
-function monthlyComponents(e: CompensationFields, van: Van | undefined, sales: number) {
-  const objective = computeObjective(sales);
+export async function loadDriverObjective(companyId: string, userId: string, vanId: string, day: string) {
+  const employee = await prisma.employee.findFirst({
+    where: {
+      companyId, userId, isActive: true, objectiveEnabled: true,
+      user: { assignedVans: { some: { id: vanId, companyId, kind: "VAN" } } },
+    },
+    select: { objectiveTiers: true },
+  });
+  if (!employee) return null;
+  const [year, month] = day.split("-").map(Number);
+  const sales = (await salesForVans(prisma, companyId, [vanId], year, month)).get(vanId) ?? 0;
+  return { sales, ...computeObjective(sales, tiersOf(employee)) };
+}
+
+function monthlyComponents(e: CompensationFields, van: Van | undefined, sales: number, includeObjective = false) {
+  const objective = computeObjective(sales, tiersOf(e));
+  const included = e.objectiveEnabled && (!e.objectiveTiers || includeObjective);
   return {
     baseSalary: num(e.salary),
     discipline: e.disciplineEnabled ? num(e.disciplineAmount) : 0,
     responsibility: e.responsibilityEnabled ? num(e.responsibilityAmount) : 0,
     seniority: e.seniorityEnabled ? num(e.seniorityAmount) : 0,
     objectiveSales: sales,
-    objectiveRateBps: e.objectiveEnabled ? objective.rateBps : 0,
-    objectiveBonus: e.objectiveEnabled ? objective.bonus : 0,
+    objectiveRateBps: included ? objective.rateBps : 0,
+    objectiveBonus: included ? objective.bonus : 0,
     objectiveVanName: e.objectiveEnabled ? van?.name ?? null : null,
   };
 }
@@ -287,12 +310,12 @@ export async function giveAdvance(companyId: string, employeeId: string, input: 
   });
 }
 
-type SlipInput = { year: number; month: number; bonus?: number; deduction?: number; deductionNote?: string | null; expectedNet?: number };
+type SlipInput = { year: number; month: number; bonus?: number; includeObjective?: boolean; deduction?: number; deductionNote?: string | null; expectedNet?: number };
 
-async function earnedComponents(db: Pick<Tx, "sale">, companyId: string, emp: Awaited<ReturnType<typeof ownedEmployee>>, { year, month }: SlipInput) {
+async function earnedComponents(db: Pick<Tx, "sale">, companyId: string, emp: Awaited<ReturnType<typeof ownedEmployee>>, { year, month, includeObjective }: SlipInput) {
   const van = emp.user.assignedVans[0];
   const totals = await salesForVans(db, companyId, van && emp.objectiveEnabled ? [van.id] : [], year, month);
-  return monthlyComponents(emp, van, van ? totals.get(van.id) ?? 0 : 0);
+  return monthlyComponents(emp, van, van ? totals.get(van.id) ?? 0 : 0, includeObjective);
 }
 
 /// Live preview — nothing is stored.
@@ -303,12 +326,18 @@ export async function previewPayslip(companyId: string, employeeId: string, inpu
   });
   const { total } = await outstandingOf(prisma, employeeId);
   const components = paid ? paidComponents(paid) : await earnedComponents(prisma, companyId, emp, input);
+  const objective = paid ? null : computeObjective(components.objectiveSales, tiersOf(emp));
   const bonus = paid ? num(paid.bonus) : money2(input.bonus ?? 0);
   const deduction = paid ? num(paid.deduction) : money2(input.deduction ?? 0);
   const calc = computeNet({ base: fixedMonthly(components), bonus, deduction, outstandingAdvances: total });
   return {
     ...components, base: components.baseSalary, bonus, deduction, objectiveEnabled: emp.objectiveEnabled,
-    objectiveNextTarget: computeObjective(components.objectiveSales).nextTarget,
+    objectiveEligibleBonus: objective?.bonus ?? components.objectiveBonus,
+    objectiveEligibleRateBps: objective?.rateBps ?? components.objectiveRateBps,
+    objectiveManual: !paid && emp.objectiveTiers !== null,
+    includeObjective: input.includeObjective ?? false,
+    objectiveNextTarget: objective?.nextTarget ?? null,
+    objectiveNextRateBps: objective?.nextRateBps ?? null,
     outstanding: total, ...calc,
     ...(paid ? { advancesDeducted: num(paid.advancesDeducted), advancesCarried: 0, net: num(paid.net) } : {}),
     paid: paid ? { id: paid.id, net: num(paid.net), paidAt: paid.paidAt.toISOString() } : null,

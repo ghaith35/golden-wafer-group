@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, BarChart3, ChevronDown, ClipboardList, Package, ReceiptText, Route, Truck, UsersRound, Wallet } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, BarChart3, ChevronDown, ClipboardList, Package, ReceiptText, Route, Target, Truck, UsersRound, Wallet } from "lucide-react";
 import { ProductThumb } from "@/components/products/ProductThumb";
 import { goPage } from "@/lib/sync/client";
 import { dzMoney } from "@/lib/format";
+import type { loadDriverObjective } from "@/lib/employees/service";
 import type { VanStatistics, VanStatisticsPeriod, VanStatisticsSummary } from "@/lib/livreur/van-statistics";
 import { cn } from "@/lib/utils";
 
@@ -160,7 +161,7 @@ function TopProducts({ summary, format }: { summary: VanStatisticsSummary; forma
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <bdi className="min-w-0 break-words text-sm font-bold">{product.name}</bdi>
-                    <bdi className="text-end text-xs font-extrabold tabular-nums">{format.format(product.qty)} {product.unit}</bdi>
+                    <bdi className="text-end text-xs font-extrabold tabular-nums">{format.format(product.displayQty)} {product.unit}</bdi>
                   </div>
                   <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-(--bg-sunken)">
                     <div className="h-full rounded-full bg-(--brand-500)" style={{ width: `${product.qty / summary.products[0].qty * 100}%` }} />
@@ -182,8 +183,9 @@ function TopProducts({ summary, format }: { summary: VanStatisticsSummary; forma
   );
 }
 
-export function VanStatisticsClient({ locale, day, vanName, data }: {
+export function VanStatisticsClient({ locale, day, vanName, data, objective }: {
   locale: string; day: string; vanName: string; data: VanStatistics;
+  objective: Awaited<ReturnType<typeof loadDriverObjective>>;
 }) {
   const t = useTranslations("vanStatistics");
   const router = useRouter();
@@ -193,6 +195,9 @@ export function VanStatisticsClient({ locale, day, vanName, data }: {
   const shortDate = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: zone });
   const dateLabel = (date: string) => shortDate.format(new Date(`${date}T12:00:00Z`));
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
+  const bonusRate = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
+  const goal = objective?.goal;
+  const goalProgress = objective && goal ? Math.min(100, Math.max(0, objective.sales / goal.target * 100)) : 0;
   const change = summary.previousTotal > 0 ? (summary.salesTotal - summary.previousTotal) / summary.previousTotal : null;
   const comparison = summary.previousFrom === summary.previousTo
     ? dateLabel(summary.previousFrom)
@@ -291,6 +296,22 @@ export function VanStatisticsClient({ locale, day, vanName, data }: {
           ))}
         </dl>
       </section>
+      {objective && goal && (
+        <section className={card}>
+          <h2 className="flex items-center gap-2 text-base font-black"><Target size={18} aria-hidden="true" className="text-(--brand-600)" />{t("monthlyObjective")}</h2>
+          <dl className="mt-3 grid grid-cols-2 gap-2">
+            <div><dt className="text-xs text-(--text-secondary)">{t("objectiveSales")}</dt><dd className="font-black"><bdi>{dzMoney(objective.sales, 2)}</bdi></dd></div>
+            <div><dt className="text-xs text-(--text-secondary)">{t("objectiveRate")}</dt><dd className="font-black"><bdi>{bonusRate.format(objective.rateBps / 10_000)}</bdi></dd></div>
+          </dl>
+          <div className="mt-3 flex flex-wrap justify-between gap-1 text-xs font-semibold text-(--text-secondary)">
+            <span>{t(objective.nextTarget === null ? "objectiveReached" : "objectiveNextTarget")}</span>
+            <bdi>{dzMoney(goal.target, 2)} · {bonusRate.format(goal.rateBps / 10_000)}</bdi>
+          </div>
+          <div role="progressbar" aria-label={t("monthlyObjective")} aria-valuenow={Math.round(goalProgress)} className="mt-2 h-2 overflow-hidden rounded-full bg-(--bg-sunken)">
+            <div className="h-full rounded-full bg-(--brand-500)" style={{ width: `${goalProgress}%` }} />
+          </div>
+        </section>
+      )}
       <TopProducts key={period} summary={summary} format={format} />
       <p className="px-1 text-xs text-(--text-secondary)">{t("updated")} · <bdi>{new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(data.generatedAt))}</bdi></p>
     </div>

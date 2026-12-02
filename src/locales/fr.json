@@ -1395,6 +1395,11 @@
     }
   },
   "vanStatistics": {
+    "monthlyObjective": "Objectif de ventes mensuel",
+    "objectiveSales": "Ventes prises en compte",
+    "objectiveRate": "Taux atteint",
+    "objectiveReached": "Dernier objectif atteint",
+    "objectiveNextTarget": "Prochain objectif",
     "orders": {
       "title": "Commandes",
       "value": "Valeur des commandes non annulées",
@@ -2487,6 +2492,16 @@
     "tapHint": "Touchez pour voir le détail"
   },
   "employees": {
+    "objectiveSchedule": "Barème de la prime",
+    "objectiveStandard": "Objectifs standards",
+    "objectiveCustom": "Objectifs personnalisés (validation en paie)",
+    "objectiveTarget": "Objectif (DA)",
+    "objectiveRate": "Taux (%)",
+    "objectiveRemoveTier": "Retirer",
+    "objectiveAddTier": "Ajouter un palier",
+    "objectiveInvalidTiers": "Saisissez un objectif différent par palier et un taux entre 0,01 % et 100 %.",
+    "objectiveEligibleBonus": "Prime d’objectif calculée",
+    "objectiveInclude": "Inclure la prime d’objectif dans cette fiche de paie",
     "title": "Employés",
     "subtitle": "Paie de vos livreurs et vendeurs",
     "kpiHeadcount": "Sur la paie",

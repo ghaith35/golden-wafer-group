@@ -1,6 +1,7 @@
 import { salesVanFilter } from "@/lib/sales/attribution";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { colisOf } from "@/lib/threepack/match";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { addDaysKey, algiersDayKey, algiersDayRange, weekStartKey } from "@/lib/tournees/days";
 
@@ -74,9 +75,26 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
   const ids = [...new Set(rankings.flatMap((ranked) => ranked.map((row) => row.productId)))];
   const products = ids.length ? await prisma.product.findMany({
     where: { companyId, id: { in: ids } },
-    select: { id: true, name: true, baseUnit: { select: { name: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
+    select: {
+      id: true, name: true, baseUnitId: true, baseUnit: { select: { name: true } },
+      conversions: { select: { unitId: true, factor: true, unit: { select: { name: true } } } },
+      images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
+    },
   }) : [];
-  const productsById = new Map(products.map((product) => [product.id, product]));
+  const productsById = new Map(products.map((product) => {
+    const colis = colisOf({
+      baseUnitId: product.baseUnitId,
+      conversions: product.conversions.map(({ unitId, factor }) => ({ unitId, factor: Number(factor) })),
+    });
+    const pack = product.conversions.find(({ unitId }) => unitId === colis?.unitId);
+    return [product.id, {
+      id: product.id,
+      name: product.name,
+      unit: pack?.unit.name ?? product.baseUnit?.name ?? null,
+      factor: colis?.factor ?? 1,
+      image: product.images[0]?.url ?? null,
+    }];
+  }));
 
   const data = periods.map((period, index) => {
     const from = starts[period];
@@ -154,9 +172,10 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
       itinerary: period === "day" ? stops.map((stop) => ({ id: stop.id, name: stop.client.name, status: stopStatus(stop) })) : [],
       products: rankings[index].flatMap((row) => {
         const product = productsById.get(row.productId);
+        const qty = Number(row._sum.baseQty ?? 0);
         return product ? [{
-          id: product.id, name: product.name, unit: product.baseUnit?.name ?? null,
-          image: product.images[0]?.url ?? null, qty: Number(row._sum.baseQty ?? 0),
+          id: product.id, name: product.name, unit: product.unit,
+          image: product.image, qty, displayQty: qty / product.factor,
           lineTotal: Number(row._sum.lineTotal ?? 0),
         }] : [];
       }),

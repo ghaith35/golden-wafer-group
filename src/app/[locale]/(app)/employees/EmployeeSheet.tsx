@@ -13,7 +13,8 @@ import { haptic } from "@/lib/motion";
 import { dzMoney, fmtDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EmployeeRow } from "@/lib/employees/service";
-import { ALLOWANCES, ALLOWANCE_DEFAULTS, computeObjective, money2, type Compensation } from "@/lib/employees/payroll";
+import { ALLOWANCES, ALLOWANCE_DEFAULTS, money2, OBJECTIVE_FIRST, OBJECTIVE_STEP, type Compensation } from "@/lib/employees/payroll";
+import { objectiveTiersSchema } from "@/lib/employees/validation";
 
 export type SheetTab = "payslip" | "advances" | "profile";
 
@@ -22,7 +23,8 @@ type Preview = {
   gross: number; advancesDeducted: number; advancesCarried: number; net: number;
   discipline: number; responsibility: number; seniority: number;
   objectiveEnabled: boolean; objectiveSales: number; objectiveRateBps: number; objectiveBonus: number;
-  objectiveVanName: string | null; objectiveNextTarget: number;
+  objectiveEligibleRateBps: number; objectiveEligibleBonus: number; objectiveManual: boolean; includeObjective: boolean;
+  objectiveVanName: string | null; objectiveNextTarget: number | null; objectiveNextRateBps: number | null;
   paid: { id: string; net: number; paidAt: string } | null;
 };
 type Advance = { id: string; amount: number; remaining: number; date: string; note: string | null };
@@ -74,11 +76,18 @@ export function EmployeeSheet({
     objectiveEnabled: e?.compensation.objectiveEnabled ?? true,
   }));
   const [position, setPosition] = useState(e?.position ?? "");
+  const [tiers, setTiers] = useState(() => e?.compensation.objectiveTiers?.map((tier) => ({
+    target: String(tier.target), rate: String(tier.rateBps / 100),
+  })) ?? null);
+  const parsedTiers = tiers === null ? null : objectiveTiersSchema.safeParse(tiers.map((tier) => ({
+    target: amountValue(tier.target), rateBps: Math.round(amountValue(tier.rate) * 100),
+  })));
   const [nationalId, setNationalId] = useState(e?.nationalId ?? "");
   const [hireDate, setHireDate] = useState((e?.hireDate ?? new Date().toISOString()).slice(0, 10));
   const [notes, setNotes] = useState(e?.notes ?? "");
 
   async function saveProfile() {
+    if (compensation.objectiveEnabled && parsedTiers && !parsedTiers.success) return;
     setBusy(true);
     try {
       const payPlan: Compensation = {
@@ -86,6 +95,7 @@ export function EmployeeSheet({
         responsibility: { ...compensation.responsibility, amount: num(compensation.responsibility.amount) },
         seniority: { ...compensation.seniority, amount: num(compensation.seniority.amount) },
         objectiveEnabled: compensation.objectiveEnabled,
+        objectiveTiers: parsedTiers?.success === false ? undefined : parsedTiers?.data ?? null,
       };
       const body = { salary: num(salary), compensation: payPlan, position: position || null, nationalId: nationalId || null, notes: notes || null, hireDate };
       const r = e
@@ -102,6 +112,7 @@ export function EmployeeSheet({
   const [bonus, setBonus] = useState("");
   const [deduction, setDeduction] = useState("");
   const [reason, setReason] = useState("");
+  const [includeObjective, setIncludeObjective] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewError, setPreviewError] = useState(false);
   const [slips, setSlips] = useState<Slip[]>([]);
@@ -111,7 +122,7 @@ export function EmployeeSheet({
     if (!e || !on) return;
     const ctl = new AbortController();
     const id = window.setTimeout(async () => {
-      const qs = new URLSearchParams({ year: String(year), month: String(month), bonus: String(num(bonus)), deduction: String(num(deduction)) });
+      const qs = new URLSearchParams({ year: String(year), month: String(month), bonus: String(num(bonus)), deduction: String(num(deduction)), includeObjective: String(includeObjective) });
       const res = await fetch(`/api/employees/${e.id}/payslips?${qs}`, { signal: ctl.signal, cache: "no-store" }).catch(() => null);
       const data = res?.ok ? await res.json().catch(() => null) : null;
       if (!ctl.signal.aborted) {
@@ -120,7 +131,7 @@ export function EmployeeSheet({
       }
     }, 200);
     return () => { window.clearTimeout(id); ctl.abort(); };
-  }, [e, on, year, month, bonus, deduction, reloadKey]);
+  }, [e, on, year, month, bonus, deduction, includeObjective, reloadKey]);
 
   useEffect(() => {
     if (!e || !on) return;
@@ -136,13 +147,14 @@ export function EmployeeSheet({
     setBusy(true);
     try {
       const r = await send(`/api/employees/${e.id}/payslips`, "POST", {
-        year, month, bonus: num(bonus), deduction: num(deduction), deductionNote: reason || null, expectedNet: preview.net,
+        year, month, bonus: num(bonus), deduction: num(deduction), deductionNote: reason || null, includeObjective, expectedNet: preview.net,
       });
       if (!r.ok) { setReloadKey((k) => k + 1); toast.error(errMsg(r.error)); return; }
       celebrate();
       haptic("success");
       toast.success(t("paidToast"));
       setBonus(""); setDeduction(""); setReason("");
+      setIncludeObjective(false);
       setReloadKey((k) => k + 1);
       await onChanged();
     } finally { setBusy(false); }
@@ -179,11 +191,12 @@ export function EmployeeSheet({
     { key: "advances", label: t("advances"), icon: <HandCoins size={14} /> },
     { key: "profile", label: t("edit"), icon: <UserRound size={14} /> },
   ];
-  const rate = (bps: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(bps / 10_000);
+  const rate = (bps: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(bps / 10_000);
   const fixedPay = ALLOWANCES.reduce((total, key) => total + (compensation[key].enabled ? num(compensation[key].amount) : 0), num(salary));
-  const payPlanValid = validAmount(salary) && ALLOWANCES.every((key) => validAmount(compensation[key].amount));
+  const payPlanValid = validAmount(salary) && ALLOWANCES.every((key) => validAmount(compensation[key].amount))
+    && (!compensation.objectiveEnabled || (parsedTiers?.success ?? true));
   const adjustmentsValid = validAmount(bonus) && validAmount(deduction);
-  const previewReady = adjustmentsValid && preview && preview.bonus === money2(num(bonus)) && preview.deduction === money2(num(deduction));
+  const previewReady = adjustmentsValid && preview && preview.bonus === money2(num(bonus)) && preview.deduction === money2(num(deduction)) && preview.includeObjective === includeObjective;
 
   return (
     <Modal open onClose={onClose} title={row.fullName} subtitle={on ? monthLabel : t("toggleOn")} icon={<Banknote size={18} />} width="lg">
@@ -221,16 +234,23 @@ export function EmployeeSheet({
                     <span className="grid size-10 place-items-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"><Target size={19} aria-hidden /></span>
                     <div><h3 className="text-sm font-black">{t("objective")}</h3><p className="inline-flex items-center gap-1 text-xs text-(--text-secondary)"><Truck size={13} aria-hidden /> <bdi>{preview.objectiveVanName}</bdi></p></div>
                   </div>
-                  <bdi className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-black text-emerald-800 dark:text-emerald-300">{rate(preview.objectiveRateBps)}</bdi>
+                  <bdi className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-black text-emerald-800 dark:text-emerald-300">{rate(preview.objectiveEligibleRateBps)}</bdi>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <div className="rounded-xl bg-(--bg-overlay) p-2.5"><p className="text-xs text-(--text-secondary)">{t("objectiveSales")}</p><bdi className="text-sm font-black">{dzMoney(preview.objectiveSales, 2)}</bdi></div>
-                  <div className="rounded-xl bg-(--bg-overlay) p-2.5"><p className="text-xs text-(--text-secondary)">{t("objectiveBonus")}</p><bdi className="text-sm font-black">{dzMoney(preview.objectiveBonus, 2)}</bdi></div>
+                  <div className="rounded-xl bg-(--bg-overlay) p-2.5"><p className="text-xs text-(--text-secondary)">{t(preview.objectiveManual ? "objectiveEligibleBonus" : "objectiveBonus")}</p><bdi className="text-sm font-black">{dzMoney(preview.objectiveEligibleBonus, 2)}</bdi></div>
                 </div>
-                {!preview.paid && (
+                {preview.objectiveManual && preview.objectiveEligibleBonus > 0 && (
+                  <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold">
+                    <input type="checkbox" className="size-5 shrink-0 accent-emerald-600" checked={includeObjective}
+                      onChange={(event) => setIncludeObjective(event.target.checked)} />
+                    {t("objectiveInclude")}
+                  </label>
+                )}
+                {!preview.paid && preview.objectiveNextTarget !== null && preview.objectiveNextRateBps !== null && (
                   <div className="mt-3 space-y-1.5">
                     <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold text-(--text-secondary)">
-                      <span>{t("nextObjective")}</span><bdi>{dzMoney(preview.objectiveNextTarget)} · {rate(computeObjective(preview.objectiveNextTarget).rateBps)}</bdi>
+                      <span>{t("nextObjective")}</span><bdi>{dzMoney(preview.objectiveNextTarget, 2)} · {rate(preview.objectiveNextRateBps)}</bdi>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-emerald-500/15" aria-hidden>
                       <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.min(100, Math.max(0, preview.objectiveSales / preview.objectiveNextTarget * 100))}%` }} />
@@ -370,7 +390,39 @@ export function EmployeeSheet({
                   onChange={(ev) => setCompensation((c) => ({ ...c, objectiveEnabled: ev.target.checked }))} />
                 {t("objective")}
               </label>
-              <p className="text-xs text-(--text-secondary)">{t("objectiveRule")}</p>
+              {compensation.objectiveEnabled && (
+                <div className="space-y-2">
+                  <select aria-label={t("objectiveSchedule")} className={inputCls} value={tiers ? "custom" : "standard"}
+                    onChange={(event) => setTiers(event.target.value === "custom" ? [
+                      { target: String(OBJECTIVE_FIRST), rate: "1" },
+                      { target: String(OBJECTIVE_FIRST + OBJECTIVE_STEP), rate: "1.5" },
+                    ] : null)}>
+                    <option value="standard">{t("objectiveStandard")}</option>
+                    <option value="custom">{t("objectiveCustom")}</option>
+                  </select>
+                  {tiers === null ? <p className="text-xs text-(--text-secondary)">{t("objectiveRule")}</p> : (
+                    <>
+                      {tiers.map((tier, index) => (
+                        <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2">
+                          <label className="text-xs font-bold">{t("objectiveTarget")}
+                            <Input dir="ltr" inputMode="decimal" value={tier.target}
+                              onChange={(event) => setTiers(tiers.map((item, i) => i === index ? { ...item, target: event.target.value } : item))} />
+                          </label>
+                          <label className="text-xs font-bold">{t("objectiveRate")}
+                            <Input dir="ltr" inputMode="decimal" value={tier.rate}
+                              onChange={(event) => setTiers(tiers.map((item, i) => i === index ? { ...item, rate: event.target.value } : item))} />
+                          </label>
+                          <Button type="button" variant="ghost" disabled={tiers.length === 1}
+                            onClick={() => setTiers(tiers.filter((_, i) => i !== index))}>{t("objectiveRemoveTier")}</Button>
+                        </div>
+                      ))}
+                      <Button type="button" variant="ghost"
+                        onClick={() => setTiers([...tiers, { target: "", rate: "" }])}>{t("objectiveAddTier")}</Button>
+                      {parsedTiers && !parsedTiers.success && <p className="text-xs text-(--semantic-danger)">{t("objectiveInvalidTiers")}</p>}
+                    </>
+                  )}
+                </div>
+              )}
               {row.vanName && <p className="mt-1 flex items-center gap-1.5 text-xs font-bold"><Truck size={14} aria-hidden /> <bdi>{row.vanName}</bdi></p>}
             </section>
             <div className="grid grid-cols-2 gap-2">

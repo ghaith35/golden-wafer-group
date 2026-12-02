@@ -807,6 +807,7 @@ CREATE TABLE "employees" (
     "seniorityEnabled" BOOLEAN NOT NULL DEFAULT false,
     "seniorityAmount" DECIMAL NOT NULL DEFAULT 1000,
     "objectiveEnabled" BOOLEAN NOT NULL DEFAULT true,
+    "objectiveTiers" TEXT,
     "hireDate" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "endDate" DATETIME,
     "position" TEXT,

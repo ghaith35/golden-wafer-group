@@ -784,6 +784,7 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   seniorityEnabled: 'seniorityEnabled',
   seniorityAmount: 'seniorityAmount',
   objectiveEnabled: 'objectiveEnabled',
+  objectiveTiers: 'objectiveTiers',
   hireDate: 'hireDate',
   endDate: 'endDate',
   position: 'position',

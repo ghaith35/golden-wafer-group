@@ -30,14 +30,18 @@ afterAll(async () => {
 it("uses Algiers periods, actual van sales and the current tour's completed stops", async () => {
   const company = await prisma.company.create({ data: { name: "Stats QA" } });
   const companyId = company.id;
-  const [van, other, unit, client, second] = await Promise.all([
+  const [van, other, unit, carton, client, second] = await Promise.all([
     prisma.store.create({ data: { companyId, name: "Van A", kind: "VAN" } }),
     prisma.store.create({ data: { companyId, name: "Van B", kind: "VAN" } }),
     prisma.unit.create({ data: { companyId, name: "Piece" } }),
+    prisma.unit.create({ data: { companyId, name: "Carton" } }),
     prisma.customer.create({ data: { companyId, name: "One", code: "CL-1" } }),
     prisma.customer.create({ data: { companyId, name: "Two", code: "CL-2" } }),
   ]);
-  const a = await prisma.product.create({ data: { companyId, name: "Wafers", baseUnitId: unit.id } });
+  const a = await prisma.product.create({ data: {
+    companyId, name: "Wafers", baseUnitId: unit.id,
+    conversions: { create: { unitId: carton.id, factor: 4 } },
+  } });
   const b = await prisma.product.create({ data: { companyId, name: "Cookies", baseUnitId: unit.id } });
   const now = new Date("2026-12-08T11:00:00Z");
   const today = new Date("2026-12-08T08:00:00Z");
@@ -88,11 +92,11 @@ it("uses Algiers periods, actual van sales and the current tour's completed stop
   expect(periods.day.trend.reduce((sum, bucket) => sum + bucket.total, 0)).toBe(300);
   expect(periods.day.trend.reduce((sum, bucket) => sum + bucket.previousTotal, 0)).toBe(100);
   expect(periods.day.products).toMatchObject([
-    { id: b.id, name: "Cookies", unit: "Piece", qty: 12 },
-    { id: a.id, name: "Wafers", unit: "Piece", qty: 8 },
+    { id: b.id, name: "Cookies", unit: "Piece", qty: 12, displayQty: 12 },
+    { id: a.id, name: "Wafers", unit: "Carton", qty: 8, displayQty: 2 },
   ]);
   expect(periods.week).toMatchObject({ from: "2026-12-05", planned: 3, visited: 2, sales: 6 });
-  expect(periods.week.products[0]).toMatchObject({ id: a.id, qty: 26 });
+  expect(periods.week.products[0]).toMatchObject({ id: a.id, qty: 26, displayQty: 6.5 });
   expect(periods.month).toMatchObject({ from: "2026-12-01", sales: 7 });
   expect(periods.month.products[0]).toMatchObject({ id: a.id, qty: 41 });
 });
