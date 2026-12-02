@@ -3,13 +3,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  BarChart3, ChevronLeft, ChevronRight, Clock, Inbox, Package, Receipt, Route,
+  BarChart3, Check, ChevronLeft, ChevronRight, Clock, Inbox, Package, Receipt, Route,
   ShoppingCart, Truck, Trophy, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import { RangePicker } from "@/components/dashboard/RangePicker";
 import { TrendChart } from "@/components/dashboard/charts";
 import { EmptyState } from "@/components/motion/EmptyState";
-import { KpiCard } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { useDataVersion } from "@/lib/data-sync";
 import { BUSINESS_TZ, dz, dzMoney } from "@/lib/format";
@@ -53,8 +52,8 @@ function useReport<T>(query: string, version: number) {
 
 function Panel({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: ReactNode }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-4">
-      <h2 className="mb-4 flex items-center gap-2.5 text-sm font-black">
+    <section className="min-w-0 rounded-[1.4rem] border border-(--border-default) bg-(--bg-overlay) p-3.5 sm:p-4">
+      <h2 className="mb-3 flex items-center gap-2.5 text-sm font-black">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-(--gold-wash) text-(--gold-text)">
           <Icon size={16} aria-hidden />
         </span>
@@ -115,7 +114,15 @@ function ReportTable({ columns, rows }: { columns: string[]; rows: TableRow[] })
 }
 
 function Metric({ label, value, icon: Icon, accent }: { label: string; value: string; icon: LucideIcon; accent: string }) {
-  return <KpiCard label={label} value={value} icon={<Icon size={17} />} accent={accent} compact valueClassName="whitespace-normal! text-clip! break-words leading-tight" />;
+  return (
+    <div className="min-w-0 rounded-xl bg-(--bg-sunken) p-2.5 sm:p-3">
+      <dt className="flex items-start gap-1.5 text-[11px] leading-snug font-semibold text-(--text-secondary) sm:text-xs">
+        <Icon size={14} className={cn("mt-px shrink-0", accent)} aria-hidden />
+        <span>{label}</span>
+      </dt>
+      <dd className="mt-1.5 text-sm leading-snug font-black tabular-nums sm:text-base"><bdi className="wrap-anywhere">{value}</bdi></dd>
+    </div>
+  );
 }
 
 function AmountFacts({ facts }: { facts: [string, string | number][] }) {
@@ -146,27 +153,31 @@ function VanReport({ detail }: { detail: VanDetail }) {
 
   return (
     <div className="min-w-0 space-y-4" data-testid="van-report">
-      <header className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-(--border-default) bg-[linear-gradient(130deg,var(--gold-wash),var(--bg-overlay)_60%)] p-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gradient-brand text-(--brand-contrast)"><Truck size={24} aria-hidden /></span>
-        <div className="min-w-0">
-          <h2 className="break-words text-2xl font-black">{detail.van.name}</h2>
-          <div className="flex flex-wrap gap-x-3 text-sm text-(--text-secondary)">
-            {detail.van.matricule && <bdi className="font-mono">{detail.van.matricule}</bdi>}
-            <span>{detail.van.user?.fullName ?? t("unassigned")}</span>
-            {!detail.van.isActive && <span>{t("inactive")}</span>}
+      <section className="rounded-[1.4rem] border border-(--border-default) bg-(--bg-overlay) p-3 sm:p-4">
+        <header className="flex min-w-0 flex-wrap items-center gap-3 px-1 pb-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--gold-wash) text-(--gold-text)"><Truck size={20} aria-hidden /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="wrap-anywhere text-lg leading-tight font-black sm:text-xl"><bdi>{detail.van.name}</bdi></h2>
+            <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-(--text-secondary)">
+              {detail.van.matricule && <bdi className="font-mono">{detail.van.matricule}</bdi>}
+              <bdi>{detail.van.user?.fullName ?? t("unassigned")}</bdi>
+              {!detail.van.isActive && <span>{t("inactive")}</span>}
+            </div>
           </div>
-        </div>
-      </header>
-
-      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-7">
-        <Metric label={t("revenue")} value={money(detail.total)} icon={BarChart3} accent="bg-(--gold-wash) text-(--gold-text)" />
-        <Metric label={t("salesCount")} value={dz(detail.sales)} icon={ShoppingCart} accent="bg-sky-500/15 text-sky-600" />
-        <Metric label={t("grossProfit")} value={money(detail.profit)} icon={Wallet} accent="bg-emerald-500/15 text-emerald-600" />
-        <Metric label={t("expenses")} value={money(detail.expenses)} icon={Receipt} accent="bg-orange-500/15 text-orange-600" />
-        <Metric label={t("afterExpenses")} value={money(detail.profit - detail.expenses)} icon={Wallet} accent="bg-(--gold-wash) text-(--gold-text)" />
-        <Metric label={t("paidAtSale")} value={money(detail.paid)} icon={Wallet} accent="bg-sky-500/15 text-sky-600" />
-        <Metric label={t("hours")} value={dz(detail.hours, 1)} icon={Clock} accent="bg-violet-500/15 text-violet-600" />
-      </div>
+          <dl className="rounded-lg border border-(--border-default) px-2.5 py-1.5">
+            <dt className="flex items-center gap-1 text-[10px] font-semibold text-(--text-secondary)"><Clock size={12} aria-hidden />{t("hours")}</dt>
+            <dd className="text-sm font-black tabular-nums"><bdi>{dz(detail.hours, 1)}</bdi></dd>
+          </dl>
+        </header>
+        <dl className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 xl:grid-cols-6">
+          <Metric label={t("revenue")} value={money(detail.total)} icon={BarChart3} accent="text-(--gold-text)" />
+          <Metric label={t("afterExpenses")} value={money(detail.profit - detail.expenses)} icon={Wallet} accent={detail.profit < detail.expenses ? "text-(--semantic-danger)" : "text-(--semantic-success)"} />
+          <Metric label={t("grossProfit")} value={money(detail.profit)} icon={Wallet} accent="text-(--semantic-success)" />
+          <Metric label={t("expenses")} value={money(detail.expenses)} icon={Receipt} accent="text-(--gold-text)" />
+          <Metric label={t("paidAtSale")} value={money(detail.paid)} icon={Wallet} accent="text-(--semantic-success)" />
+          <Metric label={t("salesCount")} value={dz(detail.sales)} icon={ShoppingCart} accent="text-(--gold-text)" />
+        </dl>
+      </section>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel title={t("trend")} icon={BarChart3}>
@@ -177,7 +188,7 @@ function VanReport({ detail }: { detail: VanDetail }) {
               revenueLabel={t("revenue")}
               profitLabel={t("grossProfit")}
               money={money}
-              minHeight={220}
+              minHeight={190}
             />
           ) : <EmptyState icon={<Inbox size={24} />} title={t("empty")} />}
         </Panel>
@@ -280,10 +291,10 @@ export function ReportsClient() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[112rem] space-y-4 p-3 sm:p-5 md:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black">{t("fleet")}</h1>
-          {!range && <p className="mt-1 text-sm text-(--text-secondary)">{t("allTime")}</p>}
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--gold-wash) text-(--gold-text)"><Truck size={20} aria-hidden /></span>
+          <h1 className="text-xl leading-tight font-black sm:text-2xl">{t("fleet")}</h1>
         </div>
         <RangePicker
           value={range}
@@ -307,14 +318,35 @@ export function ReportsClient() {
 
       {!!vans.length && (
         <>
-          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 xl:grid-cols-4">
-            <Metric label={t("fleetRevenue")} value={money(fleetTotals.revenue)} icon={BarChart3} accent="bg-(--gold-wash) text-(--gold-text)" />
-            <Metric label={t("salesCount")} value={dz(fleetTotals.sales)} icon={ShoppingCart} accent="bg-sky-500/15 text-sky-600" />
-            <Metric label={t("paidAtSale")} value={money(fleetTotals.paid)} icon={Wallet} accent="bg-emerald-500/15 text-emerald-600" />
-            <Metric label={t("expenses")} value={money(fleetTotals.expenses)} icon={Receipt} accent="bg-orange-500/15 text-orange-600" />
-          </div>
-          <Panel title={`${t("vans")} · ${dz(vans.length)}`} icon={Truck}>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
+          <section className="rounded-[1.5rem] border border-slate-700 bg-[radial-gradient(ellipse_at_top_right,#274455_0%,transparent_62%),linear-gradient(145deg,#172735,#101923)] p-4 text-white shadow-[0_10px_24px_-14px_#0f172a] sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-200">
+                <BarChart3 size={17} className="shrink-0 text-amber-300" aria-hidden />{t("fleetRevenue")}
+              </h2>
+              {!range && <span className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-slate-200">{t("allTime")}</span>}
+            </div>
+            <p className="mt-2 text-[clamp(1.65rem,7vw,2.75rem)] leading-tight font-black tracking-tight tabular-nums"><bdi className="wrap-anywhere">{money(fleetTotals.revenue)}</bdi></p>
+            <dl className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
+              {[
+                { label: t("salesCount"), value: dz(fleetTotals.sales), Icon: ShoppingCart, color: "text-sky-300" },
+                { label: t("paidAtSale"), value: money(fleetTotals.paid), Icon: Wallet, color: "text-emerald-300" },
+                { label: t("expenses"), value: money(fleetTotals.expenses), Icon: Receipt, color: "text-amber-300" },
+              ].map(({ label, value, Icon, color }) => (
+                <div key={label} className="min-w-0 rounded-xl bg-white/8 p-2 sm:p-3">
+                  <dt className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] leading-snug font-semibold text-slate-200 sm:text-xs">
+                    <Icon size={13} className={color} aria-hidden />{label}
+                  </dt>
+                  <dd className="mt-1 text-[11px] leading-snug font-black tabular-nums sm:text-base"><bdi className="wrap-anywhere">{value}</bdi></dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <section aria-labelledby="fleet-vans-heading" className="min-w-0">
+            <h2 id="fleet-vans-heading" className="mb-2 flex items-center gap-2 px-1 text-sm font-black">
+              <Truck size={17} className="text-(--gold-text)" aria-hidden />{t("vans")}
+              <bdi className="rounded-md bg-(--bg-sunken) px-1.5 py-0.5 text-xs text-(--text-secondary)">{dz(vans.length)}</bdi>
+            </h2>
+            <div className="flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 md:grid md:grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] md:overflow-visible">
               {vans.map((van) => (
                 <button
                   key={van.id}
@@ -323,30 +355,30 @@ export function ReportsClient() {
                   data-testid={`van-${van.id}`}
                   onClick={() => setSelected(van.id)}
                   className={cn(
-                    "min-w-0 rounded-xl border p-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--brand-500)",
+                    "flex w-[clamp(8.5rem,40vw,12rem)] min-w-0 shrink-0 snap-start flex-col rounded-xl border p-2.5 text-start transition-colors only:w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--brand-500) md:w-auto md:p-3",
                     current?.id === van.id
                       ? "border-(--brand-500) bg-(--gold-wash)"
                       : "border-(--border-default) bg-(--bg-surface) hover:border-(--brand-500)"
                   )}
                 >
-                  <span className="flex items-start gap-2">
-                    <Truck size={16} className="mt-0.5 shrink-0 text-(--gold-text)" aria-hidden />
-                    <span className="min-w-0 flex-1 break-words font-black">{van.name}</span>
-                    {!van.isActive && <span className="text-xs text-(--text-secondary)">{t("inactive")}</span>}
+                  <span className="flex items-start justify-between gap-1.5">
+                    <bdi className="min-w-0 wrap-anywhere text-xs leading-snug font-black sm:text-sm">{van.name}</bdi>
+                    {current?.id === van.id && <Check size={15} className="shrink-0 text-(--gold-text)" aria-hidden />}
                   </span>
-                  <span className="mt-1 flex flex-wrap gap-x-2 break-words text-xs text-(--text-secondary)">
+                  <span className="mt-1 flex flex-wrap gap-x-2 wrap-anywhere text-[10px] text-(--text-secondary) sm:text-xs">
                     {van.matricule && <bdi className="font-mono">{van.matricule}</bdi>}
-                    <span>{van.user?.fullName ?? t("unassigned")}</span>
+                    <bdi>{van.user?.fullName ?? t("unassigned")}</bdi>
+                    {!van.isActive && <span>{t("inactive")}</span>}
                   </span>
-                  <span className="mt-3 block break-words text-lg font-black tabular-nums">{money(van.total)}</span>
-                  <span className="mt-1 block text-xs text-(--text-secondary)">{t("documentsCount", { count: van.sales })}</span>
-                  <span className="mt-3 block h-1 overflow-hidden rounded-full bg-(--bg-sunken)" aria-hidden>
+                  <bdi className="mt-auto block pt-2.5 wrap-anywhere text-sm font-black tabular-nums sm:text-base">{money(van.total)}</bdi>
+                  <span className="mt-0.5 block text-[10px] text-(--text-secondary) sm:text-xs">{t("documentsCount", { count: van.sales })}</span>
+                  <span className="mt-2 block h-1 overflow-hidden rounded-full bg-(--bg-sunken)" aria-hidden>
                     <span className="block h-full rounded-full bg-gradient-brand" style={{ width: `${peak ? 100 * Math.max(0, van.total) / peak : 0}%` }} />
                   </span>
                 </button>
               ))}
             </div>
-          </Panel>
+          </section>
 
           {report.loading && <ReportState message={t("loading")} />}
           {report.error && <ReportState message={t("loadError")} retry={report.refresh} retryLabel={t("retry")} />}

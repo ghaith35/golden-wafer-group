@@ -383,7 +383,7 @@ export function AppShell({ children, initialRole = null, initialUsername = null,
   return (
     <div className={cn("min-h-screen", !hideChrome && visibleTabs.length > 0 && "has-tabbar")} style={{ "--gw-start": hideChrome ? "0px" : collapsed ? "68px" : "240px" } as React.CSSProperties}>
       {/* The logo layer is left off the map screens: it would sit over the tiles. */}
-      {!/\/(suivi|carte)(\/|$)|\/livreur\/[^/]+\/(gps|statistics)(\/|$)/.test(pathname ?? "") && <div aria-hidden className="gw-watermark" style={{ "--gw-start": hideChrome ? "0px" : collapsed ? "68px" : "240px" } as React.CSSProperties} />}
+      {!/\/(suivi|carte)(\/|$)|\/reports\/?$|\/livreur\/[^/]+\/(gps|statistics)(\/|$)/.test(pathname ?? "") && <div aria-hidden className="gw-watermark" style={{ "--gw-start": hideChrome ? "0px" : collapsed ? "68px" : "240px" } as React.CSSProperties} />}
       {/* Van APK auto GPS: activates only when a device token is bound.
           Desktop browsers have none — zero behavior change there. */}
       <ApkOnly><VanTracker /></ApkOnly>
