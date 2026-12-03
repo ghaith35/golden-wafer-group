@@ -122,6 +122,30 @@ it("credits a delivered order to the selling van while counting dispatch on the 
   expect(dispatching.periods.day).toMatchObject({ sales: 0, deliveries: 1, salesTotal: 0, orderStats: { delivered: 0 } });
 });
 
+it("ranks the van's top ten clients by period revenue", async () => {
+  const { id: companyId } = await prisma.company.create({ data: { name: "Revenue ranking" } });
+  const [van, dispatch] = await Promise.all(["Seller", "Dispatch"].map((name) =>
+    prisma.store.create({ data: { companyId, name, kind: "VAN" } }),
+  ));
+  const clients = await Promise.all(Array.from({ length: 11 }, (_, i) =>
+    prisma.customer.create({ data: { companyId, code: `C-${i}`, name: `Client ${i}` } }),
+  ));
+  const date = new Date("2026-12-08T09:00:00Z");
+  const base = { companyId, locationId: van.id, kind: "TICKET", status: "DELIVERED", date } as const;
+  await prisma.sale.createMany({ data: [
+    ...clients.map((client, i) => ({ ...base, number: `T-${i}`, clientId: client.id, total: i + 1 })),
+    { ...base, number: "BL-1", kind: "DELIVERY", locationId: dispatch.id, salesVanId: van.id, clientId: clients[4].id, total: 20 },
+    { ...base, number: "T-EARLY", clientId: clients[0].id, total: 50, date: new Date("2026-12-05T09:00:00Z") },
+    { ...base, number: "T-CANCEL", clientId: clients[1].id, total: 500, status: "CANCELLED" },
+    { ...base, number: "T-OTHER", clientId: clients[2].id, total: 500, locationId: dispatch.id },
+  ] });
+  const { periods } = await loadStats(companyId, van.id, new Date("2026-12-08T11:00:00Z"));
+  expect(periods.day.topClients).toHaveLength(10);
+  expect(periods.day.topClients[0]).toEqual({ id: clients[4].id, name: "Client 4", revenue: 25 });
+  expect(periods.day.topClients.some((client) => client.id === clients[0].id)).toBe(false);
+  expect(periods.week.topClients[0]).toMatchObject({ id: clients[0].id, revenue: 51 });
+});
+
 it("shows van debt by period without counting a delivery and its invoice twice", async () => {
   const { id: companyId } = await prisma.company.create({ data: { name: "Debt statistics" } });
   const [van, other] = await Promise.all(["Seller", "Other"].map((name) =>

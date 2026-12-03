@@ -5,6 +5,9 @@ import { containsInsensitive } from "@/lib/search";
 import { getSession } from "@/lib/auth/session";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
 import { debtStatus, type DebtStatus } from "@/lib/debts";
+import { dayBounds } from "@/lib/livreur/day-access";
+import { vanClientSectors } from "@/lib/livreur/van-clients";
+import { parseDay, todaySlug } from "@/app/[locale]/(app)/livreur/_days";
 
 /// Khiata-style client debt ledger. Docs in scope: delivered/invoiced
 /// DELIVERY, TICKET and INVOICE sales (orders/drafts/cancelled never owe).
@@ -20,11 +23,19 @@ export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;
   const status = sp.get("status") as DebtStatus | null;
   const search = sp.get("search")?.trim() ?? "";
+  const vanId = sp.get("vanId");
+  const { companyId } = session;
+
+  if (vanId && !await prisma.store.findFirst({
+    where: { id: vanId, companyId, kind: "VAN", isActive: true },
+    select: { id: true },
+  })) return NextResponse.json({ rows: [] });
 
   const customers = await prisma.customer.findMany({
     where: {
-      companyId: session.companyId,
+      companyId,
       isActive: true,
+      ...(vanId ? { secteur: vanClientSectors(companyId, vanId, dayBounds(parseDay(todaySlug())!)) } : {}),
       ...(search
         ? { OR: [{ name: containsInsensitive(search) }, { code: containsInsensitive(search) }, { phone: { contains: search } }] }
         : {}),

@@ -1396,6 +1396,14 @@
     }
   },
   "driverDebts": {
+    "invoices": "Factures et documents de vente",
+    "noInvoices": "Aucune facture liée à ce solde.",
+    "loading": "Chargement…",
+    "loadError": "Impossible de charger les factures.",
+    "retry": "Réessayer",
+    "badAmount": "Saisissez un montant valide supérieur à zéro.",
+    "paymentError": "Impossible de confirmer l’encaissement. Vérifiez la connexion et réessayez.",
+    "saved": "Encaissement enregistré.",
     "title": "Dettes clients",
     "total": "Total restant dû",
     "count": "{count, plural, one {# client débiteur} other {# clients débiteurs}}",
@@ -1404,6 +1412,8 @@
     "noMatches": "Aucun client ne correspond à votre recherche."
   },
   "vanStatistics": {
+    "topClients": "Top 10 clients par chiffre d’affaires",
+    "noClientSales": "Aucune vente à un client enregistré sur cette période.",
     "objectiveTarget": "Objectif de ventes",
     "objectiveGoalReached": "Objectif atteint",
     "objectiveRemaining": "Encore {amount}",

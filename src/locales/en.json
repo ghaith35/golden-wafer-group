@@ -1396,6 +1396,14 @@
     }
   },
   "driverDebts": {
+    "invoices": "Invoices and sales documents",
+    "noInvoices": "No invoices are linked to this balance.",
+    "loading": "Loading…",
+    "loadError": "Could not load invoices.",
+    "retry": "Retry",
+    "badAmount": "Enter a valid amount greater than zero.",
+    "paymentError": "Could not confirm the collection. Check your connection and retry.",
+    "saved": "Payment recorded.",
     "title": "Client Debts",
     "total": "Total outstanding",
     "count": "{count, plural, one {# client with debt} other {# clients with debt}}",
@@ -1404,6 +1412,8 @@
     "noMatches": "No clients match your search."
   },
   "vanStatistics": {
+    "topClients": "Top 10 clients by revenue",
+    "noClientSales": "No sales to registered clients in this period.",
     "objectiveTarget": "Sales target",
     "objectiveGoalReached": "Target reached",
     "objectiveRemaining": "{amount} to go",

@@ -202,6 +202,29 @@ function DebtSummary({ debt, format, dateLabel }: {
   );
 }
 
+function TopClients({ clients, format }: { clients: VanStatisticsSummary["topClients"]; format: Intl.NumberFormat }) {
+  const t = useTranslations("vanStatistics");
+  return (
+    <section className={card}>
+      <h2 className="flex items-center gap-2 text-base font-black">
+        <UsersRound size={18} aria-hidden="true" className="text-(--brand-600)" />{t("topClients")}
+      </h2>
+      {clients.length ? (
+        <ol className="mt-2 divide-y divide-(--border-subtle)">
+          {clients.map((client, index) => (
+            <li key={client.id} className="flex items-center gap-2.5 py-2.5">
+              <bdi className={cn("grid size-7 shrink-0 place-items-center rounded-lg text-xs font-black tabular-nums",
+                index === 0 ? "bg-(--brand-500) text-(--brand-contrast)" : "bg-(--bg-sunken)")}>{format.format(index + 1)}</bdi>
+              <bdi className="min-w-0 flex-1 wrap-anywhere text-sm font-bold">{client.name}</bdi>
+              <bdi className="max-w-[44%] wrap-anywhere text-end text-xs font-black tabular-nums sm:text-sm">{dzMoney(client.revenue, 2)}</bdi>
+            </li>
+          ))}
+        </ol>
+      ) : <p className="py-5 text-center text-sm text-(--text-secondary)">{t("noClientSales")}</p>}
+    </section>
+  );
+}
+
 function TopProducts({ summary, format }: { summary: VanStatisticsSummary; format: Intl.NumberFormat }) {
   const t = useTranslations("vanStatistics");
   const [expanded, setExpanded] = useState(false);
@@ -382,7 +405,10 @@ export function VanStatisticsClient({ locale, day, vanName, data, objective }: {
           ))}
         </dl>
       </section>
-      <TopProducts key={period} summary={summary} format={format} />
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        <TopClients clients={summary.topClients} format={format} />
+        <TopProducts key={period} summary={summary} format={format} />
+      </div>
       <p className="px-1 text-xs text-(--text-secondary)">{t("updated")} · <bdi>{new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(data.generatedAt))}</bdi></p>
     </div>
   );

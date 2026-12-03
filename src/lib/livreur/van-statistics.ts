@@ -50,7 +50,7 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
         date: { gte: new Date(Math.min(...Object.values(previous).map(startOf))), lte: now },
       },
       orderBy: { date: "asc" },
-      select: { date: true, clientId: true, total: true, kind: true },
+      select: { date: true, clientId: true, total: true, kind: true, client: { select: { name: true } } },
     }),
     prisma.sale.findMany({
       where: { companyId, ...salesVanFilter([vanId]), kind: "ORDER", date: { gte: new Date(first), lte: now } },
@@ -147,7 +147,7 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
       end: new Date(Math.min(now.getTime(), start + (i + 1) * width - 1)).toISOString(),
       total: 0, count: 0, previousTotal: 0, previousCount: 0,
     }));
-    const buyers = new Set<string>();
+    const buyers = new Map<string, { id: string; name: string; revenue: number }>();
     let salesCount = 0;
     let tickets = 0;
     let salesTotal = 0;
@@ -162,7 +162,11 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
         salesCount += 1;
         tickets += Number(sale.kind === "TICKET");
         salesTotal += total;
-        if (sale.clientId) buyers.add(sale.clientId);
+        if (sale.clientId && sale.client) {
+          const buyer = buyers.get(sale.clientId);
+          if (buyer) buyer.revenue += total;
+          else buyers.set(sale.clientId, { id: sale.clientId, name: sale.client.name, revenue: total });
+        }
       } else if (at >= priorStart && at < priorEnd) {
         const bucket = trend[Math.floor((at - priorStart) / width)];
         bucket.previousTotal += total;
@@ -211,6 +215,10 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
       deliveries: delivered.filter((document) => document.date.getTime() >= start).length,
       salesTotal: money(salesTotal),
       buyingCustomers: buyers.size,
+      topClients: [...buyers.values()]
+        .map((buyer) => ({ ...buyer, revenue: money(buyer.revenue) }))
+        .sort((a, b) => b.revenue - a.revenue || a.id.localeCompare(b.id))
+        .slice(0, 10),
       averageSale: salesCount ? money(salesTotal / salesCount) : 0,
       previousTotal: money(previousTotal),
       trend: trend.map((bucket) => ({ ...bucket, total: money(bucket.total), previousTotal: money(bucket.previousTotal) })),

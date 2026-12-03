@@ -2,11 +2,11 @@
 
 import { EmptyState } from "@/components/motion/EmptyState";
 import { Inbox } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ClientName } from "@/components/clients/ClientName";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { HandCoins, History, Wallet } from "lucide-react";
+import { HandCoins, History, Truck, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -49,7 +49,7 @@ const num = (v: number) => dzMoney(v);
 
 const inputCls = "h-11 w-full rounded-lg border border-(--border-default) bg-(--bg-surface) px-2 text-sm outline-none focus:border-(--brand-500)";
 
-export function DettesClient({ labels }: { labels: Record<string, string> }) {
+export function DettesClient({ labels, vans }: { labels: Record<string, string>; vans: Array<{ id: string; name: string }> }) {
   const locale = useLocale();
   const searchParams = useSearchParams();
   /// Initial tab from the sidebar entry (?party=clients|suppliers).
@@ -59,6 +59,7 @@ export function DettesClient({ labels }: { labels: Record<string, string> }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState("");
   const [fStatus, setFStatus] = useState<"" | Status>("");
+  const [vanId, setVanId] = useState("");
   const [paying, setPaying] = useState<PayItem | null>(null);
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -68,21 +69,28 @@ export function DettesClient({ labels }: { labels: Record<string, string> }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [hist, setHist] = useState<HistItem[]>([]);
 
-  const load = useCallback(async () => {
+  const latestRequest = useRef(0);
+  const load = useCallback(async (signal?: AbortSignal) => {
+    const requestId = ++latestRequest.current;
     const params = new URLSearchParams();
     if (fStatus) params.set("status", fStatus);
     if (q.trim()) params.set("search", q.trim());
-    const res = await fetch(`/api/debts/${party}?${params.toString()}`, { cache: "no-store" });
-    if (res.ok) {
+    if (party === "clients" && vanId) params.set("vanId", vanId);
+    const res = await fetch(`/api/debts/${party}?${params.toString()}`, { cache: "no-store", signal }).catch(() => null);
+    if (res?.ok) {
       const d = await res.json();
-      setRows(d.rows ?? []);
+      if (!signal?.aborted && requestId === latestRequest.current) setRows(d.rows ?? []);
     }
-  }, [party, fStatus, q]);
+  }, [party, fStatus, q, vanId]);
 
   const dataV = useDataVersion();
   useEffect(() => {
-    const id = window.setTimeout(() => void load(), q ? 300 : 0);
-    return () => window.clearTimeout(id);
+    const controller = new AbortController();
+    const id = window.setTimeout(() => void load(controller.signal), q ? 300 : 0);
+    return () => {
+      window.clearTimeout(id);
+      controller.abort();
+    };
   }, [load, q, dataV]);
 
   // Sidebar entries link here with ?party=… : follow it when it changes
@@ -177,6 +185,18 @@ export function DettesClient({ labels }: { labels: Record<string, string> }) {
           compact valueClassName="whitespace-normal! text-clip! break-words leading-tight" />
       </div>
 
+      {party === "clients" && vans.length > 0 && (
+        <div role="group" aria-label={labels.vans} className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap">
+          {[{ id: "", name: labels.allVans }, ...vans].map((van) => (
+            <button key={van.id} type="button" aria-pressed={vanId === van.id} onClick={() => { setVanId(van.id); setExpanded(null); }}
+              className={cn("inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-black transition-colors",
+                vanId === van.id ? "border-(--brand-500) bg-(--brand-500) text-(--brand-contrast)"
+                  : "border-(--border-default) bg-(--bg-overlay) hover:border-(--brand-500)")}>
+              <Truck size={14} aria-hidden="true" /><bdi>{van.name}</bdi>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flex flex-col gap-2 lg:flex-row">
         <div className="min-w-0 flex-1">
           <Input placeholder={labels.search} value={q} onChange={(e) => setQ(e.target.value)} />
