@@ -8,6 +8,7 @@ import { SettingsPanel, SettingsCard, SettingRow, useSectionText } from "@/compo
 import { api, type Settings } from "@/components/settings/api";
 
 const HINTS: Record<string, string> = {
+  creditSalesEnabled: "creditHint",
   debtTrackingEnabled: "debtHint",
   transferConfirmRequired: "transferConfirmHint",
   gpsEnabled: "gpsHint",
@@ -15,10 +16,9 @@ const HINTS: Record<string, string> = {
   threePackEnabled: "threePackHint",
 } as const;
 
-/// Client-visible toggles only. The business-model toggles (expiry, credit
-/// sales, remise, deposits, multi-depot, facture pro, POS, oversell, piece
-/// sales) plus costing/van-binding are VENDOR-controlled (hidden UI + API).
+/// Company settings that administrators can manage from the Sales section.
 const BOOL_TOGGLES = [
+  "creditSalesEnabled",
   "debtTrackingEnabled",
   "transferConfirmRequired",
   "gpsEnabled",

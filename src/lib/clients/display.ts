@@ -20,19 +20,26 @@ export function normSearch(s: string | null | undefined): string {
     .replace(/[أإآٱ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه")
+    .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
     .toLowerCase()
     .trim();
 }
 
-/// True when every word typed appears in the client's name, code or phone.
-export function matchClient(
-  q: string,
-  c: { name?: string | null; code?: string | null; phone?: string | null },
-): boolean {
-  const words = normSearch(q).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return true;
-  const hay = `${normSearch(c.name)} ${normSearch(c.code)} ${normSearch(c.phone)}`;
-  return words.every((w) => hay.includes(w));
+type SearchableClient = { name?: string | null; code?: string | null; phone?: string | null };
+
+/// Each fragment can occur anywhere in the name, code or phone, in any order.
+export function clientSearchMatcher(query: string): (client: SearchableClient) => boolean {
+  const words = normSearch(query).match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (!words.length) return () => true;
+  return (client) => {
+    const phone = normSearch(client.phone).replace(/\D/g, "");
+    const fields = [normSearch(client.name), normSearch(client.code), phone];
+    return words.every((word) => fields.some((field) => field.includes(word)));
+  };
+}
+
+export function matchClient(query: string, client: SearchableClient): boolean {
+  return clientSearchMatcher(query)(client);
 }
 
 /// Google Maps link to the client's GPS point (opens the Maps app on phones).

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
+import { clientSearchMatcher } from "@/lib/clients/display";
 import { clientSchema, generatePortalSecret } from "@/lib/clients/validation";
 import { pickDefaultTierId } from "@/lib/clients/tier-default";
 import { nextDocNumber } from "@/lib/docs/sequences";
@@ -17,16 +18,30 @@ export async function GET(req: Request) {
   const q = (sp.get("q") ?? "").trim();
   const secteurId = sp.get("secteurId");
   const wilayaCode = sp.get("wilayaCode");
+  const where = {
+    companyId: session.companyId,
+    ...(secteurId ? { secteurId } : {}),
+    ...(wilayaCode ? { wilayaCode: Number(wilayaCode) } : {}),
+    ...(sp.get("activeOnly") === "1" ? { isActive: true } : {}),
+  };
+  const orderBy = [{ name: "asc" }, { id: "asc" }] as const;
+  const limit = 300;
+  let ids: string[] | undefined;
+  if (q) {
+    // Match the same way as the offline lists, before applying the result limit.
+    const candidates = await prisma.customer.findMany({
+      where,
+      select: { id: true, name: true, code: true, phone: true },
+      orderBy: [...orderBy],
+    });
+    ids = candidates.filter(clientSearchMatcher(q)).slice(0, limit).map(({ id }) => id);
+    if (!ids.length) return NextResponse.json([]);
+  }
   const rows = await prisma.customer.findMany({
-    where: {
-      companyId: session.companyId,
-      ...(secteurId ? { secteurId } : {}),
-      ...(wilayaCode ? { wilayaCode: Number(wilayaCode) } : {}),
-      ...(q ? { OR: [{ name: { contains: q } }, { code: { contains: q } }, { phone: { contains: q } }] } : {}),
-    },
+    where: { ...where, ...(ids ? { id: { in: ids } } : {}) },
     include: { tier: true, secteur: true, wilaya: true },
-    orderBy: { name: "asc" },
-    take: 300,
+    orderBy: [...orderBy],
+    take: limit,
   });
   return NextResponse.json(rows);
 }

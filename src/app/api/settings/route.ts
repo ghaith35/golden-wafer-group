@@ -23,7 +23,6 @@ export async function PATCH(req: Request) {
     costingMethod: _costing,
     vanBindingMode: _vanBinding,
     expiryEnabled: _expiry,
-    creditSalesEnabled: _credit,
     remiseEnabled: _remise,
     depositsEnabled: _deposits,
     multiDepotEnabled: _multiDepot,
@@ -33,7 +32,7 @@ export async function PATCH(req: Request) {
     pieceSalesEnabled: _piece,
     ...allowed
   } = parsed.data;
-  void _costing; void _vanBinding; void _expiry; void _credit; void _remise;
+  void _costing; void _vanBinding; void _expiry; void _remise;
   void _deposits; void _multiDepot; void _facture; void _pos; void _oversell; void _piece;
   const settings = await getOrCreateSettings(auth.session.companyId);
   const updated = await prisma.companySettings.update({

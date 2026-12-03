@@ -31,7 +31,7 @@ import { proximityOf, PROX_CARD } from "@/lib/proximity";
 import { haversineM } from "@/lib/geo-math";
 import { sortClosestFirst } from "@/lib/clients/proximity-sort";
 import { RefreshButton } from "@/components/livreur/RefreshButton";
-import { matchClient } from "@/lib/clients/display";
+import { clientSearchMatcher } from "@/lib/clients/display";
 import { ClosedShopButton, useClosedIds } from "@/components/livreur/ClosedShopButton";
 
 type Client = {
@@ -303,11 +303,12 @@ export function DayClients({
   const secCounts = new Map<string, number>();
   for (const c of allRows) secCounts.set(secOf(c), (secCounts.get(secOf(c)) ?? 0) + 1);
   const secChips = [...secCounts.entries()].sort((a, b) => b[1] - a[1]);
+  const matchesClient = clientSearchMatcher(q);
   const list = allRows.filter(
     (c) =>
       (!dayFilter || (c.days ?? []).includes(dayFilter)) &&
       (!secFilter || secOf(c) === secFilter) &&
-      (!q || matchClient(q, c))
+      matchesClient(c)
   );
   /// One block per sector (header shown only when the list mixes sectors).
   /// Inside every block the closest clients come first (live GPS, else the

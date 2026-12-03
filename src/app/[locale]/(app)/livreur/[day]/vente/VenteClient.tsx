@@ -6,7 +6,7 @@ import { findSavedClient, newOperationId, offlineFetch } from "@/lib/sync/client
 
 import { QtyLadderHint } from "@/components/sales/QtyLadderHint";
 import { useFlip } from "@/lib/useFlip";
-import { matchClient } from "@/lib/clients/display";
+import { clientSearchMatcher } from "@/lib/clients/display";
 import { ClientName } from "@/components/clients/ClientName";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -322,13 +322,14 @@ export function VenteClient({
   /// the popup opens; typing filters it. Snapshot + pending clients offline.
   useEffect(() => {
     if (!scanOpen || qrStrict) return;
-    const q = clientQ.trim().toLowerCase();
+    const q = clientQ.trim();
     let dead = false;
     const id = window.setTimeout(() => {
-      fetch(q ? `/api/clients?q=${encodeURIComponent(clientQ.trim())}` : "/api/clients", { cache: "no-store" })
+      const params = new URLSearchParams({ activeOnly: "1", q });
+      fetch(`/api/clients?${params}`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((rows: Array<Client & { isActive?: boolean }>) => {
-          if (!dead) setClientHits(rows.filter((c) => c.isActive !== false).slice(0, 100));
+        .then((rows: Client[]) => {
+          if (!dead) setClientHits(rows.slice(0, 100));
         })
         .catch(async () => {
           const pool = ((snap?.clients ?? []) as unknown as Client[]);
@@ -336,8 +337,7 @@ export function VenteClient({
           try {
             pend = (await getPendingClients()).map((p) => ({ id: `pending:${p.opId}`, name: p.name, code: p.code, phone: p.phone, tierId: p.tierId, balance: 0 }));
           } catch { /* ignore */ }
-          const all = [...pend, ...pool];
-          const hit = clientQ.trim() ? all.filter((c) => matchClient(clientQ, c)) : all;
+          const hit = [...pend, ...pool].filter(clientSearchMatcher(q));
           if (!dead) setClientHits(hit.slice(0, 100));
         });
     }, q ? 250 : 0);

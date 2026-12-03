@@ -13,6 +13,15 @@ describe("client display helpers", () => {
     expect(matchClient("  ", { name: "Mini" })).toBe(true);
     expect(normSearch("ـأ")).toBe("ا");
   });
+  it("matches fragments inside words, regardless of spacing, order and accents", () => {
+    const client = { name: "Épicerie Abdel-Rahmane Benali", code: "CLT-MWQ4ST2S", phone: "0550 12 34 56" };
+    expect(matchClient("picer", client)).toBe(true);
+    expect(matchClient("ALI", client)).toBe(true);
+    expect(matchClient("nali    del-rah", client)).toBe(true);
+    expect(matchClient("علي", { name: "محمّد بن عَلِيّ" })).toBe(true);
+    expect(matchClient("٥٠١٢٣٤", client)).toBe(true);
+    expect(matchClient("nali missing", client)).toBe(false);
+  });
   it("maps url needs real coordinates", () => {
     expect(clientMapsUrl(36.75, 3.06)).toBe("https://www.google.com/maps/search/?api=1&query=36.75,3.06");
     expect(clientMapsUrl("36.75", "3.06")).not.toBeNull();

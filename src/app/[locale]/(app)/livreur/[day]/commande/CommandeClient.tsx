@@ -18,7 +18,7 @@ import { beepAdd, beepConfirm } from "@/lib/beep";
 import { dzMoney } from "@/lib/format";
 import { vanPriceForLine, mergeTiers, type QtyRung } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { matchClient } from "@/lib/clients/display";
+import { clientSearchMatcher } from "@/lib/clients/display";
 import { DealChip, GiftLineRow, giftBodyLines, giftProductsFrom, useDealLines, useGifts, useThreePackRules } from "@/components/threepack/useThreePack";
 
 import { ErrText } from "@/components/ui/ErrText";
@@ -258,10 +258,11 @@ export function CommandeClient({
     const q = clientQ.trim();
     let dead = false;
     const id = window.setTimeout(() => {
-      fetch(q ? `/api/clients?q=${encodeURIComponent(q)}` : "/api/clients", { cache: "no-store" })
+      const params = new URLSearchParams({ activeOnly: "1", q });
+      fetch(`/api/clients?${params}`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((rows: Array<Client & { isActive?: boolean }>) => {
-          if (!dead) setClientHits(rows.filter((c) => c.isActive !== false).slice(0, 100));
+        .then((rows: Client[]) => {
+          if (!dead) setClientHits(rows.slice(0, 100));
         })
         .catch(async () => {
           const pool = ((snap?.clients ?? []) as unknown as Client[]);
@@ -269,8 +270,7 @@ export function CommandeClient({
           try {
             pend = (await getPendingClients()).map((p) => ({ id: `pending:${p.opId}`, name: p.name, code: p.code, phone: p.phone, tierId: p.tierId, balance: 0 }));
           } catch { /* ignore */ }
-          const all = [...pend, ...pool];
-          const hit = q ? all.filter((c) => matchClient(q, c)) : all;
+          const hit = [...pend, ...pool].filter(clientSearchMatcher(q));
           if (!dead) setClientHits(hit.slice(0, 100));
         });
     }, q ? 250 : 0);
