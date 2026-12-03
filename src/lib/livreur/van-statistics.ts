@@ -31,7 +31,8 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
     kind: { in: ["TICKET", "DELIVERY"] },
     status: { notIn: ["DRAFT", "CANCELLED"] },
   } satisfies Prisma.SaleWhereInput;
-  const [tours, sales, orders, rankings, delivered] = await Promise.all([
+  const currentWindow = { gte: new Date(first), lte: now };
+  const [tours, sales, orders, rankings, delivered, creditDocuments, debtPayments] = await Promise.all([
     prisma.tournee.findMany({
       where: { companyId, locationId: vanId, date: { gte: new Date(first), lt: algiersDayRange(now).lt } },
       select: {
@@ -69,8 +70,46 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
       where: { companyId, locationId: vanId, kind: "DELIVERY", status: { in: ["DELIVERED", "INVOICED"] }, date: { gte: new Date(first), lte: now } },
       select: { date: true },
     }),
+    prisma.sale.findMany({
+      where: {
+        companyId, date: currentWindow, status: { in: ["DELIVERED", "INVOICED"] },
+        total: { gt: prisma.sale.fields.paid },
+        client: { companyId, balance: { gt: 0 } },
+        AND: [
+          salesVanFilter([vanId]),
+          { OR: [{ kind: { in: ["TICKET", "DELIVERY"] } }, { kind: "INVOICE", sourceId: null }] },
+        ],
+      },
+      orderBy: [{ date: "desc" }, { id: "asc" }],
+      select: {
+        id: true, number: true, kind: true, date: true, total: true, paid: true,
+        client: { select: { id: true, name: true, balance: true } },
+        children: {
+          where: { companyId, kind: "INVOICE", status: "INVOICED" },
+          orderBy: [{ date: "desc" }, { id: "asc" }],
+          take: 1,
+          select: { number: true, kind: true, paid: true },
+        },
+      },
+    }),
+    prisma.versement.findMany({
+      where: { companyId, locationId: vanId, kind: "CLIENT_PAYMENT", date: currentWindow },
+      select: { date: true, amount: true },
+    }),
   ]);
   const currentTour = pickCurrentTour(tours.filter((tour) => algiersDayKey(tour.date) === today));
+  const openDocuments = creditDocuments.flatMap((sale) => {
+    if (!sale.client) return [];
+    // An invoice issued from a delivery copies its total and payment. Report the sale once.
+    const invoice = sale.children[0];
+    const due = money(Number(sale.total) - Math.max(Number(sale.paid), Number(invoice?.paid ?? 0)));
+    if (due <= 0) return [];
+    return [{
+      id: sale.id, number: invoice?.number ?? sale.number, kind: invoice?.kind ?? sale.kind,
+      date: sale.date.toISOString(), due, client: sale.client.name,
+      clientId: sale.client.id, balance: Number(sale.client.balance),
+    }];
+  });
 
   const ids = [...new Set(rankings.flatMap((ranked) => ranked.map((row) => row.productId)))];
   const products = ids.length ? await prisma.product.findMany({
@@ -151,9 +190,20 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
     }
     orderStats.value = money(orderStats.value);
 
+    const debtDocuments = openDocuments.filter((document) => Date.parse(document.date) >= start);
+    const debtorBalances = new Map(debtDocuments.map((document) => [document.clientId, document.balance]));
+    const collected = debtPayments.reduce((total, payment) => payment.date.getTime() >= start ? total + Number(payment.amount) : total, 0);
+
     return {
       from,
       orderStats,
+      debt: {
+        documentDue: money(debtDocuments.reduce((total, document) => total + document.due, 0)),
+        accountDue: money([...debtorBalances.values()].reduce((total, balance) => total + balance, 0)),
+        customers: debtorBalances.size,
+        collected: money(collected),
+        documents: debtDocuments.map(({ id, number, kind, date, due, client }) => ({ id, number, kind, date, due, client })),
+      },
       previousFrom: previous[period],
       previousTo: algiersDayKey(new Date(Math.max(priorStart, priorEnd - 1))),
       sales: salesCount,

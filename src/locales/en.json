@@ -57,6 +57,7 @@
     "dailyCash": "Daily till",
     "threepack": "Gifted pack",
     "vanGps": "GPS locations",
+    "vanClientDebts": "Client Debts",
     "vanGifts": "Gifts",
     "closedVisits": "Customer visits",
     "logoHide": "Hide the background logo",
@@ -1394,7 +1395,31 @@
       "clear": "Clear selection"
     }
   },
+  "driverDebts": {
+    "title": "Client Debts",
+    "total": "Total outstanding",
+    "count": "{count, plural, one {# client with debt} other {# clients with debt}}",
+    "search": "Search clients by name, code or phone",
+    "empty": "No clients with debt in your sectors.",
+    "noMatches": "No clients match your search."
+  },
   "vanStatistics": {
+    "objectiveTarget": "Sales target",
+    "objectiveGoalReached": "Target reached",
+    "objectiveRemaining": "{amount} to go",
+    "debt": {
+      "title": "Client debt",
+      "accountDue": "Current client balances",
+      "documentDue": "Due on documents",
+      "collected": "Debt payments collected",
+      "customers": "Clients with debt",
+      "documents": "Documents with unpaid amounts",
+      "paymentNote": "Account payments can reduce a client’s balance before they appear on a specific document.",
+      "empty": "No unpaid documents in this period.",
+      "invoice": "Invoice",
+      "delivery": "Delivery note",
+      "ticket": "Ticket"
+    },
     "monthlyObjective": "Monthly sales target",
     "objectiveSales": "Sales toward target",
     "objectiveRate": "Rate reached",

@@ -38,6 +38,7 @@ export function DashClient({
   dayCount: dayCountP,
   dayTotal: dayTotalP,
   readyCount,
+  debtorCount,
   tournee: tourneeP,
   tourProgress,
   requireTourCompletion,
@@ -56,6 +57,7 @@ export function DashClient({
   dayCount: number;
   dayTotal: number;
   readyCount: number;
+  debtorCount: number | null;
   tournee: { id: string; status: string; startedAt: string | null; finishedAt: string | null; autoClosed?: boolean | null } | null;
   tourProgress: TourProgress | null;
   requireTourCompletion: boolean;
@@ -72,6 +74,7 @@ export function DashClient({
 }) {
   const tProgress = useTranslations("tourProgress");
   const tStats = useTranslations("vanStatistics");
+  const tDebts = useTranslations("driverDebts");
   const router = useRouter();
   const today = todaySlug();
   const localDay = useLocalDay(today);
@@ -529,39 +532,54 @@ export function DashClient({
         </div>
       )}
 
-      {/* GPS position: live fix + shortcut to the client map. */}
-      <div className="flex items-center gap-2 rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-2.5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600">
-          <Satellite size={19} />
-        </span>
-        <button
-          type="button"
-          onClick={() => goPage(router, `/${locale}/livreur/${day}/gps`)}
-          className="min-w-0 flex-1 text-start"
-        >
-          <span className="block truncate text-sm font-black">{labels.gps}</span>
-          <span className="block truncate font-mono text-[11px] font-bold tabular-nums opacity-60" dir="ltr">
-            {gpsLocating && !gpsPos ? (labels.gpsLocating ?? "…") : gpsPos ? `${gpsPos.lat.toFixed(5)}, ${gpsPos.lng.toFixed(5)}` : (labels.gpsNoPos ?? "")}
+      <div className={cn("grid gap-2", debtorCount !== null && "sm:grid-cols-2")}>
+        {/* GPS position: live fix + shortcut to the client map. */}
+        <div className="flex items-center gap-2 rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-2.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600">
+            <Satellite size={19} />
           </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => void refreshGps(true)}
-          disabled={gpsLocating}
-          aria-label={labels.gpsRefresh ?? "refresh"}
-          title={labels.gpsRefresh ?? "refresh"}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border-default)"
-        >
-          <RefreshCw size={16} className={cn(gpsLocating && "animate-spin")} />
-        </button>
-        <button
-          type="button"
-          onClick={() => goPage(router, `/${locale}/livreur/${day}/gps`)}
-          aria-label={labels.gps}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--brand-500)/10 text-(--brand-600)"
-        >
-          <Navigation size={17} />
-        </button>
+          <button
+            type="button"
+            onClick={() => goPage(router, `/${locale}/livreur/${day}/gps`)}
+            className="min-w-0 flex-1 text-start"
+          >
+            <span className="block truncate text-sm font-black">{labels.gps}</span>
+            <span className="block truncate font-mono text-[11px] font-bold tabular-nums opacity-60" dir="ltr">
+              {gpsLocating && !gpsPos ? (labels.gpsLocating ?? "…") : gpsPos ? `${gpsPos.lat.toFixed(5)}, ${gpsPos.lng.toFixed(5)}` : (labels.gpsNoPos ?? "")}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void refreshGps(true)}
+            disabled={gpsLocating}
+            aria-label={labels.gpsRefresh ?? "refresh"}
+            title={labels.gpsRefresh ?? "refresh"}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border-default)"
+          >
+            <RefreshCw size={16} className={cn(gpsLocating && "animate-spin")} />
+          </button>
+          <button
+            type="button"
+            onClick={() => goPage(router, `/${locale}/livreur/${day}/gps`)}
+            aria-label={labels.gps}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--brand-500)/10 text-(--brand-600)"
+          >
+            <Navigation size={17} />
+          </button>
+        </div>
+        {debtorCount !== null && (
+          <button type="button" onClick={() => goPage(router, `/${locale}/livreur/${day}/debts`)}
+            className="flex min-h-16 w-full items-center gap-2.5 rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-2.5 text-start transition hover:border-(--brand-500)">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-(--brand-500)/15 text-(--brand-600)"><Wallet size={19} aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 text-sm font-black">{tDebts("title")}</span>
+            <bdi aria-label={tDebts("count", { count: debtorCount })}
+              className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", debtorCount > 0
+                ? "bg-rose-600 text-white" : "bg-(--bg-sunken) text-(--text-secondary)")}>
+              {new Intl.NumberFormat(locale).format(debtorCount)}
+            </bdi>
+            <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-(--brand-600) rtl:rotate-180" />
+          </button>
+        )}
       </div>
 
       {/* Responsive tile density: 3 columns on phones so the whole set

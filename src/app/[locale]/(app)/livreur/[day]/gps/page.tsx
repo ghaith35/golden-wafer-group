@@ -8,6 +8,7 @@ import { getLivreurVan } from "../../_data";
 import { parseDay, todaySlug } from "../../_days";
 import { todayJourneeTour } from "@/lib/tournees/journee-today";
 import { dayBounds } from "@/lib/livreur/day-access";
+import { vanClientSectors } from "@/lib/livreur/van-clients";
 import { GpsClient } from "./GpsClient";
 import { ensureDayTours } from "@/lib/tournees/plans";
 import { algiersDayKey } from "@/lib/tournees/days";
@@ -51,13 +52,7 @@ export default async function LivreurGpsPage({
         isActive: true,
         gpsLat: { not: null },
         gpsLng: { not: null },
-        secteur: {
-          companyId: session.companyId,
-          OR: [
-            { tourneePlans: { some: { companyId: session.companyId, locationId: van.id, isActive: true } } },
-            { tournees: { some: { companyId: session.companyId, locationId: van.id, date: { gte: start, lte: end } } } },
-          ],
-        },
+        secteur: vanClientSectors(session.companyId, van.id, { start, end }),
       },
       select: {
         id: true, code: true, name: true, phone: true, gpsLat: true, gpsLng: true,

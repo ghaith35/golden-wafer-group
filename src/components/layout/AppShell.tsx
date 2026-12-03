@@ -350,6 +350,7 @@ export function AppShell({ children, initialRole = null, initialUsername = null,
       { key: "vanExpense", href: `livreur/${day}/expenses`, Icon: Wallet },
       { key: "vanClients", href: `livreur/${day}`, Icon: UserRound },
       { key: "vanGps", href: `livreur/${day}/gps`, Icon: Satellite },
+      ...(sell ? [{ key: "vanClientDebts", href: `livreur/${day}/debts`, Icon: Wallet }] : []),
       ...(threePackOn ? [{ key: "vanGifts", href: `livreur/${day}/gifts`, Icon: Gift }] : []),
       // Vendeur enters the same van flow, but it reads "Get command" —
       // never "sell van".

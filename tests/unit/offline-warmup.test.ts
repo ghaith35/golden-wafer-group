@@ -23,10 +23,11 @@ describe("offline warmup generation lockstep", () => {
     expect(urls.length).toBeGreaterThan(10);
     expect(urls).toContain("/ar/livreur/2026-10-13/start");
     expect(urls).toContain("/ar/livreur/2026-10-13/commandes?ready=1");
+    expect(urls).toContain("/ar/livreur/2026-10-13/debts");
     expect(urls).not.toContain("/ar/livreur");
     const seller = warmManifest("ar", "2026-10-13", "Vendeur");
     expect(seller).toContain("/ar/livreur/2026-10-13/commande");
-    expect(seller.some((url) => /\/(vente|factures|demande)$|\?ready=1/.test(url))).toBe(false);
+    expect(seller.some((url) => /\/(vente|factures|demande|debts)$|\?ready=1/.test(url))).toBe(false);
     vi.unstubAllGlobals();
   });
 });

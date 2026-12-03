@@ -142,6 +142,66 @@ function TourProgress({ summary, period, format }: {
   );
 }
 
+function DebtSummary({ debt, format, dateLabel }: {
+  debt: VanStatisticsSummary["debt"]; format: Intl.NumberFormat; dateLabel: (date: string) => string;
+}) {
+  const t = useTranslations("vanStatistics.debt");
+  const ts = useTranslations("vanStatistics");
+  const [expanded, setExpanded] = useState(false);
+  const rows = expanded ? debt.documents : debt.documents.slice(0, 5);
+
+  return (
+    <section className={card}>
+      <h2 className="flex items-center gap-2 text-base font-black">
+        <Wallet size={18} aria-hidden="true" className="text-(--brand-600)" />{t("title")}
+      </h2>
+      <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {([
+          ["accountDue", dzMoney(debt.accountDue, 2)],
+          ["documentDue", dzMoney(debt.documentDue, 2)],
+          ["collected", dzMoney(debt.collected, 2)],
+          ["customers", format.format(debt.customers)],
+        ] as const).map(([label, value]) => (
+          <div key={label} className={cn("min-w-0 rounded-xl px-3 py-2", label === "accountDue" ? "bg-(--brand-500)/12" : "bg-(--bg-sunken)")}>
+            <dt className="text-xs font-semibold text-(--text-secondary)">{t(label)}</dt>
+            <dd className="mt-1 wrap-anywhere text-sm font-black tabular-nums sm:text-base"><bdi>{value}</bdi></dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <h3 className="text-sm font-black">{t("documents")}</h3>
+        <bdi className="rounded-lg bg-(--bg-sunken) px-2 py-1 text-xs font-bold">{format.format(debt.documents.length)}</bdi>
+      </div>
+      {rows.length ? (
+        <>
+          <p className="mt-1 text-xs leading-relaxed text-(--text-secondary)">{t("paymentNote")}</p>
+          <ul className="mt-2 divide-y divide-(--border-subtle)">
+            {rows.map((document) => (
+              <li key={document.id} className="flex items-center gap-2.5 py-2.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-(--bg-sunken) text-(--brand-600)"><ReceiptText size={16} aria-hidden="true" /></span>
+                <div className="min-w-0 flex-1">
+                  <bdi className="block wrap-anywhere text-sm font-bold">{document.client}</bdi>
+                  <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-[11px] text-(--text-secondary)">
+                    <span>{t(document.kind === "INVOICE" ? "invoice" : document.kind === "DELIVERY" ? "delivery" : "ticket")}</span>
+                    <bdi>{document.number}</bdi><bdi>{dateLabel(document.date)}</bdi>
+                  </p>
+                </div>
+                <bdi className="min-w-0 max-w-[43%] wrap-anywhere text-end text-xs font-black tabular-nums sm:text-sm">{dzMoney(document.due, 2)}</bdi>
+              </li>
+            ))}
+          </ul>
+          {debt.documents.length > 5 && (
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+              className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-(--bg-sunken) text-xs font-extrabold">
+              {ts(expanded ? "showFewer" : "showMore")} <ChevronDown size={15} className={cn(expanded && "rotate-180")} aria-hidden="true" />
+            </button>
+          )}
+        </>
+      ) : <p className="py-4 text-center text-sm text-(--text-secondary)">{t("empty")}</p>}
+    </section>
+  );
+}
+
 function TopProducts({ summary, format }: { summary: VanStatisticsSummary; format: Intl.NumberFormat }) {
   const t = useTranslations("vanStatistics");
   const [expanded, setExpanded] = useState(false);
@@ -196,8 +256,9 @@ export function VanStatisticsClient({ locale, day, vanName, data, objective }: {
   const dateLabel = (date: string) => shortDate.format(new Date(`${date}T12:00:00Z`));
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
   const bonusRate = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
-  const goal = objective?.goal;
-  const goalProgress = objective && goal ? Math.min(100, Math.max(0, objective.sales / goal.target * 100)) : 0;
+  const goal = objective?.primaryGoal;
+  const goalProgress = objective && goal ? Math.min(1, Math.max(0, objective.sales / goal.target)) : 0;
+  const goalPercent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const change = summary.previousTotal > 0 ? (summary.salesTotal - summary.previousTotal) / summary.previousTotal : null;
   const comparison = summary.previousFrom === summary.previousTo
     ? dateLabel(summary.previousFrom)
@@ -262,6 +323,31 @@ export function VanStatisticsClient({ locale, day, vanName, data, objective }: {
         </dl>
       </section>
 
+      {objective && goal && (
+        <section className={card}>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-black"><Target size={18} aria-hidden="true" className="shrink-0 text-(--brand-600)" />{t("monthlyObjective")} <bdi>{bonusRate.format(goal.rateBps / 10_000)}</bdi></h2>
+            <bdi className="rounded-lg bg-(--brand-500)/15 px-2.5 py-1 text-sm font-black tabular-nums">{goalPercent.format(goalProgress)}</bdi>
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-2">
+            <div className="rounded-xl bg-(--bg-sunken) p-2.5"><dt className="text-xs text-(--text-secondary)">{t("objectiveSales")}</dt><dd className="font-black"><bdi>{dzMoney(objective.sales, 2)}</bdi></dd></div>
+            <div className="rounded-xl bg-(--bg-sunken) p-2.5"><dt className="text-xs text-(--text-secondary)">{t("objectiveTarget")}</dt><dd className="font-black"><bdi>{dzMoney(goal.target, 2)}</bdi></dd></div>
+          </dl>
+          <div role="progressbar" aria-label={t("monthlyObjective")} aria-valuenow={Math.round(goalProgress * 100)} className="mt-3 h-2.5 overflow-hidden rounded-full bg-(--bg-sunken)">
+            <div className={cn("h-full rounded-full", goalProgress === 1 ? "bg-emerald-600" : "bg-(--brand-500)")} style={{ width: `${goalProgress * 100}%` }} />
+          </div>
+          <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs font-semibold text-(--text-secondary)">
+            <span>{objective.sales >= goal.target ? t("objectiveGoalReached") : t("objectiveRemaining", { amount: dzMoney(goal.target - objective.sales, 2) })}</span>
+            <span>{t("objectiveRate")} <bdi>{bonusRate.format(objective.rateBps / 10_000)}</bdi></span>
+          </div>
+          {objective.nextTarget !== null && objective.nextRateBps !== null && objective.nextTarget > goal.target && (
+            <div className="mt-2 flex flex-wrap justify-between gap-1 border-t border-(--border-subtle) pt-2 text-xs font-semibold text-(--text-secondary)">
+              <span>{t("objectiveNextTarget")}</span><bdi>{dzMoney(objective.nextTarget, 2)} · {bonusRate.format(objective.nextRateBps / 10_000)}</bdi>
+            </div>
+          )}
+        </section>
+      )}
+      <DebtSummary key={period} debt={summary.debt} format={format} dateLabel={(date) => shortDate.format(new Date(date))} />
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,.9fr)]">
         <div className="min-w-0 space-y-3">
           <SalesTrend key={period} summary={summary} period={period} locale={locale} />
@@ -296,22 +382,6 @@ export function VanStatisticsClient({ locale, day, vanName, data, objective }: {
           ))}
         </dl>
       </section>
-      {objective && goal && (
-        <section className={card}>
-          <h2 className="flex items-center gap-2 text-base font-black"><Target size={18} aria-hidden="true" className="text-(--brand-600)" />{t("monthlyObjective")}</h2>
-          <dl className="mt-3 grid grid-cols-2 gap-2">
-            <div><dt className="text-xs text-(--text-secondary)">{t("objectiveSales")}</dt><dd className="font-black"><bdi>{dzMoney(objective.sales, 2)}</bdi></dd></div>
-            <div><dt className="text-xs text-(--text-secondary)">{t("objectiveRate")}</dt><dd className="font-black"><bdi>{bonusRate.format(objective.rateBps / 10_000)}</bdi></dd></div>
-          </dl>
-          <div className="mt-3 flex flex-wrap justify-between gap-1 text-xs font-semibold text-(--text-secondary)">
-            <span>{t(objective.nextTarget === null ? "objectiveReached" : "objectiveNextTarget")}</span>
-            <bdi>{dzMoney(goal.target, 2)} · {bonusRate.format(goal.rateBps / 10_000)}</bdi>
-          </div>
-          <div role="progressbar" aria-label={t("monthlyObjective")} aria-valuenow={Math.round(goalProgress)} className="mt-2 h-2 overflow-hidden rounded-full bg-(--bg-sunken)">
-            <div className="h-full rounded-full bg-(--brand-500)" style={{ width: `${goalProgress}%` }} />
-          </div>
-        </section>
-      )}
       <TopProducts key={period} summary={summary} format={format} />
       <p className="px-1 text-xs text-(--text-secondary)">{t("updated")} · <bdi>{new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(data.generatedAt))}</bdi></p>
     </div>

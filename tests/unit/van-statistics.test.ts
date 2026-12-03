@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { vanDebtors } from "@/lib/livreur/van-clients";
 
 const require = createRequire(import.meta.url);
 const root = mkdtempSync(join(tmpdir(), "gw-van-stats-"));
@@ -119,4 +120,71 @@ it("credits a delivered order to the selling van while counting dispatch on the 
   const [selling, dispatching] = await Promise.all([loadStats(companyId, seller.id, now), loadStats(companyId, dispatcher.id, now)]);
   expect(selling.periods.day).toMatchObject({ sales: 1, deliveries: 0, salesTotal: 500, orderStats: { delivered: 1 } });
   expect(dispatching.periods.day).toMatchObject({ sales: 0, deliveries: 1, salesTotal: 0, orderStats: { delivered: 0 } });
+});
+
+it("shows van debt by period without counting a delivery and its invoice twice", async () => {
+  const { id: companyId } = await prisma.company.create({ data: { name: "Debt statistics" } });
+  const [van, other] = await Promise.all(["Seller", "Other"].map((name) =>
+    prisma.store.create({ data: { companyId, name, kind: "VAN" } }),
+  ));
+  const customer = await prisma.customer.create({ data: { companyId, name: "Client", code: "CL-D", balance: 90 } });
+  const settled = await prisma.customer.create({ data: { companyId, name: "Settled", code: "CL-S", balance: 0 } });
+  const date = new Date("2026-12-08T09:00:00Z");
+  const weekDate = new Date("2026-12-05T09:00:00Z");
+  const now = new Date("2026-12-08T11:00:00Z");
+  const base = { companyId, clientId: customer.id, locationId: van.id, kind: "TICKET", status: "DELIVERED", total: 100, paid: 70, date } as const;
+  const delivery = await prisma.sale.create({ data: {
+    ...base, number: "BL-DEBT", kind: "DELIVERY", status: "INVOICED", locationId: other.id, salesVanId: van.id, paid: 15,
+  } });
+  await prisma.sale.createMany({ data: [
+    { ...base, number: "FAC-DEBT", kind: "INVOICE", status: "INVOICED", sourceId: delivery.id, locationId: other.id, salesVanId: van.id, paid: 40 },
+    { ...base, number: "TICKET-DEBT", date: weekDate },
+    { ...base, number: "OTHER", locationId: other.id },
+    { ...base, number: "CANCELLED", status: "CANCELLED" },
+    { ...base, number: "SETTLED", clientId: settled.id },
+    { ...base, number: "PAID", paid: 100 },
+  ] });
+  await prisma.versement.createMany({ data: [
+    { companyId, clientId: customer.id, locationId: van.id, kind: "CLIENT_PAYMENT", date, amount: 25 },
+    { companyId, clientId: customer.id, locationId: other.id, kind: "CLIENT_PAYMENT", date, amount: 60 },
+    { companyId, clientId: customer.id, locationId: van.id, kind: "CLIENT_PAYMENT", date: weekDate, amount: 5 },
+  ] });
+
+  const { periods } = await loadStats(companyId, van.id, now);
+  expect(periods.day.debt).toMatchObject({
+    documentDue: 60, accountDue: 90, customers: 1, collected: 25,
+    documents: [{ number: "FAC-DEBT", kind: "INVOICE", due: 60, client: "Client" }],
+  });
+  expect(periods.week.debt).toMatchObject({
+    documentDue: 90, accountDue: 90, customers: 1, collected: 30,
+    documents: [{ number: "FAC-DEBT" }, { number: "TICKET-DEBT" }],
+  });
+});
+
+it("lists debtors from every assigned sector without requiring a sale from the van", async () => {
+  const { id: companyId } = await prisma.company.create({ data: { name: "Van debtor scope" } });
+  const [van, other] = await Promise.all(["Assigned", "Other"].map((name) =>
+    prisma.store.create({ data: { companyId, name, kind: "VAN" } }),
+  ));
+  const { code: wilayaCode } = await prisma.wilaya.create({ data: { code: 16, nameFr: "Alger", nameAr: "الجزائر" } });
+  const [planned, today, outside] = await Promise.all(["Weekly", "Extra", "Outside"].map((name) =>
+    prisma.secteur.create({ data: { companyId, wilayaCode, name } }),
+  ));
+  const date = new Date(2026, 11, 8, 12);
+  await prisma.tourneePlan.createMany({ data: [
+    { companyId, locationId: van.id, secteurId: planned.id, weekday: 4, anchorKey: "2026-12-03" },
+    { companyId, locationId: other.id, secteurId: outside.id, weekday: 4, anchorKey: "2026-12-03" },
+  ] });
+  await prisma.tournee.create({ data: { companyId, locationId: van.id, secteurId: today.id, date } });
+  await prisma.customer.createMany({ data: [
+    { companyId, secteurId: planned.id, code: "A", name: "Weekly debtor", balance: 150 },
+    { companyId, secteurId: today.id, code: "B", name: "Extra debtor", balance: 80 },
+    { companyId, secteurId: planned.id, code: "C", name: "Paid", balance: 0 },
+    { companyId, secteurId: planned.id, code: "D", name: "Inactive", balance: 100, isActive: false },
+    { companyId, secteurId: outside.id, code: "E", name: "Other van debtor", balance: 200 },
+  ] });
+  const where = vanDebtors(companyId, van.id, { start: new Date(+date - 1000), end: new Date(+date + 1000) });
+  const rows = await prisma.customer.findMany({ where, select: { code: true }, orderBy: { code: "asc" } });
+  expect(rows).toEqual([{ code: "A" }, { code: "B" }]);
+  expect(await prisma.customer.count({ where })).toBe(rows.length);
 });

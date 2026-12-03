@@ -57,6 +57,7 @@
     "dailyCash": "صندوق اليوم",
     "threepack": "حزمة هدية",
     "vanGps": "مواقع GPS",
+    "vanClientDebts": "ديون الزبائن",
     "vanGifts": "الهدايا",
     "closedVisits": "زيارات الزبائن",
     "logoHide": "إخفاء الشعار من الخلفية",
@@ -1394,7 +1395,31 @@
       "clear": "إلغاء التحديد"
     }
   },
+  "driverDebts": {
+    "title": "ديون الزبائن",
+    "total": "إجمالي الديون",
+    "count": "الزبائن المدينون: {count, number}",
+    "search": "ابحث بالاسم أو الرمز أو الهاتف",
+    "empty": "لا يوجد زبائن مدينون في قطاعاتك.",
+    "noMatches": "لا يوجد زبائن مطابقون للبحث."
+  },
   "vanStatistics": {
+    "objectiveTarget": "هدف المبيعات",
+    "objectiveGoalReached": "تم بلوغ الهدف",
+    "objectiveRemaining": "المتبقي للهدف: {amount}",
+    "debt": {
+      "title": "ديون الزبائن",
+      "accountDue": "أرصدة ديون الزبائن الحالية",
+      "documentDue": "المتبقي على المستندات",
+      "collected": "تحصيلات الديون",
+      "customers": "الزبائن المدينون",
+      "documents": "المستندات غير المسددة بالكامل",
+      "paymentNote": "قد تخفّض الدفعات على حساب الزبون رصيده قبل تسجيلها على مستند محدد.",
+      "empty": "لا توجد مستندات غير مسددة في هذه الفترة.",
+      "invoice": "فاتورة",
+      "delivery": "وصل تسليم",
+      "ticket": "تذكرة بيع"
+    },
     "monthlyObjective": "هدف المبيعات الشهري",
     "objectiveSales": "المبيعات المحتسبة للهدف",
     "objectiveRate": "النسبة المحققة",

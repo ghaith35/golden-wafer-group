@@ -57,6 +57,7 @@
     "dailyCash": "Caisse du jour",
     "threepack": "Pack cadeau",
     "vanGps": "Positions GPS",
+    "vanClientDebts": "Dettes clients",
     "vanGifts": "Cadeaux",
     "closedVisits": "Visites clients",
     "logoHide": "Masquer le logo en arrière-plan",
@@ -1394,7 +1395,31 @@
       "clear": "Effacer la sélection"
     }
   },
+  "driverDebts": {
+    "title": "Dettes clients",
+    "total": "Total restant dû",
+    "count": "{count, plural, one {# client débiteur} other {# clients débiteurs}}",
+    "search": "Rechercher par nom, code ou téléphone",
+    "empty": "Aucun client débiteur dans vos secteurs.",
+    "noMatches": "Aucun client ne correspond à votre recherche."
+  },
   "vanStatistics": {
+    "objectiveTarget": "Objectif de ventes",
+    "objectiveGoalReached": "Objectif atteint",
+    "objectiveRemaining": "Encore {amount}",
+    "debt": {
+      "title": "Créances clients",
+      "accountDue": "Soldes clients actuels",
+      "documentDue": "Reste dû sur les documents",
+      "collected": "Remboursements encaissés",
+      "customers": "Clients débiteurs",
+      "documents": "Documents avec un reste dû",
+      "paymentNote": "Un paiement sur le compte client peut réduire son solde avant d’être affecté à un document.",
+      "empty": "Aucun document impayé sur cette période.",
+      "invoice": "Facture",
+      "delivery": "Bon de livraison",
+      "ticket": "Ticket"
+    },
     "monthlyObjective": "Objectif de ventes mensuel",
     "objectiveSales": "Ventes prises en compte",
     "objectiveRate": "Taux atteint",

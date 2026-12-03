@@ -14,6 +14,9 @@ import { vanDayCash } from "@/lib/cash/daily";
 import { DashClient } from "./DashClient";
 import { closedClientIdsToday } from "@/lib/closed-visits/service";
 import { loadAreaScope } from "@/lib/users/area-scope.server";
+import { vanDebtors } from "@/lib/livreur/van-clients";
+import { dayBounds } from "@/lib/livreur/day-access";
+import { canSell } from "@/lib/staff-permissions";
 
 /// Step 3 — Dashboard hub: sale, factures, commande, commandes, stock, sync.
 export default async function LivreurDashPage({
@@ -28,7 +31,8 @@ export default async function LivreurDashPage({
   setRequestLocale(locale);
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
-  if (!parseDay(day)) redirect(`/${locale}/livreur`);
+  const selectedDate = parseDay(day);
+  if (!selectedDate) redirect(`/${locale}/livreur`);
   // The journée dashboard is ALWAYS today's (départ, sales, cash, stock): the
   // picked day in the URL only decides which clients are shown elsewhere.
   const date = parseDay(todaySlug())!;
@@ -59,7 +63,7 @@ export default async function LivreurDashPage({
     prisma.priceTier.findMany({ where: { companyId: session.companyId, isActive: true }, orderBy: { sortOrder: "asc" } }),
     loadAreaScope(session.userId, session.role),
   ]);
-  const [todayAll, readyCount, dayTours, till] = await Promise.all([
+  const [todayAll, readyCount, dayTours, till, debtorCount] = await Promise.all([
     prisma.sale.aggregate({
       where: {
         companyId: session.companyId,
@@ -82,6 +86,7 @@ export default async function LivreurDashPage({
     }),
     // Live till math for the auto-filled declaration (from his sales).
     vanDayCash(session.companyId, van.id, date).catch(() => null),
+    canSell(session.role) ? prisma.customer.count({ where: vanDebtors(session.companyId, van.id, dayBounds(selectedDate)) }) : null,
   ]);
 
   // Handover: once the admin has RECEIVED the cash (fully) or CLOSED the day, the
@@ -132,6 +137,7 @@ export default async function LivreurDashPage({
       dayCount={today._count}
       dayTotal={Number(today._sum.total ?? 0)}
       readyCount={readyCount}
+      debtorCount={debtorCount}
       tournee={tournee ? JSON.parse(JSON.stringify(tournee)) : null}
       tourProgress={progress}
       requireTourCompletion={tournee?.location.requireTourCompletion ?? false}

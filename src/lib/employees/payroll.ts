@@ -33,6 +33,9 @@ export function computeObjective(sales: number, tiers?: ObjectiveTier[] | null) 
     nextTarget: next?.target ?? null,
     nextRateBps: next?.rateBps ?? null,
     goal: next ?? ordered?.at(-1),
+    primaryGoal: ordered
+      ? ordered.find((tier) => tier.rateBps === 100) ?? ordered[0]
+      : { target: OBJECTIVE_FIRST, rateBps: 100 },
   };
 }
 
