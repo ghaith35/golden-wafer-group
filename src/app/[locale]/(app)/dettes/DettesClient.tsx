@@ -150,7 +150,7 @@ export function DettesClient({ labels, vans }: { labels: Record<string, string>;
         party === "clients"
           ? { clientId: paying.id, amount: val, date, notes: notes || null }
           : { supplierId: paying.id, amount: val, date, notes: notes || null };
-      const res = await fetch(`/api/debts/${party}/pay`, {
+      const res = await fetch(`/api/debts/${party}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -163,6 +163,8 @@ export function DettesClient({ labels, vans }: { labels: Record<string, string>;
       }
       setPaying(null);
       await load();
+    } catch {
+      setError("failed");
     } finally {
       setSaving(false);
     }

@@ -15,6 +15,7 @@ export default async function PosPage({ params }: { params: Promise<{ locale: st
   if (!settings.posEnabled) redirect(`/${locale}/sales`);
   const t = await getTranslations("sales");
   const tc = await getTranslations("common");
+  const tl = await getTranslations("livreur");
   const [depots, products, categories, clients, tiers] = await Promise.all([
     prisma.store.findMany({ where: { companyId: session.companyId, isActive: true }, orderBy: { name: "asc" } }),
     prisma.product.findMany({
@@ -56,7 +57,7 @@ export default async function PosPage({ params }: { params: Promise<{ locale: st
       creditEnabled={settings.creditSalesEnabled}
       allowPieces={settings.pieceSalesEnabled}
       labels={{
-        title: t("pos"), search: tc("search"), total: t("total"), paid: t("paid"),
+        title: t("pos"), search: tc("search"), total: t("total"), paid: t("paid"), cart: tl("facture"),
         remise: t("remise"), client: t("client"), walkin: t("walkin"), searchClient: t("searchClient"),
         balance: t("balance"), tier: t("tier"), depot: t("location"), qty: t("qty"),
         unit: t("unit"), price: t("price"), cashOnly: t("cashOnly"), notes: t("notes"),

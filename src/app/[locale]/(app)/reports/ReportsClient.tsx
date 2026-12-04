@@ -7,6 +7,7 @@ import {
   ShoppingCart, Truck, Trophy, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import { RangePicker } from "@/components/dashboard/RangePicker";
+import { VanPickerDialog } from "@/components/dashboard/VanPickerDialog";
 import { TrendChart } from "@/components/dashboard/charts";
 import { EmptyState } from "@/components/motion/EmptyState";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ function useReport<T>(query: string, version: number) {
   const current = result?.query === query && result.version === version ? result : undefined;
   return {
     data: current?.data,
+    lastData: result?.data,
     loading: !!query && !current,
     error: current?.data === null,
     refresh: () => {
@@ -272,13 +274,17 @@ export function ReportsClient() {
   const version = useDataVersion();
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
   const [selected, setSelected] = useState<string>();
+  const [vanIds, setVanIds] = useState<string[]>([]);
+  const [draftVans, setDraftVans] = useState<string[] | null>(null);
   const [today] = useState(() => {
     const [year, month, day] = reportDay.format(new Date()).split("-").map(Number);
     return new Date(year, month - 1, day);
   });
   const dates = range ? `&${new URLSearchParams(range)}` : "";
   const fleet = useReport<FleetVan[]>(`report=fleet${dates}`, version);
-  const vans = fleet.data ?? [];
+  const options = fleet.lastData ?? [];
+  const activeVanIds = vanIds.filter((id) => options.some((van) => van.id === id));
+  const vans = (fleet.data ?? []).filter((van) => !activeVanIds.length || activeVanIds.includes(van.id));
   const current = vans.find((van) => van.id === selected) ?? vans[0];
   const report = useReport<VanDetail>(current ? `report=van-detail&van=${encodeURIComponent(current.id)}${dates}` : "", version);
   const fleetTotals = vans.reduce((totals, van) => ({
@@ -296,20 +302,29 @@ export function ReportsClient() {
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--gold-wash) text-(--gold-text)"><Truck size={20} aria-hidden /></span>
           <h1 className="text-xl leading-tight font-black sm:text-2xl">{t("fleet")}</h1>
         </div>
-        <RangePicker
-          value={range}
-          now={today}
-          locale={locale}
-          onApply={(from, to) => setRange({ from, to })}
-          onClear={() => setRange(null)}
-          labels={{
-            btn: dashboard("rangeBtn"), title: dashboard("rangeTitle"), from: dashboard("rangeFrom"), to: dashboard("rangeTo"),
-            apply: dashboard("rangeApply"), clear: dashboard("rangeClear"), days: (n) => dashboard("rangeDays", { n }),
-            today: dashboard("rangeToday"), yesterday: dashboard("rangeYesterday"), last7: dashboard("range7"), last30: dashboard("range30"),
-            thisMonth: dashboard("rangeThisMonth"), lastMonth: dashboard("rangeLastMonth"), thisYear: dashboard("rangeThisYear"),
-            invalid: dashboard("rangeInvalid"), max: dashboard("rangeMax"),
-          }}
-        />
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {options.length > 0 && (
+            <button type="button" aria-haspopup="dialog" onClick={() => setDraftVans(activeVanIds)}
+              className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-xl border bg-(--bg-surface) px-3 text-xs font-black hover:border-(--brand-500) lg:min-h-9",
+                activeVanIds.length ? "border-(--brand-500)" : "border-(--border-default)")}>
+              <Truck size={14} aria-hidden="true" />{dashboard("filterVans")}{activeVanIds.length > 0 && ` (${activeVanIds.length})`}
+            </button>
+          )}
+          <RangePicker
+            value={range}
+            now={today}
+            locale={locale}
+            onApply={(from, to) => setRange({ from, to })}
+            onClear={() => setRange(null)}
+            labels={{
+              btn: dashboard("rangeBtn"), title: dashboard("rangeTitle"), from: dashboard("rangeFrom"), to: dashboard("rangeTo"),
+              apply: dashboard("rangeApply"), clear: dashboard("rangeClear"), days: (n) => dashboard("rangeDays", { n }),
+              today: dashboard("rangeToday"), yesterday: dashboard("rangeYesterday"), last7: dashboard("range7"), last30: dashboard("range30"),
+              thisMonth: dashboard("rangeThisMonth"), lastMonth: dashboard("rangeLastMonth"), thisYear: dashboard("rangeThisYear"),
+              invalid: dashboard("rangeInvalid"), max: dashboard("rangeMax"),
+            }}
+          />
+        </div>
       </header>
 
       {fleet.loading && <ReportState message={t("loading")} />}
@@ -385,6 +400,12 @@ export function ReportsClient() {
           {report.data && <VanReport key={report.data.van.id + dates} detail={report.data} />}
         </>
       )}
+      <VanPickerDialog vans={options} draft={draftVans} onChange={setDraftVans} onClose={() => setDraftVans(null)}
+        onApply={(ids) => {
+          setVanIds(ids);
+          setDraftVans(null);
+          setSelected(current && (!ids.length || ids.includes(current.id)) ? current.id : undefined);
+        }} />
     </div>
   );
 }

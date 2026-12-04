@@ -5,16 +5,18 @@ import { ladderLine } from "@/lib/pricing";
 import { useFlip } from "@/lib/useFlip";
 import { dz } from "@/lib/format";
 import { matchClient } from "@/lib/clients/display";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Check, Minus, Package, Plus, ReceiptText, Search, ShoppingCart, Trash2, X } from "lucide-react";
+import { Check, ChevronUp, Minus, Package, Plus, ReceiptText, Search, ShoppingBag, ShoppingCart, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { UnitQty, factorOf, baseNameOf, packBreakdown, saleUnits, normFactor } from "@/components/products/UnitQty";
 import { ProductCardDetails } from "@/components/products/ProductCardDetails";
 import { cn } from "@/lib/utils";
+import { useKeyboardInset } from "@/lib/useKeyboardInset";
 import { GiftLineRow, colisMap, giftBodyLines, lineBaseQty, useGifts, useThreePackRules } from "@/components/threepack/useThreePack";
 import { applyDeals } from "@/lib/threepack/match";
 
@@ -43,6 +45,13 @@ type Line = { productId: string; unitId: string; qty: number; unitPrice: string;
 const inputCls = "h-11 w-full rounded-lg border border-(--border-default) bg-(--bg-surface) px-3 text-sm outline-none focus:border-(--brand-500)";
 
 const fmt = (v: number) => dz(v);
+const desktopQuery = "(min-width: 1024px)";
+const isDesktop = () => window.matchMedia(desktopQuery).matches;
+function watchDesktop(listener: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
 
 export function PosClient({
   locale,
@@ -130,16 +139,23 @@ export function PosClient({
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ id: string; total: number; paid: number } | null>(null);
+  const [done, setDone] = useState<{ id: string; total: number; paid: number; change: number } | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const desktop = useSyncExternalStore(watchDesktop, isDesktop, () => true);
+  const kbInset = useKeyboardInset();
   const searchRef = useRef<HTMLInputElement>(null);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
-    searchRef.current?.focus();
+    if (isDesktop()) searchRef.current?.focus();
     return () => {
       if (timer.current) window.clearTimeout(timer.current);
     };
   }, []);
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus();
+  }, [searchOpen]);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   // 3pack: free colis appear automatically in the cart (price 0, deducted from
@@ -255,7 +271,7 @@ export function PosClient({
     setClientQ("");
     setDone(null);
     setError(null);
-    searchRef.current?.focus();
+    if (searchOpen || desktop) searchRef.current?.focus();
   }
 
   async function submit() {
@@ -282,7 +298,7 @@ export function PosClient({
           qrScanned: false,
           tourneeId: null,
           remise: docRemise,
-          paid: paidNum,
+          paid: paid === "" ? null : paidNum,
           notes: null,
           lines: valid.map((l) => ({
             productId: l.productId,
@@ -298,20 +314,217 @@ export function PosClient({
         setError(data.error ?? "save_failed");
         return;
       }
-      setDone({ id: data.id, total: totals.total, paid: paidNum });
+      const total = Number(data.total);
+      const recordedPaid = Number(data.paid);
+      const change = paid === "" ? 0 : Math.max(0, Math.round((paidNum + Number.EPSILON) * 100) - Math.round(recordedPaid * 100)) / 100;
+      setCartOpen(false);
+      setDone({ id: data.id, total, paid: recordedPaid, change });
+    } catch {
+      setError("save_failed");
     } finally {
       setBusy(false);
     }
   }
 
+  const cartBody = (
+    <>
+      <div className="mb-3 flex min-h-12 items-center justify-between rounded-xl bg-(--bg-sunken) px-3 py-2">
+        <span className="flex items-center gap-2 text-base font-black">
+          <ReceiptText size={19} className="text-(--brand-600)" />
+          {labels.total}
+          <span className="rounded-full bg-(--brand-500) px-2.5 py-1 text-xs font-black text-(--brand-contrast)">{count}</span>
+        </span>
+        {lines.length > 0 && (
+          <button onClick={() => setLines([])} aria-label="clear" className="flex min-h-11 min-w-11 items-center justify-center text-xs font-bold text-red-500 opacity-70 hover:opacity-100">
+            <Trash2 size={14} className="inline me-1" />
+          </button>
+        )}
+      </div>
+
+      <div className="mb-2 grid grid-cols-[1fr_auto] gap-2">
+        <Input placeholder={labels.searchClient} value={clientQ} onChange={(e) => setClientQ(e.target.value)} className="h-11 min-w-0" />
+        <select
+          value={tierId}
+          onChange={(e) => setTierId(e.target.value)}
+          className="h-11 max-w-32 rounded-lg border border-(--border-default) bg-(--bg-surface) px-1 text-xs font-bold"
+          aria-label={labels.tier}
+          title={labels.tier}
+        >
+          <option value="">{client?.tierId ? "★" : `— ${labels.tier}`}</option>
+          {tiers.map((x) => (
+            <option key={x.id} value={x.id}>{x.name}</option>
+          ))}
+        </select>
+      </div>
+      <select value={clientId} onChange={(e) => setClientId(e.target.value)} className={cn(inputCls, "mb-1 h-11")}>
+        <option value="">— {labels.walkin}</option>
+        {clientId && !shownClients.some((c) => c.id === clientId) && client && (
+          <option value={client.id}>{client.name} · {client.code}</option>
+        )}
+        {shownClients.map((c) => (
+          <option key={c.id} value={c.id}>{c.name} · {c.code}</option>
+        ))}
+      </select>
+      {client && (
+        <div className="mb-2 text-xs opacity-60">{labels.balance}: <b>{fmt(client.balance)}</b></div>
+      )}
+
+      <div ref={cartRef} className="mb-2 space-y-1.5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+        {lines.length === 0 && (
+          <div className="rounded-xl border border-dashed border-(--border-default) py-6 text-center text-xs opacity-50">
+            <ShoppingCart size={22} className="mx-auto mb-1" />
+            {labels.empty}
+          </div>
+        )}
+        {lines.map((l, i) => {
+          const p = byId.get(l.productId);
+          if (!p) return null;
+          const price = l.unitPrice === "" ? priceFor(p, l.unitId, l.qty) : Number(l.unitPrice);
+          const units = saleUnits(p, allowPieces);
+          return (
+            <div key={i} data-flip={`${l.productId}:${l.unitId}`} className="rounded-xl border border-(--border-subtle) bg-(--bg-surface) px-2 py-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button onClick={() => bump(i, -1)} className="flex h-11 w-11 shrink-0 lg:h-7 lg:w-7 items-center justify-center rounded-lg border border-(--border-default) hover:bg-(--bg-sunken)" aria-label="-">
+                  <Minus size={14} />
+                </button>
+                <span className="w-8 shrink-0 text-center text-sm font-black tabular-nums">{l.qty}</span>
+                <button onClick={() => bump(i, 1)} className="flex h-11 w-11 shrink-0 lg:h-7 lg:w-7 items-center justify-center rounded-lg border border-(--border-default) hover:bg-(--bg-sunken)" aria-label="+">
+                  <Plus size={14} />
+                </button>
+                <div className="order-first min-w-0 basis-full sm:order-none sm:basis-0 sm:flex-1">
+                  <div className="truncate text-[13px] font-bold">{p.name}</div>
+                  <div className="text-[11px]">
+                    <div className="flex items-center gap-1 opacity-60">
+                      {units.length > 1 ? (
+                        <select
+                          value={l.unitId}
+                          onChange={(e) => setLine(i, { unitId: e.target.value })}
+                          className="min-h-11 rounded bg-transparent text-[11px] font-bold outline-none lg:min-h-0"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {units.map((u) => (
+                            <option key={u.id} value={u.id}>{u.name}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span>{units[0]?.name ?? ""}</span>
+                      )}
+                      <span>/</span>
+                      <span className="font-black tabular-nums">{fmt(price)} {labels.currency}</span>
+                    </div>
+                    {(() => {
+                      const f = factorOf(p, l.unitId);
+                      const piece = p.conversions.filter((c) => c.factor < 1).sort((a, b) => a.factor - b.factor)[0];
+                      if (f >= 1 && piece) {
+                        const n = Math.round(1 / normFactor(piece.factor));
+                        return <div dir="ltr" className="text-end font-bold text-(--brand-600)">{fmt(price / n)} {labels.currency} / {piece.unit.name} =</div>;
+                      }
+                      if (f < 1) {
+                        const n = Math.round(1 / f);
+                        return <div dir="ltr" className="text-end font-bold text-(--brand-600)">{fmt(price * n)} {labels.currency} / {p.baseUnit?.name ?? ""} =</div>;
+                      }
+                      return null;
+                    })()}
+                  </div>
+                  <UnitQty qty={l.qty} factor={factorOf(p, l.unitId)} baseName={baseNameOf(p)} product={p} />
+                </div>
+                <span className="ms-auto shrink-0 text-[13px] font-black tabular-nums sm:ms-0">{fmt(Math.max(0, l.qty * price - l.remise))}</span>
+                <button onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="flex h-11 w-11 shrink-0 items-center justify-center text-red-500 opacity-60 hover:opacity-100 lg:h-7 lg:w-7" aria-label="remove">
+                  <Trash2 size={14} />
+                </button>
+              </div>
+              {l.unitPrice === "" && (
+                <QtyLadderHint
+                  product={p}
+                  unitId={l.unitId}
+                  qty={l.qty}
+                  fallbackTierId={effTier || null}
+                  tierName={(id) => (id ? (tiers.find((x) => x.id === id)?.name ?? "—") : tProd("salePrice"))}
+                  onJump={(q) => setLine(i, { qty: q })}
+                />
+              )}
+            </div>
+          );
+        })}
+        {gifts.map((g) => (
+          <GiftLineRow
+            key={`${g.ruleId}:${g.productId}`}
+            gift={g}
+            product={byId.get(g.productId)}
+            freeLabel={t3("free")}
+            money={`0 ${labels.currency}`}
+          />
+        ))}
+      </div>
+
+      {remiseEnabled && lines.length > 0 && (
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-xs font-bold opacity-60">{labels.remise}</span>
+          <input
+            type="number" min={0} step="any" value={docRemise || ""}
+            onChange={(e) => setDocRemise(Number(e.target.value))}
+            className="h-11 w-28 rounded-lg border border-(--border-default) bg-(--bg-surface) px-2 text-end text-sm font-bold outline-none focus:border-(--brand-500)"
+          />
+        </div>
+      )}
+
+      {totals.dealSaving > 0 && (
+        <div className="mb-1 flex items-center justify-between rounded-xl bg-amber-500/10 px-4 py-2 text-sm font-black text-amber-700">
+          <span>🏷 {t3("dealApplied")}</span>
+          <span className="tabular-nums" dir="ltr">−{fmt(totals.dealSaving)}</span>
+        </div>
+      )}
+      <div className="mb-2 flex min-h-20 flex-wrap items-center justify-between gap-x-3 rounded-xl bg-(--bg-sunken) px-4 py-3">
+        <span className="text-base font-bold opacity-70">{labels.total}</span>
+        <span className="break-words text-2xl font-black tabular-nums sm:text-3xl">{fmt(totals.total)}</span>
+      </div>
+
+    </>
+  );
+
+  const checkout = (
+    <>
+      {cartOpen && error && <p role="alert" className="mb-2 rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
+      <div className="mb-2 flex flex-wrap gap-2">
+        <input
+          type="number" min={0} step="any" value={paid}
+          onChange={(e) => setPaid(e.target.value)}
+          placeholder={creditEnabled ? labels.paid : `${labels.paid} (${labels.cashOnly})`}
+          className="h-11 min-w-0 flex-1 rounded-lg border border-(--border-default) bg-(--bg-surface) px-3 text-base font-black tabular-nums outline-none focus:border-(--brand-500)"
+        />
+        <button
+          onClick={() => setPaid(String(totals.total))}
+          className="min-h-11 shrink-0 rounded-lg border border-(--border-default) px-3 text-xs font-black opacity-70 hover:bg-(--bg-sunken) hover:opacity-100"
+        >
+          {labels.exact}
+        </button>
+      </div>
+
+      {paid !== "" && (
+        <div
+          className={cn(
+            "mb-2 rounded-lg px-3 py-1.5 text-center text-sm font-black",
+            diff >= 0 ? "bg-emerald-500/15 text-emerald-600" : "bg-red-500/10 text-red-500"
+          )}
+        >
+          {diff >= 0 ? `${labels.change}: ${fmt(diff)}` : `${labels.due}: ${fmt(-diff)}`}
+        </div>
+      )}
+
+      <Button onClick={submit} disabled={busy || lines.length === 0} className="h-12 w-full text-base font-black">
+        {busy ? "…" : `${labels.save} · ${fmt(totals.total)}`}
+      </Button>
+    </>
+  );
+
   return (
-    <div className="flex flex-col gap-4 p-5 md:p-6 lg:h-[calc(var(--vh)-3.5rem)] lg:overflow-hidden lg:pb-4">
+    <div className="flex flex-col gap-4 p-3 pb-24 sm:p-5 sm:pb-24 lg:h-[calc(var(--vh)-3.5rem)] lg:overflow-hidden lg:pb-4">
       {error && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
         {/* ── Product shelf (start side) ── */}
-        <div className="min-w-0 space-y-3 lg:h-full lg:overflow-y-auto lg:pe-1">
-          <div className="flex flex-wrap gap-2">
+        <div className="min-w-0 space-y-2.5 lg:h-full lg:overflow-y-auto lg:pe-1">
+          <div className="sticky top-0 z-10 flex flex-wrap gap-2 rounded-xl bg-(--bg-page) py-1 lg:static lg:py-0">
             <select
               value={locationId}
               onChange={(e) => pickLocation(e.target.value)}
@@ -323,7 +536,13 @@ export function PosClient({
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
             </select>
-          <div className="relative min-w-0 flex-1 basis-40">
+          <button type="button" aria-label={labels.search} aria-expanded={searchOpen}
+            onClick={() => { if (searchOpen) setQ(""); setSearchOpen(!searchOpen); }}
+            className={cn("ms-auto grid size-12 shrink-0 place-items-center rounded-xl border lg:hidden",
+              searchOpen ? "border-(--brand-500) bg-(--brand-500) text-(--brand-contrast)" : "border-(--border-default) bg-(--bg-overlay) text-(--brand-600)")}>
+            {searchOpen ? <X size={19} aria-hidden="true" /> : <Search size={19} aria-hidden="true" />}
+          </button>
+          <div className={cn("relative min-w-0 basis-full lg:block lg:flex-1 lg:basis-40", !searchOpen && "hidden")}>
             <Search size={17} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 opacity-50" />
             <input
               ref={searchRef}
@@ -481,191 +700,36 @@ export function PosClient({
           </div>
         </div>
 
-        {/* ── Cart (end side) ── */}
-        <div className="flex min-w-0 flex-col rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-4 lg:h-full lg:min-h-0 lg:overflow-hidden">
-          <div className="mb-3 flex min-h-12 items-center justify-between rounded-xl bg-(--bg-sunken) px-3 py-2">
-            <span className="flex items-center gap-2 text-base font-black">
-              <ReceiptText size={19} className="text-(--brand-600)" />
-              {labels.total}
-              <span className="rounded-full bg-(--brand-500) px-2.5 py-1 text-xs font-black text-(--brand-contrast)">{count}</span>
-            </span>
-            {lines.length > 0 && (
-              <button onClick={() => setLines([])} aria-label="clear" className="flex min-h-11 min-w-11 items-center justify-center text-xs font-bold text-red-500 opacity-70 hover:opacity-100">
-                <Trash2 size={14} className="inline me-1" />
-              </button>
-            )}
+        {desktop && !cartOpen && (
+          <div className="hidden min-w-0 flex-col rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-4 lg:flex lg:h-full lg:min-h-0 lg:overflow-hidden">
+            {cartBody}
+            {checkout}
           </div>
-
-          <div className="mb-2 grid grid-cols-[1fr_auto] gap-2">
-            <Input placeholder={labels.searchClient} value={clientQ} onChange={(e) => setClientQ(e.target.value)} className="h-11 min-w-0" />
-            <select
-              value={tierId}
-              onChange={(e) => setTierId(e.target.value)}
-              className="h-11 max-w-32 rounded-lg border border-(--border-default) bg-(--bg-surface) px-1 text-xs font-bold"
-              aria-label={labels.tier}
-              title={labels.tier}
-            >
-              <option value="">{client?.tierId ? "★" : `— ${labels.tier}`}</option>
-              {tiers.map((x) => (
-                <option key={x.id} value={x.id}>{x.name}</option>
-              ))}
-            </select>
-          </div>
-          <select value={clientId} onChange={(e) => setClientId(e.target.value)} className={cn(inputCls, "mb-1 h-11")}>
-            <option value="">— {labels.walkin}</option>
-            {clientId && !shownClients.some((c) => c.id === clientId) && client && (
-              <option value={client.id}>{client.name} · {client.code}</option>
-            )}
-            {shownClients.map((c) => (
-              <option key={c.id} value={c.id}>{c.name} · {c.code}</option>
-            ))}
-          </select>
-          {client && (
-            <div className="mb-2 text-xs opacity-60">{labels.balance}: <b>{fmt(client.balance)}</b></div>
-          )}
-
-          <div ref={cartRef} className="mb-2 max-h-64 space-y-1.5 overflow-y-auto lg:max-h-none lg:min-h-0 lg:flex-1">
-            {lines.length === 0 && (
-              <div className="rounded-xl border border-dashed border-(--border-default) py-6 text-center text-xs opacity-50">
-                <ShoppingCart size={22} className="mx-auto mb-1" />
-                {labels.empty}
-              </div>
-            )}
-            {lines.map((l, i) => {
-              const p = byId.get(l.productId);
-              if (!p) return null;
-              const price = l.unitPrice === "" ? priceFor(p, l.unitId, l.qty) : Number(l.unitPrice);
-              const units = saleUnits(p, allowPieces);
-              return (
-                <div key={i} data-flip={`${l.productId}:${l.unitId}`} className="rounded-xl border border-(--border-subtle) bg-(--bg-surface) px-2 py-1.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button onClick={() => bump(i, -1)} className="flex h-11 w-11 shrink-0 lg:h-7 lg:w-7 items-center justify-center rounded-lg border border-(--border-default) hover:bg-(--bg-sunken)" aria-label="-">
-                      <Minus size={14} />
-                    </button>
-                    <span className="w-8 shrink-0 text-center text-sm font-black tabular-nums">{l.qty}</span>
-                    <button onClick={() => bump(i, 1)} className="flex h-11 w-11 shrink-0 lg:h-7 lg:w-7 items-center justify-center rounded-lg border border-(--border-default) hover:bg-(--bg-sunken)" aria-label="+">
-                      <Plus size={14} />
-                    </button>
-                    <div className="order-first min-w-0 basis-full sm:order-none sm:basis-0 sm:flex-1">
-                      <div className="truncate text-[13px] font-bold">{p.name}</div>
-                      <div className="text-[11px]">
-                        <div className="flex items-center gap-1 opacity-60">
-                          {units.length > 1 ? (
-                            <select
-                              value={l.unitId}
-                              onChange={(e) => setLine(i, { unitId: e.target.value })}
-                              className="min-h-11 rounded bg-transparent text-[11px] font-bold outline-none lg:min-h-0"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              {units.map((u) => (
-                                <option key={u.id} value={u.id}>{u.name}</option>
-                              ))}
-                            </select>
-                          ) : (
-                            <span>{units[0]?.name ?? ""}</span>
-                          )}
-                          <span>/</span>
-                          <span className="font-black tabular-nums">{fmt(price)} {labels.currency}</span>
-                        </div>
-                        {(() => {
-                          const f = factorOf(p, l.unitId);
-                          const piece = p.conversions.filter((c) => c.factor < 1).sort((a, b) => a.factor - b.factor)[0];
-                          if (f >= 1 && piece) {
-                            const n = Math.round(1 / normFactor(piece.factor));
-                            return <div dir="ltr" className="text-end font-bold text-(--brand-600)">{fmt(price / n)} {labels.currency} / {piece.unit.name} =</div>;
-                          }
-                          if (f < 1) {
-                            const n = Math.round(1 / f);
-                            return <div dir="ltr" className="text-end font-bold text-(--brand-600)">{fmt(price * n)} {labels.currency} / {p.baseUnit?.name ?? ""} =</div>;
-                          }
-                          return null;
-                        })()}
-                      </div>
-                      <UnitQty qty={l.qty} factor={factorOf(p, l.unitId)} baseName={baseNameOf(p)} product={p} />
-                    </div>
-                    <span className="ms-auto shrink-0 text-[13px] font-black tabular-nums sm:ms-0">{fmt(Math.max(0, l.qty * price - l.remise))}</span>
-                    <button onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="flex h-11 w-11 shrink-0 items-center justify-center text-red-500 opacity-60 hover:opacity-100 lg:h-7 lg:w-7" aria-label="remove">
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                  {l.unitPrice === "" && (
-                    <QtyLadderHint
-                      product={p}
-                      unitId={l.unitId}
-                      qty={l.qty}
-                      fallbackTierId={effTier || null}
-                      tierName={(id) => (id ? (tiers.find((x) => x.id === id)?.name ?? "—") : tProd("salePrice"))}
-                      onJump={(q) => setLine(i, { qty: q })}
-                    />
-                  )}
-                </div>
-              );
-            })}
-            {gifts.map((g) => (
-              <GiftLineRow
-                key={`${g.ruleId}:${g.productId}`}
-                gift={g}
-                product={byId.get(g.productId)}
-                freeLabel={t3("free")}
-                money={`0 ${labels.currency}`}
-              />
-            ))}
-          </div>
-
-          {remiseEnabled && lines.length > 0 && (
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-bold opacity-60">{labels.remise}</span>
-              <input
-                type="number" min={0} step="any" value={docRemise || ""}
-                onChange={(e) => setDocRemise(Number(e.target.value))}
-                className="h-11 w-28 rounded-lg border border-(--border-default) bg-(--bg-surface) px-2 text-end text-sm font-bold outline-none focus:border-(--brand-500)"
-              />
-            </div>
-          )}
-
-          {totals.dealSaving > 0 && (
-            <div className="mb-1 flex items-center justify-between rounded-xl bg-amber-500/10 px-4 py-2 text-sm font-black text-amber-700">
-              <span>🏷 {t3("dealApplied")}</span>
-              <span className="tabular-nums" dir="ltr">−{fmt(totals.dealSaving)}</span>
-            </div>
-          )}
-          <div className="mb-2 flex min-h-20 flex-wrap items-center justify-between gap-x-3 rounded-xl bg-(--bg-sunken) px-4 py-3">
-            <span className="text-base font-bold opacity-70">{labels.total}</span>
-            <span className="break-words text-2xl font-black tabular-nums sm:text-3xl">{fmt(totals.total)}</span>
-          </div>
-
-          <div className="mb-2 flex flex-wrap gap-2">
-            <input
-              type="number" min={0} step="any" value={paid}
-              onChange={(e) => setPaid(e.target.value)}
-              placeholder={creditEnabled ? labels.paid : `${labels.paid} (${labels.cashOnly})`}
-              className="h-11 min-w-0 flex-1 rounded-lg border border-(--border-default) bg-(--bg-surface) px-3 text-base font-black tabular-nums outline-none focus:border-(--brand-500)"
-            />
-            <button
-              onClick={() => setPaid(String(totals.total))}
-              className="min-h-11 shrink-0 rounded-lg border border-(--border-default) px-3 text-xs font-black opacity-70 hover:bg-(--bg-sunken) hover:opacity-100"
-            >
-              {labels.exact}
-            </button>
-          </div>
-
-          {paid !== "" && (
-            <div
-              className={cn(
-                "mb-2 rounded-lg px-3 py-1.5 text-center text-sm font-black",
-                diff >= 0 ? "bg-emerald-500/15 text-emerald-600" : "bg-red-500/10 text-red-500"
-              )}
-            >
-              {diff >= 0 ? `${labels.change}: ${fmt(diff)}` : `${labels.due}: ${fmt(-diff)}`}
-            </div>
-          )}
-
-          <Button onClick={submit} disabled={busy || lines.length === 0} className="h-12 w-full text-base font-black">
-            {busy ? "…" : `${labels.save} · ${fmt(totals.total)}`}
-          </Button>
-        </div>
+        )}
       </div>
 
+      {!desktop && kbInset === 0 && !cartOpen && !done && createPortal(
+        <div className="gw-bottom-bar pointer-events-none bg-linear-to-t from-(--bg-page) via-(--bg-page)/85 to-transparent px-3 pt-6 lg:hidden"
+          style={{ bottom: "var(--bottom-chrome, 0px)", zIndex: 45, paddingBottom: "calc(var(--safe-floor, 0px) + 10px)" }}>
+          <button type="button" aria-haspopup="dialog" onClick={() => setCartOpen(true)}
+            className={cn("pointer-events-auto mx-auto flex w-full max-w-xl items-center gap-3 rounded-2xl px-3 py-2.5 text-start shadow-lg",
+              lines.length ? "bg-gradient-brand text-(--brand-contrast)" : "border border-(--border-default) bg-(--bg-overlay)")}>
+            <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-black/10">
+              <ShoppingBag size={21} aria-hidden="true" />
+              <bdi className="absolute -end-1.5 -top-1.5 min-w-5 rounded-full bg-black px-1 text-center text-xs font-black text-white">{lines.length}</bdi>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-bold opacity-75">{labels.cart}</span>
+              <bdi dir="ltr" className="block text-lg font-black tabular-nums">{fmt(totals.total)} {labels.currency}</bdi>
+            </span>
+            <ChevronUp size={21} aria-hidden="true" />
+          </button>
+        </div>,
+        document.querySelector("[data-shell-content]")?.parentElement ?? document.body
+      )}
+      <Modal open={cartOpen} onClose={() => setCartOpen(false)} title={labels.cart} icon={<ShoppingBag size={19} aria-hidden="true" />} footer={checkout} locked={busy}>
+        {cartBody}
+      </Modal>
       <Modal open={done !== null} onClose={reset} title={labels.save} width="sm" icon="✓">
         {done && (
           <div className="text-center">
@@ -686,7 +750,7 @@ export function PosClient({
                 done.paid - done.total >= 0 ? "bg-emerald-500/15 text-emerald-600" : "bg-red-500/10 text-red-500"
               )}>
                 <span>{done.paid - done.total >= 0 ? labels.change : labels.due}</span>
-                <span className="tabular-nums">{fmt(Math.abs(done.paid - done.total))}</span>
+                <span className="tabular-nums">{fmt(done.paid >= done.total ? done.change : done.total - done.paid)}</span>
               </div>
             </div>
             <div className="mt-4 flex gap-2">

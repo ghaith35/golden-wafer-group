@@ -30,6 +30,14 @@ describe("dashboard stats", () => {
   ];
   const d = buildDashboard({ now: NOW, sales, vans, expenses: [{ amount: 50, expenseDate: new Date(2026, 10, 18, 8), locationId: "v1" }] });
 
+  it("splits depot and POS revenue without counting a van sale in the counter card", () => {
+    const pos = sale("pos", NOW, "depot", "c1", [line("p1", "Choco", 2, 250.5, 60)], "POS");
+    const result = buildDashboard({ now: NOW, sales: [...sales, pos], vans, expenses: [] });
+    expect(result.counterSales.day).toEqual({ DEPOT: { revenue: 0, count: 0 }, POS: { revenue: 250.5, count: 1 } });
+    expect(result.counterSales.week.DEPOT).toEqual({ revenue: 100, count: 1 });
+    expect(result.other.week.revenue).toBe(350.5);
+  });
+
   it("reports company and assigned van salaries separately from booked expenses", () => {
     const result = buildDashboard({
       now: NOW,

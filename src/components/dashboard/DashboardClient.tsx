@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { profitAfterSalary, type Agg, type DashboardData, type Period } from "@/lib/dashboard/stats";
 import { MiniBars, TrendChart, compactNum, useCountUp } from "./charts";
 import { ClientName } from "@/components/clients/ClientName";
-import { Modal } from "@/components/ui/Modal";
+import { VanPickerDialog } from "@/components/dashboard/VanPickerDialog";
 import { RangePicker, type RangeLabels } from "./RangePicker";
 
 const ICONS: Record<string, LucideIcon> = { Store, ShoppingCart, Users, Boxes, ArrowLeftRight, Wallet, NotebookPen, BarChart3 };
@@ -168,8 +168,7 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [choosingVans, setChoosingVans] = React.useState(false);
-  const [draftVans, setDraftVans] = React.useState<string[]>([]);
+  const [draftVans, setDraftVans] = React.useState<string[] | null>(null);
   const vansFiltered = selectedVanIds.length > 0;
   const [period, setPeriod] = React.useState<Period>(data.customRange ? "custom" : "day");
   // A new custom window arriving from the server switches the view to it;
@@ -216,7 +215,7 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
     });
   };
   const applyVans = (ids: string[]) => {
-    setChoosingVans(false);
+    setDraftVans(null);
     setOpenVan(null);
     updateQuery((query) => {
       query.delete("vans");
@@ -479,6 +478,36 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
     </div>
   );
 
+  const counter = data.other[period];
+  const counterCard = !vansFiltered && (
+    <section className={cn("shrink-0 rounded-xl border border-(--brand-500)/25 bg-(--gold-wash)", fit ? "px-2.5 py-1.5" : "p-3")}>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h3 className="flex items-center gap-1.5 text-xs font-black"><Store size={15} className="text-(--gold-text)" aria-hidden="true" />{t("otherSales")}</h3>
+        <span className="rounded-md bg-(--bg-overlay) px-1.5 py-0.5 text-[10px] font-bold text-(--text-secondary)">{label(period)}</span>
+      </div>
+      {counter.count ? (
+        <>
+          <dl className="mt-1.5 grid min-w-0 grid-cols-2 gap-1.5">
+            {([["DEPOT", "chDepot", Store], ["POS", "chPos", ShoppingCart]] as const).map(([key, labelKey, Icon]) => {
+              const channel = data.counterSales[period][key];
+              return (
+                <div key={key} className="min-w-0 rounded-lg bg-(--bg-overlay) px-2 py-1">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-bold text-(--text-secondary)"><Icon size={13} aria-hidden="true" className="text-(--gold-text)" />{t(labelKey)}</dt>
+                  <dd className="wrap-anywhere text-sm font-black tabular-nums">{money(channel.revenue, 2)}</dd>
+                  <dd className="text-[10px] font-semibold text-(--text-secondary)">{t("orders")} <bdi className="tabular-nums">{channel.count}</bdi></dd>
+                </div>
+              );
+            })}
+          </dl>
+          <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+            <div className="flex items-baseline gap-1"><dt className="text-(--text-secondary)">{t("revenue")}</dt><dd className="font-black tabular-nums">{money(counter.revenue, 2)}</dd></div>
+            <div className="flex items-baseline gap-1"><dt className="text-(--text-secondary)">{t("profit")}</dt><dd className={cn("font-black tabular-nums", counter.profit < 0 ? "text-(--semantic-danger)" : "text-(--semantic-success)")}>{money(counter.profit, 2)}</dd></div>
+          </dl>
+        </>
+      ) : <p className="mt-1.5 text-xs font-semibold text-(--text-secondary)">{t("noSales")}</p>}
+    </section>
+  );
+
   const vanRows = (
     <div className={cn("flex min-h-0 flex-1 flex-col", fit ? "gap-1" : "gap-2")}>
       <div className="hidden shrink-0 grid-cols-[minmax(0,1.25fr)_repeat(3,minmax(0,1fr))_20px] gap-3 px-3 text-[11px] lg:text-[10px] font-black text-(--text-tertiary) md:grid">
@@ -523,18 +552,7 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
             </div>
           );
         })}
-        {!vansFiltered && <div className={cn("grid grid-cols-1 items-center gap-2 rounded-xl border border-dashed border-(--border-default) px-3 md:grid-cols-[minmax(0,1.25fr)_repeat(3,minmax(0,1fr))_20px] md:gap-3", fit ? "py-1" : "py-2.5")}>
-          <div className="flex items-center gap-2 text-[12.5px] font-black text-(--text-secondary)"><span className={cn("flex items-center justify-center rounded-lg bg-(--bg-sunken)", fit ? "h-6 w-6" : "h-9 w-9")}><Store size={14} /></span>{t("otherSales")}</div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2 md:contents">
-            {PERIODS.map((p) => (
-              <div key={p} className="min-w-0 md:text-end">
-                <div className="break-words lg:whitespace-nowrap text-[12px] font-black tabular-nums text-(--text-secondary)">{money(Math.round(data.other[p].revenue))}</div>
-                <div className="break-words lg:whitespace-nowrap text-[11px] lg:text-[10.5px] font-black tabular-nums text-(--text-tertiary)">{money(Math.round(data.other[p].profit))}</div>
-              </div>
-            ))}
-          </div>
-          <span />
-        </div>}
+
       </div>
     </div>
   );
@@ -548,6 +566,7 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
       icon={Truck}
       right={<span className="hidden text-[11px] lg:text-[10.5px] font-bold text-(--text-tertiary) sm:block">{t("vansPerfHint")}</span>}
     >
+      {counterCard}
       {data.vans.length === 0 ? <div className="py-8 text-center text-xs font-bold text-(--text-tertiary)">{t("noVans")}</div> : vanRows}
       {fit && openVanObj && (
         <div className="absolute inset-0 z-10 flex flex-col overflow-y-auto rounded-2xl bg-(--bg-overlay) p-3" style={{ animation: "gw-pop 0.25s var(--ease-out)" }}>
@@ -581,7 +600,8 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
         {vanOptions.length > 0 && (
           <button
             type="button"
-            onClick={() => { setDraftVans(selectedVanIds); setChoosingVans(true); }}
+            aria-haspopup="dialog"
+            onClick={() => setDraftVans(selectedVanIds)}
             className={cn("inline-flex items-center gap-1.5 rounded-xl border bg-(--bg-surface) font-black hover:border-(--brand-500)", vansFiltered ? "border-(--brand-500)" : "border-(--border-default)", fit ? "px-2 py-1 text-[11px]" : "min-h-11 px-3 text-xs lg:min-h-9")}
           >
             <Truck size={14} />
@@ -735,27 +755,7 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
           </div>
         )}
       </div>
-      <Modal open={choosingVans} onClose={() => setChoosingVans(false)} title={t("filterVans")} width="sm">
-        <div className="max-h-[50vh] space-y-1 overflow-y-auto">
-          {vanOptions.map((van) => (
-            <label key={van.id} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-(--bg-sunken)">
-              <input
-                type="checkbox"
-                checked={draftVans.includes(van.id)}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setDraftVans((ids) => checked ? [...ids, van.id] : ids.filter((id) => id !== van.id));
-                }}
-              />
-              <span dir="auto">{van.name}</span>
-            </label>
-          ))}
-        </div>
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button type="button" className="rounded-lg border border-(--border-default) px-3 py-2 text-sm font-bold" onClick={() => applyVans([])}>{t("companyOverview")}</button>
-          <button type="button" className="rounded-lg bg-(--brand-500) px-3 py-2 text-sm font-bold text-(--brand-contrast) disabled:opacity-50" disabled={!draftVans.length} onClick={() => applyVans(draftVans)}>{t("rangeApply")}</button>
-        </div>
-      </Modal>
+      <VanPickerDialog vans={vanOptions} draft={draftVans} onChange={setDraftVans} onApply={applyVans} onClose={() => setDraftVans(null)} />
     </>
   );
 }

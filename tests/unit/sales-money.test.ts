@@ -101,6 +101,11 @@ describe("createTicket money guards (phone → PC)", () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
+  it("accepts cash tender above a POS total and books only the sale amount", async () => {
+    const result = await createTicket("co", "u1", ticket({ channel: "POS", paid: 250, clientId: null }) as any);
+    expect(result).toMatchObject({ channel: "POS", total: 200, paid: 200, _writes: [] });
+  });
+
   it("tiny float dust over total is NOT overpaid (1150/12 splits)", async () => {
     // 2 × 100 = 200 total, pay 200.004 → within MONEY_EPS → accepted.
     const res = await createTicket("co", "u1", ticket({ paid: 200.004 }) as any);

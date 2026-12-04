@@ -71,6 +71,7 @@ export type DashboardData = {
   vans: VanBlock[];
   /// Sales not made from a van (depot counter / POS / unassigned).
   other: Record<Period, Agg>;
+  counterSales: Record<Period, Record<"DEPOT" | "POS", { revenue: number; count: number }>>;
   recent: Array<{ id: string; number: string; dateIso: string; total: number; client: string; van: string; channel: string }>;
 };
 
@@ -206,6 +207,7 @@ export function buildDashboard(args: {
   const channels = {} as DashboardData["channels"];
   const top = {} as DashboardData["top"];
   const other = {} as DashboardData["other"];
+  const counterSales = {} as DashboardData["counterSales"];
   const vanBlocks: VanBlock[] = vans.map((v) => ({
     id: v.id,
     name: v.name,
@@ -226,6 +228,7 @@ export function buildDashboard(args: {
   periods.custom = { cur: emptyAgg(), prev: emptyAgg() };
   channels.custom = { DEPOT: 0, VAN: 0, POS: 0 };
   other.custom = emptyAgg();
+  counterSales.custom = { DEPOT: { revenue: 0, count: 0 }, POS: { revenue: 0, count: 0 } };
   top.custom = { products: [], clients: [], vans: [] };
   const active: Period[] = R.custom ? [...PERIODS, "custom"] : PERIODS;
   for (const p of active) {
@@ -234,6 +237,7 @@ export function buildDashboard(args: {
     const prev = emptyAgg();
     const ch: Record<Channel, number> = { DEPOT: 0, VAN: 0, POS: 0 };
     const oth = emptyAgg();
+    const counter = { DEPOT: { revenue: 0, count: 0 }, POS: { revenue: 0, count: 0 } };
     const inP: RawSale[] = [];
     const perVan = new Map<string, RawSale[]>();
     for (const s of sales) {
@@ -248,6 +252,9 @@ export function buildDashboard(args: {
           perVan.set(s.locationId, arr);
         } else {
           addSale(oth, s);
+          const channel = c === "POS" ? counter.POS : counter.DEPOT;
+          channel.revenue += num(s.total);
+          channel.count += 1;
         }
       } else if (inRange(s.date, r.prevStart, r.prevEnd)) {
         addSale(prev, s);
@@ -272,6 +279,7 @@ export function buildDashboard(args: {
     periods[p] = { cur, prev };
     channels[p] = ch;
     other[p] = oth;
+    counterSales[p] = counter;
     for (const [vid, arr] of perVan) {
       const b = vanBlocks[vanIdx.get(vid)!];
       for (const s of arr) addSale(b.periods[p], s);
@@ -365,5 +373,5 @@ export function buildDashboard(args: {
   const customRange = R.custom && args.custom
     ? { from: args.custom.from, to: args.custom.to, days: Math.round((R.custom.end.getTime() - R.custom.start.getTime()) / 86_400_000) }
     : null;
-  return { nowIso: now.toISOString(), monthlySalary: args.monthlySalary ?? 0, customRange, periods, trend, channels, top, vans: visibleVans, other, recent };
+  return { nowIso: now.toISOString(), monthlySalary: args.monthlySalary ?? 0, customRange, periods, trend, channels, top, vans: visibleVans, other, counterSales, recent };
 }

@@ -189,11 +189,14 @@ const MONEY_EPS = 0.005;
 const isOverpaid = (paid: number, total: number): boolean => paid - total > MONEY_EPS;
 const ticketMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
-function ticketPaid(received: number | null | undefined, fallback: number, total: number) {
+function ticketPaid(received: number | null | undefined, fallback: number, total: number, allowChange = false) {
   const amount = received ?? fallback;
   if (!Number.isFinite(amount) || amount < 0) throw Object.assign(new Error("validation_error"), { status: 400 });
   const paid = ticketMoney(amount);
-  if (isOverpaid(paid, total)) throw Object.assign(new Error("overpaid"), { status: 400 });
+  if (isOverpaid(paid, total)) {
+    if (allowChange) return total;
+    throw Object.assign(new Error("overpaid"), { status: 400 });
+  }
   return paid;
 }
 
@@ -640,7 +643,7 @@ export async function createTicket(
   const linesTotal = priced.reduce((s, l) => s + l.lineTotal, 0);
   const total = ticketMoney(Math.max(0, linesTotal - (input.remise ?? 0)));
   if ((input.remise ?? 0) > 0 && !settings.remiseEnabled) throw Object.assign(new Error("remise_disabled"), { status: 400 });
-  const paid = ticketPaid(input.paid, actor?.role === "Livreur" && channel === "VAN" ? 0 : total, total);
+  const paid = ticketPaid(input.paid, actor?.role === "Livreur" && channel === "VAN" ? 0 : total, total, channel === "POS");
   const due = ticketMoney(total - paid);
 
   const date = opts?.occurredAt ?? new Date();
