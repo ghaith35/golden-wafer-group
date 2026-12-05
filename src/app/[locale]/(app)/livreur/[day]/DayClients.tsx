@@ -500,6 +500,7 @@ export function DayClients({
         {rows.map((c) => {
           const dist = meta(c.id);
           const url = mapsUrl(c);
+          const pointed = visitedClients.has(c.id);
           // Green close · orange far · red very far (straight-line from the
           // phone's own fix — works offline). No GPS on the client = neutral.
           // Live fix first (works offline); until it lands, the saved distance
@@ -513,20 +514,20 @@ export function DayClients({
           return (
             <div
               key={c.id}
-              className={cn("flex w-full items-center gap-2.5 rounded-2xl border p-3", PROX_CARD[prox])}
+              className={cn("flex w-full items-center gap-2.5 rounded-2xl border p-3", PROX_CARD[pointed ? "visited" : prox])}
             >
               <button
                 onClick={() => void showDetail(c)}
                 className="flex min-w-0 flex-1 items-center gap-2.5 text-start"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--bg-sunken) text-base font-black">
+                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-black", pointed ? "bg-blue-600 text-white" : "bg-(--bg-sunken)")}>
                   {c.name.trim().charAt(0)}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex min-w-0 items-center text-sm font-black">
                     <ClientName name={c.name} map={false} />
                     {c.id.startsWith("pending:") && <UnsyncedBadge className="ms-1 px-1.5" />}
-                    {visitedClients.has(c.id) && (
+                    {pointed && (
                       <span className="ms-1.5 shrink-0" role="img" aria-label={tVisit("visited")} title={tVisit("visited")} data-testid="no-sale-visit-badge">📍</span>
                     )}
                     {closedState.ids.has(c.id) && (
@@ -534,7 +535,7 @@ export function DayClients({
                     )}
                   </span>
                   <span className="block truncate font-mono text-[11px] opacity-50" dir="ltr">{c.code}</span>
-                  {dist && <span className="block truncate text-[11px] font-bold text-(--brand-600)">{dist}</span>}
+                  {dist && <span className={cn("block truncate text-[11px] font-bold", pointed ? "text-blue-600 dark:text-blue-300" : "text-(--brand-600)")}>{dist}</span>}
                 </span>
               </button>
               {c.phone && !c.id.startsWith("pending:") ? (
@@ -543,7 +544,7 @@ export function DayClients({
                   aria-label={labels.callClient ?? "call"}
                   title={labels.callClient ?? "call"}
                   onClick={(e) => e.stopPropagation()}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white"
+                  className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white", pointed ? "bg-blue-600" : "bg-emerald-600")}
                 >
                   <Phone size={17} />
                 </a>

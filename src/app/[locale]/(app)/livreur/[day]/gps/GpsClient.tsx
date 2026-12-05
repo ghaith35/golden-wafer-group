@@ -13,7 +13,7 @@ import { ArrowLeft, Phone, Navigation, Crosshair } from "lucide-react";
 import { goPage, getOutbox } from "@/lib/sync/client";
 import { ClosedShopSheet } from "./ClosedShopSheet";
 import { haversineM, formatMeters } from "@/lib/geo-math";
-import { proximityOf, PROX_CARD, PROX_HEX, type Proximity } from "@/lib/proximity";
+import { proximityOf, PROX_CARD, PROX_HEX } from "@/lib/proximity";
 import { RefreshButton } from "@/components/livreur/RefreshButton";
 import { ClientName } from "@/components/clients/ClientName";
 import { cn } from "@/lib/utils";
@@ -133,18 +133,16 @@ export function GpsClient({
     );
     const withDist = base.map((c) => {
       const d = pos ? haversineM(pos.lat, pos.lng, c.lat, c.lng) : null;
-      return { ...c, distM: d, prox: proximityOf(d) as Proximity };
+      return { ...c, distM: d, prox: proximityOf(d) };
     });
     // Nearest first once we know where the driver is.
     return pos ? withDist.sort((a, b) => (a.distM ?? 0) - (b.distM ?? 0)) : withDist;
   }, [clients, filter, todaySet, todaySecteurIds, pos]);
 
 
-  const counts = useMemo(() => {
-    const c = { near: 0, mid: 0, far: 0 };
-    for (const r of rows) if (r.prox !== "none") c[r.prox]++;
-    return c;
-  }, [rows]);
+  const coloredRows = rows.map((row) => ({ ...row, color: visitedClients.has(row.id) ? "visited" as const : row.prox }));
+  const counts = { near: 0, mid: 0, far: 0, visited: 0 };
+  for (const row of coloredRows) if (row.color !== "none") counts[row.color]++;
 
   const chip = (active: boolean) =>
     cn(
@@ -216,7 +214,7 @@ export function GpsClient({
       </div>
 
       <ProximityMap
-        pins={rows.map((r) => ({ id: r.id, name: r.name, code: r.code, lat: r.lat, lng: r.lng, prox: r.prox }))}
+        pins={coloredRows.map((r) => ({ id: r.id, name: r.name, code: r.code, lat: r.lat, lng: r.lng, prox: r.color }))}
         me={pos}
         nonce={nonce}
         height="min(52vh, 420px)"
@@ -228,20 +226,20 @@ export function GpsClient({
 
       {/* Legend with live counts. */}
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-black">
-        {(["near", "mid", "far"] as const).map((k) => (
+        {(["near", "mid", "far", "visited"] as const).map((k) => (
           <span key={k} className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded-full" style={{ background: PROX_HEX[k] }} />
-            {labels[k]} ({counts[k]})
+            {k === "visited" ? tVisit("visited") : labels[k]} ({counts[k]})
           </span>
         ))}
       </div>
 
       <div className="space-y-1.5">
-        {rows.map((c) => (
-          <div key={c.id} className={cn("flex items-center gap-2.5 rounded-2xl border p-3", PROX_CARD[c.prox])}>
+        {coloredRows.map((c) => (
+          <div key={c.id} className={cn("flex items-center gap-2.5 rounded-2xl border p-3", PROX_CARD[c.color])}>
             <span
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-black text-white"
-              style={{ background: PROX_HEX[c.prox] }}
+              style={{ background: PROX_HEX[c.color] }}
             >
               {c.name.trim().charAt(0)}
             </span>
@@ -253,14 +251,14 @@ export function GpsClient({
             >
               <span className="flex min-w-0 items-center gap-1.5 text-sm font-black">
                 <ClientName name={c.name} map={false} />
-                {visitedClients.has(c.id) && (
+                {c.color === "visited" && (
                   <span className="shrink-0" role="img" aria-label={tVisit("visited")} title={tVisit("visited")} data-testid="no-sale-visit-badge">📍</span>
                 )}
                 {closedIds.has(c.id) && <span className="shrink-0 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white">🔒</span>}
               </span>
               <span className="block truncate font-mono text-[11px] opacity-50" dir="ltr">{c.code}</span>
               {c.distM != null && (
-                <span className="block truncate text-[11px] font-black" style={{ color: PROX_HEX[c.prox] }}>
+                <span className="block truncate text-[11px] font-black" style={{ color: PROX_HEX[c.color] }}>
                   {formatMeters(c.distM, labels.unitM, labels.unitKm)}
                 </span>
               )}
@@ -270,7 +268,7 @@ export function GpsClient({
                 href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}
                 aria-label={labels.call}
                 title={labels.call}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white"
+                className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white", c.color === "visited" ? "bg-blue-600" : "bg-emerald-600")}
               >
                 <Phone size={17} />
               </a>

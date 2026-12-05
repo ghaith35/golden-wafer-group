@@ -2452,6 +2452,9 @@
     "close": "Close"
   },
   "tourProgress": {
+    "finishBlocked": "You can end this tour once all assigned client visits are recorded.",
+    "finishWarning": "Some client visits are still unrecorded. Do you want to end the tour?",
+    "finishAnyway": "End tour anyway",
     "finishHint": "{count} assigned client visits still to complete.",
     "remaining": "Remaining: {count}",
     "withoutSale": "Visited without a sale: {count}",
@@ -2460,6 +2463,7 @@
     "title": "Tour visit target"
   },
   "noSaleVisit": {
+    "cannotRecordVisit": "Can’t record visit",
     "reasonNote": "Write a reason or add details",
     "record": "Record visit",
     "question": "Did you visit the customer?",

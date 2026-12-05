@@ -128,6 +128,8 @@ export function DashClient({
         && (!stampRaw.finishedAt || row.ts <= Date.parse(stampRaw.finishedAt)) ? [row.payload.clientId] : [])],
   }) : null;
   const mustComplete = role !== "Admin" && (shifted ? offlineTours.required ?? requireTourCompletion : requireTourCompletion);
+  const remainingVisits = progress?.remaining ?? 0;
+  const finishBlocked = (mustComplete && remainingVisits > 0) || dayError === "tour_incomplete";
   /// Fin-journée recap.
   const [finishOpen, setFinishOpen] = useState(false);
   // Live elapsed counter while the day is open.
@@ -214,7 +216,7 @@ export function DashClient({
   }, []);
 
   async function stampDay(kind: "start" | "finish") {
-    if (stamping) return;
+    if (stamping || (kind === "finish" && finishBlocked)) return;
     if (!tournee && kind === "start" && !shifted) {
       goPage(router, `/${locale}/livreur/${today}/start`);
       return;
@@ -691,6 +693,13 @@ export function DashClient({
 
       <Modal open={finishOpen} onClose={() => setFinishOpen(false)} title={labels.finishDay} subtitle={vanName} icon="🏁" width="sm">
         <div className="space-y-2">
+          {remainingVisits > 0 && (
+            <div role="alert" className={cn("rounded-xl p-2.5 text-xs font-bold",
+              finishBlocked ? "bg-red-500/10 text-(--semantic-danger)" : "bg-amber-500/10 text-amber-700 dark:text-amber-300")}>
+              <p>{tProgress("finishHint", { count: remainingVisits })}</p>
+              <p className="mt-1">{tProgress(finishBlocked ? "finishBlocked" : "finishWarning")}</p>
+            </div>
+          )}
           <div className="flex items-center justify-between rounded-xl bg-(--bg-sunken) px-3 py-2 text-sm font-bold">
             <span className="opacity-60">{labels.recapSales ?? ""}</span>
             <span className="tabular-nums" dir="ltr">{dayCount} · {dzMoney(dayTotal)}</span>
@@ -706,11 +715,6 @@ export function DashClient({
           {declared == null && (
             <p className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-600">{labels.recapNotDeclared ?? ""}</p>
           )}
-          {mustComplete && progress && progress.remaining > 0 && (
-            <p className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-600">
-              {tProgress("finishHint", { count: progress.remaining })}
-            </p>
-          )}
           {pending > 0 && (
             <p className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-600">
               {labels.recapPending ?? ""} ({pending})
@@ -721,9 +725,11 @@ export function DashClient({
             <Button variant="secondary" onClick={() => setFinishOpen(false)} className="flex-1" disabled={stamping}>
               {labels.cancel}
             </Button>
-            <Button onClick={() => void stampDay("finish")} disabled={stamping} className="flex-[2]">
-              {stamping ? "…" : labels.finishDay}
-            </Button>
+            {!finishBlocked && (
+              <Button onClick={() => void stampDay("finish")} disabled={stamping} className="flex-[2]">
+                {stamping ? "…" : remainingVisits > 0 ? tProgress("finishAnyway") : labels.finishDay}
+              </Button>
+            )}
           </div>
         </div>
       </Modal>

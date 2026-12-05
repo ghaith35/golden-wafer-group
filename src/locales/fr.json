@@ -2452,6 +2452,9 @@
     "close": "Fermer"
   },
   "tourProgress": {
+    "finishBlocked": "Vous devez enregistrer toutes les visites prévues avant de clôturer la tournée.",
+    "finishWarning": "Des visites restent à enregistrer. Voulez-vous clôturer la tournée ?",
+    "finishAnyway": "Clôturer quand même",
     "finishHint": "Visites de clients affectés à terminer : {count}.",
     "remaining": "Restants : {count}",
     "withoutSale": "Visités sans vente : {count}",
@@ -2460,6 +2463,7 @@
     "title": "Objectif de visites de la tournée"
   },
   "noSaleVisit": {
+    "cannotRecordVisit": "Impossible d’enregistrer la visite",
     "reasonNote": "Saisir un motif ou ajouter des détails",
     "record": "Noter la visite",
     "question": "Avez-vous rendu visite au client ?",

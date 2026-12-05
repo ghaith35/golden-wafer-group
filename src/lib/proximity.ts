@@ -1,6 +1,7 @@
 /// Client proximity buckets — pure, offline (straight-line distance from the
 /// phone's own GPS fix, no network). Shared by the GPS map and client cards.
 export type Proximity = "near" | "mid" | "far" | "none";
+export type ClientMapColor = Proximity | "visited";
 
 /// ≤ 15 m → green · ≤ 50 m → orange · beyond 50 m → red · no GPS → neutral.
 export const NEAR_M = 15;
@@ -11,7 +12,8 @@ export function proximityOf(distM: number | null | undefined, nearM = NEAR_M, mi
   return distM <= nearM ? "near" : distM <= midM ? "mid" : "far";
 }
 
-export const PROX_HEX: Record<Proximity, string> = {
+export const PROX_HEX: Record<ClientMapColor, string> = {
+  visited: "#2563eb",
   near: "#10b981",
   mid: "#f59e0b",
   far: "#ef4444",
@@ -19,7 +21,8 @@ export const PROX_HEX: Record<Proximity, string> = {
 };
 
 /// Card tint (border + soft background) per bucket.
-export const PROX_CARD: Record<Proximity, string> = {
+export const PROX_CARD: Record<ClientMapColor, string> = {
+  visited: "border-blue-500/60 bg-blue-500/10",
   near: "border-emerald-500/60 bg-emerald-500/10",
   mid: "border-amber-500/60 bg-amber-500/10",
   far: "border-red-500/60 bg-red-500/10",

@@ -5,9 +5,9 @@ import L from "leaflet";
 import { MapContainer, CircleMarker, Tooltip, useMap } from "react-leaflet";
 import { tileLayerOffline, getTilePoints, getTileUrl, hasTile, downloadTile, saveTile } from "leaflet.offline";
 import "leaflet/dist/leaflet.css";
-import { PROX_HEX, type Proximity } from "@/lib/proximity";
+import { PROX_HEX, type ClientMapColor } from "@/lib/proximity";
 
-export type ProxPin = { id: string; name: string; code: string; lat: number; lng: number; prox: Proximity };
+export type ProxPin = { id: string; name: string; code: string; lat: number; lng: number; prox: ClientMapColor };
 
 const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 /// Hard cap per visit so caching never hogs the phone's storage or data.
