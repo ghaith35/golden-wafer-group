@@ -520,7 +520,7 @@ export function DayClients({
                 onClick={() => void showDetail(c)}
                 className="flex min-w-0 flex-1 items-center gap-2.5 text-start"
               >
-                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-black", pointed ? "bg-blue-600 text-white" : "bg-(--bg-sunken)")}>
+                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-black", pointed ? "bg-[#2563eb] text-white" : "bg-(--bg-sunken)")}>
                   {c.name.trim().charAt(0)}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -535,7 +535,7 @@ export function DayClients({
                     )}
                   </span>
                   <span className="block truncate font-mono text-[11px] opacity-50" dir="ltr">{c.code}</span>
-                  {dist && <span className={cn("block truncate text-[11px] font-bold", pointed ? "text-blue-600 dark:text-blue-300" : "text-(--brand-600)")}>{dist}</span>}
+                  {dist && <span className={cn("block truncate text-[11px] font-bold", pointed ? "text-[#1d4ed8] dark:text-[#93c5fd]" : "text-(--brand-600)")}>{dist}</span>}
                 </span>
               </button>
               {c.phone && !c.id.startsWith("pending:") ? (
@@ -544,7 +544,7 @@ export function DayClients({
                   aria-label={labels.callClient ?? "call"}
                   title={labels.callClient ?? "call"}
                   onClick={(e) => e.stopPropagation()}
-                  className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white", pointed ? "bg-blue-600" : "bg-emerald-600")}
+                  className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white", pointed ? "bg-[#2563eb]" : "bg-emerald-600")}
                 >
                   <Phone size={17} />
                 </a>

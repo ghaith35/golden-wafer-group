@@ -268,7 +268,7 @@ export function GpsClient({
                 href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}
                 aria-label={labels.call}
                 title={labels.call}
-                className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white", c.color === "visited" ? "bg-blue-600" : "bg-emerald-600")}
+                className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white", c.color === "visited" ? "bg-[#2563eb]" : "bg-emerald-600")}
               >
                 <Phone size={17} />
               </a>

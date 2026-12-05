@@ -15,9 +15,13 @@ APP_IMAGE="ghcr.io/ghaith35/golden-wafer-group/app:latest"
 exec 9>/tmp/golden-wafer-deploy.lock
 flock -n 9 || exit 0
 
-BEFORE=$(docker inspect --format='{{.Id}}' "$APP_IMAGE" 2>/dev/null || echo none)
+RUNNING=$($COMPOSE ps -q app)
+BEFORE=none
+if [ -n "$RUNNING" ]; then
+  BEFORE=$(docker inspect --format='{{.Image}}' "$RUNNING")
+fi
 $COMPOSE pull app migrate
-AFTER=$(docker inspect --format='{{.Id}}' "$APP_IMAGE" 2>/dev/null || echo none)
+AFTER=$(docker image inspect --format='{{.Id}}' "$APP_IMAGE")
 [ "$BEFORE" = "$AFTER" ] && exit 0   # nothing new to deploy
 
 echo "[$(date -Is)] Deploying ${BEFORE:0:12} -> ${AFTER:0:12}"

@@ -22,7 +22,7 @@ export const PROX_HEX: Record<ClientMapColor, string> = {
 
 /// Card tint (border + soft background) per bucket.
 export const PROX_CARD: Record<ClientMapColor, string> = {
-  visited: "border-blue-500/60 bg-blue-500/10",
+  visited: "border-[#2563eb]/60 bg-[#2563eb]/10",
   near: "border-emerald-500/60 bg-emerald-500/10",
   mid: "border-amber-500/60 bg-amber-500/10",
   far: "border-red-500/60 bg-red-500/10",
