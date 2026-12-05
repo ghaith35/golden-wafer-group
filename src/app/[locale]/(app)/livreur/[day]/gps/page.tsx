@@ -1,3 +1,4 @@
+import { soldClientIds } from "@/lib/livreur/sold-clients";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
@@ -37,7 +38,7 @@ export default async function LivreurGpsPage({
   const { start: jStart, end: jEnd } = dayBounds(parseDay(todaySlug())!);
   await ensureDayTours(session.companyId, van.id, algiersDayKey(start)).catch(() => {});
   const visitDayAt = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12);
-  const [closedRows, dayTours, rows, noSaleIds, settings] = await Promise.all([
+  const [closedRows, dayTours, rows, noSaleIds, soldIds, settings] = await Promise.all([
     prisma.closedVisit.findMany({
       where: { companyId: session.companyId, locationId: van.id, noSaleReason: null, occurredAt: { gte: jStart, lte: jEnd } },
       select: { customerId: true },
@@ -62,6 +63,7 @@ export default async function LivreurGpsPage({
       take: 2500,
     }),
     noSaleVisitIds(session.companyId, van.id, new Date(visitDayAt)),
+    soldClientIds(session.companyId, van.id, new Date(visitDayAt)),
     getOrCreateSettings(session.companyId),
   ]);
 
@@ -82,7 +84,7 @@ export default async function LivreurGpsPage({
       todayIds={[...new Set(dayTours.flatMap((x) => x.stops.map((s) => s.clientId)))]}
       todaySecteurIds={[...new Set(dayTours.map((x) => x.secteurId).filter((x): x is string => !!x))]}
       clients={clients}
-      visits={{ vanId: van.id, noSaleIds, visitDayAt, noSaleVisitReasons: settings.noSaleVisitReasons }}
+      visits={{ vanId: van.id, noSaleIds, soldIds, visitDayAt, noSaleVisitReasons: settings.noSaleVisitReasons }}
       labels={{
         title: t("gpsTitle"), all: t("clients"), today: t("gpsToday"), todaySector: t("gpsTodaySector"),
         near: t("proxNear"), mid: t("proxMid"), far: t("proxFar"), none: t("proxNone"),

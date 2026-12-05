@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { UnsyncedBadge } from "@/components/sync/UnsyncedBadge";
 import { useSavedDistances } from "@/lib/geo";
-import { useTranslations } from "next-intl";
+import { ClientVisitBadge } from "@/components/livreur/ClientVisitBadge";
 import { CustomerVisitActions } from "@/components/livreur/CustomerVisitActions";
 import { NoSaleVisitDialog } from "@/components/livreur/NoSaleVisitDialog";
 import { currentCustomerVisit } from "@/lib/livreur/visit-session";
@@ -50,6 +50,7 @@ export function DayClients({
   vanName,
   vanId,
   noSaleIds,
+  soldIds,
   visitDayAt,
   noSaleVisitReasons,
   hasTournee,
@@ -72,6 +73,7 @@ export function DayClients({
   vanName: string;
   vanId: string;
   noSaleIds: string[];
+  soldIds: string[];
   visitDayAt: number;
   noSaleVisitReasons: string;
   hasTournee: boolean;
@@ -142,9 +144,8 @@ export function DayClients({
   /// on-device — works fully offline. Selling goes through the card.
   const [detailFor, setDetailFor] = useState<Client | null>(null);
   const closedState = useClosedIds(closedToday);
-  const tVisit = useTranslations("noSaleVisit");
-  const { visitedClients, returningVisit, setReturningVisit, closeReturningVisit, reasons } = useCustomerVisits(day, {
-    vanId, noSaleIds, visitDayAt, noSaleVisitReasons,
+  const { visitedClients, soldClients, returningVisit, setReturningVisit, closeReturningVisit, reasons } = useCustomerVisits(day, {
+    vanId, noSaleIds, soldIds, visitDayAt, noSaleVisitReasons,
   });
   const [offlineVisitClient, setOfflineVisitClient] = useState<Client | null>(null);
   const returningClient = returningVisit
@@ -500,7 +501,8 @@ export function DayClients({
         {rows.map((c) => {
           const dist = meta(c.id);
           const url = mapsUrl(c);
-          const pointed = visitedClients.has(c.id);
+          const sold = soldClients.has(c.id);
+          const pointed = sold || visitedClients.has(c.id);
           // Green close · orange far · red very far (straight-line from the
           // phone's own fix — works offline). No GPS on the client = neutral.
           // Live fix first (works offline); until it lands, the saved distance
@@ -514,22 +516,20 @@ export function DayClients({
           return (
             <div
               key={c.id}
-              className={cn("flex w-full items-center gap-2.5 rounded-2xl border p-3", PROX_CARD[pointed ? "visited" : prox])}
+              className={cn("flex w-full items-center gap-2.5 rounded-2xl border p-3", PROX_CARD[sold ? "sold" : pointed ? "visited" : prox])}
             >
               <button
                 onClick={() => void showDetail(c)}
                 className="flex min-w-0 flex-1 items-center gap-2.5 text-start"
               >
-                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-black", pointed ? "bg-[#2563eb] text-white" : "bg-(--bg-sunken)")}>
+                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-black", pointed ? "bg-[#1d4ed8] text-white" : "bg-(--bg-sunken)")}>
                   {c.name.trim().charAt(0)}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex min-w-0 items-center text-sm font-black">
                     <ClientName name={c.name} map={false} />
                     {c.id.startsWith("pending:") && <UnsyncedBadge className="ms-1 px-1.5" />}
-                    {pointed && (
-                      <span className="ms-1.5 shrink-0" role="img" aria-label={tVisit("visited")} title={tVisit("visited")} data-testid="no-sale-visit-badge">📍</span>
-                    )}
+                    {pointed && <ClientVisitBadge sold={sold} />}
                     {closedState.ids.has(c.id) && (
                       <span className="ms-1.5 shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-black text-white" data-testid="closed-badge">🔒 {labels.closedToday}</span>
                     )}
@@ -544,7 +544,7 @@ export function DayClients({
                   aria-label={labels.callClient ?? "call"}
                   title={labels.callClient ?? "call"}
                   onClick={(e) => e.stopPropagation()}
-                  className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white", pointed ? "bg-[#2563eb]" : "bg-emerald-600")}
+                  className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white", pointed ? "bg-[#1d4ed8]" : "bg-emerald-600")}
                 >
                   <Phone size={17} />
                 </a>

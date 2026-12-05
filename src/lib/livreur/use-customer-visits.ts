@@ -10,6 +10,7 @@ import { visitReasons } from "./visit-rules";
 export type CustomerVisits = {
   vanId: string;
   noSaleIds: string[];
+  soldIds: string[];
   visitDayAt: number;
   noSaleVisitReasons: string;
 };
@@ -26,10 +27,11 @@ export function openCustomerVisit(router: { push: (href: string) => void }, loca
   goPage(router, href);
 }
 
-export function useCustomerVisits(day: string, { vanId, noSaleIds, visitDayAt, noSaleVisitReasons }: CustomerVisits) {
+export function useCustomerVisits(day: string, { vanId, noSaleIds, soldIds, visitDayAt, noSaleVisitReasons }: CustomerVisits) {
   const pathname = usePathname();
   const visitDay = day.split("-").map((part) => part.padStart(2, "0")).join("-");
   const [localVisits, setLocalVisits] = useState<string[]>([]);
+  const [localSold, setLocalSold] = useState<string[]>([]);
   useEffect(() => {
     let active = true;
     const refresh = () => {
@@ -37,6 +39,11 @@ export function useCustomerVisits(day: string, { vanId, noSaleIds, visitDayAt, n
       void Promise.all([getVanSnapshot(), getOutbox()]).then(([snapshot, ops]) => {
         if (!active) return;
         const synced = snapshot?.noSaleVisits;
+        setLocalSold(ops.flatMap((op) =>
+          op.kind === "ticket" && !op.permanent && (!op.server || !origin || op.server === origin)
+          && op.payload.locationId === vanId && algiersDayKey(new Date(op.ts)) === visitDay
+          && typeof op.payload.clientId === "string" ? [op.payload.clientId] : []
+        ));
         const pending = ops.filter((op) => op.kind === "client-no-sale-visit" && !op.permanent &&
           (!op.server || !origin || op.server === origin) && op.payload.locationId === vanId &&
           algiersDayKey(new Date(op.ts)) === visitDay
@@ -56,6 +63,7 @@ export function useCustomerVisits(day: string, { vanId, noSaleIds, visitDayAt, n
   }, [vanId, visitDay]);
   const serverVisits = algiersDayKey(new Date(visitDayAt)) === visitDay ? noSaleIds : [];
   const visitedClients = new Set([...serverVisits, ...localVisits]);
+  const soldClients = new Set([...soldIds, ...localSold]);
   const [returningVisit, setReturningVisit] = useState<ReturnType<typeof currentCustomerVisit>>(null);
   const [offlineReasons, setOfflineReasons] = useState<string | undefined>();
 
@@ -82,5 +90,5 @@ export function useCustomerVisits(day: string, { vanId, noSaleIds, visitDayAt, n
     setLocalVisits((ids) => [...ids, ...localNoSaleIds(vanId, visitDay)]);
   }
 
-  return { visitedClients, returningVisit, setReturningVisit, closeReturningVisit, reasons: visitReasons(offlineReasons ?? noSaleVisitReasons) };
+  return { visitedClients, soldClients, returningVisit, setReturningVisit, closeReturningVisit, reasons: visitReasons(offlineReasons ?? noSaleVisitReasons) };
 }

@@ -1,3 +1,4 @@
+import { soldClientIds } from "@/lib/livreur/sold-clients";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
@@ -61,9 +62,10 @@ export default async function LivreurDayPage({
   // Départ is always today's journée — not the picked day's tour.
   const jTour = await todayJourneeTour(session.companyId, van.id);
   const visitDayAt = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12);
-  const [closedToday, noSaleIds, settings] = await Promise.all([
+  const [closedToday, noSaleIds, soldIds, settings] = await Promise.all([
     closedClientIdsToday(session.companyId, van.id).catch(() => [] as string[]),
     noSaleVisitIds(session.companyId, van.id, new Date(visitDayAt)),
+    soldClientIds(session.companyId, van.id, new Date(visitDayAt)),
     getOrCreateSettings(session.companyId),
   ]);
   const planned = (tour?.stops ?? []).filter((s) => s.client).map((s) => s.client as unknown as { id: string });
@@ -102,6 +104,7 @@ export default async function LivreurDayPage({
       vanName={van.name}
       vanId={van.id}
       noSaleIds={noSaleIds}
+      soldIds={soldIds}
       visitDayAt={visitDayAt}
       noSaleVisitReasons={settings.noSaleVisitReasons}
       hasTournee={!!tour}
