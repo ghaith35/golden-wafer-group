@@ -42,6 +42,7 @@ CREATE TABLE "company_settings" (
     "qrStrictMode" BOOLEAN NOT NULL DEFAULT true,
     "ticketWidth" TEXT NOT NULL DEFAULT '80',
     "ticketLang" TEXT NOT NULL DEFAULT 'fr',
+    "ticketLogo" TEXT NOT NULL DEFAULT 'default',
     "supplierFilterEnabled" BOOLEAN NOT NULL DEFAULT true,
     "threePackEnabled" BOOLEAN NOT NULL DEFAULT false,
     "workStartAt" TEXT,

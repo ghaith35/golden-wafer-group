@@ -804,6 +804,17 @@
     "changeStamp": "Change stamp",
     "ticketWidth": "Ticket paper width",
     "ticketWidthHint": "Thermal printer paper width: 58mm or 80mm",
+    "ticketLogoTitle": "Ticket Logo Image",
+    "ticketLogoHint": "Choose the logo printed at the top of sales tickets.",
+    "ticketLogoError": "Could not save the ticket logo. Try again.",
+    "ticketLogos": {
+      "default": "Original logo",
+      "wafer-crest": "Wafer crest",
+      "globe-truck": "Globe and truck",
+      "wafer-truck": "Wafer truck",
+      "gold-truck": "Gold truck",
+      "truck-shield": "Truck shield"
+    },
     "ticketLang": "Ticket language",
     "ticketLangHint": "Printed ticket language: Arabic or French",
     "supplierFilterEnabled": "Filter by supplier",
@@ -1375,6 +1386,7 @@
     "selected": "{n} selected",
     "confirmSel": "Confirm selected",
     "groups": {
+      "vanTransferHint": "Selecting a van transfers the group quantities from the depot to that van.",
       "printBatch": "Print whole batch",
       "review": "Review group",
       "history": "Confirmed groups",

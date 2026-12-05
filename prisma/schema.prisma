@@ -119,6 +119,7 @@ model CompanySettings {
   ticketWidth             String         @default("80")
   /// Thermal ticket language (admin setting: "ar" or "fr", default French).
   ticketLang              String         @default("fr")
+  ticketLogo              String         @default("default")
   /// Purchase picker: only the chosen supplier's products (default ON).
   supplierFilterEnabled   Boolean        @default(true)
   /// 3pack: free-colis bonus rules (buy X get Y free). Admin-editable.

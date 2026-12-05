@@ -10,7 +10,7 @@ import { AnimatedText } from "@/components/motion/AnimatedText";
 import { TicketView, type TicketLabels, type TicketVM } from "@/components/sales/TicketView";
 import { PdfViewer } from "@/components/sales/PdfViewer";
 import { ProductThumb, useProductImages } from "@/components/products/ProductThumb";
-import { getCachedDetail, saveCachedDetail } from "@/lib/sync/client";
+import { getVanSnapshot, getCachedDetail, saveCachedDetail } from "@/lib/sync/client";
 import { printTicketNative } from "@/lib/print-ticket";
 import { haptic } from "@/lib/motion";
 import { dz, dzMoney, fmtDT } from "@/lib/format";
@@ -33,7 +33,7 @@ type Detail = {
   location: { id: string; name: string } | null;
   lines: Line[];
 };
-type Company = { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null };
+type Company = { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null };
 
 /// Full-detail invoice popup for the client page: hero with payment progress,
 /// every product with photo / quantity / colisage maths, totals, then print
@@ -155,7 +155,10 @@ export function InvoiceSheet({
       const r = await fetch("/api/settings/public", { cache: "no-store" });
       const d = await r.json().catch(() => null);
       if (d) setCo({ company: d.company ?? { name: "" }, width: "80" });
-    } catch { /* offline: preview without the company header */ }
+    } catch {
+      const snapshot = await getVanSnapshot().catch(() => null);
+      if (snapshot?.company) setCo({ company: snapshot.company, width: "80" });
+    }
     try {
       const { default: QRCode } = await import("qrcode");
       setQr(await QRCode.toDataURL(JSON.stringify({ app: "distribuili", type: "ticket", n: detail.number }), { margin: 1, width: 160 }));
@@ -166,7 +169,7 @@ export function InvoiceSheet({
     if (!ticket) return;
     const company: Company = {
       name: co?.company.name ?? "", phone: co?.company.phone ?? null, address: co?.company.address ?? null,
-      rc: co?.company.rc ?? null, nif: co?.company.nif ?? null, nis: co?.company.nis ?? null, logoUrl: co?.company.logoUrl ?? null,
+      rc: co?.company.rc ?? null, nif: co?.company.nif ?? null, nis: co?.company.nis ?? null, logoUrl: co?.company.logoUrl ?? null, ticketLogo: co?.company.ticketLogo,
     };
     // APK first: Bluetooth printer screen / system dialog (window.print is a no-op in the WebView).
     const r = await printTicketNative({ ticket, company, width: co?.width ?? "80", labels: ticketLabels, lang: ticketLang, qrDataUrl: qr });
@@ -347,7 +350,7 @@ export function InvoiceSheet({
             {pdfView && (
               <PdfViewer
                 ticket={ticket}
-                company={{ name: co?.company.name ?? "", phone: co?.company.phone ?? null, address: co?.company.address ?? null, rc: co?.company.rc ?? null, nif: co?.company.nif ?? null, nis: co?.company.nis ?? null, logoUrl: co?.company.logoUrl ?? null }}
+                company={{ name: co?.company.name ?? "", phone: co?.company.phone ?? null, address: co?.company.address ?? null, rc: co?.company.rc ?? null, nif: co?.company.nif ?? null, nis: co?.company.nis ?? null, logoUrl: co?.company.logoUrl ?? null, ticketLogo: co?.company.ticketLogo }}
                 lang={ticketLang}
                 labels={ticketLabels}
                 qrDataUrl={qr}

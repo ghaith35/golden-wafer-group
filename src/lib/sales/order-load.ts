@@ -16,6 +16,7 @@ export type OrderLoadRow = {
   free: number;
   depotStock: number;
   packFactor: number | null;
+  pack?: { name: string; factor: number };
 };
 
 const qty = (value: number) => Math.round(value * 1000) / 1000;
@@ -38,7 +39,7 @@ async function loadOrder(db: Db, companyId: string, saleId: string, vanId: strin
         productId: true, baseQty: true,
         product: { select: {
           name: true, baseUnit: { select: { name: true } },
-          conversions: { where: { factor: { gt: 1 } }, orderBy: { factor: "asc" }, take: 1, select: { factor: true } },
+          conversions: { where: { factor: { gt: 1 } }, orderBy: { factor: "asc" }, take: 1, select: { factor: true, unit: { select: { name: true } } } },
         } },
       } },
     },
@@ -65,10 +66,12 @@ async function loadOrder(db: Db, companyId: string, saleId: string, vanId: strin
 async function buildPreview(db: Db, companyId: string, { order, van, depot, packOnly }: Awaited<ReturnType<typeof loadOrder>>) {
   const needs = new Map<string, OrderLoadRow>();
   for (const line of order.lines) {
+    const pack = line.product.conversions[0];
     const entry = needs.get(line.productId) ?? {
       productId: line.productId, name: line.product.name, baseUnit: line.product.baseUnit?.name ?? "",
       needed: 0, vanStock: 0, held: 0, free: 0, depotStock: 0,
-      packFactor: packOnly && line.product.conversions.length ? Number(line.product.conversions[0].factor) : null,
+      packFactor: packOnly && pack ? Number(pack.factor) : null,
+      ...(pack ? { pack: { name: pack.unit.name, factor: Number(pack.factor) } } : {}),
     };
     entry.needed = qty(entry.needed + Number(line.baseQty));
     needs.set(line.productId, entry);

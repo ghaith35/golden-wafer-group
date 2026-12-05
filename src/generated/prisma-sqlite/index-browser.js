@@ -159,6 +159,7 @@ exports.Prisma.CompanySettingsScalarFieldEnum = {
   qrStrictMode: 'qrStrictMode',
   ticketWidth: 'ticketWidth',
   ticketLang: 'ticketLang',
+  ticketLogo: 'ticketLogo',
   supplierFilterEnabled: 'supplierFilterEnabled',
   threePackEnabled: 'threePackEnabled',
   workStartAt: 'workStartAt',

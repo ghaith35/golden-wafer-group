@@ -242,7 +242,7 @@ export function VenteClient({
   /// Print preview: created ticket (server response or local snapshot when
   /// offline) + company header/width for the TicketView.
   const [doneTicket, setDoneTicket] = useState<TicketVM | null>(null);
-  const [ticketCo, setTicketCo] = useState<{ company: { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null }; width: "80"; currency: string } | null>(null);
+  const [ticketCo, setTicketCo] = useState<{ company: { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null }; width: "80"; currency: string } | null>(null);
   const [ticketQr, setTicketQr] = useState<string | null>(null);
   const [gallery, setGallery] = useState<Prod | null>(null);
   const [gIdx, setGIdx] = useState(0);
@@ -828,7 +828,7 @@ export function VenteClient({
     if (doneTicket) {
       const res = await printTicketNative({
         ticket: doneTicket,
-        company: { name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null },
+        company: { name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null, ticketLogo: ticketCo?.company.ticketLogo ?? snap?.company?.ticketLogo },
         width: ticketCo?.width ?? "80",
         labels: ticketLabels,
         lang: ticketLang,
@@ -1461,7 +1461,7 @@ export function VenteClient({
               {pdfView && doneTicket && (
                 <PdfViewer
                   ticket={doneTicket}
-                  company={{ name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null }}
+                  company={{ name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null, ticketLogo: ticketCo?.company.ticketLogo ?? snap?.company?.ticketLogo }}
                   lang={ticketLang}
                   labels={ticketLabels}
                   qrDataUrl={ticketQr}

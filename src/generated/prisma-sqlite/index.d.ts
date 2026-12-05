@@ -10319,6 +10319,7 @@ export namespace Prisma {
     qrStrictMode: boolean | null
     ticketWidth: string | null
     ticketLang: string | null
+    ticketLogo: string | null
     supplierFilterEnabled: boolean | null
     threePackEnabled: boolean | null
     workStartAt: string | null
@@ -10350,6 +10351,7 @@ export namespace Prisma {
     qrStrictMode: boolean | null
     ticketWidth: string | null
     ticketLang: string | null
+    ticketLogo: string | null
     supplierFilterEnabled: boolean | null
     threePackEnabled: boolean | null
     workStartAt: string | null
@@ -10381,6 +10383,7 @@ export namespace Prisma {
     qrStrictMode: number
     ticketWidth: number
     ticketLang: number
+    ticketLogo: number
     supplierFilterEnabled: number
     threePackEnabled: number
     workStartAt: number
@@ -10422,6 +10425,7 @@ export namespace Prisma {
     qrStrictMode?: true
     ticketWidth?: true
     ticketLang?: true
+    ticketLogo?: true
     supplierFilterEnabled?: true
     threePackEnabled?: true
     workStartAt?: true
@@ -10453,6 +10457,7 @@ export namespace Prisma {
     qrStrictMode?: true
     ticketWidth?: true
     ticketLang?: true
+    ticketLogo?: true
     supplierFilterEnabled?: true
     threePackEnabled?: true
     workStartAt?: true
@@ -10484,6 +10489,7 @@ export namespace Prisma {
     qrStrictMode?: true
     ticketWidth?: true
     ticketLang?: true
+    ticketLogo?: true
     supplierFilterEnabled?: true
     threePackEnabled?: true
     workStartAt?: true
@@ -10602,6 +10608,7 @@ export namespace Prisma {
     qrStrictMode: boolean
     ticketWidth: string
     ticketLang: string
+    ticketLogo: string
     supplierFilterEnabled: boolean
     threePackEnabled: boolean
     workStartAt: string | null
@@ -10652,6 +10659,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: boolean
     ticketLang?: boolean
+    ticketLogo?: boolean
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: boolean
@@ -10684,6 +10692,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: boolean
     ticketLang?: boolean
+    ticketLogo?: boolean
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: boolean
@@ -10716,6 +10725,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: boolean
     ticketLang?: boolean
+    ticketLogo?: boolean
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: boolean
@@ -10748,6 +10758,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: boolean
     ticketLang?: boolean
+    ticketLogo?: boolean
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: boolean
@@ -10756,7 +10767,7 @@ export namespace Prisma {
     tourPlansMigratedAt?: boolean
   }
 
-  export type CompanySettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "defaultLocale" | "currency" | "noSaleVisitReasons" | "expiryEnabled" | "creditSalesEnabled" | "debtTrackingEnabled" | "remiseEnabled" | "depositsEnabled" | "multiDepotEnabled" | "costingMethod" | "facturePro" | "posEnabled" | "vanBindingMode" | "oversellAllowed" | "pieceSalesEnabled" | "transferConfirmRequired" | "gpsEnabled" | "qrStrictMode" | "ticketWidth" | "ticketLang" | "supplierFilterEnabled" | "threePackEnabled" | "workStartAt" | "maxDayHours" | "remoteDomain" | "tourPlansMigratedAt", ExtArgs["result"]["companySettings"]>
+  export type CompanySettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "defaultLocale" | "currency" | "noSaleVisitReasons" | "expiryEnabled" | "creditSalesEnabled" | "debtTrackingEnabled" | "remiseEnabled" | "depositsEnabled" | "multiDepotEnabled" | "costingMethod" | "facturePro" | "posEnabled" | "vanBindingMode" | "oversellAllowed" | "pieceSalesEnabled" | "transferConfirmRequired" | "gpsEnabled" | "qrStrictMode" | "ticketWidth" | "ticketLang" | "ticketLogo" | "supplierFilterEnabled" | "threePackEnabled" | "workStartAt" | "maxDayHours" | "remoteDomain" | "tourPlansMigratedAt", ExtArgs["result"]["companySettings"]>
   export type CompanySettingsInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
   }
@@ -10805,6 +10816,7 @@ export namespace Prisma {
        * Thermal ticket language (admin setting: "ar" or "fr", default French).
        */
       ticketLang: string
+      ticketLogo: string
       /**
        * Purchase picker: only the chosen supplier's products (default ON).
        */
@@ -11277,6 +11289,7 @@ export namespace Prisma {
     readonly qrStrictMode: FieldRef<"CompanySettings", 'Boolean'>
     readonly ticketWidth: FieldRef<"CompanySettings", 'String'>
     readonly ticketLang: FieldRef<"CompanySettings", 'String'>
+    readonly ticketLogo: FieldRef<"CompanySettings", 'String'>
     readonly supplierFilterEnabled: FieldRef<"CompanySettings", 'Boolean'>
     readonly threePackEnabled: FieldRef<"CompanySettings", 'Boolean'>
     readonly workStartAt: FieldRef<"CompanySettings", 'String'>
@@ -86100,6 +86113,7 @@ export namespace Prisma {
     qrStrictMode: 'qrStrictMode',
     ticketWidth: 'ticketWidth',
     ticketLang: 'ticketLang',
+    ticketLogo: 'ticketLogo',
     supplierFilterEnabled: 'supplierFilterEnabled',
     threePackEnabled: 'threePackEnabled',
     workStartAt: 'workStartAt',
@@ -87446,6 +87460,7 @@ export namespace Prisma {
     qrStrictMode?: BoolFilter<"CompanySettings"> | boolean
     ticketWidth?: StringFilter<"CompanySettings"> | string
     ticketLang?: StringFilter<"CompanySettings"> | string
+    ticketLogo?: StringFilter<"CompanySettings"> | string
     supplierFilterEnabled?: BoolFilter<"CompanySettings"> | boolean
     threePackEnabled?: BoolFilter<"CompanySettings"> | boolean
     workStartAt?: StringNullableFilter<"CompanySettings"> | string | null
@@ -87478,6 +87493,7 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
     workStartAt?: SortOrderInput | SortOrder
@@ -87513,6 +87529,7 @@ export namespace Prisma {
     qrStrictMode?: BoolFilter<"CompanySettings"> | boolean
     ticketWidth?: StringFilter<"CompanySettings"> | string
     ticketLang?: StringFilter<"CompanySettings"> | string
+    ticketLogo?: StringFilter<"CompanySettings"> | string
     supplierFilterEnabled?: BoolFilter<"CompanySettings"> | boolean
     threePackEnabled?: BoolFilter<"CompanySettings"> | boolean
     workStartAt?: StringNullableFilter<"CompanySettings"> | string | null
@@ -87545,6 +87562,7 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
     workStartAt?: SortOrderInput | SortOrder
@@ -87584,6 +87602,7 @@ export namespace Prisma {
     qrStrictMode?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
     ticketWidth?: StringWithAggregatesFilter<"CompanySettings"> | string
     ticketLang?: StringWithAggregatesFilter<"CompanySettings"> | string
+    ticketLogo?: StringWithAggregatesFilter<"CompanySettings"> | string
     supplierFilterEnabled?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
     threePackEnabled?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
     workStartAt?: StringNullableWithAggregatesFilter<"CompanySettings"> | string | null
@@ -93406,6 +93425,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: string | null
@@ -93438,6 +93458,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: string | null
@@ -93468,6 +93489,7 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
     workStartAt?: NullableStringFieldUpdateOperationsInput | string | null
@@ -93500,6 +93522,7 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
     workStartAt?: NullableStringFieldUpdateOperationsInput | string | null
@@ -93531,6 +93554,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: string | null
@@ -93561,6 +93585,7 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
     workStartAt?: NullableStringFieldUpdateOperationsInput | string | null
@@ -93592,6 +93617,7 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
     workStartAt?: NullableStringFieldUpdateOperationsInput | string | null
@@ -100029,6 +100055,7 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
     workStartAt?: SortOrder
@@ -100064,6 +100091,7 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
     workStartAt?: SortOrder
@@ -100095,6 +100123,7 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
     workStartAt?: SortOrder
@@ -111429,6 +111458,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: string | null
@@ -111459,6 +111489,7 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
     workStartAt?: string | null
@@ -112725,6 +112756,7 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
     workStartAt?: NullableStringFieldUpdateOperationsInput | string | null
@@ -112755,6 +112787,7 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
     workStartAt?: NullableStringFieldUpdateOperationsInput | string | null

@@ -804,6 +804,17 @@
     "changeStamp": "Changer le cachet",
     "ticketWidth": "Largeur du ticket",
     "ticketWidthHint": "Largeur papier de l'imprimante thermique : 58mm ou 80mm",
+    "ticketLogoTitle": "Image du logo du ticket",
+    "ticketLogoHint": "Choisissez le logo imprimé en haut des tickets de vente.",
+    "ticketLogoError": "Échec de l’enregistrement du logo. Réessayez.",
+    "ticketLogos": {
+      "default": "Logo d’origine",
+      "wafer-crest": "Emblème gaufrette",
+      "globe-truck": "Camion et globe",
+      "wafer-truck": "Camion gaufrette",
+      "gold-truck": "Camion doré",
+      "truck-shield": "Écusson camion"
+    },
     "ticketLang": "Langue du ticket",
     "ticketLangHint": "Langue du ticket imprimé : arabe ou français",
     "supplierFilterEnabled": "Filtrer par fournisseur",
@@ -1375,6 +1386,7 @@
     "selected": "{n} sélectionnée(s)",
     "confirmSel": "Confirmer la sélection",
     "groups": {
+      "vanTransferHint": "Sélectionner un camion transfère les quantités du groupe depuis le dépôt vers ce camion.",
       "printBatch": "Imprimer tout le lot",
       "review": "Vérifier le groupe",
       "history": "Groupes confirmés",

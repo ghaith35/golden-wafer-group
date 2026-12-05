@@ -28,6 +28,6 @@ export async function GET() {
     qrOrderRequired: vans.length ? vans.some((v) => v.qrOrderRequired) : false,
     ticketLang: s.ticketLang === "ar" ? "ar" : "fr",
     currency: s.currency ?? "DZD",
-    company: company ?? { name: "" },
+    company: { ...(company ?? { name: "" }), ticketLogo: s.ticketLogo },
   });
 }

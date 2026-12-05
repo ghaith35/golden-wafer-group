@@ -33,3 +33,27 @@ it("lets only company admins switch credit sales on and off", async () => {
     });
   }
 });
+
+it("persists a ticket logo preset and rejects custom URLs", async () => {
+  update.mockClear();
+  getSession.mockResolvedValue({ companyId: "company-1", role: "Admin" });
+  upsert.mockResolvedValue({ id: "settings-1" });
+  const request = (ticketLogo: string) => new Request("http://localhost/api/settings", {
+    method: "PATCH",
+    body: JSON.stringify({ ticketLogo }),
+  });
+
+  expect((await PATCH(request("https://example.com/logo.jpg"))).status).toBe(400);
+  expect(update).not.toHaveBeenCalled();
+
+  for (const ticketLogo of ["gold-truck", "default"]) {
+    update.mockResolvedValue({ ticketLogo });
+    const response = await PATCH(request(ticketLogo));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ticketLogo });
+    expect(update).toHaveBeenLastCalledWith({
+      where: { id: "settings-1" },
+      data: { ticketLogo },
+    });
+  }
+});

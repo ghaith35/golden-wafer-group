@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { TicketView, type TicketLabels, type TicketVM } from "@/components/sales/TicketView";
 import { TicketEditForm } from "./TicketEditForm";
-import { offlineFetch, queueOp, goPage, getUnsyncedDocKeys, getPendingDocs, discardOutboxOp, queueErrText, saveCachedDetail, getCachedDetail, type PendingDoc } from "@/lib/sync/client";
+import { getVanSnapshot, offlineFetch, queueOp, goPage, getUnsyncedDocKeys, getPendingDocs, discardOutboxOp, queueErrText, saveCachedDetail, getCachedDetail, type PendingDoc } from "@/lib/sync/client";
 import { PdfViewer } from "@/components/sales/PdfViewer";
 import { printTicketNative } from "@/lib/print-ticket";
 
@@ -124,7 +124,7 @@ export function FacturesClient({
       window.removeEventListener("offline", off);
     };
   }, []);
-  const [ticketCo, setTicketCo] = useState<{ company: { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null }; width: "80"; currency: string } | null>(null);
+  const [ticketCo, setTicketCo] = useState<{ company: { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null }; width: "80"; currency: string } | null>(null);
   const [ticketQr, setTicketQr] = useState<string | null>(null);
   /// Share feedback inside the print preview (clipboard fallback notice).
   const [sharedMsg, setSharedMsg] = useState<string | null>(null);
@@ -212,7 +212,10 @@ export function FacturesClient({
           currency: d.currency ?? "DZD",
         });
       }
-    } catch { /* offline: preview without header */ }
+    } catch {
+      const snapshot = await getVanSnapshot().catch(() => null);
+      if (snapshot?.company) setTicketCo({ company: snapshot.company, width: "80", currency: "DZD" });
+    }
     // Queued tickets have no server number yet — skip the QR, not the print.
     if (src.number === "…") {
       setTicketQr(null);
@@ -261,7 +264,7 @@ export function FacturesClient({
     if (t) {
       const res = await printTicketNative({
         ticket: t,
-        company: { name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null },
+        company: { name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null, ticketLogo: ticketCo?.company.ticketLogo },
         width: ticketCo?.width ?? "80",
         labels: ticketLabels,
         lang: ticketLang,
@@ -867,7 +870,7 @@ export function FacturesClient({
             {pdfView && printTicket() && (
               <PdfViewer
                 ticket={printTicket()!}
-                company={{ name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null }}
+                company={{ name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null, ticketLogo: ticketCo?.company.ticketLogo }}
                 lang={ticketLang}
                 labels={ticketLabels}
                 qrDataUrl={ticketQr}

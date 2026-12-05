@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDownToLine, Package, Truck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ErrText } from "@/components/ui/ErrText";
 import { Input } from "@/components/ui/Input";
-import { dz } from "@/lib/format";
+import { OrderCartonQuantity } from "@/components/sales/OrderCartonQuantity";
+import { OrderVanButtons } from "@/components/sales/OrderVanButtons";
 import type { OrderLoadRow } from "@/lib/sales/order-load";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,6 @@ export function OrderLoadPicker({
 }) {
   const t = useTranslations("sales");
   const tc = useTranslations("common");
-  const vanPickerId = useId();
   const [vanId, setVanId] = useState(vans.some((van) => van.id === initialVan) ? initialVan ?? "" : "");
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<{ rows: OrderLoadRow[]; orderVersion: string } | { error: string } | null>(null);
@@ -60,10 +60,12 @@ export function OrderLoadPicker({
   }, [vanId, orderId, reactivate, attempt]);
 
   const allocations = (preview && "rows" in preview ? preview.rows : []).map((row) => {
-    const choice = choices[row.productId] ?? String(reactivate ? maxFromVan(row) : 0);
-    const selected = Number(choice);
+    const factor = row.pack?.factor ?? 1;
+    const choice = choices[row.productId] ?? String(reactivate ? maxFromVan(row) / factor : 0);
+    const entered = Number(choice);
+    const selected = row.pack ? roundQty(entered * factor) : entered;
     const remaining = roundQty(row.needed - selected);
-    const invalid = !Number.isFinite(selected) || selected < 0 || roundQty(selected) !== selected || selected > Math.min(row.free, row.needed);
+    const invalid = !Number.isFinite(selected) || entered < 0 || roundQty(selected) !== selected || selected > Math.min(row.free, row.needed);
     const vanShort = row.vanStock + 1e-9 < row.held;
     const packShort = row.packFactor != null && remaining > 0 && Math.abs(remaining - Math.round(remaining / row.packFactor) * row.packFactor) > 1e-9;
     return { row, choice, selected, remaining, invalid, vanShort, packShort, depotShort: remaining > row.depotStock };
@@ -73,24 +75,16 @@ export function OrderLoadPicker({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-(--text-secondary)">{t(reactivate ? "reactivateOrderM" : "confirmLoadM")}</p>
-      <div className="space-y-1 text-sm font-bold">
-        <label htmlFor={vanPickerId} className="block">{t("vanLabel")}</label>
-        <select
-          id={vanPickerId}
-          value={vanId}
-          disabled={busy}
-          onChange={(e) => { clearError(); setPreview(null); setChoices({}); setVanId(e.target.value); }}
-          className="h-11 w-full rounded-xl border border-(--border-default) bg-(--bg-surface) px-3 text-sm font-bold outline-none focus:border-(--brand-500)"
-        >
-          <option value="">{t("loadPickVan")}</option>
-          {vans.map((van) => <option key={van.id} value={van.id}>{van.name}</option>)}
-        </select>
+      <div className="space-y-3 rounded-2xl border border-(--brand-500)/30 bg-linear-to-br from-(--gold-wash) to-(--bg-overlay) p-3 sm:p-4">
+        <p className="text-sm leading-relaxed text-(--text-secondary)">{t(reactivate ? "reactivateOrderM" : "confirmLoadM")}</p>
+        <h3 className="text-sm font-black">{t("loadPickVan")}</h3>
+        <OrderVanButtons vans={vans} selected={vanId} label={t("vanLabel")} disabled={busy}
+          onSelect={(id) => { if (id !== vanId) { clearError(); setPreview(null); setChoices({}); setVanId(id); } }} />
       </div>
       {vanId && preview === null && <p role="status" className="rounded-xl bg-(--bg-sunken) p-3 text-sm">{tc("loading")}</p>}
       {allocations.map(({ row, choice, selected, remaining, invalid, vanShort, packShort, depotShort }) => {
         const maximum = maxFromVan(row);
-        const format = (value: number) => <bdi>{dz(value, 3)} {row.baseUnit}</bdi>;
+        const format = (value: number) => <OrderCartonQuantity quantity={value} unit={row.baseUnit} pack={row.pack} />;
         return (
           <section key={row.productId} className="space-y-3 rounded-2xl border border-(--border-default) p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -108,9 +102,9 @@ export function OrderLoadPicker({
                 </p>
                 {row.held > 0 && <p className="mt-1 text-xs text-(--text-secondary)">{t("loadVanHeld")} · {format(row.held)}</p>}
                 <label className="mt-2 block text-xs font-bold">
-                  {t("loadReserveFromVan")}
+                  {t("loadReserveFromVan")} · <bdi>{row.pack?.name ?? row.baseUnit}</bdi>
                   <Input
-                    type="number" min={0} max={Math.min(row.needed, row.free)} step="0.001" dir="ltr"
+                    type="number" min={0} max={Math.min(row.needed, row.free) / (row.pack?.factor ?? 1)} step={row.pack ? "any" : "0.001"} dir="ltr"
                     aria-label={`${t("loadReserveFromVan")} — ${row.name}`}
                     aria-invalid={invalid || vanShort}
                     disabled={busy || row.free <= 0}
@@ -121,7 +115,7 @@ export function OrderLoadPicker({
                 </label>
                 {maximum > 0 && (
                   <Button type="button" variant="ghost" disabled={busy || selected === maximum} className="mt-1 w-full text-xs"
-                    onClick={() => setChoices((previous) => ({ ...previous, [row.productId]: String(maximum) }))}>
+                    onClick={() => setChoices((previous) => ({ ...previous, [row.productId]: String(maximum / (row.pack?.factor ?? 1)) }))}>
                     {t("loadUseVan")}
                   </Button>
                 )}
@@ -148,7 +142,7 @@ export function OrderLoadPicker({
           </Button>
         </div>
       )}
-      <div className="flex flex-wrap gap-2 border-t border-(--border-default) pt-3">
+      <div className="sticky bottom-0 z-10 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2 border-t border-(--border-default) bg-(--bg-overlay) py-2">
         <Button type="button" variant="secondary" disabled={busy} onClick={onCancel} className="flex-1">{t("cancel")}</Button>
         <Button
           type="button"
@@ -158,7 +152,7 @@ export function OrderLoadPicker({
               onConfirm(vanId, Object.fromEntries(allocations.map(({ row, selected }) => [row.productId, selected])), preview.orderVersion);
             }
           }}
-          className="flex-[2]"
+          className="min-h-11 whitespace-normal"
         >
           {busy ? "…" : reactivate ? t("reactivateOrder") : fromDepot ? t("confirmLoad") : t("loadConfirmReserve")}
         </Button>

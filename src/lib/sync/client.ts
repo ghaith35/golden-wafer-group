@@ -1,5 +1,6 @@
 "use client";
 
+import { ticketLogoAsset } from "@/lib/brand/ticket-logos";
 import type { AreaScope } from "@/lib/users/area-scope";
 import { parseClientScan } from "@/lib/clients/qr";
 
@@ -153,6 +154,7 @@ export type SnapshotCompany = {
   nif: string | null;
   ai: string | null;
   logoUrl: string | null;
+  ticketLogo?: string;
 } | null;
 
 export type VanSnapshot = {
@@ -1657,6 +1659,8 @@ async function syncNowInner(
       clients,
     });
     await db.kvSet(SNAP_KEY, JSON.stringify(data.pulled));
+    const logo = ticketLogoAsset(snap.company?.ticketLogo);
+    if (logo) void fetch(logo).catch(() => {});
     let imagesTotal = 0;
     await precacheSnapshotImages(snap, (done, total) => {
       imagesTotal = total;

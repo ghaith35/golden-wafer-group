@@ -1,3 +1,4 @@
+import { TICKET_LOGOS } from "@/lib/brand/ticket-logos";
 import { z } from "zod";
 import { visitReasons } from "@/lib/livreur/visit-rules";
 
@@ -22,6 +23,7 @@ export const settingsPatchSchema = z.object({
   transferConfirmRequired: z.boolean().optional(),
   qrStrictMode: z.boolean().optional(),
   gpsEnabled: z.boolean().optional(),
+  ticketLogo: z.enum(TICKET_LOGOS).optional(),
   ticketLang: z.enum(["ar", "fr"]).optional(),
   supplierFilterEnabled: z.boolean().optional(),
   threePackEnabled: z.boolean().optional(),

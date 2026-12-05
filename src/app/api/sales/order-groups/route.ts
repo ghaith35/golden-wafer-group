@@ -11,6 +11,7 @@ const requestSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("confirm"),
     id: z.uuid(),
+    vanId: saleId.optional(),
     versions: z.record(saleId, z.iso.datetime()).refine((versions) => {
       const count = Object.keys(versions).length;
       return count > 0 && count <= 300;
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
     const data = parsed.data;
     return NextResponse.json(data.action === "preview"
       ? { id: randomUUID(), summary: await previewOrderGroup(session.companyId, [...new Set(data.ids)]) }
-      : await confirmOrderGroup(session.companyId, session.userId, data.id, data.versions));
+      : await confirmOrderGroup(session.companyId, session.userId, data.id, data.versions, data.vanId));
   } catch (error) {
     const err = error as Error & { status?: number; short?: unknown };
     if (!err.status || err.status >= 500) console.error("Order group request failed", error);

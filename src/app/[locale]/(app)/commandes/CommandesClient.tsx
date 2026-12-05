@@ -423,7 +423,9 @@ export function CommandesClient({
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-0.5 text-[11px] font-bold text-(--text-secondary)">
         <div className="flex flex-wrap items-center gap-2">
           <span className="tabular-nums">{visible.length} / {rows.length}</span>
-          <OrderGroups locale={locale} ids={[...sel]} labels={groupLabels} onClear={() => setSel(new Set())} onConfirmed={groupConfirmed} />
+          <OrderGroups locale={locale} ids={[...sel]} labels={groupLabels}
+            vans={formData.locations.filter((location: { kind?: string; noStock?: boolean }) => location.kind === "VAN" && !location.noStock)}
+            onClear={() => setSel(new Set())} onConfirmed={groupConfirmed} />
         </div>
         <span className="flex items-center gap-2">
           {newOnes.length > 0 && (

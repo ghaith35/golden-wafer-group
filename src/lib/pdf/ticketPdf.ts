@@ -8,6 +8,7 @@
 /// logo best-effort, everything else local. Product/client names keep their
 /// original language — only the invoice wording is French.
 
+import { ticketLogoAsset } from "@/lib/brand/ticket-logos";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { applyArabicFont, loadArabicFont, pdfAr, urlToDataUrl } from "./arabicPdf";
@@ -93,10 +94,14 @@ export async function buildTicketPdf(input: TicketPdfInput): Promise<Blob> {
 
   // ── Header: logo + company (right) · FACTURE block (left) ──────────────
   let y = 15;
-  const logo = company.logoUrl ? await urlToDataUrl(company.logoUrl) : null;
+  const preset = ticketLogoAsset(company.ticketLogo);
+  const logoUrl = preset ?? company.logoUrl;
+  const logo = logoUrl ? await urlToDataUrl(logoUrl) : null;
   if (logo) {
     try {
-      doc.addImage(logo.data, logo.format, right - 24, 11, 24, 24);
+      const { width, height } = doc.getImageProperties(logo.data);
+      const scale = 24 / Math.max(width, height);
+      doc.addImage(logo.data, logo.format, right - width * scale, 11, width * scale, height * scale);
     } catch {
       /* ignore */
     }

@@ -78,6 +78,7 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
           nif: company?.nif,
           nis: company?.nis,
           logoUrl: company?.logoUrl,
+          ticketLogo: settings.ticketLogo,
         }}
         width={width}
         locale={ticketLang}

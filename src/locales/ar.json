@@ -804,6 +804,17 @@
     "changeStamp": "تغيير الختم",
     "ticketWidth": "عرض ورقة التذكرة",
     "ticketWidthHint": "عرض الورق للطابعة الحرارية: 58مم أو 80مم",
+    "ticketLogoTitle": "صورة شعار التذكرة",
+    "ticketLogoHint": "اختر الشعار الذي يظهر أعلى تذاكر البيع المطبوعة.",
+    "ticketLogoError": "تعذّر حفظ شعار التذكرة. حاول مرة أخرى.",
+    "ticketLogos": {
+      "default": "الشعار الأصلي",
+      "wafer-crest": "شارة الوايفر",
+      "globe-truck": "الشاحنة والكرة الأرضية",
+      "wafer-truck": "شاحنة الوايفر",
+      "gold-truck": "الشاحنة الذهبية",
+      "truck-shield": "درع الشاحنة"
+    },
     "ticketLang": "لغة التذكرة",
     "ticketLangHint": "لغة التذكرة المطبوعة: العربية أو الفرنسية",
     "supplierFilterEnabled": "تصفية منتجات المورّد",
@@ -1375,6 +1386,7 @@
     "selected": "{n} محدد",
     "confirmSel": "تأكيد المحدد",
     "groups": {
+      "vanTransferHint": "اختيار شاحنة ينقل كميات المجموعة من المستودع إلى الشاحنة المحددة.",
       "printBatch": "طباعة المجموعة كاملة",
       "review": "مراجعة المجموعة",
       "history": "المجموعات المؤكدة",

@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, Check, ClipboardCheck, History, Package, Printer, Truck, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { ErrText } from "@/components/ui/ErrText";
+import { OrderCartonQuantity } from "@/components/sales/OrderCartonQuantity";
+import { OrderVanButtons } from "@/components/sales/OrderVanButtons";
 import { dzMoney } from "@/lib/format";
 import { orderGroupDestinations } from "@/lib/sales/order-group-destinations";
 import type { OrderGroupSummary, SavedOrderGroup } from "@/lib/sales/order-groups";
@@ -64,8 +68,7 @@ function GroupSummary({ summary, locale, labels }: { summary: OrderGroupSummary;
                       {product.reference && <div className="text-xs text-(--text-secondary)">{product.reference}</div>}
                     </div>
                     <div className="max-w-[40%] text-end">
-                      <div className="text-lg font-black tabular-nums">{format.format(quantities.get(product.id) ?? 0)}</div>
-                      {product.unit && <div className="break-words text-xs text-(--text-secondary)">{product.unit}</div>}
+                      <div className="text-sm font-black"><OrderCartonQuantity quantity={quantities.get(product.id) ?? 0} unit={product.unit} pack={product.pack} /></div>
                     </div>
                   </div>
                 ))}
@@ -93,7 +96,7 @@ function GroupSummary({ summary, locale, labels }: { summary: OrderGroupSummary;
                   return (
                     <li key={item.productId} className="flex justify-between gap-2">
                       <span className="min-w-0 break-words">{product?.name}</span>
-                      <span className="text-end font-bold tabular-nums">{format.format(item.quantity)} {product?.unit}</span>
+                      <span className="text-end font-bold"><OrderCartonQuantity quantity={item.quantity} unit={product?.unit} pack={product?.pack} /></span>
                     </li>
                   );
                 })}
@@ -107,8 +110,10 @@ function GroupSummary({ summary, locale, labels }: { summary: OrderGroupSummary;
 }
 
 export function OrderGroups({
-  locale, ids, labels, onClear, onConfirmed,
-}: { locale: string; ids: string[]; labels: Labels; onClear: () => void; onConfirmed: (ids: string[]) => void }) {
+  locale, ids, labels, vans, onClear, onConfirmed,
+}: { locale: string; ids: string[]; labels: Labels; vans: { id: string; name: string }[]; onClear: () => void; onConfirmed: (ids: string[]) => void }) {
+  const t = useTranslations("sales");
+  const tg = useTranslations("commandes.groups");
   const [screen, setScreen] = useState<Screen | null>(null);
   const [preview, setPreview] = useState<OrderGroupSummary | null>(null);
   const [groupId, setGroupId] = useState("");
@@ -119,6 +124,11 @@ export function OrderGroups({
   const [error, setError] = useState<string | null>(null);
   const [short, setShort] = useState<{ name: string; need: number; have: number }[]>([]);
   const [stale, setStale] = useState(false);
+  const [vanId, setVanId] = useState("");
+  const van = vans.find((item) => item.id === vanId);
+  const reviewSummary = preview && van
+    ? { ...preview, orders: preview.orders.map((order) => ({ ...order, location: van.name, locationId: van.id })) }
+    : preview;
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
@@ -132,7 +142,7 @@ export function OrderGroups({
     const failure = cause as { error?: string; short?: { name: string; need: number; have: number }[] } | null;
     setStale(failure?.error === "order_changed");
     setError(failure?.error === "order_changed" ? labels.changed
-      : failure?.error === "insufficient_stock" ? labels.stockShort : labels.error);
+      : failure?.error === "insufficient_stock" ? labels.stockShort : failure?.error ?? labels.error);
     setShort(failure?.short ?? []);
   }
 
@@ -140,6 +150,7 @@ export function OrderGroups({
     if (busy || ids.length === 0) return;
     setScreen("review");
     setPreview(null);
+    setVanId("");
     clearError();
     setBusy(true);
     try {
@@ -159,7 +170,7 @@ export function OrderGroups({
     clearError();
     try {
       const result = await request<SavedOrderGroup>(endpoint, {
-        action: "confirm", id: groupId, versions: Object.fromEntries(preview.orders.map((order) => [order.id, order.version])),
+        action: "confirm", id: groupId, vanId: van?.id, versions: Object.fromEntries(preview.orders.map((order) => [order.id, order.version])),
       });
       setSaved(result);
       setScreen("saved");
@@ -242,7 +253,7 @@ export function OrderGroups({
         {screen === "review" && <p className="mb-4 text-sm leading-relaxed text-(--text-secondary)">{labels.explanation}</p>}
         {error && (
           <div role="alert" className="mb-4 space-y-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm">
-            <p>{error}</p>
+            <p><ErrText code={error} /></p>
             {short.map((item) => (
               <p key={item.name} className="text-xs">{item.name} · {labels.required} {format.format(item.need)} · {labels.available} {format.format(item.have)}</p>
             ))}
@@ -251,7 +262,19 @@ export function OrderGroups({
           </div>
         )}
         {busy && <p role="status" className="mb-3 text-sm text-(--text-secondary)">{labels.loading}</p>}
-        {screen === "review" && preview && <GroupSummary summary={preview} labels={labels} locale={locale} />}
+        {screen === "review" && reviewSummary && (
+          <div className="space-y-4">
+            {vans.length > 0 && (
+              <section className="space-y-2 rounded-2xl border border-(--brand-500)/30 bg-(--gold-wash) p-3">
+                <h3 className="text-sm font-black">{t("loadPickVan")}</h3>
+                <p className="text-xs text-(--text-secondary)">{tg("vanTransferHint")}</p>
+                <OrderVanButtons vans={vans} selected={vanId} label={t("vanLabel")} disabled={busy}
+                  onSelect={(id) => { setVanId(vanId === id ? "" : id); if (!stale) clearError(); }} />
+              </section>
+            )}
+            <GroupSummary summary={reviewSummary} labels={labels} locale={locale} />
+          </div>
+        )}
         {screen === "saved" && saved && (
           <>
             <p className="mb-3 text-sm text-(--text-secondary)">{dates.format(new Date(saved.createdAt))} · {saved.id.slice(0, 8).toUpperCase()}</p>

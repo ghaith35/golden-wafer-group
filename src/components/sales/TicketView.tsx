@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { dz, dzMoney } from "@/lib/format";
 import { BUSINESS_TZ } from "@/lib/format";
-import { TICKET_HERO, TICKET_HERO_RATIO } from "@/lib/brand/ticketHero";
+import { TicketLogoImage } from "./TicketLogoImage";
 
 /// Shared thermal ticket (80mm paper, 72mm printable), Arabic RTL.
 /// Rendered both by the print page (server) and the post-sale preview popup
@@ -43,6 +43,7 @@ export type TicketCompanyVM = {
   nif?: string | null;
   nis?: string | null;
   logoUrl?: string | null;
+  ticketLogo?: string | null;
 };
 
 export type TicketLabels = {
@@ -128,15 +129,7 @@ export function TicketView({
       {/* 80mm roll: ~72mm printable → 4mm side padding keeps every edge off the head's dead zone */}
       <div className="text-center" style={{ padding: "2mm 4mm" }}>
         {/* ── Header: brand hero (truck + wordmark), then contact ── */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={TICKET_HERO}
-          alt={company.name}
-          width={560}
-          height={Math.round(560 / TICKET_HERO_RATIO)}
-          className="mx-auto block h-auto"
-          style={{ width: "74%" }}
-        />
+        <TicketLogoImage logo={company.ticketLogo} name={company.name} />
         {!/golden\s*wafer/i.test(company.name) && <div className="mt-1 text-lg font-black leading-tight">{company.name}</div>}
         {company.address && <div className="mt-1 text-xs font-semibold opacity-80">{company.address}</div>}
         {company.phone && <div className="text-xs font-black" dir="ltr">{company.phone}</div>}

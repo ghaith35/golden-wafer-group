@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import type { TicketLabels, TicketVM } from "@/components/sales/TicketView";
+import { ticketLogoAsset } from "@/lib/brand/ticket-logos";
 import { TICKET_HERO } from "@/lib/brand/ticketHero";
 import { ticketNum as num, ticketShortDate as shortDate } from "@/lib/ticket-format";
 import { btAvailable, requestBtPrint } from "@/lib/bt-printer";
@@ -19,6 +20,7 @@ export type TicketCompany = {
   nif?: string | null;
   nis?: string | null;
   logoUrl?: string | null;
+  ticketLogo?: string | null;
 };
 
 function esc(s: unknown): string {
@@ -29,14 +31,14 @@ function esc(s: unknown): string {
     .replace(/"/g, "&quot;");
 }
 
-/// Self-contained 58/80mm thermal facture (works offline except the logo).
+/// Self-contained 58/80mm thermal facture with an embedded logo.
 export function ticketPrintHtml(
   t: TicketVM,
   company: TicketCompany,
   width: "80",
   labels: TicketLabels,
   lang: "ar" | "fr",
-  opts?: { qrDataUrl?: string | null; origin?: string },
+  opts?: { qrDataUrl?: string | null; logoDataUrl?: string | null },
 ): string {
   const rtl = lang !== "fr";
   const total = Number(t.total ?? 0);
@@ -56,14 +58,14 @@ export function ticketPrintHtml(
     `h1{font-size:16px;margin:2px 0}.m{font-size:11px}.rule{border-top:1px dashed #000;margin:4px 0}` +
     `table{width:100%;border-collapse:collapse}td{padding:1px 0;vertical-align:top}.n{word-break:break-word}.r{text-align:right;white-space:nowrap}` +
     `.row{display:flex;justify-content:space-between}.tot{font-size:14px}.qr{display:block;margin:4px auto;width:36mm}` +
-    `*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero{display:block;margin:0 auto 4px;width:76%;height:auto}` +
+    `*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero{display:block;margin:0 auto 4px;width:76%;height:auto}.hero.preset{max-height:48mm;object-fit:contain}` +
     `.orn{display:flex;align-items:center;gap:4px;margin:6px 0}.orn i{flex:1;height:2px;background:#000}.orn b{font-size:9px}` +
     `.meta{display:flex;justify-content:space-between;border-top:3px double #000;border-bottom:3px double #000;padding:3px 0}` +
     `.drv{background:#000;color:#fff;border-radius:6px;padding:5px 8px;margin:6px 0;text-align:center}.drv .l{font-size:9px;letter-spacing:.25em;opacity:.8;font-weight:700}.drv .p{font-size:19px;font-weight:900;letter-spacing:1px;direction:ltr}` +
     `.cl{border:2px solid #000;border-radius:6px;padding:4px 6px;margin:6px 0}` +
     `.bar{background:#000;color:#fff;border-radius:6px;padding:5px 8px;margin:3px 0;font-size:16px;font-weight:900}.due{border:2px solid #000;border-radius:6px;padding:3px 8px;margin-top:3px;font-size:13px;font-weight:900}` +
     `@page{size:${width}mm auto;margin:0}</style></head><body><div class="t">` +
-    `<img class="hero" src="${TICKET_HERO}">` +
+    `<img class="hero${opts?.logoDataUrl ? " preset" : ""}" src="${esc(opts?.logoDataUrl ?? TICKET_HERO)}">` +
     `<div class="c">` +
     (/golden\s*wafer/i.test(company.name ?? "") ? "" : `<h1>${esc(company.name ?? "")}</h1>`) +
     (company.address ? `<div class="m">${esc(company.address)}</div>` : "") +
@@ -154,10 +156,13 @@ export async function printTicketSystem(args: PrintArgs): Promise<PrintTicketRes
   try {
     if (typeof window === "undefined" || !isNative() || isDesktop())
       return { ok: false, reason: isDesktop() ? "desktop_window_print" : "not_native" };
-    const origin = window.location.origin;
+    const asset = ticketLogoAsset(args.company.ticketLogo);
+    const logoDataUrl = asset
+      ? await import("@/lib/pdf/arabicPdf").then(async ({ urlToDataUrl }) => (await urlToDataUrl(asset))?.data).catch(() => null)
+      : null;
     const html = ticketPrintHtml(args.ticket, args.company, args.width, args.labels, args.lang, {
       qrDataUrl: args.qrDataUrl ?? null,
-      origin,
+      logoDataUrl,
     });
     const name = `facture-${String(args.ticket.number ?? "ticket")}`;
     const widthMm = 80;

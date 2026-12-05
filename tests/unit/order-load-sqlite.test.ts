@@ -393,7 +393,7 @@ describe("Order confirmation groups", () => {
     const { id, summary } = await preview.json() as {
       id: string; summary: import("@/lib/sales/order-groups").OrderGroupSummary;
     };
-    expect(summary.products).toEqual([{ id: productId, name: "Wafers", reference: null, unit: "Piece", quantity: 13 }]);
+    expect(summary.products).toEqual([{ id: productId, name: "Wafers", reference: null, unit: "Piece", quantity: 13, pack: { name: "Carton", factor: 5 } }]);
     expect(summary.orders.find((entry) => entry.id === second.id)?.items).toEqual([{ productId, quantity: 3 }]);
     expect(await prisma.sale.count({ where: { companyId, status: "DRAFT" } })).toBe(2);
 
@@ -410,6 +410,25 @@ describe("Order confirmation groups", () => {
     getSession.mockResolvedValue({ companyId: other.companyId, userId: other.userId, role: "Admin" });
     expect(await (await GET(history)).json()).toEqual({ groups: [], next: null });
     expect((await groupRequest({ action: "preview", ids: [first.id] })).status).toBe(409);
+  });
+
+  it("transfers the group to the chosen van and never repeats the transfer on retry", async () => {
+    const { companyId, userId, vanId, depotId, order, stock } = await fixture(5, 10);
+    const destination = await prisma.store.create({ data: { companyId, name: "Chosen van", kind: "VAN" } });
+    const orders = [await order(2), await order(3)];
+    getSession.mockResolvedValue({ companyId, userId, role: "Admin" });
+    const review = await groupRequest({ action: "preview", ids: orders.map(({ id }) => id) });
+    expect(review.status).toBe(200);
+    const { id, summary } = await review.json() as { id: string; summary: import("@/lib/sales/order-groups").OrderGroupSummary };
+    const body = { action: "confirm", id, vanId: destination.id, versions: Object.fromEntries(summary.orders.map((entry) => [entry.id, entry.version])) };
+    const confirmed = await groupRequest(body);
+    expect(confirmed.status).toBe(200);
+    expect((await confirmed.json()).summary.orders).toMatchObject(orders.map(() => ({ locationId: destination.id, location: "Chosen van" })));
+    expect((await groupRequest(body)).status).toBe(200);
+    expect(await prisma.transfer.count({ where: { companyId, status: "CONFIRMED" } })).toBe(1);
+    expect(await stock(depotId)).toBe(5);
+    expect(await stock(destination.id)).toBe(5);
+    expect(await stock(vanId)).toBe(5);
   });
 
   it("leaves every order in draft when combined van demand is short or the preview is stale", async () => {

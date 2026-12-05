@@ -1009,6 +1009,7 @@ export async function handleSync(input: SyncInput) {
             nif: company.nif,
             ai: company.ai,
             logoUrl: company.logoUrl,
+            ticketLogo: settings.ticketLogo,
           }
         : null,
       products: products.map((p) => ({
