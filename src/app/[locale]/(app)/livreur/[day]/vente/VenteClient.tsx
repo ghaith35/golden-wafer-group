@@ -1,5 +1,8 @@
 "use client";
 
+import { readLibrary, issuedReceipt } from "@/lib/tickets/design";
+import { ticketUnits } from "@/lib/tickets/values";
+
 import { currentCustomerVisit, recordVisitDocument } from "@/lib/livreur/visit-session";
 
 import { findSavedClient, newOperationId, offlineFetch } from "@/lib/sync/client";
@@ -242,7 +245,7 @@ export function VenteClient({
   /// Print preview: created ticket (server response or local snapshot when
   /// offline) + company header/width for the TicketView.
   const [doneTicket, setDoneTicket] = useState<TicketVM | null>(null);
-  const [ticketCo, setTicketCo] = useState<{ company: { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null }; width: "80"; currency: string } | null>(null);
+  const [ticketCo, setTicketCo] = useState<{ company: { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null; ticketPublished?: string | null }; width: "80"; currency: string } | null>(null);
   const [ticketQr, setTicketQr] = useState<string | null>(null);
   const [gallery, setGallery] = useState<Prod | null>(null);
   const [gIdx, setGIdx] = useState(0);
@@ -293,8 +296,8 @@ export function VenteClient({
           setScanned(false);
           setScanOpen(true);
         }
-        setTicketCo({
-          company: d?.company ?? { name: "" },
+        if (d?.company) setTicketCo({
+          company: d.company,
           width: "80",
           currency: d?.currency ?? "DZD",
         });
@@ -668,13 +671,15 @@ export function VenteClient({
       const snapLines = effLines.map((l) => ({
         name: (effProducts.find((p) => p.id === l.productId)?.name) ?? products.find((p) => p.id === l.productId)?.name ?? "",
         qty: l.qty,
-        baseQty: null as number | null,
+        baseQty: lineBaseQty(giftProducts,l) as number | null,
+        ...ticketUnits(effProducts.find(p=>p.id===l.productId)), reference:effProducts.find(p=>p.id===l.productId)?.reference,
         unitPrice: l.unitPrice,
         lineTotal: l.qty * l.unitPrice,
         bonus: false,
       })).concat(
         gifts.map((g) => ({
           name: (effProducts.find((p) => p.id === g.productId)?.name) ?? products.find((p) => p.id === g.productId)?.name ?? "",
+          ...ticketUnits(effProducts.find(p=>p.id===g.productId)), reference:effProducts.find(p=>p.id===g.productId)?.reference,
           qty: g.colis,
           baseQty: g.baseQty as number | null,
           unitPrice: 0,
@@ -728,6 +733,7 @@ export function VenteClient({
         setDoneId(d.id);
         setDoneQueued(false);
         setDoneTicket({
+          receiptDesign:d.receiptDesign, channel:"VAN",
           number: d.number,
           date: d.date,
           total: d.total,
@@ -739,8 +745,8 @@ export function VenteClient({
           location: d.location ? { name: d.location.name } : { name: vanName },
           seller: driver?.fullName ?? null,
           sellerPhone: driver?.phone ?? null,
-          lines: (d.lines ?? []).map((l: { product?: { name?: string }; name?: string; qty: number | string; baseQty?: number | string | null; unitPrice: number | string; lineTotal: number | string; isBonus?: boolean }) => ({
-            name: l.product?.name ?? l.name ?? "",
+          lines: (d.lines ?? []).map((l: { productId:string; product?: { name?: string; reference?:string }; name?: string; remise?:number|string; qty: number | string; baseQty?: number | string | null; unitPrice: number | string; lineTotal: number | string; isBonus?: boolean }) => ({
+            name: l.product?.name ?? l.name ?? "", reference:l.product?.reference, discount:Number(l.remise ?? 0), ...ticketUnits(effProducts.find(p=>p.id===l.productId)),
             qty: l.qty,
             baseQty: l.baseQty ?? null,
             unitPrice: l.unitPrice,
@@ -760,8 +766,26 @@ export function VenteClient({
       } catch {
         // Offline: queue the ticket, it syncs as an immediate sale later.
         // Preview renders from the local snapshot (number assigned on sync).
+        const receiptCompany = ticketCo?.company ?? snap?.company;
+        const library = readLibrary(receiptCompany?.ticketPublished);
+        const offlineReceipt: TicketVM = {
+          channel:"VAN",
+          receiptDesign:issuedReceipt(library, "VAN", snapTotal-snapPaid, receiptCompany?.ticketLogo, ticketLang),
+          number: "…",
+          date: new Date().toISOString(),
+          total: snapTotal,
+          paid: snapPaid,
+          remise: 0,
+          oldDebt: priorOfflineDebt,
+          newDebt: priorOfflineDebt === null ? null : priorOfflineDebt + snapTotal - snapPaid,
+          client: snapClient ? { name: snapClient.name, code: snapClient.code, phone: snapClient.phone, tierName: null } : null,
+          location: { name: vanName },
+          seller: driver?.fullName ?? null,
+          sellerPhone: driver?.phone ?? null,
+          lines: snapLines,
+        };
         try {
-          const stockError = await queueStockOp("ticket", body, (latest, pendingOps) => {
+          const stockError = await queueStockOp("ticket", {...body, __receipt:offlineReceipt, receiptEdition:library.edition ?? 0, receiptLogo:receiptCompany?.ticketLogo}, (latest, pendingOps) => {
             if (!latest) return "offline";
             const stock = liveStock
               ? Object.entries(liveStock).map(([productId, qty]) => ({ productId, qty }))
@@ -783,20 +807,7 @@ export function VenteClient({
         beepConfirm();
         setDoneId("queued");
         setDoneQueued(true);
-        setDoneTicket({
-          number: "…",
-          date: new Date().toISOString(),
-          total: snapTotal,
-          paid: snapPaid,
-          remise: 0,
-          oldDebt: priorOfflineDebt,
-          newDebt: priorOfflineDebt === null ? null : priorOfflineDebt + snapTotal - snapPaid,
-          client: snapClient ? { name: snapClient.name, code: snapClient.code, phone: snapClient.phone, tierName: null } : null,
-          location: { name: vanName },
-          seller: driver?.fullName ?? null,
-          sellerPhone: driver?.phone ?? null,
-          lines: snapLines,
-        });
+        setDoneTicket(offlineReceipt);
         setLines([]);
         setShowFacture(false);
         setPaid("");
@@ -828,7 +839,7 @@ export function VenteClient({
     if (doneTicket) {
       const res = await printTicketNative({
         ticket: doneTicket,
-        company: { name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null, ticketLogo: ticketCo?.company.ticketLogo ?? snap?.company?.ticketLogo },
+        company: ticketCo?.company ?? snap?.company ?? { name: "" },
         width: ticketCo?.width ?? "80",
         labels: ticketLabels,
         lang: ticketLang,
@@ -1437,7 +1448,7 @@ export function VenteClient({
               <div className="overflow-hidden rounded-2xl bg-white shadow-2xl">
                 <TicketView
                   ticket={doneTicket}
-                  company={ticketCo?.company ?? { name: "" }}
+                  company={ticketCo?.company ?? snap?.company ?? { name: "" }}
                   width={ticketCo?.width ?? "80"}
                   locale={ticketLang}
                   labels={ticketLabels}
@@ -1461,7 +1472,7 @@ export function VenteClient({
               {pdfView && doneTicket && (
                 <PdfViewer
                   ticket={doneTicket}
-                  company={{ name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null, ticketLogo: ticketCo?.company.ticketLogo ?? snap?.company?.ticketLogo }}
+                  company={ticketCo?.company ?? snap?.company ?? { name: "" }}
                   lang={ticketLang}
                   labels={ticketLabels}
                   qrDataUrl={ticketQr}

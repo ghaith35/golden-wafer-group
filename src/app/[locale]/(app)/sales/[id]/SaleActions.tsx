@@ -249,6 +249,7 @@ export function SaleActions({
     }
   }
 
+  const cancelled = sale.status === "CANCELLED";
   const total = Number(sale.total);
   const paid = Number(sale.paid ?? 0);
   const due = total - paid;
@@ -389,33 +390,39 @@ export function SaleActions({
                 <span className="flex items-center gap-1"><Layers size={12} />{sale.lines?.length ?? 0} {labels.linesCount ?? ""}</span>
               </div>
             </div>
-            <span
-              className={cn(
-                "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl",
-                due <= 0.005 ? "bg-emerald-500/15 text-(--semantic-success)" : "bg-red-500/15 text-(--semantic-danger)"
-              )}
-              title={due <= 0.005 ? labels.paid : labels.due}
-            >
-              {due <= 0.005 ? <Check size={20} strokeWidth={3} /> : <CircleDollarSign size={20} />}
-            </span>
+            {!cancelled && (
+              <span
+                className={cn(
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl",
+                  due <= 0.005 ? "bg-emerald-500/15 text-(--semantic-success)" : "bg-red-500/15 text-(--semantic-danger)"
+                )}
+                title={due <= 0.005 ? labels.paid : labels.due}
+              >
+                {due <= 0.005 ? <Check size={20} strokeWidth={3} /> : <CircleDollarSign size={20} />}
+              </span>
+            )}
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            <MoneyTile icon={Coins} label={labels.total} value={num(total)} tone="gold" />
-            <MoneyTile icon={Wallet} label={labels.paid} value={num(paid)} tone="green" />
-            <MoneyTile icon={CircleDollarSign} label={labels.due} value={num(Math.max(0, due))} tone={due > 0.005 ? "red" : "green"} />
-          </div>
-          <div>
-            <div className="mb-1 flex items-center justify-between text-[11px] font-black text-(--text-tertiary)">
-              <span>{labels.progressPaid ?? ""}</span>
-              <span className="tabular-nums" dir="ltr">{pct}%</span>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-(--bg-sunken)">
-              <div
-                className={cn("gw-grow-x h-full rounded-full", pct >= 100 ? "bg-gradient-to-r from-emerald-600 to-emerald-300" : pct > 0 ? "bg-gradient-to-r from-amber-600 to-amber-300" : "bg-(--border-default)")}
-                style={{ width: `${Math.max(pct, 3)}%` }}
-              />
-            </div>
-          </div>
+          {!cancelled && (
+            <>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <MoneyTile icon={Coins} label={labels.total} value={num(total)} tone="gold" />
+                <MoneyTile icon={Wallet} label={labels.paid} value={num(paid)} tone="green" />
+                <MoneyTile icon={CircleDollarSign} label={labels.due} value={num(Math.max(0, due))} tone={due > 0.005 ? "red" : "green"} />
+              </div>
+              <div>
+                <div className="mb-1 flex items-center justify-between text-[11px] font-black text-(--text-tertiary)">
+                  <span>{labels.progressPaid ?? ""}</span>
+                  <span className="tabular-nums" dir="ltr">{pct}%</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-(--bg-sunken)">
+                  <div
+                    className={cn("gw-grow-x h-full rounded-full", pct >= 100 ? "bg-gradient-to-r from-emerald-600 to-emerald-300" : pct > 0 ? "bg-gradient-to-r from-amber-600 to-amber-300" : "bg-(--border-default)")}
+                    style={{ width: `${Math.max(pct, 3)}%` }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
       <SiteCheckCard sale={sale} labels={labels} />

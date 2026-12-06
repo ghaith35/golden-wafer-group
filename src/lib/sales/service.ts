@@ -1,3 +1,4 @@
+import { readLibrary, issuedReceipt } from "@/lib/tickets/design";
 import type { Prisma } from "@prisma/client";
 import { priceForQty, qtyUnitKey } from "@/lib/pricing";
 import { prisma } from "@/lib/db";
@@ -569,7 +570,7 @@ export async function createTicket(
   companyId: string,
   userId: string,
   input: TicketInput,
-  opts?: { opId?: string | null; occurredAt?: Date | null; live?: boolean },
+  opts?: { opId?: string | null; occurredAt?: Date | null; live?: boolean; receiptEdition?: number; receiptLogo?: string },
 ) {
   const settings = await getOrCreateSettings(companyId);
   const channel = input.channel ?? "VAN";
@@ -695,9 +696,21 @@ export async function createTicket(
       await tx.product.update({ where: { id: l.productId }, data: { stockQty: { decrement: l.baseQty } } });
     }
 
+    let library = readLibrary(settings.ticketPublished);
+    const edition = opts?.receiptEdition;
+    if (edition != null && edition !== library.edition) {
+      const publication = edition > 0 ? await tx.ticketPublication.findUnique({
+        where:{companyId_revision:{companyId,revision:edition}},select:{library:true}
+      }) : null;
+      if (edition === 0 || publication) library = readLibrary(publication?.library);
+    }
+    const receiptDesign = issuedReceipt(library, channel, due, opts?.receiptLogo ?? settings.ticketLogo, settings.ticketLang);
+    const atSale = client ? await tx.customer.findFirst({ where:{id:client.id,companyId}, select:{ balance:true } }) : null;
     const ticket = await tx.sale.create({
       data: {
         companyId,
+        receiptOldDebt: atSale?.balance,
+        receiptDesign,
         seasonId: season.id,
         kind: "TICKET",
         status: "DELIVERED",

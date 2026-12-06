@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
-import { TICKET_LOGOS, ticketLogoAsset } from "@/lib/brand/ticket-logos";
-import { TICKET_HERO } from "@/lib/brand/ticketHero";
+import Link from "next/link";
+import {useLocale, useTranslations } from "next-intl";
 import { Switch } from "@/components/ui/Toggle";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SettingsPanel, SettingsCard, SettingRow, useSectionText } from "@/components/settings/SettingsPanel";
 import { api, type Settings } from "@/components/settings/api";
 
@@ -34,8 +32,7 @@ export default function SalesSettingsPage() {
   const { title, description } = useSectionText("sales", "salesDesc");
   const [settings, setSettings] = useState<Settings | null>(null);
 
-  const [savingLogo, setSavingLogo] = useState(false);
-  const [logoError, setLogoError] = useState(false);
+  const locale=useLocale();
 
   useEffect(() => {
     api("/api/settings").then(setSettings).catch(console.error);
@@ -43,19 +40,6 @@ export default function SalesSettingsPage() {
 
   async function patch(patch: Record<string, unknown>) {
     setSettings(await api("/api/settings", { method: "PATCH", body: JSON.stringify(patch) }));
-  }
-
-  async function chooseLogo(ticketLogo: (typeof TICKET_LOGOS)[number]) {
-    setSavingLogo(true);
-    setLogoError(false);
-    try {
-      const updated = await api("/api/settings", { method: "PATCH", body: JSON.stringify({ ticketLogo }) });
-      setSettings((current) => current ? { ...current, ticketLogo: updated.ticketLogo } : current);
-    } catch {
-      setLogoError(true);
-    } finally {
-      setSavingLogo(false);
-    }
   }
 
   if (!settings) return <p className="py-6 text-sm opacity-60">{tc("loading")}</p>;
@@ -80,38 +64,9 @@ export default function SalesSettingsPage() {
             className="h-11 w-full rounded-[11px] border border-(--border-default) bg-(--bg-surface) px-3 text-sm font-semibold tabular-nums outline-none focus:border-(--brand-500)"
           />
         </SettingRow>
-        {/* Thermal ticket language (Arabic RTL / French LTR) */}
-        <SettingRow label={t("ticketLang")} description={t("ticketLangHint")}>
-          <SegmentedControl
-            value={String(settings.ticketLang ?? "fr") as "ar" | "fr"}
-            onChange={(l) => patch({ ticketLang: l })}
-            ariaLabel={t("ticketLang")}
-            options={[{ value: "ar", label: "عربي" }, { value: "fr", label: "Français" }]}
-          />
+        <SettingRow label={t("sections.ticket")} description={t("sections.ticketDesc")}>
+          <Link className="inline-flex min-h-10 items-center rounded-xl border border-(--border-default) px-4 text-sm font-bold" href={`/${locale}/settings/ticket`}>{t("sections.ticket")} →</Link>
         </SettingRow>
-      </SettingsCard>
-      <SettingsCard title={t("ticketLogoTitle")} description={t("ticketLogoHint")}>
-        <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 sm:p-4" aria-busy={savingLogo}>
-          {TICKET_LOGOS.map((logo) => {
-            const selected = (settings.ticketLogo ?? "default") === logo;
-            return (
-              <button
-                key={logo}
-                type="button"
-                aria-pressed={selected}
-                disabled={savingLogo || selected}
-                onClick={() => void chooseLogo(logo)}
-                className={`relative min-w-0 overflow-hidden rounded-2xl border bg-(--bg-surface) text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--brand-500) ${selected ? "border-(--brand-500) ring-1 ring-(--brand-500)" : "border-(--border-default) enabled:hover:border-(--brand-500)"}`}
-              >
-                {selected && <span aria-hidden="true" className="absolute end-2 top-2 grid size-7 place-items-center rounded-full bg-amber-400 text-base text-black">✓</span>}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ticketLogoAsset(logo) ?? TICKET_HERO} alt="" className="aspect-[4/3] w-full bg-white object-contain p-2" />
-                <span className="block px-2 py-2.5">{t(`ticketLogos.${logo}`)}</span>
-              </button>
-            );
-          })}
-        </div>
-        {logoError && <p role="alert" className="px-4 pb-3 text-sm text-red-700">{t("ticketLogoError")}</p>}
       </SettingsCard>
     </SettingsPanel>
   );

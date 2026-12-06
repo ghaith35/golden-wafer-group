@@ -192,6 +192,7 @@ export function SalesClient({
     return rows
       .filter((r) => {
         if (fVan && r.location?.id !== fVan) return false;
+        if (fPay !== "all" && r.status === "CANCELLED") return false;
         const due = Number(r.total) - Number(r.paid ?? 0) > 0.005;
         if (fPay === "due" && !due) return false;
         if (fPay === "settled" && due) return false;
@@ -206,9 +207,10 @@ export function SalesClient({
   }, [rows, q, fVan, fPay]);
 
   const sum = useMemo(() => {
-    const total = visible.reduce((s, r) => s + Number(r.total), 0);
-    const paid = visible.reduce((s, r) => s + Number(r.paid ?? 0), 0);
-    return { total, paid, due: total - paid };
+    const booked = visible.filter((r) => r.status !== "CANCELLED");
+    const total = booked.reduce((s, r) => s + Number(r.total), 0);
+    const paid = booked.reduce((s, r) => s + Number(r.paid ?? 0), 0);
+    return { total, due: total - paid, count: booked.length };
   }, [visible]);
 
   /// Rows grouped by Algiers calendar day (newest first) with per-day totals.
@@ -216,17 +218,21 @@ export function SalesClient({
   /// timezone — local-date components would attribute the same sale to two
   /// different days on a UTC server vs an Algiers browser (#418).
   const groups = useMemo(() => {
-    const m = new Map<string, { date: Date; rows: Row[]; total: number }>();
+    const m = new Map<string, { date: Date; rows: Row[]; total: number; count: number }>();
     for (const r of visible) {
       const d = new Date(r.date as string);
       const k = algiersDayKey(d);
+      const booked = r.status !== "CANCELLED";
       const g = m.get(k);
       if (g) {
         g.rows.push(r);
-        g.total += Number(r.total);
+        if (booked) {
+          g.total += Number(r.total);
+          g.count++;
+        }
       } else {
         const [y, mo, da] = k.split("-").map(Number);
-        m.set(k, { date: new Date(y, mo - 1, da), rows: [r], total: Number(r.total) });
+        m.set(k, { date: new Date(y, mo - 1, da), rows: [r], total: booked ? Number(r.total) : 0, count: booked ? 1 : 0 });
       }
     }
     return [...m.values()];
@@ -514,9 +520,9 @@ export function SalesClient({
         {/* list */}
         <div className="flex max-h-[72vh] min-w-0 flex-col overflow-hidden rounded-2xl border border-(--border-default) bg-(--bg-overlay) lg:h-full lg:max-h-none lg:min-h-0">
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-b border-(--border-default) bg-[linear-gradient(180deg,var(--gold-wash),transparent)] px-3 py-2 text-[11px] font-black">
-            <span className="text-(--text-secondary)"><b className="tabular-nums text-(--text-primary)">{visible.length}</b> {labels.invoicesWord}</span>
+            <span className="text-(--text-secondary)"><b className="tabular-nums text-(--text-primary)">{sum.count}</b> {labels.invoicesWord}</span>
             <span className="whitespace-nowrap tabular-nums" dir="ltr">{dzMoney(Math.round(sum.total))}</span>
-            <span className={cn("whitespace-nowrap tabular-nums", sum.due > 0.005 ? "text-(--semantic-danger)" : "text-(--semantic-success)")} dir="ltr">{labels.due}: {dzMoney(Math.round(Math.max(0, sum.due)))}</span>
+            {sum.due > 0.005 && <span className="whitespace-nowrap tabular-nums text-(--semantic-danger)" dir="ltr">{labels.due}: {dzMoney(Math.round(sum.due))}</span>}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2 pt-0">
             {visible.length === 0 && (
@@ -532,10 +538,11 @@ export function SalesClient({
               <section key={g.date.getTime()}>
                 <div className="sticky top-0 z-[1] -mx-2 mb-1.5 flex items-center justify-between gap-2 bg-(--bg-overlay)/92 px-4 py-1.5 text-[11px] font-black backdrop-blur">
                   <span className="min-w-0 truncate text-(--text-secondary)">{dayLabel(g.date)}</span>
-                  <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-(--text-tertiary)"><span className="tabular-nums">{g.rows.length}</span><span className="tabular-nums text-(--text-primary)" dir="ltr">{dzMoney(Math.round(g.total))}</span></span>
+                  <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-(--text-tertiary)"><span className="tabular-nums">{g.count}</span><span className="tabular-nums text-(--text-primary)" dir="ltr">{dzMoney(Math.round(g.total))}</span></span>
                 </div>
                 <div className="space-y-1.5 pb-2">
                   {g.rows.map((r, idx) => {
+                    const cancelled = r.status === "CANCELLED";
                     const total = Number(r.total);
                     const paid = Number(r.paid ?? 0);
                     const due = total - paid;
@@ -562,7 +569,7 @@ export function SalesClient({
                             {/* name + amount share a line only when both fit; otherwise the amount wraps under the name */}
                             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                               <span className="min-w-24 flex-1 text-[13px] font-black"><ClientName name={r.client?.name} fallback={labels.walkin} lat={r.client?.gpsLat} lng={r.client?.gpsLng} /></span>
-                              <span className="shrink-0 whitespace-nowrap text-[13px] font-black tabular-nums" dir="ltr">{dzMoney(total)}</span>
+                              {!cancelled && <span className="shrink-0 whitespace-nowrap text-[13px] font-black tabular-nums" dir="ltr">{dzMoney(total)}</span>}
                             </div>
                             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold text-(--text-tertiary)">
                               <span className="shrink-0 font-mono" dir="ltr">{r.number}</span>
@@ -577,14 +584,18 @@ export function SalesClient({
                           {unsynced.has(r.id) && (
                             <span className="pill-amber flex shrink-0 items-center gap-1 rounded-full px-2 py-px text-[11px] font-black"><WifiOff size={11} />{labels.unsynced ?? "…"}</span>
                           )}
-                          {due > 0.005 ? (
-                            <span className="ms-auto shrink-0 whitespace-nowrap text-[11px] font-black tabular-nums text-(--semantic-danger)" dir="ltr">−{dzMoney(due)}</span>
-                          ) : (
-                            <span className="ms-auto flex shrink-0 items-center gap-0.5 font-black text-(--semantic-success)"><Check size={13} strokeWidth={3} /></span>
+                          {!cancelled && (
+                            <>
+                              {due > 0.005 ? (
+                                <span className="ms-auto shrink-0 whitespace-nowrap text-[11px] font-black tabular-nums text-(--semantic-danger)" dir="ltr">−{dzMoney(due)}</span>
+                              ) : (
+                                <span className="ms-auto flex shrink-0 items-center gap-0.5 font-black text-(--semantic-success)"><Check size={13} strokeWidth={3} /></span>
+                              )}
+                              <div className="order-last h-1 basis-full overflow-hidden rounded-full bg-(--bg-sunken)">
+                                <div className={cn("h-full rounded-full", ratio >= 1 ? "bg-emerald-500" : ratio > 0 ? "bg-amber-500" : "bg-red-500/60")} style={{ width: `${Math.max(ratio * 100, 6)}%` }} />
+                              </div>
+                            </>
                           )}
-                          <div className="order-last h-1 basis-full overflow-hidden rounded-full bg-(--bg-sunken)">
-                            <div className={cn("h-full rounded-full", ratio >= 1 ? "bg-emerald-500" : ratio > 0 ? "bg-amber-500" : "bg-red-500/60")} style={{ width: `${Math.max(ratio * 100, 6)}%` }} />
-                          </div>
                         </div>
                       </button>
                     );

@@ -24,7 +24,8 @@ export async function POST(req: Request) {
 
   // Optional subfolder (products | vans | invoices). Defaults to products for compat.
   const dirName = form?.get("dir");
-  const sub = dirName === "vans" ? "vans" : dirName === "invoices" ? "invoices" : "products";
+  if (dirName === "tickets" && session.role !== "Admin") return NextResponse.json({error:"forbidden"}, {status:403});
+  const sub = dirName === "tickets" ? "tickets" : dirName === "vans" ? "vans" : dirName === "invoices" ? "invoices" : "products";
 
   const ext = ALLOWED.get(file.type) ?? extname(file.name);
   const name = `${randomBytes(12).toString("hex")}${ext}`;

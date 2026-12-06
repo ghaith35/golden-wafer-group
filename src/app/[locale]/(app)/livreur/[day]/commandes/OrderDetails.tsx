@@ -24,7 +24,7 @@ type Line = {
     reference?: string | null;
     images?: { url: string }[];
     baseUnit?: Unit | null;
-    conversions?: { unitId: string; unit: Unit }[];
+    conversions?: { unitId: string; unit: Unit; factor?:number|string }[];
   } | null;
 };
 

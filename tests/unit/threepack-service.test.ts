@@ -70,7 +70,7 @@ beforeEach(() => {
     const tx = {
       sale: { create: vi.fn(async (a: { data: Record<string, unknown> }) => ({ id: "sale1", ...a.data })) },
       product: { update: vi.fn(async () => ({})), findUniqueOrThrow: vi.fn(async () => ({ costPrice: 60 })) },
-      customer: { update: vi.fn(async () => ({})) },
+      customer: { findFirst: prisma.customer.findFirst, update: vi.fn(async () => ({})) },
       tourneeStop: { findUnique: vi.fn(async () => null) },
     };
     return cb(tx);

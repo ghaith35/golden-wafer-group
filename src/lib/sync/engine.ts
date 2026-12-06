@@ -262,7 +262,9 @@ async function applyOp(
           saleLng: p.saleLng == null ? null : Number(p.saleLng),
           lines: p.lines as never,
         },
-        { opId: op.opId, occurredAt },
+        { opId: op.opId, occurredAt,
+          receiptEdition: typeof p.receiptEdition === "number" && Number.isSafeInteger(p.receiptEdition) && p.receiptEdition >= 0 && p.receiptEdition <= 2147483647 ? p.receiptEdition : undefined,
+          receiptLogo:typeof p.receiptLogo === "string" ? p.receiptLogo : undefined },
       );
       id = row.id;
     } else if (op.kind === "order") {
@@ -945,7 +947,7 @@ export async function handleSync(input: SyncInput) {
     vanId ? vanHolds(companyId, vanId).then((h) => h.holds) : [],
     prisma.company.findUnique({
       where: { id: companyId },
-      select: { id: true, name: true, phone: true, address: true, rc: true, nif: true, ai: true, logoUrl: true },
+      select: { id: true, name: true, phone: true, address: true, rc: true, nif: true, ai: true, nis:true, logoUrl: true },
     }),
     getWebBuildId(),
     getApkMeta(),
@@ -1007,8 +1009,9 @@ export async function handleSync(input: SyncInput) {
             address: company.address,
             rc: company.rc,
             nif: company.nif,
-            ai: company.ai,
+            ai: company.ai, nis:company.nis,
             logoUrl: company.logoUrl,
+            ticketPublished: settings.ticketPublished,
             ticketLogo: settings.ticketLogo,
           }
         : null,

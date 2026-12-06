@@ -19,6 +19,16 @@ CREATE TABLE "companies" (
 );
 
 -- CreateTable
+CREATE TABLE "ticket_publications" (
+    "companyId" TEXT NOT NULL,
+    "revision" INTEGER NOT NULL,
+    "library" TEXT NOT NULL,
+
+    PRIMARY KEY ("companyId", "revision"),
+    CONSTRAINT "ticket_publications_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
 CREATE TABLE "company_settings" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "companyId" TEXT NOT NULL,
@@ -42,6 +52,9 @@ CREATE TABLE "company_settings" (
     "qrStrictMode" BOOLEAN NOT NULL DEFAULT true,
     "ticketWidth" TEXT NOT NULL DEFAULT '80',
     "ticketLang" TEXT NOT NULL DEFAULT 'fr',
+    "ticketDraft" TEXT,
+    "ticketPublished" TEXT,
+    "ticketRevision" INTEGER NOT NULL DEFAULT 0,
     "ticketLogo" TEXT NOT NULL DEFAULT 'default',
     "supplierFilterEnabled" BOOLEAN NOT NULL DEFAULT true,
     "threePackEnabled" BOOLEAN NOT NULL DEFAULT false,
@@ -419,6 +432,8 @@ CREATE TABLE "product_qty_tiers" (
 CREATE TABLE "sales" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "companyId" TEXT NOT NULL,
+    "receiptDesign" TEXT,
+    "receiptOldDebt" DECIMAL,
     "seasonId" TEXT,
     "kind" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'DRAFT',

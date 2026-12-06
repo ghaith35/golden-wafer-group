@@ -2,10 +2,9 @@
 
 import { SwipeRow, SwipeEditDelete } from "@/components/motion/SwipeRow";
 import { EmptyState } from "@/components/motion/EmptyState";
-import { Inbox } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { Plus, ReceiptText, Wallet } from "lucide-react";
+import { Check, Inbox, Plus, ReceiptText, Tags, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { KpiCard } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -29,6 +28,45 @@ type Row = {
 };
 
 type Option = { id: string; name: string };
+
+function ExpenseFilterRow({ label, all, options, value, onChange, Icon }: {
+  label: string;
+  all: string;
+  options: Option[];
+  value: string;
+  onChange: (value: string) => void;
+  Icon: LucideIcon;
+}) {
+  return (
+    <div role="group" aria-label={label} className="grid min-w-0 gap-1.5 px-3 py-2 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:items-center">
+      <div className="flex items-center gap-2 text-xs font-bold sm:text-sm">
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-(--brand-500)/15 text-(--brand-600)">
+          <Icon size={15} aria-hidden="true" />
+        </span>
+        {label}
+      </div>
+      <div className="flex min-w-0 gap-1.5 overflow-x-auto px-1 py-1">
+        {[{ id: "", name: all }, ...options].map((option) => {
+          const active = value === option.id;
+          return (
+            <button
+              type="button"
+              key={option.id}
+              aria-pressed={active}
+              onClick={() => onChange(option.id)}
+              className={`inline-flex min-h-11 max-w-full shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--brand-500) ${active
+                ? "border-transparent bg-(--brand-500) text-stone-950 shadow-sm"
+                : "border-(--border-default) bg-(--bg-surface) hover:border-(--brand-500) hover:bg-(--brand-500)/10"}`}
+            >
+              {active && <Check size={15} className="shrink-0" aria-hidden="true" />}
+              <span className="break-words text-start [overflow-wrap:anywhere]"><bdi>{option.name}</bdi></span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const inputCls =
   "h-11 w-full rounded-lg border border-(--border-default) bg-(--bg-surface) px-2 text-sm outline-none focus:border-(--brand-500)";
@@ -131,7 +169,10 @@ export function ExpensesClient({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const latestRequest = useRef(0);
+
   async function reload() {
+    const request = ++latestRequest.current;
     const sp = new URLSearchParams();
     if (fType) sp.set("typeId", fType);
     if (fLoc) sp.set("locationId", fLoc);
@@ -141,7 +182,9 @@ export function ExpensesClient({
       sp.set("month", String(Number(m)));
     }
     const res = await fetch(`/api/expenses?${sp}`);
-    if (res.ok) setRows(await res.json());
+    if (!res.ok) return;
+    const nextRows = await res.json();
+    if (request === latestRequest.current) setRows(nextRows);
   }
 
   const dataV = useDataVersion();
@@ -296,19 +339,12 @@ export function ExpensesClient({
             className="min-w-0 flex-auto basis-36 lg:w-44 lg:flex-none"
             aria-label={monthLabel}
           />
-          <select value={fType} onChange={(e) => setFType(e.target.value)} className={`${inputCls} min-w-0 flex-auto basis-32 lg:w-36 lg:flex-none`} aria-label={labels.type}>
-            <option value="">— {labels.type}</option>
-            {types.map((x) => (
-              <option key={x.id} value={x.id}>{x.name}</option>
-            ))}
-          </select>
-          <select value={fLoc} onChange={(e) => setFLoc(e.target.value)} className={`${inputCls} min-w-0 flex-auto basis-32 lg:w-36 lg:flex-none`} aria-label={labels.location}>
-            <option value="">— {labels.location}</option>
-            {locations.map((x) => (
-              <option key={x.id} value={x.id}>{x.name}</option>
-            ))}
-          </select>
         </div>
+      </div>
+
+      <div className="min-w-0 shrink-0 divide-y divide-(--border-default) rounded-2xl border border-(--border-default) bg-(--bg-overlay)">
+        <ExpenseFilterRow label={labels.location} all={labels.all} options={locations} value={fLoc} onChange={setFLoc} Icon={Truck} />
+        <ExpenseFilterRow label={labels.type} all={labels.all} options={types} value={fType} onChange={setFType} Icon={Tags} />
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl border border-(--border-default) bg-(--bg-overlay) px-4 py-3">

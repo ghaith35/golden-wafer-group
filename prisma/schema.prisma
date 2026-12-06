@@ -59,6 +59,7 @@ model Company {
   suppliers        Supplier[]
   products         Product[]
   seasons          Season[]
+  ticketPublications TicketPublication[]
   settings         CompanySettings?
   units            Unit[]
   priceTiers       PriceTier[]
@@ -87,6 +88,15 @@ model Company {
   dailyCloses      DailyClose[]
 
   @@map("companies")
+}
+
+model TicketPublication {
+  companyId String
+  revision  Int
+  library   String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  @@id([companyId, revision])
+  @@map("ticket_publications")
 }
 
 model CompanySettings {
@@ -119,6 +129,9 @@ model CompanySettings {
   ticketWidth             String         @default("80")
   /// Thermal ticket language (admin setting: "ar" or "fr", default French).
   ticketLang              String         @default("fr")
+  ticketDraft             String?
+  ticketPublished         String?
+  ticketRevision          Int            @default(0)
   ticketLogo              String         @default("default")
   /// Purchase picker: only the chosen supplier's products (default ON).
   supplierFilterEnabled   Boolean        @default(true)
@@ -761,6 +774,8 @@ model Sale {
   id          String      @id @default(cuid())
   companyId   String
   company     Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  receiptDesign  String?
+  receiptOldDebt Decimal? @db.Decimal(14, 2)
   seasonId    String?
   kind        SaleKind
   status      SaleStatus  @default(DRAFT)

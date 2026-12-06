@@ -44,7 +44,7 @@ async function imagesReady(root: HTMLElement) {
 
 /// Renders the ticket and returns it as a 576-dot-wide canvas plus the hero
 /// logo rectangle (photographic → dithered) with the QR redrawn crisp.
-export async function captureTicketCanvas(a: CaptureArgs): Promise<{ canvas: HTMLCanvasElement; dither: Rect[] }> {
+async function withTicketElement<T>(a: CaptureArgs, render: (el: HTMLElement) => Promise<T>): Promise<T> {
   // The app's interface zoom is CSS `zoom` on <html>. html2canvas reads real
   // layout rects but un-zoomed computed font sizes, so under zoom the text
   // would not match the boxes. Cancel the zoom for this subtree: the
@@ -87,6 +87,19 @@ export async function captureTicketCanvas(a: CaptureArgs): Promise<{ canvas: HTM
 
     const el = host.querySelector<HTMLElement>(".ticket");
     if (!el) throw new Error("ticket_not_rendered");
+    return await render(el);
+  } finally {
+    try {
+      root.unmount();
+    } catch {
+      /* ignore */
+    }
+    host.remove();
+  }
+}
+
+export async function captureTicketCanvas(a: CaptureArgs): Promise<{ canvas: HTMLCanvasElement; dither: Rect[] }> {
+  return withTicketElement(a, async (el) => {
     const rect = el.getBoundingClientRect();
     if (rect.width < 10) throw new Error("ticket_not_rendered");
     const html2canvas = (await import("html2canvas-pro")).default;
@@ -124,7 +137,12 @@ export async function captureTicketCanvas(a: CaptureArgs): Promise<{ canvas: HTM
 
     // Element rect → output canvas coordinates.
     const k = full.width / rect.width;
-    const rel = (r: DOMRect): Rect => ({ x: (r.left - rect.left) * k - sx, y: (r.top - rect.top) * k, w: r.width * k, h: r.height * k });
+    const rel = (r: DOMRect): Rect => ({
+      x: (r.left - rect.left) * k - sx,
+      y: (r.top - rect.top) * k,
+      w: r.width * k,
+      h: r.height * k,
+    });
     const dither: Rect[] = [];
     const imgs = Array.from(el.querySelectorAll("img"));
     const qrSrc = a.qrDataUrl ?? "";
@@ -152,14 +170,65 @@ export async function captureTicketCanvas(a: CaptureArgs): Promise<{ canvas: HTM
       }
     }
     return { canvas, dither };
-  } finally {
-    try {
-      root.unmount();
-    } catch {
-      /* ignore */
+  });
+}
+
+export async function captureTicketHtml(a: CaptureArgs): Promise<string> {
+  return withTicketElement(a, async (el) => {
+    const copy = el.cloneNode(true) as HTMLElement;
+    const elements = [el, ...el.querySelectorAll("*")];
+    const clones = [copy, ...copy.querySelectorAll("*")];
+    for (const [index, source] of elements.entries()) {
+      const target = clones[index] as HTMLElement;
+      if (source.tagName === "STYLE") {
+        target.remove();
+        continue;
+      }
+      const css = getComputedStyle(source);
+      // Keep the same type, borders and grid tracks in Android's isolated print WebView.
+      for (const key of [
+        "display",
+        "direction",
+        "font-family",
+        "font-size",
+        "font-weight",
+        "line-height",
+        "text-align",
+        "white-space",
+        "overflow-wrap",
+        "color",
+        "background-color",
+        "padding",
+        "margin",
+        "border",
+        "border-radius",
+        "gap",
+        "grid-template-columns",
+        "justify-content",
+        "align-items",
+        "flex-wrap",
+        "flex",
+        "width",
+        "height",
+        "box-sizing",
+        "object-fit",
+        "border-collapse",
+        "table-layout",
+      ]) {
+        target.style.setProperty(key, css.getPropertyValue(key));
+      }
+      if (source instanceof HTMLImageElement && !source.src.startsWith("data:")) {
+        const raster = document.createElement("canvas");
+        raster.width = source.naturalWidth;
+        raster.height = source.naturalHeight;
+        if (raster.width && raster.height) {
+          raster.getContext("2d")?.drawImage(source, 0, 0);
+          target.setAttribute("src", raster.toDataURL("image/png"));
+        }
+      }
     }
-    host.remove();
-  }
+    return `<!doctype html><html lang="${a.lang}" dir="${a.lang === "ar" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><style>@page{size:80mm auto;margin:0}body{margin:0;background:white}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${copy.outerHTML}</body></html>`;
+  });
 }
 
 /// Ticket → complete ESC/POS byte stream (image + feed + cut), ready to send.

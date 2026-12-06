@@ -1,3 +1,4 @@
+import { algiersDayRange } from "@/lib/tournees/days";
 import { requestOperationId } from "@/lib/sync/validation";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
@@ -23,7 +24,9 @@ export async function GET(req: Request) {
   const month = Number(sp.get("month") ?? 0);
   const year = Number(sp.get("year") ?? 0);
   let range: { gte: Date; lt: Date } | undefined;
-  if (month >= 1 && month <= 12 && year >= 2000 && year <= 2100) {
+  if (session.role !== "Admin") {
+    range = algiersDayRange(new Date());
+  } else if (month >= 1 && month <= 12 && year >= 2000 && year <= 2100) {
     range = { gte: new Date(year, month - 1, 1), lt: new Date(year, month, 1) };
   }
   const rows = await prisma.expense.findMany({

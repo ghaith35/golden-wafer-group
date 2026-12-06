@@ -1,5 +1,7 @@
 "use client";
 
+import { ticketUnits } from "@/lib/tickets/values";
+
 import { ClientName } from "@/components/clients/ClientName";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -23,6 +25,9 @@ import { ErrText } from "@/components/ui/ErrText";
 type Row = { id: string; number: string; total: unknown; date: unknown; confirmedAt?: unknown; client: { name: string; gpsLat?: number | string | null; gpsLng?: number | string | null } | null };
 
 type Detail = {
+  createdBy?:{ fullName:string; phone?:string|null } | null;
+  pendingReceipt?:TicketVM;
+  receiptDesign?:string | null; receiptOldDebt?:number|string|null; channel?:string;
   id: string; number: string; status: string;
   total: unknown; paid: unknown; remise: unknown;
   notes: string | null; tierId: string | null;
@@ -34,7 +39,7 @@ type Detail = {
     /// 3pack gift line.
     isBonus?: boolean;
     product: {
-      name: string;
+      reference?:string | null; name: string;
       images?: Array<{ url: string }>;
       conversions?: Array<{ unitId: string; factor: unknown; unit?: { name: string } | null }>;
       baseUnit?: { name: string } | null;
@@ -124,7 +129,7 @@ export function FacturesClient({
       window.removeEventListener("offline", off);
     };
   }, []);
-  const [ticketCo, setTicketCo] = useState<{ company: { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null }; width: "80"; currency: string } | null>(null);
+  const [ticketCo, setTicketCo] = useState<{ company: { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null; ticketPublished?: string | null }; width: "80"; currency: string } | null>(null);
   const [ticketQr, setTicketQr] = useState<string | null>(null);
   /// Share feedback inside the print preview (clipboard fallback notice).
   const [sharedMsg, setSharedMsg] = useState<string | null>(null);
@@ -133,6 +138,7 @@ export function FacturesClient({
   /// shape as the server detail so the modal, print and share all work.
   function pendingDetail(doc: PendingDoc): Detail {
     return {
+      pendingReceipt:doc.receipt,
       id: `pending:${doc.opId}`,
       number: "…",
       status: "QUEUED",
@@ -234,20 +240,22 @@ export function FacturesClient({
   function printTicket(from?: Detail | null): TicketVM | null {
     const src = from ?? detail;
     if (!src) return null;
+    if (src.pendingReceipt) return src.pendingReceipt;
     return {
       number: src.number,
       date: String(src.date ?? new Date().toISOString()),
       total: src.total as number | string,
       paid: Number(src.paid ?? 0),
-      remise: 0,
-      oldDebt: null,
-      newDebt: null,
+      remise: Number(src.remise ?? 0),
+      channel:src.channel ?? "VAN", receiptDesign:src.receiptDesign,
+      oldDebt:src.receiptOldDebt,
+      newDebt:src.receiptOldDebt == null ? null : Number(src.receiptOldDebt) + Number(src.total) - Number(src.paid),
       client: src.client ? { name: src.client.name, code: src.client.code, phone: src.client.phone, tierName: null } : null,
       location: src.location ? { name: src.location.name } : null,
-      seller: driver?.fullName ?? null,
-      sellerPhone: driver?.phone ?? null,
+      seller: src.createdBy?.fullName ?? driver?.fullName ?? null,
+      sellerPhone: src.createdBy ? src.createdBy.phone ?? null : driver?.phone ?? null,
       lines: src.lines.map((l) => ({
-        name: l.product?.name ?? "",
+        name: l.product?.name ?? "", reference:l.product?.reference, discount:Number(l.remise ?? 0), ...ticketUnits(l.product),
         qty: l.qty as number | string,
         baseQty: l.baseQty as number | string | null,
         unitPrice: l.unitPrice as number | string,
@@ -264,7 +272,7 @@ export function FacturesClient({
     if (t) {
       const res = await printTicketNative({
         ticket: t,
-        company: { name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null, ticketLogo: ticketCo?.company.ticketLogo },
+        company: ticketCo?.company ?? { name: "" },
         width: ticketCo?.width ?? "80",
         labels: ticketLabels,
         lang: ticketLang,
@@ -870,7 +878,7 @@ export function FacturesClient({
             {pdfView && printTicket() && (
               <PdfViewer
                 ticket={printTicket()!}
-                company={{ name: ticketCo?.company.name ?? "", phone: ticketCo?.company.phone ?? null, address: ticketCo?.company.address ?? null, rc: ticketCo?.company.rc ?? null, nif: ticketCo?.company.nif ?? null, nis: ticketCo?.company.nis ?? null, logoUrl: ticketCo?.company.logoUrl ?? null, ticketLogo: ticketCo?.company.ticketLogo }}
+                company={ticketCo?.company ?? { name: "" }}
                 lang={ticketLang}
                 labels={ticketLabels}
                 qrDataUrl={ticketQr}

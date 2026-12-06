@@ -1,0 +1,41 @@
+import type { TicketLabels } from "@/components/sales/TicketView";
+
+// Thermal copy for offline printing when a saved design uses a different language.
+export const thermalLabels: Record<"ar" | "fr", TicketLabels> = {
+  ar: {
+    total: "المجموع",
+    paid: "المدفوع",
+    due: "متبقي هذه الفاتورة",
+    remise: "تخفيض",
+    thanks: "شكراً لكم",
+    seller: "البائع",
+    client: "الزبون",
+    share: "مشاركة",
+    packs: "الطرود",
+    articles: "المواد",
+    oldDebt: "الدين القديم",
+    newDebt: "الدين الجديد",
+    design: "المنتج",
+    qty: "الكمية",
+    price: "السعر",
+    unitPrice: "سعر القطعة",
+  },
+  fr: {
+    total: "Total",
+    paid: "Payé",
+    due: "Reste dû sur cette facture",
+    remise: "Remise",
+    thanks: "Merci pour votre confiance",
+    seller: "Vendeur",
+    client: "Client",
+    share: "Partager",
+    packs: "Colis",
+    articles: "Articles",
+    oldDebt: "Ancienne dette",
+    newDebt: "Nouvelle dette",
+    design: "Produit",
+    qty: "Qté",
+    price: "Prix",
+    unitPrice: "Prix pièce",
+  },
+};

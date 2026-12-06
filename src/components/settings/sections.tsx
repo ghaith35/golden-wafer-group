@@ -1,8 +1,8 @@
 "use client";
 
-import { ShoppingCart, Boxes, MapPin, RefreshCw, Smartphone, CalendarDays, QrCode, Building2, ShieldCheck, DatabaseZap } from "lucide-react";
+import { Ticket, ShoppingCart, Boxes, MapPin, RefreshCw, Smartphone, CalendarDays, QrCode, Building2, ShieldCheck, DatabaseZap } from "lucide-react";
 
-export type SettingsSectionKey = "general" | "sales" | "catalog" | "sectors" | "dayAccess" | "qr" | "journal" | "company" | "updates" | "devices" | "license" | "admins" | "data";
+export type SettingsSectionKey = "ticket" | "general" | "sales" | "catalog" | "sectors" | "dayAccess" | "qr" | "journal" | "company" | "updates" | "devices" | "license" | "admins" | "data";
 
 export interface SettingsSection {
   key: SettingsSectionKey;
@@ -23,6 +23,7 @@ export interface SettingsSection {
 /// and the PATCH API both refuse them.
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   { key: "sales", href: "sales", Icon: ShoppingCart, labelKey: "sales", descriptionKey: "salesDesc" },
+  { key: "ticket", href:"ticket", Icon:Ticket, labelKey:"ticket", descriptionKey:"ticketDesc", adminOnly:true },
   { key: "catalog", href: "catalog", Icon: Boxes, labelKey: "catalog", descriptionKey: "catalogDesc" },
   { key: "sectors", href: "sectors", Icon: MapPin, labelKey: "sectors", descriptionKey: "sectorsDesc" },
   { key: "dayAccess", href: "day-access", Icon: CalendarDays, labelKey: "dayAccess", descriptionKey: "dayAccessDesc", adminOnly: true },

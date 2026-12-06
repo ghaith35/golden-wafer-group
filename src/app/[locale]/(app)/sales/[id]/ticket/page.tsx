@@ -1,12 +1,13 @@
+import { ticketUnits } from "@/lib/tickets/values";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect, notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getSession } from "@/lib/auth/session";
 import { getOrCreateSettings } from "@/lib/settings/helpers";
 import { prisma } from "@/lib/db";
-import { PrintButton } from "@/components/ui/PrintButton";
+
 import { BackButton } from "@/components/ui/BackButton";
-import { TicketView } from "@/components/sales/TicketView";
+import { PrintableTicket } from "@/components/tickets/PrintableTicket";
 
 /// Thermal ticket (80mm, Arabic RTL).
 export default async function TicketPrintPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -18,7 +19,7 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
     prisma.sale.findFirst({
       where: { id, companyId: session.companyId, kind: "TICKET" },
       include: {
-        lines: { include: { product: { select: { name: true } } } },
+        lines: { include: { product: { select: { name: true, reference:true, conversions:{select:{factor:true}} } } } },
         client: { include: { tier: { select: { name: true } } } },
         location: true,
         createdBy: { select: { fullName: true, phone: true } },
@@ -48,21 +49,22 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
       <div className="mb-2 p-2 text-start print:hidden">
         <BackButton fallback={`/${locale}/sales/${id}`} />
       </div>
-      <TicketView
+      <PrintableTicket printLabel={t("print")} errorLabel={t("printFail")}
         ticket={{
+          channel:sale.channel, receiptDesign:sale.receiptDesign,
           number: sale.number,
           date: sale.date,
           total,
           paid,
           remise: Number(sale.remise ?? 0),
-          oldDebt: sale.client ? balance - due : null,
-          newDebt: sale.client ? balance : null,
+          oldDebt: sale.receiptOldDebt != null ? Number(sale.receiptOldDebt) : sale.client ? balance - due : null,
+          newDebt: sale.receiptOldDebt != null ? Number(sale.receiptOldDebt) + due : sale.client ? balance : null,
           client: sale.client ? { name: sale.client.name, code: sale.client.code, phone: sale.client.phone, tierName: sale.client.tier?.name ?? null } : null,
           location: sale.location ? { name: sale.location.name } : null,
           seller: sale.createdBy?.fullName ?? null,
           sellerPhone: sale.createdBy?.phone ?? null,
           lines: sale.lines.map((l) => ({
-            name: l.product.name,
+            name: l.product.name, reference:l.product.reference, discount:Number(l.remise), ...ticketUnits(l.product),
             qty: Number(l.qty),
             baseQty: Number(l.baseQty),
             unitPrice: Number(l.unitPrice),
@@ -78,7 +80,7 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
           nif: company?.nif,
           nis: company?.nis,
           logoUrl: company?.logoUrl,
-          ticketLogo: settings.ticketLogo,
+          ticketPublished:settings.ticketPublished, ticketLogo: settings.ticketLogo,
         }}
         width={width}
         locale={ticketLang}
@@ -103,9 +105,6 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
         qrDataUrl={qrDataUrl}
         lang={ticketLang}
       />
-      <div className="no-print mt-2 p-2 text-center print:hidden">
-        <PrintButton label={t("print")} className="rounded bg-black px-4 py-2 text-sm font-bold text-white" />
-      </div>
       <style>{`@media print { .no-print { display: none !important; } body { background: #fff; margin: 0; } }`}</style>
     </div>
   );

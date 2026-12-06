@@ -30,6 +30,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     where: { id, companyId: session.companyId },
     include: {
       lines: { include: { product: { include: { images: { orderBy: { sortOrder: "asc" } }, conversions: { include: { unit: true } }, baseUnit: true } } } },
+      createdBy: {select:{fullName:true,phone:true}},
       client: true,
       location: true,
       tier: true,

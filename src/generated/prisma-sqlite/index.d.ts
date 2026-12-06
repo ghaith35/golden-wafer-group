@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type Company = $Result.DefaultSelection<Prisma.$CompanyPayload>
 /**
+ * Model TicketPublication
+ *
+ */
+export type TicketPublication = $Result.DefaultSelection<Prisma.$TicketPublicationPayload>
+/**
  * Model CompanySettings
  * 
  */
@@ -499,6 +504,16 @@ export class PrismaClient<
     * ```
     */
   get company(): Prisma.CompanyDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.ticketPublication`: Exposes CRUD operations for the **TicketPublication** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TicketPublications
+    * const ticketPublications = await prisma.ticketPublication.findMany()
+    * ```
+    */
+  get ticketPublication(): Prisma.TicketPublicationDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.companySettings`: Exposes CRUD operations for the **CompanySettings** model.
@@ -1567,6 +1582,7 @@ export namespace Prisma {
 
   export const ModelName: {
     Company: 'Company',
+    TicketPublication: 'TicketPublication',
     CompanySettings: 'CompanySettings',
     Unit: 'Unit',
     PriceTier: 'PriceTier',
@@ -1644,7 +1660,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition"
+      modelProps: "company" | "ticketPublication" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1719,6 +1735,80 @@ export namespace Prisma {
           count: {
             args: Prisma.CompanyCountArgs<ExtArgs>
             result: $Utils.Optional<CompanyCountAggregateOutputType> | number
+          }
+        }
+      }
+      TicketPublication: {
+        payload: Prisma.$TicketPublicationPayload<ExtArgs>
+        fields: Prisma.TicketPublicationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TicketPublicationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TicketPublicationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>
+          }
+          findFirst: {
+            args: Prisma.TicketPublicationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TicketPublicationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>
+          }
+          findMany: {
+            args: Prisma.TicketPublicationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>[]
+          }
+          create: {
+            args: Prisma.TicketPublicationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>
+          }
+          createMany: {
+            args: Prisma.TicketPublicationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TicketPublicationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>[]
+          }
+          delete: {
+            args: Prisma.TicketPublicationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>
+          }
+          update: {
+            args: Prisma.TicketPublicationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>
+          }
+          deleteMany: {
+            args: Prisma.TicketPublicationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TicketPublicationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TicketPublicationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>[]
+          }
+          upsert: {
+            args: Prisma.TicketPublicationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketPublicationPayload>
+          }
+          aggregate: {
+            args: Prisma.TicketPublicationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTicketPublication>
+          }
+          groupBy: {
+            args: Prisma.TicketPublicationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TicketPublicationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TicketPublicationCountArgs<ExtArgs>
+            result: $Utils.Optional<TicketPublicationCountAggregateOutputType> | number
           }
         }
       }
@@ -6434,6 +6524,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     company?: CompanyOmit
+    ticketPublication?: TicketPublicationOmit
     companySettings?: CompanySettingsOmit
     unit?: UnitOmit
     priceTier?: PriceTierOmit
@@ -6582,6 +6673,7 @@ export namespace Prisma {
     suppliers: number
     products: number
     seasons: number
+    ticketPublications: number
     units: number
     priceTiers: number
     expenseTypes: number
@@ -6616,6 +6708,7 @@ export namespace Prisma {
     suppliers?: boolean | CompanyCountOutputTypeCountSuppliersArgs
     products?: boolean | CompanyCountOutputTypeCountProductsArgs
     seasons?: boolean | CompanyCountOutputTypeCountSeasonsArgs
+    ticketPublications?: boolean | CompanyCountOutputTypeCountTicketPublicationsArgs
     units?: boolean | CompanyCountOutputTypeCountUnitsArgs
     priceTiers?: boolean | CompanyCountOutputTypeCountPriceTiersArgs
     expenseTypes?: boolean | CompanyCountOutputTypeCountExpenseTypesArgs
@@ -6694,6 +6787,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountSeasonsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SeasonWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountTicketPublicationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TicketPublicationWhereInput
   }
 
   /**
@@ -8449,6 +8549,7 @@ export namespace Prisma {
     suppliers?: boolean | Company$suppliersArgs<ExtArgs>
     products?: boolean | Company$productsArgs<ExtArgs>
     seasons?: boolean | Company$seasonsArgs<ExtArgs>
+    ticketPublications?: boolean | Company$ticketPublicationsArgs<ExtArgs>
     settings?: boolean | Company$settingsArgs<ExtArgs>
     units?: boolean | Company$unitsArgs<ExtArgs>
     priceTiers?: boolean | Company$priceTiersArgs<ExtArgs>
@@ -8543,6 +8644,7 @@ export namespace Prisma {
     suppliers?: boolean | Company$suppliersArgs<ExtArgs>
     products?: boolean | Company$productsArgs<ExtArgs>
     seasons?: boolean | Company$seasonsArgs<ExtArgs>
+    ticketPublications?: boolean | Company$ticketPublicationsArgs<ExtArgs>
     settings?: boolean | Company$settingsArgs<ExtArgs>
     units?: boolean | Company$unitsArgs<ExtArgs>
     priceTiers?: boolean | Company$priceTiersArgs<ExtArgs>
@@ -8583,6 +8685,7 @@ export namespace Prisma {
       suppliers: Prisma.$SupplierPayload<ExtArgs>[]
       products: Prisma.$ProductPayload<ExtArgs>[]
       seasons: Prisma.$SeasonPayload<ExtArgs>[]
+      ticketPublications: Prisma.$TicketPublicationPayload<ExtArgs>[]
       settings: Prisma.$CompanySettingsPayload<ExtArgs> | null
       units: Prisma.$UnitPayload<ExtArgs>[]
       priceTiers: Prisma.$PriceTierPayload<ExtArgs>[]
@@ -9033,6 +9136,7 @@ export namespace Prisma {
     suppliers<T extends Company$suppliersArgs<ExtArgs> = {}>(args?: Subset<T, Company$suppliersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupplierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     products<T extends Company$productsArgs<ExtArgs> = {}>(args?: Subset<T, Company$productsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     seasons<T extends Company$seasonsArgs<ExtArgs> = {}>(args?: Subset<T, Company$seasonsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SeasonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ticketPublications<T extends Company$ticketPublicationsArgs<ExtArgs> = {}>(args?: Subset<T, Company$ticketPublicationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     settings<T extends Company$settingsArgs<ExtArgs> = {}>(args?: Subset<T, Company$settingsArgs<ExtArgs>>): Prisma__CompanySettingsClient<$Result.GetResult<Prisma.$CompanySettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     units<T extends Company$unitsArgs<ExtArgs> = {}>(args?: Subset<T, Company$unitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UnitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     priceTiers<T extends Company$priceTiersArgs<ExtArgs> = {}>(args?: Subset<T, Company$priceTiersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PriceTierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9636,6 +9740,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SeasonScalarFieldEnum | SeasonScalarFieldEnum[]
+  }
+
+  /**
+   * Company.ticketPublications
+   */
+  export type Company$ticketPublicationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    where?: TicketPublicationWhereInput
+    orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
+    cursor?: TicketPublicationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TicketPublicationScalarFieldEnum | TicketPublicationScalarFieldEnum[]
   }
 
   /**
@@ -10277,6 +10405,1075 @@ export namespace Prisma {
 
 
   /**
+   * Model TicketPublication
+   */
+
+  export type AggregateTicketPublication = {
+    _count: TicketPublicationCountAggregateOutputType | null
+    _avg: TicketPublicationAvgAggregateOutputType | null
+    _sum: TicketPublicationSumAggregateOutputType | null
+    _min: TicketPublicationMinAggregateOutputType | null
+    _max: TicketPublicationMaxAggregateOutputType | null
+  }
+
+  export type TicketPublicationAvgAggregateOutputType = {
+    revision: number | null
+  }
+
+  export type TicketPublicationSumAggregateOutputType = {
+    revision: number | null
+  }
+
+  export type TicketPublicationMinAggregateOutputType = {
+    companyId: string | null
+    revision: number | null
+    library: string | null
+  }
+
+  export type TicketPublicationMaxAggregateOutputType = {
+    companyId: string | null
+    revision: number | null
+    library: string | null
+  }
+
+  export type TicketPublicationCountAggregateOutputType = {
+    companyId: number
+    revision: number
+    library: number
+    _all: number
+  }
+
+
+  export type TicketPublicationAvgAggregateInputType = {
+    revision?: true
+  }
+
+  export type TicketPublicationSumAggregateInputType = {
+    revision?: true
+  }
+
+  export type TicketPublicationMinAggregateInputType = {
+    companyId?: true
+    revision?: true
+    library?: true
+  }
+
+  export type TicketPublicationMaxAggregateInputType = {
+    companyId?: true
+    revision?: true
+    library?: true
+  }
+
+  export type TicketPublicationCountAggregateInputType = {
+    companyId?: true
+    revision?: true
+    library?: true
+    _all?: true
+  }
+
+  export type TicketPublicationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TicketPublication to aggregate.
+     */
+    where?: TicketPublicationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of TicketPublications to fetch.
+     */
+    orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: TicketPublicationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` TicketPublications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` TicketPublications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned TicketPublications
+    **/
+    _count?: true | TicketPublicationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: TicketPublicationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: TicketPublicationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: TicketPublicationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: TicketPublicationMaxAggregateInputType
+  }
+
+  export type GetTicketPublicationAggregateType<T extends TicketPublicationAggregateArgs> = {
+        [P in keyof T & keyof AggregateTicketPublication]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTicketPublication[P]>
+      : GetScalarType<T[P], AggregateTicketPublication[P]>
+  }
+
+
+
+
+  export type TicketPublicationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TicketPublicationWhereInput
+    orderBy?: TicketPublicationOrderByWithAggregationInput | TicketPublicationOrderByWithAggregationInput[]
+    by: TicketPublicationScalarFieldEnum[] | TicketPublicationScalarFieldEnum
+    having?: TicketPublicationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TicketPublicationCountAggregateInputType | true
+    _avg?: TicketPublicationAvgAggregateInputType
+    _sum?: TicketPublicationSumAggregateInputType
+    _min?: TicketPublicationMinAggregateInputType
+    _max?: TicketPublicationMaxAggregateInputType
+  }
+
+  export type TicketPublicationGroupByOutputType = {
+    companyId: string
+    revision: number
+    library: string
+    _count: TicketPublicationCountAggregateOutputType | null
+    _avg: TicketPublicationAvgAggregateOutputType | null
+    _sum: TicketPublicationSumAggregateOutputType | null
+    _min: TicketPublicationMinAggregateOutputType | null
+    _max: TicketPublicationMaxAggregateOutputType | null
+  }
+
+  type GetTicketPublicationGroupByPayload<T extends TicketPublicationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TicketPublicationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TicketPublicationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TicketPublicationGroupByOutputType[P]>
+            : GetScalarType<T[P], TicketPublicationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TicketPublicationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    revision?: boolean
+    library?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["ticketPublication"]>
+
+  export type TicketPublicationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    revision?: boolean
+    library?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["ticketPublication"]>
+
+  export type TicketPublicationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    revision?: boolean
+    library?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["ticketPublication"]>
+
+  export type TicketPublicationSelectScalar = {
+    companyId?: boolean
+    revision?: boolean
+    library?: boolean
+  }
+
+  export type TicketPublicationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"companyId" | "revision" | "library", ExtArgs["result"]["ticketPublication"]>
+  export type TicketPublicationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type TicketPublicationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type TicketPublicationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $TicketPublicationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TicketPublication"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      companyId: string
+      revision: number
+      library: string
+    }, ExtArgs["result"]["ticketPublication"]>
+    composites: {}
+  }
+
+  type TicketPublicationGetPayload<S extends boolean | null | undefined | TicketPublicationDefaultArgs> = $Result.GetResult<Prisma.$TicketPublicationPayload, S>
+
+  type TicketPublicationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TicketPublicationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TicketPublicationCountAggregateInputType | true
+    }
+
+  export interface TicketPublicationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TicketPublication'], meta: { name: 'TicketPublication' } }
+    /**
+     * Find zero or one TicketPublication that matches the filter.
+     * @param {TicketPublicationFindUniqueArgs} args - Arguments to find a TicketPublication
+     * @example
+     * // Get one TicketPublication
+     * const ticketPublication = await prisma.ticketPublication.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TicketPublicationFindUniqueArgs>(args: SelectSubset<T, TicketPublicationFindUniqueArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TicketPublication that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TicketPublicationFindUniqueOrThrowArgs} args - Arguments to find a TicketPublication
+     * @example
+     * // Get one TicketPublication
+     * const ticketPublication = await prisma.ticketPublication.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TicketPublicationFindUniqueOrThrowArgs>(args: SelectSubset<T, TicketPublicationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TicketPublication that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketPublicationFindFirstArgs} args - Arguments to find a TicketPublication
+     * @example
+     * // Get one TicketPublication
+     * const ticketPublication = await prisma.ticketPublication.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TicketPublicationFindFirstArgs>(args?: SelectSubset<T, TicketPublicationFindFirstArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TicketPublication that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketPublicationFindFirstOrThrowArgs} args - Arguments to find a TicketPublication
+     * @example
+     * // Get one TicketPublication
+     * const ticketPublication = await prisma.ticketPublication.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TicketPublicationFindFirstOrThrowArgs>(args?: SelectSubset<T, TicketPublicationFindFirstOrThrowArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TicketPublications that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketPublicationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TicketPublications
+     * const ticketPublications = await prisma.ticketPublication.findMany()
+     *
+     * // Get first 10 TicketPublications
+     * const ticketPublications = await prisma.ticketPublication.findMany({ take: 10 })
+     *
+     * // Only select the `companyId`
+     * const ticketPublicationWithCompanyIdOnly = await prisma.ticketPublication.findMany({ select: { companyId: true } })
+     *
+     */
+    findMany<T extends TicketPublicationFindManyArgs>(args?: SelectSubset<T, TicketPublicationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TicketPublication.
+     * @param {TicketPublicationCreateArgs} args - Arguments to create a TicketPublication.
+     * @example
+     * // Create one TicketPublication
+     * const TicketPublication = await prisma.ticketPublication.create({
+     *   data: {
+     *     // ... data to create a TicketPublication
+     *   }
+     * })
+     *
+     */
+    create<T extends TicketPublicationCreateArgs>(args: SelectSubset<T, TicketPublicationCreateArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TicketPublications.
+     * @param {TicketPublicationCreateManyArgs} args - Arguments to create many TicketPublications.
+     * @example
+     * // Create many TicketPublications
+     * const ticketPublication = await prisma.ticketPublication.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends TicketPublicationCreateManyArgs>(args?: SelectSubset<T, TicketPublicationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many TicketPublications and returns the data saved in the database.
+     * @param {TicketPublicationCreateManyAndReturnArgs} args - Arguments to create many TicketPublications.
+     * @example
+     * // Create many TicketPublications
+     * const ticketPublication = await prisma.ticketPublication.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many TicketPublications and only return the `companyId`
+     * const ticketPublicationWithCompanyIdOnly = await prisma.ticketPublication.createManyAndReturn({
+     *   select: { companyId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends TicketPublicationCreateManyAndReturnArgs>(args?: SelectSubset<T, TicketPublicationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a TicketPublication.
+     * @param {TicketPublicationDeleteArgs} args - Arguments to delete one TicketPublication.
+     * @example
+     * // Delete one TicketPublication
+     * const TicketPublication = await prisma.ticketPublication.delete({
+     *   where: {
+     *     // ... filter to delete one TicketPublication
+     *   }
+     * })
+     *
+     */
+    delete<T extends TicketPublicationDeleteArgs>(args: SelectSubset<T, TicketPublicationDeleteArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TicketPublication.
+     * @param {TicketPublicationUpdateArgs} args - Arguments to update one TicketPublication.
+     * @example
+     * // Update one TicketPublication
+     * const ticketPublication = await prisma.ticketPublication.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends TicketPublicationUpdateArgs>(args: SelectSubset<T, TicketPublicationUpdateArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TicketPublications.
+     * @param {TicketPublicationDeleteManyArgs} args - Arguments to filter TicketPublications to delete.
+     * @example
+     * // Delete a few TicketPublications
+     * const { count } = await prisma.ticketPublication.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends TicketPublicationDeleteManyArgs>(args?: SelectSubset<T, TicketPublicationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TicketPublications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketPublicationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TicketPublications
+     * const ticketPublication = await prisma.ticketPublication.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends TicketPublicationUpdateManyArgs>(args: SelectSubset<T, TicketPublicationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TicketPublications and returns the data updated in the database.
+     * @param {TicketPublicationUpdateManyAndReturnArgs} args - Arguments to update many TicketPublications.
+     * @example
+     * // Update many TicketPublications
+     * const ticketPublication = await prisma.ticketPublication.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more TicketPublications and only return the `companyId`
+     * const ticketPublicationWithCompanyIdOnly = await prisma.ticketPublication.updateManyAndReturn({
+     *   select: { companyId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends TicketPublicationUpdateManyAndReturnArgs>(args: SelectSubset<T, TicketPublicationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one TicketPublication.
+     * @param {TicketPublicationUpsertArgs} args - Arguments to update or create a TicketPublication.
+     * @example
+     * // Update or create a TicketPublication
+     * const ticketPublication = await prisma.ticketPublication.upsert({
+     *   create: {
+     *     // ... data to create a TicketPublication
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TicketPublication we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TicketPublicationUpsertArgs>(args: SelectSubset<T, TicketPublicationUpsertArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TicketPublications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketPublicationCountArgs} args - Arguments to filter TicketPublications to count.
+     * @example
+     * // Count the number of TicketPublications
+     * const count = await prisma.ticketPublication.count({
+     *   where: {
+     *     // ... the filter for the TicketPublications we want to count
+     *   }
+     * })
+    **/
+    count<T extends TicketPublicationCountArgs>(
+      args?: Subset<T, TicketPublicationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TicketPublicationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TicketPublication.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketPublicationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TicketPublicationAggregateArgs>(args: Subset<T, TicketPublicationAggregateArgs>): Prisma.PrismaPromise<GetTicketPublicationAggregateType<T>>
+
+    /**
+     * Group by TicketPublication.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketPublicationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends TicketPublicationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TicketPublicationGroupByArgs['orderBy'] }
+        : { orderBy?: TicketPublicationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TicketPublicationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTicketPublicationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TicketPublication model
+   */
+  readonly fields: TicketPublicationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TicketPublication.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TicketPublicationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TicketPublication model
+   */
+  interface TicketPublicationFieldRefs {
+    readonly companyId: FieldRef<"TicketPublication", 'String'>
+    readonly revision: FieldRef<"TicketPublication", 'Int'>
+    readonly library: FieldRef<"TicketPublication", 'String'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * TicketPublication findUnique
+   */
+  export type TicketPublicationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketPublication to fetch.
+     */
+    where: TicketPublicationWhereUniqueInput
+  }
+
+  /**
+   * TicketPublication findUniqueOrThrow
+   */
+  export type TicketPublicationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketPublication to fetch.
+     */
+    where: TicketPublicationWhereUniqueInput
+  }
+
+  /**
+   * TicketPublication findFirst
+   */
+  export type TicketPublicationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketPublication to fetch.
+     */
+    where?: TicketPublicationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of TicketPublications to fetch.
+     */
+    orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for TicketPublications.
+     */
+    cursor?: TicketPublicationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` TicketPublications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` TicketPublications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of TicketPublications.
+     */
+    distinct?: TicketPublicationScalarFieldEnum | TicketPublicationScalarFieldEnum[]
+  }
+
+  /**
+   * TicketPublication findFirstOrThrow
+   */
+  export type TicketPublicationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketPublication to fetch.
+     */
+    where?: TicketPublicationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of TicketPublications to fetch.
+     */
+    orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for TicketPublications.
+     */
+    cursor?: TicketPublicationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` TicketPublications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` TicketPublications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of TicketPublications.
+     */
+    distinct?: TicketPublicationScalarFieldEnum | TicketPublicationScalarFieldEnum[]
+  }
+
+  /**
+   * TicketPublication findMany
+   */
+  export type TicketPublicationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketPublications to fetch.
+     */
+    where?: TicketPublicationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of TicketPublications to fetch.
+     */
+    orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing TicketPublications.
+     */
+    cursor?: TicketPublicationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` TicketPublications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` TicketPublications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of TicketPublications.
+     */
+    distinct?: TicketPublicationScalarFieldEnum | TicketPublicationScalarFieldEnum[]
+  }
+
+  /**
+   * TicketPublication create
+   */
+  export type TicketPublicationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a TicketPublication.
+     */
+    data: XOR<TicketPublicationCreateInput, TicketPublicationUncheckedCreateInput>
+  }
+
+  /**
+   * TicketPublication createMany
+   */
+  export type TicketPublicationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TicketPublications.
+     */
+    data: TicketPublicationCreateManyInput | TicketPublicationCreateManyInput[]
+  }
+
+  /**
+   * TicketPublication createManyAndReturn
+   */
+  export type TicketPublicationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * The data used to create many TicketPublications.
+     */
+    data: TicketPublicationCreateManyInput | TicketPublicationCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TicketPublication update
+   */
+  export type TicketPublicationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a TicketPublication.
+     */
+    data: XOR<TicketPublicationUpdateInput, TicketPublicationUncheckedUpdateInput>
+    /**
+     * Choose, which TicketPublication to update.
+     */
+    where: TicketPublicationWhereUniqueInput
+  }
+
+  /**
+   * TicketPublication updateMany
+   */
+  export type TicketPublicationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TicketPublications.
+     */
+    data: XOR<TicketPublicationUpdateManyMutationInput, TicketPublicationUncheckedUpdateManyInput>
+    /**
+     * Filter which TicketPublications to update
+     */
+    where?: TicketPublicationWhereInput
+    /**
+     * Limit how many TicketPublications to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TicketPublication updateManyAndReturn
+   */
+  export type TicketPublicationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * The data used to update TicketPublications.
+     */
+    data: XOR<TicketPublicationUpdateManyMutationInput, TicketPublicationUncheckedUpdateManyInput>
+    /**
+     * Filter which TicketPublications to update
+     */
+    where?: TicketPublicationWhereInput
+    /**
+     * Limit how many TicketPublications to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TicketPublication upsert
+   */
+  export type TicketPublicationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the TicketPublication to update in case it exists.
+     */
+    where: TicketPublicationWhereUniqueInput
+    /**
+     * In case the TicketPublication found by the `where` argument doesn't exist, create a new TicketPublication with this data.
+     */
+    create: XOR<TicketPublicationCreateInput, TicketPublicationUncheckedCreateInput>
+    /**
+     * In case the TicketPublication was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TicketPublicationUpdateInput, TicketPublicationUncheckedUpdateInput>
+  }
+
+  /**
+   * TicketPublication delete
+   */
+  export type TicketPublicationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+    /**
+     * Filter which TicketPublication to delete.
+     */
+    where: TicketPublicationWhereUniqueInput
+  }
+
+  /**
+   * TicketPublication deleteMany
+   */
+  export type TicketPublicationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TicketPublications to delete
+     */
+    where?: TicketPublicationWhereInput
+    /**
+     * Limit how many TicketPublications to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TicketPublication without action
+   */
+  export type TicketPublicationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketPublication
+     */
+    select?: TicketPublicationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketPublication
+     */
+    omit?: TicketPublicationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketPublicationInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model CompanySettings
    */
 
@@ -10289,10 +11486,12 @@ export namespace Prisma {
   }
 
   export type CompanySettingsAvgAggregateOutputType = {
+    ticketRevision: number | null
     maxDayHours: number | null
   }
 
   export type CompanySettingsSumAggregateOutputType = {
+    ticketRevision: number | null
     maxDayHours: number | null
   }
 
@@ -10319,6 +11518,9 @@ export namespace Prisma {
     qrStrictMode: boolean | null
     ticketWidth: string | null
     ticketLang: string | null
+    ticketDraft: string | null
+    ticketPublished: string | null
+    ticketRevision: number | null
     ticketLogo: string | null
     supplierFilterEnabled: boolean | null
     threePackEnabled: boolean | null
@@ -10351,6 +11553,9 @@ export namespace Prisma {
     qrStrictMode: boolean | null
     ticketWidth: string | null
     ticketLang: string | null
+    ticketDraft: string | null
+    ticketPublished: string | null
+    ticketRevision: number | null
     ticketLogo: string | null
     supplierFilterEnabled: boolean | null
     threePackEnabled: boolean | null
@@ -10383,6 +11588,9 @@ export namespace Prisma {
     qrStrictMode: number
     ticketWidth: number
     ticketLang: number
+    ticketDraft: number
+    ticketPublished: number
+    ticketRevision: number
     ticketLogo: number
     supplierFilterEnabled: number
     threePackEnabled: number
@@ -10395,10 +11603,12 @@ export namespace Prisma {
 
 
   export type CompanySettingsAvgAggregateInputType = {
+    ticketRevision?: true
     maxDayHours?: true
   }
 
   export type CompanySettingsSumAggregateInputType = {
+    ticketRevision?: true
     maxDayHours?: true
   }
 
@@ -10425,6 +11635,9 @@ export namespace Prisma {
     qrStrictMode?: true
     ticketWidth?: true
     ticketLang?: true
+    ticketDraft?: true
+    ticketPublished?: true
+    ticketRevision?: true
     ticketLogo?: true
     supplierFilterEnabled?: true
     threePackEnabled?: true
@@ -10457,6 +11670,9 @@ export namespace Prisma {
     qrStrictMode?: true
     ticketWidth?: true
     ticketLang?: true
+    ticketDraft?: true
+    ticketPublished?: true
+    ticketRevision?: true
     ticketLogo?: true
     supplierFilterEnabled?: true
     threePackEnabled?: true
@@ -10489,6 +11705,9 @@ export namespace Prisma {
     qrStrictMode?: true
     ticketWidth?: true
     ticketLang?: true
+    ticketDraft?: true
+    ticketPublished?: true
+    ticketRevision?: true
     ticketLogo?: true
     supplierFilterEnabled?: true
     threePackEnabled?: true
@@ -10608,6 +11827,9 @@ export namespace Prisma {
     qrStrictMode: boolean
     ticketWidth: string
     ticketLang: string
+    ticketDraft: string | null
+    ticketPublished: string | null
+    ticketRevision: number
     ticketLogo: string
     supplierFilterEnabled: boolean
     threePackEnabled: boolean
@@ -10659,6 +11881,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: boolean
     ticketLang?: boolean
+    ticketDraft?: boolean
+    ticketPublished?: boolean
+    ticketRevision?: boolean
     ticketLogo?: boolean
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -10692,6 +11917,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: boolean
     ticketLang?: boolean
+    ticketDraft?: boolean
+    ticketPublished?: boolean
+    ticketRevision?: boolean
     ticketLogo?: boolean
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -10725,6 +11953,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: boolean
     ticketLang?: boolean
+    ticketDraft?: boolean
+    ticketPublished?: boolean
+    ticketRevision?: boolean
     ticketLogo?: boolean
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -10758,6 +11989,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: boolean
     ticketLang?: boolean
+    ticketDraft?: boolean
+    ticketPublished?: boolean
+    ticketRevision?: boolean
     ticketLogo?: boolean
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -10767,7 +12001,7 @@ export namespace Prisma {
     tourPlansMigratedAt?: boolean
   }
 
-  export type CompanySettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "defaultLocale" | "currency" | "noSaleVisitReasons" | "expiryEnabled" | "creditSalesEnabled" | "debtTrackingEnabled" | "remiseEnabled" | "depositsEnabled" | "multiDepotEnabled" | "costingMethod" | "facturePro" | "posEnabled" | "vanBindingMode" | "oversellAllowed" | "pieceSalesEnabled" | "transferConfirmRequired" | "gpsEnabled" | "qrStrictMode" | "ticketWidth" | "ticketLang" | "ticketLogo" | "supplierFilterEnabled" | "threePackEnabled" | "workStartAt" | "maxDayHours" | "remoteDomain" | "tourPlansMigratedAt", ExtArgs["result"]["companySettings"]>
+  export type CompanySettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "defaultLocale" | "currency" | "noSaleVisitReasons" | "expiryEnabled" | "creditSalesEnabled" | "debtTrackingEnabled" | "remiseEnabled" | "depositsEnabled" | "multiDepotEnabled" | "costingMethod" | "facturePro" | "posEnabled" | "vanBindingMode" | "oversellAllowed" | "pieceSalesEnabled" | "transferConfirmRequired" | "gpsEnabled" | "qrStrictMode" | "ticketWidth" | "ticketLang" | "ticketDraft" | "ticketPublished" | "ticketRevision" | "ticketLogo" | "supplierFilterEnabled" | "threePackEnabled" | "workStartAt" | "maxDayHours" | "remoteDomain" | "tourPlansMigratedAt", ExtArgs["result"]["companySettings"]>
   export type CompanySettingsInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
   }
@@ -10816,6 +12050,9 @@ export namespace Prisma {
        * Thermal ticket language (admin setting: "ar" or "fr", default French).
        */
       ticketLang: string
+      ticketDraft: string | null
+      ticketPublished: string | null
+      ticketRevision: number
       ticketLogo: string
       /**
        * Purchase picker: only the chosen supplier's products (default ON).
@@ -11289,6 +12526,9 @@ export namespace Prisma {
     readonly qrStrictMode: FieldRef<"CompanySettings", 'Boolean'>
     readonly ticketWidth: FieldRef<"CompanySettings", 'String'>
     readonly ticketLang: FieldRef<"CompanySettings", 'String'>
+    readonly ticketDraft: FieldRef<"CompanySettings", 'String'>
+    readonly ticketPublished: FieldRef<"CompanySettings", 'String'>
+    readonly ticketRevision: FieldRef<"CompanySettings", 'Int'>
     readonly ticketLogo: FieldRef<"CompanySettings", 'String'>
     readonly supplierFilterEnabled: FieldRef<"CompanySettings", 'Boolean'>
     readonly threePackEnabled: FieldRef<"CompanySettings", 'Boolean'>
@@ -42471,6 +43711,7 @@ export namespace Prisma {
   }
 
   export type SaleAvgAggregateOutputType = {
+    receiptOldDebt: Decimal | null
     remise: Decimal | null
     total: Decimal | null
     paid: Decimal | null
@@ -42480,6 +43721,7 @@ export namespace Prisma {
   }
 
   export type SaleSumAggregateOutputType = {
+    receiptOldDebt: Decimal | null
     remise: Decimal | null
     total: Decimal | null
     paid: Decimal | null
@@ -42491,6 +43733,8 @@ export namespace Prisma {
   export type SaleMinAggregateOutputType = {
     id: string | null
     companyId: string | null
+    receiptDesign: string | null
+    receiptOldDebt: Decimal | null
     seasonId: string | null
     kind: string | null
     status: string | null
@@ -42526,6 +43770,8 @@ export namespace Prisma {
   export type SaleMaxAggregateOutputType = {
     id: string | null
     companyId: string | null
+    receiptDesign: string | null
+    receiptOldDebt: Decimal | null
     seasonId: string | null
     kind: string | null
     status: string | null
@@ -42561,6 +43807,8 @@ export namespace Prisma {
   export type SaleCountAggregateOutputType = {
     id: number
     companyId: number
+    receiptDesign: number
+    receiptOldDebt: number
     seasonId: number
     kind: number
     status: number
@@ -42596,6 +43844,7 @@ export namespace Prisma {
 
 
   export type SaleAvgAggregateInputType = {
+    receiptOldDebt?: true
     remise?: true
     total?: true
     paid?: true
@@ -42605,6 +43854,7 @@ export namespace Prisma {
   }
 
   export type SaleSumAggregateInputType = {
+    receiptOldDebt?: true
     remise?: true
     total?: true
     paid?: true
@@ -42616,6 +43866,8 @@ export namespace Prisma {
   export type SaleMinAggregateInputType = {
     id?: true
     companyId?: true
+    receiptDesign?: true
+    receiptOldDebt?: true
     seasonId?: true
     kind?: true
     status?: true
@@ -42651,6 +43903,8 @@ export namespace Prisma {
   export type SaleMaxAggregateInputType = {
     id?: true
     companyId?: true
+    receiptDesign?: true
+    receiptOldDebt?: true
     seasonId?: true
     kind?: true
     status?: true
@@ -42686,6 +43940,8 @@ export namespace Prisma {
   export type SaleCountAggregateInputType = {
     id?: true
     companyId?: true
+    receiptDesign?: true
+    receiptOldDebt?: true
     seasonId?: true
     kind?: true
     status?: true
@@ -42808,6 +44064,8 @@ export namespace Prisma {
   export type SaleGroupByOutputType = {
     id: string
     companyId: string
+    receiptDesign: string | null
+    receiptOldDebt: Decimal | null
     seasonId: string | null
     kind: string
     status: string
@@ -42862,6 +44120,8 @@ export namespace Prisma {
   export type SaleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     companyId?: boolean
+    receiptDesign?: boolean
+    receiptOldDebt?: boolean
     seasonId?: boolean
     kind?: boolean
     status?: boolean
@@ -42908,6 +44168,8 @@ export namespace Prisma {
   export type SaleSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     companyId?: boolean
+    receiptDesign?: boolean
+    receiptOldDebt?: boolean
     seasonId?: boolean
     kind?: boolean
     status?: boolean
@@ -42950,6 +44212,8 @@ export namespace Prisma {
   export type SaleSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     companyId?: boolean
+    receiptDesign?: boolean
+    receiptOldDebt?: boolean
     seasonId?: boolean
     kind?: boolean
     status?: boolean
@@ -42992,6 +44256,8 @@ export namespace Prisma {
   export type SaleSelectScalar = {
     id?: boolean
     companyId?: boolean
+    receiptDesign?: boolean
+    receiptOldDebt?: boolean
     seasonId?: boolean
     kind?: boolean
     status?: boolean
@@ -43024,7 +44290,7 @@ export namespace Prisma {
     opId?: boolean
   }
 
-  export type SaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "kind" | "status" | "channel" | "number" | "clientId" | "locationId" | "tierId" | "createdById" | "salesVanId" | "deliveredById" | "tourneeId" | "sourceId" | "remise" | "total" | "paid" | "offList" | "qrScanned" | "isPortal" | "staffDraftEditable" | "orderPricingMode" | "saleLat" | "saleLng" | "saleDistM" | "confirmedAt" | "notes" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["sale"]>
+  export type SaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "receiptDesign" | "receiptOldDebt" | "seasonId" | "kind" | "status" | "channel" | "number" | "clientId" | "locationId" | "tierId" | "createdById" | "salesVanId" | "deliveredById" | "tourneeId" | "sourceId" | "remise" | "total" | "paid" | "offList" | "qrScanned" | "isPortal" | "staffDraftEditable" | "orderPricingMode" | "saleLat" | "saleLng" | "saleDistM" | "confirmedAt" | "notes" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["sale"]>
   export type SaleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | Sale$clientArgs<ExtArgs>
@@ -43074,6 +44340,8 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       companyId: string
+      receiptDesign: string | null
+      receiptOldDebt: Prisma.Decimal | null
       seasonId: string | null
       kind: string
       status: string
@@ -43579,6 +44847,8 @@ export namespace Prisma {
   interface SaleFieldRefs {
     readonly id: FieldRef<"Sale", 'String'>
     readonly companyId: FieldRef<"Sale", 'String'>
+    readonly receiptDesign: FieldRef<"Sale", 'String'>
+    readonly receiptOldDebt: FieldRef<"Sale", 'Decimal'>
     readonly seasonId: FieldRef<"Sale", 'String'>
     readonly kind: FieldRef<"Sale", 'String'>
     readonly status: FieldRef<"Sale", 'String'>
@@ -86090,6 +87360,15 @@ export namespace Prisma {
   export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
 
 
+  export const TicketPublicationScalarFieldEnum: {
+    companyId: 'companyId',
+    revision: 'revision',
+    library: 'library'
+  };
+
+  export type TicketPublicationScalarFieldEnum = (typeof TicketPublicationScalarFieldEnum)[keyof typeof TicketPublicationScalarFieldEnum]
+
+
   export const CompanySettingsScalarFieldEnum: {
     id: 'id',
     companyId: 'companyId',
@@ -86113,6 +87392,9 @@ export namespace Prisma {
     qrStrictMode: 'qrStrictMode',
     ticketWidth: 'ticketWidth',
     ticketLang: 'ticketLang',
+    ticketDraft: 'ticketDraft',
+    ticketPublished: 'ticketPublished',
+    ticketRevision: 'ticketRevision',
     ticketLogo: 'ticketLogo',
     supplierFilterEnabled: 'supplierFilterEnabled',
     threePackEnabled: 'threePackEnabled',
@@ -86496,6 +87778,8 @@ export namespace Prisma {
   export const SaleScalarFieldEnum: {
     id: 'id',
     companyId: 'companyId',
+    receiptDesign: 'receiptDesign',
+    receiptOldDebt: 'receiptOldDebt',
     seasonId: 'seasonId',
     kind: 'kind',
     status: 'status',
@@ -87187,6 +88471,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Int'
+   */
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
@@ -87197,13 +88488,6 @@ export namespace Prisma {
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-  /**
-   * Reference to a field of type 'Int'
-   */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
     
 
 
@@ -87257,6 +88541,7 @@ export namespace Prisma {
     suppliers?: SupplierListRelationFilter
     products?: ProductListRelationFilter
     seasons?: SeasonListRelationFilter
+    ticketPublications?: TicketPublicationListRelationFilter
     settings?: XOR<CompanySettingsNullableScalarRelationFilter, CompanySettingsWhereInput> | null
     units?: UnitListRelationFilter
     priceTiers?: PriceTierListRelationFilter
@@ -87308,6 +88593,7 @@ export namespace Prisma {
     suppliers?: SupplierOrderByRelationAggregateInput
     products?: ProductOrderByRelationAggregateInput
     seasons?: SeasonOrderByRelationAggregateInput
+    ticketPublications?: TicketPublicationOrderByRelationAggregateInput
     settings?: CompanySettingsOrderByWithRelationInput
     units?: UnitOrderByRelationAggregateInput
     priceTiers?: PriceTierOrderByRelationAggregateInput
@@ -87362,6 +88648,7 @@ export namespace Prisma {
     suppliers?: SupplierListRelationFilter
     products?: ProductListRelationFilter
     seasons?: SeasonListRelationFilter
+    ticketPublications?: TicketPublicationListRelationFilter
     settings?: XOR<CompanySettingsNullableScalarRelationFilter, CompanySettingsWhereInput> | null
     units?: UnitListRelationFilter
     priceTiers?: PriceTierListRelationFilter
@@ -87434,6 +88721,54 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Company"> | Date | string
   }
 
+  export type TicketPublicationWhereInput = {
+    AND?: TicketPublicationWhereInput | TicketPublicationWhereInput[]
+    OR?: TicketPublicationWhereInput[]
+    NOT?: TicketPublicationWhereInput | TicketPublicationWhereInput[]
+    companyId?: StringFilter<"TicketPublication"> | string
+    revision?: IntFilter<"TicketPublication"> | number
+    library?: StringFilter<"TicketPublication"> | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }
+
+  export type TicketPublicationOrderByWithRelationInput = {
+    companyId?: SortOrder
+    revision?: SortOrder
+    library?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type TicketPublicationWhereUniqueInput = Prisma.AtLeast<{
+    companyId_revision?: TicketPublicationCompanyIdRevisionCompoundUniqueInput
+    AND?: TicketPublicationWhereInput | TicketPublicationWhereInput[]
+    OR?: TicketPublicationWhereInput[]
+    NOT?: TicketPublicationWhereInput | TicketPublicationWhereInput[]
+    companyId?: StringFilter<"TicketPublication"> | string
+    revision?: IntFilter<"TicketPublication"> | number
+    library?: StringFilter<"TicketPublication"> | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }, "companyId_revision">
+
+  export type TicketPublicationOrderByWithAggregationInput = {
+    companyId?: SortOrder
+    revision?: SortOrder
+    library?: SortOrder
+    _count?: TicketPublicationCountOrderByAggregateInput
+    _avg?: TicketPublicationAvgOrderByAggregateInput
+    _max?: TicketPublicationMaxOrderByAggregateInput
+    _min?: TicketPublicationMinOrderByAggregateInput
+    _sum?: TicketPublicationSumOrderByAggregateInput
+  }
+
+  export type TicketPublicationScalarWhereWithAggregatesInput = {
+    AND?: TicketPublicationScalarWhereWithAggregatesInput | TicketPublicationScalarWhereWithAggregatesInput[]
+    OR?: TicketPublicationScalarWhereWithAggregatesInput[]
+    NOT?: TicketPublicationScalarWhereWithAggregatesInput | TicketPublicationScalarWhereWithAggregatesInput[]
+    companyId?: StringWithAggregatesFilter<"TicketPublication"> | string
+    revision?: IntWithAggregatesFilter<"TicketPublication"> | number
+    library?: StringWithAggregatesFilter<"TicketPublication"> | string
+  }
+
   export type CompanySettingsWhereInput = {
     AND?: CompanySettingsWhereInput | CompanySettingsWhereInput[]
     OR?: CompanySettingsWhereInput[]
@@ -87460,6 +88795,9 @@ export namespace Prisma {
     qrStrictMode?: BoolFilter<"CompanySettings"> | boolean
     ticketWidth?: StringFilter<"CompanySettings"> | string
     ticketLang?: StringFilter<"CompanySettings"> | string
+    ticketDraft?: StringNullableFilter<"CompanySettings"> | string | null
+    ticketPublished?: StringNullableFilter<"CompanySettings"> | string | null
+    ticketRevision?: IntFilter<"CompanySettings"> | number
     ticketLogo?: StringFilter<"CompanySettings"> | string
     supplierFilterEnabled?: BoolFilter<"CompanySettings"> | boolean
     threePackEnabled?: BoolFilter<"CompanySettings"> | boolean
@@ -87493,6 +88831,9 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketDraft?: SortOrderInput | SortOrder
+    ticketPublished?: SortOrderInput | SortOrder
+    ticketRevision?: SortOrder
     ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
@@ -87529,6 +88870,9 @@ export namespace Prisma {
     qrStrictMode?: BoolFilter<"CompanySettings"> | boolean
     ticketWidth?: StringFilter<"CompanySettings"> | string
     ticketLang?: StringFilter<"CompanySettings"> | string
+    ticketDraft?: StringNullableFilter<"CompanySettings"> | string | null
+    ticketPublished?: StringNullableFilter<"CompanySettings"> | string | null
+    ticketRevision?: IntFilter<"CompanySettings"> | number
     ticketLogo?: StringFilter<"CompanySettings"> | string
     supplierFilterEnabled?: BoolFilter<"CompanySettings"> | boolean
     threePackEnabled?: BoolFilter<"CompanySettings"> | boolean
@@ -87562,6 +88906,9 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketDraft?: SortOrderInput | SortOrder
+    ticketPublished?: SortOrderInput | SortOrder
+    ticketRevision?: SortOrder
     ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
@@ -87602,6 +88949,9 @@ export namespace Prisma {
     qrStrictMode?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
     ticketWidth?: StringWithAggregatesFilter<"CompanySettings"> | string
     ticketLang?: StringWithAggregatesFilter<"CompanySettings"> | string
+    ticketDraft?: StringNullableWithAggregatesFilter<"CompanySettings"> | string | null
+    ticketPublished?: StringNullableWithAggregatesFilter<"CompanySettings"> | string | null
+    ticketRevision?: IntWithAggregatesFilter<"CompanySettings"> | number
     ticketLogo?: StringWithAggregatesFilter<"CompanySettings"> | string
     supplierFilterEnabled?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
     threePackEnabled?: BoolWithAggregatesFilter<"CompanySettings"> | boolean
@@ -89779,6 +91129,8 @@ export namespace Prisma {
     NOT?: SaleWhereInput | SaleWhereInput[]
     id?: StringFilter<"Sale"> | string
     companyId?: StringFilter<"Sale"> | string
+    receiptDesign?: StringNullableFilter<"Sale"> | string | null
+    receiptOldDebt?: DecimalNullableFilter<"Sale"> | Decimal | DecimalJsLike | number | string | null
     seasonId?: StringNullableFilter<"Sale"> | string | null
     kind?: StringFilter<"Sale"> | string
     status?: StringFilter<"Sale"> | string
@@ -89824,6 +91176,8 @@ export namespace Prisma {
   export type SaleOrderByWithRelationInput = {
     id?: SortOrder
     companyId?: SortOrder
+    receiptDesign?: SortOrderInput | SortOrder
+    receiptOldDebt?: SortOrderInput | SortOrder
     seasonId?: SortOrderInput | SortOrder
     kind?: SortOrder
     status?: SortOrder
@@ -89874,6 +91228,8 @@ export namespace Prisma {
     OR?: SaleWhereInput[]
     NOT?: SaleWhereInput | SaleWhereInput[]
     companyId?: StringFilter<"Sale"> | string
+    receiptDesign?: StringNullableFilter<"Sale"> | string | null
+    receiptOldDebt?: DecimalNullableFilter<"Sale"> | Decimal | DecimalJsLike | number | string | null
     seasonId?: StringNullableFilter<"Sale"> | string | null
     kind?: StringFilter<"Sale"> | string
     status?: StringFilter<"Sale"> | string
@@ -89919,6 +91275,8 @@ export namespace Prisma {
   export type SaleOrderByWithAggregationInput = {
     id?: SortOrder
     companyId?: SortOrder
+    receiptDesign?: SortOrderInput | SortOrder
+    receiptOldDebt?: SortOrderInput | SortOrder
     seasonId?: SortOrderInput | SortOrder
     kind?: SortOrder
     status?: SortOrder
@@ -89962,6 +91320,8 @@ export namespace Prisma {
     NOT?: SaleScalarWhereWithAggregatesInput | SaleScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Sale"> | string
     companyId?: StringWithAggregatesFilter<"Sale"> | string
+    receiptDesign?: StringNullableWithAggregatesFilter<"Sale"> | string | null
+    receiptOldDebt?: DecimalNullableWithAggregatesFilter<"Sale"> | Decimal | DecimalJsLike | number | string | null
     seasonId?: StringNullableWithAggregatesFilter<"Sale"> | string | null
     kind?: StringWithAggregatesFilter<"Sale"> | string
     status?: StringWithAggregatesFilter<"Sale"> | string
@@ -93165,6 +94525,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -93216,6 +94577,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -93267,6 +94629,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -93318,6 +94681,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -93403,6 +94767,47 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type TicketPublicationCreateInput = {
+    revision: number
+    library: string
+    company: CompanyCreateNestedOneWithoutTicketPublicationsInput
+  }
+
+  export type TicketPublicationUncheckedCreateInput = {
+    companyId: string
+    revision: number
+    library: string
+  }
+
+  export type TicketPublicationUpdateInput = {
+    revision?: IntFieldUpdateOperationsInput | number
+    library?: StringFieldUpdateOperationsInput | string
+    company?: CompanyUpdateOneRequiredWithoutTicketPublicationsNestedInput
+  }
+
+  export type TicketPublicationUncheckedUpdateInput = {
+    companyId?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    library?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type TicketPublicationCreateManyInput = {
+    companyId: string
+    revision: number
+    library: string
+  }
+
+  export type TicketPublicationUpdateManyMutationInput = {
+    revision?: IntFieldUpdateOperationsInput | number
+    library?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type TicketPublicationUncheckedUpdateManyInput = {
+    companyId?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    library?: StringFieldUpdateOperationsInput | string
+  }
+
   export type CompanySettingsCreateInput = {
     id?: string
     defaultLocale?: string
@@ -93425,6 +94830,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketDraft?: string | null
+    ticketPublished?: string | null
+    ticketRevision?: number
     ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -93458,6 +94866,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketDraft?: string | null
+    ticketPublished?: string | null
+    ticketRevision?: number
     ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -93489,6 +94900,9 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketDraft?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketPublished?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketRevision?: IntFieldUpdateOperationsInput | number
     ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -93522,6 +94936,9 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketDraft?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketPublished?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketRevision?: IntFieldUpdateOperationsInput | number
     ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -93554,6 +94971,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketDraft?: string | null
+    ticketPublished?: string | null
+    ticketRevision?: number
     ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -93585,6 +95005,9 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketDraft?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketPublished?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketRevision?: IntFieldUpdateOperationsInput | number
     ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -93617,6 +95040,9 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketDraft?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketPublished?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketRevision?: IntFieldUpdateOperationsInput | number
     ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -95910,6 +97336,8 @@ export namespace Prisma {
 
   export type SaleCreateInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -95949,6 +97377,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -95986,6 +97416,8 @@ export namespace Prisma {
 
   export type SaleUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -96025,6 +97457,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -96063,6 +97497,8 @@ export namespace Prisma {
   export type SaleCreateManyInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -96097,6 +97533,8 @@ export namespace Prisma {
 
   export type SaleUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -96126,6 +97564,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -99611,6 +101051,12 @@ export namespace Prisma {
     none?: SeasonWhereInput
   }
 
+  export type TicketPublicationListRelationFilter = {
+    every?: TicketPublicationWhereInput
+    some?: TicketPublicationWhereInput
+    none?: TicketPublicationWhereInput
+  }
+
   export type CompanySettingsNullableScalarRelationFilter = {
     is?: CompanySettingsWhereInput | null
     isNot?: CompanySettingsWhereInput | null
@@ -99792,6 +101238,10 @@ export namespace Prisma {
   }
 
   export type SeasonOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TicketPublicationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -100000,6 +101450,69 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type CompanyScalarRelationFilter = {
+    is?: CompanyWhereInput
+    isNot?: CompanyWhereInput
+  }
+
+  export type TicketPublicationCompanyIdRevisionCompoundUniqueInput = {
+    companyId: string
+    revision: number
+  }
+
+  export type TicketPublicationCountOrderByAggregateInput = {
+    companyId?: SortOrder
+    revision?: SortOrder
+    library?: SortOrder
+  }
+
+  export type TicketPublicationAvgOrderByAggregateInput = {
+    revision?: SortOrder
+  }
+
+  export type TicketPublicationMaxOrderByAggregateInput = {
+    companyId?: SortOrder
+    revision?: SortOrder
+    library?: SortOrder
+  }
+
+  export type TicketPublicationMinOrderByAggregateInput = {
+    companyId?: SortOrder
+    revision?: SortOrder
+    library?: SortOrder
+  }
+
+  export type TicketPublicationSumOrderByAggregateInput = {
+    revision?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -100027,11 +101540,6 @@ export namespace Prisma {
     not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
-  export type CompanyScalarRelationFilter = {
-    is?: CompanyWhereInput
-    isNot?: CompanyWhereInput
-  }
-
   export type CompanySettingsCountOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
@@ -100055,6 +101563,9 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketDraft?: SortOrder
+    ticketPublished?: SortOrder
+    ticketRevision?: SortOrder
     ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
@@ -100065,6 +101576,7 @@ export namespace Prisma {
   }
 
   export type CompanySettingsAvgOrderByAggregateInput = {
+    ticketRevision?: SortOrder
     maxDayHours?: SortOrder
   }
 
@@ -100091,6 +101603,9 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketDraft?: SortOrder
+    ticketPublished?: SortOrder
+    ticketRevision?: SortOrder
     ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
@@ -100123,6 +101638,9 @@ export namespace Prisma {
     qrStrictMode?: SortOrder
     ticketWidth?: SortOrder
     ticketLang?: SortOrder
+    ticketDraft?: SortOrder
+    ticketPublished?: SortOrder
+    ticketRevision?: SortOrder
     ticketLogo?: SortOrder
     supplierFilterEnabled?: SortOrder
     threePackEnabled?: SortOrder
@@ -100133,6 +101651,7 @@ export namespace Prisma {
   }
 
   export type CompanySettingsSumOrderByAggregateInput = {
+    ticketRevision?: SortOrder
     maxDayHours?: SortOrder
   }
 
@@ -100172,17 +101691,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
   }
 
   export type ProductUnitConversionListRelationFilter = {
@@ -100236,22 +101744,6 @@ export namespace Prisma {
 
   export type UnitSumOrderByAggregateInput = {
     sortOrder?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type ProductTierPriceListRelationFilter = {
@@ -101740,6 +103232,8 @@ export namespace Prisma {
   export type SaleCountOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
+    receiptDesign?: SortOrder
+    receiptOldDebt?: SortOrder
     seasonId?: SortOrder
     kind?: SortOrder
     status?: SortOrder
@@ -101773,6 +103267,7 @@ export namespace Prisma {
   }
 
   export type SaleAvgOrderByAggregateInput = {
+    receiptOldDebt?: SortOrder
     remise?: SortOrder
     total?: SortOrder
     paid?: SortOrder
@@ -101784,6 +103279,8 @@ export namespace Prisma {
   export type SaleMaxOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
+    receiptDesign?: SortOrder
+    receiptOldDebt?: SortOrder
     seasonId?: SortOrder
     kind?: SortOrder
     status?: SortOrder
@@ -101819,6 +103316,8 @@ export namespace Prisma {
   export type SaleMinOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
+    receiptDesign?: SortOrder
+    receiptOldDebt?: SortOrder
     seasonId?: SortOrder
     kind?: SortOrder
     status?: SortOrder
@@ -101852,6 +103351,7 @@ export namespace Prisma {
   }
 
   export type SaleSumOrderByAggregateInput = {
+    receiptOldDebt?: SortOrder
     remise?: SortOrder
     total?: SortOrder
     paid?: SortOrder
@@ -103950,6 +105450,13 @@ export namespace Prisma {
     connect?: SeasonWhereUniqueInput | SeasonWhereUniqueInput[]
   }
 
+  export type TicketPublicationCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<TicketPublicationCreateWithoutCompanyInput, TicketPublicationUncheckedCreateWithoutCompanyInput> | TicketPublicationCreateWithoutCompanyInput[] | TicketPublicationUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: TicketPublicationCreateOrConnectWithoutCompanyInput | TicketPublicationCreateOrConnectWithoutCompanyInput[]
+    createMany?: TicketPublicationCreateManyCompanyInputEnvelope
+    connect?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+  }
+
   export type CompanySettingsCreateNestedOneWithoutCompanyInput = {
     create?: XOR<CompanySettingsCreateWithoutCompanyInput, CompanySettingsUncheckedCreateWithoutCompanyInput>
     connectOrCreate?: CompanySettingsCreateOrConnectWithoutCompanyInput
@@ -104171,6 +105678,13 @@ export namespace Prisma {
     connectOrCreate?: SeasonCreateOrConnectWithoutCompanyInput | SeasonCreateOrConnectWithoutCompanyInput[]
     createMany?: SeasonCreateManyCompanyInputEnvelope
     connect?: SeasonWhereUniqueInput | SeasonWhereUniqueInput[]
+  }
+
+  export type TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<TicketPublicationCreateWithoutCompanyInput, TicketPublicationUncheckedCreateWithoutCompanyInput> | TicketPublicationCreateWithoutCompanyInput[] | TicketPublicationUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: TicketPublicationCreateOrConnectWithoutCompanyInput | TicketPublicationCreateOrConnectWithoutCompanyInput[]
+    createMany?: TicketPublicationCreateManyCompanyInputEnvelope
+    connect?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
   }
 
   export type CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput = {
@@ -104448,6 +105962,20 @@ export namespace Prisma {
     update?: SeasonUpdateWithWhereUniqueWithoutCompanyInput | SeasonUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: SeasonUpdateManyWithWhereWithoutCompanyInput | SeasonUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: SeasonScalarWhereInput | SeasonScalarWhereInput[]
+  }
+
+  export type TicketPublicationUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<TicketPublicationCreateWithoutCompanyInput, TicketPublicationUncheckedCreateWithoutCompanyInput> | TicketPublicationCreateWithoutCompanyInput[] | TicketPublicationUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: TicketPublicationCreateOrConnectWithoutCompanyInput | TicketPublicationCreateOrConnectWithoutCompanyInput[]
+    upsert?: TicketPublicationUpsertWithWhereUniqueWithoutCompanyInput | TicketPublicationUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: TicketPublicationCreateManyCompanyInputEnvelope
+    set?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+    disconnect?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+    delete?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+    connect?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+    update?: TicketPublicationUpdateWithWhereUniqueWithoutCompanyInput | TicketPublicationUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: TicketPublicationUpdateManyWithWhereWithoutCompanyInput | TicketPublicationUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: TicketPublicationScalarWhereInput | TicketPublicationScalarWhereInput[]
   }
 
   export type CompanySettingsUpdateOneWithoutCompanyNestedInput = {
@@ -104894,6 +106422,20 @@ export namespace Prisma {
     deleteMany?: SeasonScalarWhereInput | SeasonScalarWhereInput[]
   }
 
+  export type TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<TicketPublicationCreateWithoutCompanyInput, TicketPublicationUncheckedCreateWithoutCompanyInput> | TicketPublicationCreateWithoutCompanyInput[] | TicketPublicationUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: TicketPublicationCreateOrConnectWithoutCompanyInput | TicketPublicationCreateOrConnectWithoutCompanyInput[]
+    upsert?: TicketPublicationUpsertWithWhereUniqueWithoutCompanyInput | TicketPublicationUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: TicketPublicationCreateManyCompanyInputEnvelope
+    set?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+    disconnect?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+    delete?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+    connect?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+    update?: TicketPublicationUpdateWithWhereUniqueWithoutCompanyInput | TicketPublicationUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: TicketPublicationUpdateManyWithWhereWithoutCompanyInput | TicketPublicationUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: TicketPublicationScalarWhereInput | TicketPublicationScalarWhereInput[]
+  }
+
   export type CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput = {
     create?: XOR<CompanySettingsCreateWithoutCompanyInput, CompanySettingsUncheckedCreateWithoutCompanyInput>
     connectOrCreate?: CompanySettingsCreateOrConnectWithoutCompanyInput
@@ -105254,6 +106796,28 @@ export namespace Prisma {
     deleteMany?: DailyCloseScalarWhereInput | DailyCloseScalarWhereInput[]
   }
 
+  export type CompanyCreateNestedOneWithoutTicketPublicationsInput = {
+    create?: XOR<CompanyCreateWithoutTicketPublicationsInput, CompanyUncheckedCreateWithoutTicketPublicationsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutTicketPublicationsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type CompanyUpdateOneRequiredWithoutTicketPublicationsNestedInput = {
+    create?: XOR<CompanyCreateWithoutTicketPublicationsInput, CompanyUncheckedCreateWithoutTicketPublicationsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutTicketPublicationsInput
+    upsert?: CompanyUpsertWithoutTicketPublicationsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutTicketPublicationsInput, CompanyUpdateWithoutTicketPublicationsInput>, CompanyUncheckedUpdateWithoutTicketPublicationsInput>
+  }
+
   export type CompanyCreateNestedOneWithoutSettingsInput = {
     create?: XOR<CompanyCreateWithoutSettingsInput, CompanyUncheckedCreateWithoutSettingsInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutSettingsInput
@@ -105344,14 +106908,6 @@ export namespace Prisma {
     connectOrCreate?: ProductUnitConversionCreateOrConnectWithoutUnitInput | ProductUnitConversionCreateOrConnectWithoutUnitInput[]
     createMany?: ProductUnitConversionCreateManyUnitInputEnvelope
     connect?: ProductUnitConversionWhereUniqueInput | ProductUnitConversionWhereUniqueInput[]
-  }
-
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type CompanyUpdateOneRequiredWithoutUnitsNestedInput = {
@@ -110847,6 +112403,33 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -110910,33 +112493,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
-  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
-  }
-
-  export type NestedFloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -111436,6 +112992,25 @@ export namespace Prisma {
     data: SeasonCreateManyCompanyInput | SeasonCreateManyCompanyInput[]
   }
 
+  export type TicketPublicationCreateWithoutCompanyInput = {
+    revision: number
+    library: string
+  }
+
+  export type TicketPublicationUncheckedCreateWithoutCompanyInput = {
+    revision: number
+    library: string
+  }
+
+  export type TicketPublicationCreateOrConnectWithoutCompanyInput = {
+    where: TicketPublicationWhereUniqueInput
+    create: XOR<TicketPublicationCreateWithoutCompanyInput, TicketPublicationUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type TicketPublicationCreateManyCompanyInputEnvelope = {
+    data: TicketPublicationCreateManyCompanyInput | TicketPublicationCreateManyCompanyInput[]
+  }
+
   export type CompanySettingsCreateWithoutCompanyInput = {
     id?: string
     defaultLocale?: string
@@ -111458,6 +113033,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketDraft?: string | null
+    ticketPublished?: string | null
+    ticketRevision?: number
     ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -111489,6 +113067,9 @@ export namespace Prisma {
     qrStrictMode?: boolean
     ticketWidth?: string
     ticketLang?: string
+    ticketDraft?: string | null
+    ticketPublished?: string | null
+    ticketRevision?: number
     ticketLogo?: string
     supplierFilterEnabled?: boolean
     threePackEnabled?: boolean
@@ -111863,6 +113444,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutCompanyInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -111900,6 +113483,8 @@ export namespace Prisma {
 
   export type SaleUncheckedCreateWithoutCompanyInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -112723,6 +114308,31 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Season"> | Date | string
   }
 
+  export type TicketPublicationUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: TicketPublicationWhereUniqueInput
+    update: XOR<TicketPublicationUpdateWithoutCompanyInput, TicketPublicationUncheckedUpdateWithoutCompanyInput>
+    create: XOR<TicketPublicationCreateWithoutCompanyInput, TicketPublicationUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type TicketPublicationUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: TicketPublicationWhereUniqueInput
+    data: XOR<TicketPublicationUpdateWithoutCompanyInput, TicketPublicationUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type TicketPublicationUpdateManyWithWhereWithoutCompanyInput = {
+    where: TicketPublicationScalarWhereInput
+    data: XOR<TicketPublicationUpdateManyMutationInput, TicketPublicationUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type TicketPublicationScalarWhereInput = {
+    AND?: TicketPublicationScalarWhereInput | TicketPublicationScalarWhereInput[]
+    OR?: TicketPublicationScalarWhereInput[]
+    NOT?: TicketPublicationScalarWhereInput | TicketPublicationScalarWhereInput[]
+    companyId?: StringFilter<"TicketPublication"> | string
+    revision?: IntFilter<"TicketPublication"> | number
+    library?: StringFilter<"TicketPublication"> | string
+  }
+
   export type CompanySettingsUpsertWithoutCompanyInput = {
     update: XOR<CompanySettingsUpdateWithoutCompanyInput, CompanySettingsUncheckedUpdateWithoutCompanyInput>
     create: XOR<CompanySettingsCreateWithoutCompanyInput, CompanySettingsUncheckedCreateWithoutCompanyInput>
@@ -112756,6 +114366,9 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketDraft?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketPublished?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketRevision?: IntFieldUpdateOperationsInput | number
     ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -112787,6 +114400,9 @@ export namespace Prisma {
     qrStrictMode?: BoolFieldUpdateOperationsInput | boolean
     ticketWidth?: StringFieldUpdateOperationsInput | string
     ticketLang?: StringFieldUpdateOperationsInput | string
+    ticketDraft?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketPublished?: NullableStringFieldUpdateOperationsInput | string | null
+    ticketRevision?: IntFieldUpdateOperationsInput | number
     ticketLogo?: StringFieldUpdateOperationsInput | string
     supplierFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     threePackEnabled?: BoolFieldUpdateOperationsInput | boolean
@@ -113129,6 +114745,8 @@ export namespace Prisma {
     NOT?: SaleScalarWhereInput | SaleScalarWhereInput[]
     id?: StringFilter<"Sale"> | string
     companyId?: StringFilter<"Sale"> | string
+    receiptDesign?: StringNullableFilter<"Sale"> | string | null
+    receiptOldDebt?: DecimalNullableFilter<"Sale"> | Decimal | DecimalJsLike | number | string | null
     seasonId?: StringNullableFilter<"Sale"> | string | null
     kind?: StringFilter<"Sale"> | string
     status?: StringFilter<"Sale"> | string
@@ -113644,6 +115262,226 @@ export namespace Prisma {
     notes?: StringNullableFilter<"DailyClose"> | string | null
   }
 
+  export type CompanyCreateWithoutTicketPublicationsInput = {
+    id?: string
+    name: string
+    phone?: string | null
+    address?: string | null
+    email?: string | null
+    rc?: string | null
+    nif?: string | null
+    ai?: string | null
+    nis?: string | null
+    bankName?: string | null
+    rib?: string | null
+    logoUrl?: string | null
+    signatureUrl?: string | null
+    stampUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    stores?: StoreCreateNestedManyWithoutCompanyInput
+    customers?: CustomerCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierCreateNestedManyWithoutCompanyInput
+    products?: ProductCreateNestedManyWithoutCompanyInput
+    seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
+    units?: UnitCreateNestedManyWithoutCompanyInput
+    priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
+    expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
+    secteurs?: SecteurCreateNestedManyWithoutCompanyInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutCompanyInput
+    supplierReturns?: SupplierReturnCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchCreateNestedManyWithoutCompanyInput
+    transfers?: TransferCreateNestedManyWithoutCompanyInput
+    stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
+    stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
+    sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
+    threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
+    clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
+    closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
+    tournees?: TourneeCreateNestedManyWithoutCompanyInput
+    tourneePlans?: TourneePlanCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    versements?: VersementCreateNestedManyWithoutCompanyInput
+    distances?: ClientDistanceCreateNestedManyWithoutCompanyInput
+    deposits?: DepositCreateNestedManyWithoutCompanyInput
+    devices?: DeviceCreateNestedManyWithoutCompanyInput
+    syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
+    dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutTicketPublicationsInput = {
+    id?: string
+    name: string
+    phone?: string | null
+    address?: string | null
+    email?: string | null
+    rc?: string | null
+    nif?: string | null
+    ai?: string | null
+    nis?: string | null
+    bankName?: string | null
+    rib?: string | null
+    logoUrl?: string | null
+    signatureUrl?: string | null
+    stampUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    stores?: StoreUncheckedCreateNestedManyWithoutCompanyInput
+    customers?: CustomerUncheckedCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
+    products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
+    seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
+    units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
+    priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
+    expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
+    secteurs?: SecteurUncheckedCreateNestedManyWithoutCompanyInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    supplierReturns?: SupplierReturnUncheckedCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCompanyInput
+    transfers?: TransferUncheckedCreateNestedManyWithoutCompanyInput
+    stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
+    stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
+    threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
+    clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
+    closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
+    tournees?: TourneeUncheckedCreateNestedManyWithoutCompanyInput
+    tourneePlans?: TourneePlanUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    versements?: VersementUncheckedCreateNestedManyWithoutCompanyInput
+    distances?: ClientDistanceUncheckedCreateNestedManyWithoutCompanyInput
+    deposits?: DepositUncheckedCreateNestedManyWithoutCompanyInput
+    devices?: DeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
+    dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutTicketPublicationsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutTicketPublicationsInput, CompanyUncheckedCreateWithoutTicketPublicationsInput>
+  }
+
+  export type CompanyUpsertWithoutTicketPublicationsInput = {
+    update: XOR<CompanyUpdateWithoutTicketPublicationsInput, CompanyUncheckedUpdateWithoutTicketPublicationsInput>
+    create: XOR<CompanyCreateWithoutTicketPublicationsInput, CompanyUncheckedCreateWithoutTicketPublicationsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutTicketPublicationsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutTicketPublicationsInput, CompanyUncheckedUpdateWithoutTicketPublicationsInput>
+  }
+
+  export type CompanyUpdateWithoutTicketPublicationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    rc?: NullableStringFieldUpdateOperationsInput | string | null
+    nif?: NullableStringFieldUpdateOperationsInput | string | null
+    ai?: NullableStringFieldUpdateOperationsInput | string | null
+    nis?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    rib?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    stampUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    stores?: StoreUpdateManyWithoutCompanyNestedInput
+    customers?: CustomerUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
+    products?: ProductUpdateManyWithoutCompanyNestedInput
+    seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
+    units?: UnitUpdateManyWithoutCompanyNestedInput
+    priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
+    expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
+    secteurs?: SecteurUpdateManyWithoutCompanyNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutCompanyNestedInput
+    supplierReturns?: SupplierReturnUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUpdateManyWithoutCompanyNestedInput
+    transfers?: TransferUpdateManyWithoutCompanyNestedInput
+    stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
+    stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
+    threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
+    clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
+    closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
+    tournees?: TourneeUpdateManyWithoutCompanyNestedInput
+    tourneePlans?: TourneePlanUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    versements?: VersementUpdateManyWithoutCompanyNestedInput
+    distances?: ClientDistanceUpdateManyWithoutCompanyNestedInput
+    deposits?: DepositUpdateManyWithoutCompanyNestedInput
+    devices?: DeviceUpdateManyWithoutCompanyNestedInput
+    syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
+    dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutTicketPublicationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    rc?: NullableStringFieldUpdateOperationsInput | string | null
+    nif?: NullableStringFieldUpdateOperationsInput | string | null
+    ai?: NullableStringFieldUpdateOperationsInput | string | null
+    nis?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    rib?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    stampUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    stores?: StoreUncheckedUpdateManyWithoutCompanyNestedInput
+    customers?: CustomerUncheckedUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+    products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
+    seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
+    units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
+    priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
+    expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    secteurs?: SecteurUncheckedUpdateManyWithoutCompanyNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    supplierReturns?: SupplierReturnUncheckedUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUncheckedUpdateManyWithoutCompanyNestedInput
+    transfers?: TransferUncheckedUpdateManyWithoutCompanyNestedInput
+    stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
+    stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
+    threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
+    clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
+    closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
+    tournees?: TourneeUncheckedUpdateManyWithoutCompanyNestedInput
+    tourneePlans?: TourneePlanUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    versements?: VersementUncheckedUpdateManyWithoutCompanyNestedInput
+    distances?: ClientDistanceUncheckedUpdateManyWithoutCompanyNestedInput
+    deposits?: DepositUncheckedUpdateManyWithoutCompanyNestedInput
+    devices?: DeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
   export type CompanyCreateWithoutSettingsInput = {
     id?: string
     name: string
@@ -113667,6 +115505,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
@@ -113717,6 +115556,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
@@ -113783,6 +115623,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
@@ -113833,6 +115674,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113883,6 +115725,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
@@ -113933,6 +115776,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
@@ -114249,6 +116093,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
@@ -114299,6 +116144,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -114425,6 +116271,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
@@ -114475,6 +116322,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
@@ -114638,6 +116486,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutTierInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -114676,6 +116526,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutTierInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -114753,6 +116605,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
@@ -114803,6 +116656,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -114940,6 +116794,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -114990,6 +116845,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -115093,6 +116949,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -115143,6 +117000,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115470,6 +117328,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -115520,6 +117379,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -115852,6 +117712,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -115902,6 +117763,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116060,6 +117922,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -116110,6 +117973,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -116356,6 +118220,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutCreatedByInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -116394,6 +118260,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutCreatedByInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -116523,6 +118391,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -116573,6 +118442,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -117113,6 +118983,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -117163,6 +119034,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -117446,6 +119318,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutLocationInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -117484,6 +119358,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutLocationInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -117888,6 +119764,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -117938,6 +119815,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118283,6 +120161,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -118333,6 +120212,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -118654,6 +120534,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -118704,6 +120585,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119223,6 +121105,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -119273,6 +121156,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -119439,6 +121323,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -119489,6 +121374,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119861,6 +121747,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -119911,6 +121798,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -120125,6 +122013,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -120175,6 +122064,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120384,6 +122274,7 @@ export namespace Prisma {
     customers?: CustomerCreateNestedManyWithoutCompanyInput
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -120434,6 +122325,7 @@ export namespace Prisma {
     customers?: CustomerUncheckedCreateNestedManyWithoutCompanyInput
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -120500,6 +122392,7 @@ export namespace Prisma {
     customers?: CustomerUpdateManyWithoutCompanyNestedInput
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -120550,6 +122443,7 @@ export namespace Prisma {
     customers?: CustomerUncheckedUpdateManyWithoutCompanyNestedInput
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120600,6 +122494,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -120650,6 +122545,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -120842,6 +122738,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutClientInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -120880,6 +122778,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutClientInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -121098,6 +122998,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -121148,6 +123049,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -121425,6 +123327,7 @@ export namespace Prisma {
     customers?: CustomerCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -121475,6 +123378,7 @@ export namespace Prisma {
     customers?: CustomerUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -121793,6 +123697,7 @@ export namespace Prisma {
     customers?: CustomerUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -121843,6 +123748,7 @@ export namespace Prisma {
     customers?: CustomerUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122114,6 +124020,7 @@ export namespace Prisma {
     customers?: CustomerCreateNestedManyWithoutCompanyInput
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -122164,6 +124071,7 @@ export namespace Prisma {
     customers?: CustomerUncheckedCreateNestedManyWithoutCompanyInput
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -122744,6 +124652,7 @@ export namespace Prisma {
     customers?: CustomerUpdateManyWithoutCompanyNestedInput
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -122794,6 +124703,7 @@ export namespace Prisma {
     customers?: CustomerUncheckedUpdateManyWithoutCompanyNestedInput
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124109,6 +126019,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -124159,6 +126070,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -124472,6 +126384,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutChildrenInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -124510,6 +126424,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutChildrenInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -124551,6 +126467,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutSourceInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -124589,6 +126507,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutSourceInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -124744,6 +126664,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -124794,6 +126715,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125143,6 +127065,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutChildrenInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -125181,6 +127105,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutChildrenInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -125286,6 +127212,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -125336,6 +127263,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -125402,6 +127330,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -125452,6 +127381,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125481,6 +127411,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutLinesInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -125519,6 +127451,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutLinesInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -125642,6 +127576,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutLinesInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -125680,6 +127616,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutLinesInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -125814,6 +127752,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -125864,6 +127803,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -125975,6 +127915,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutReturnsInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -126013,6 +127955,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutReturnsInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -126188,6 +128132,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -126238,6 +128183,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126361,6 +128307,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutReturnsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -126399,6 +128347,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutReturnsInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -126783,6 +128733,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -126833,6 +128784,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -127041,6 +128993,8 @@ export namespace Prisma {
 
   export type SaleCreateWithoutTourneeInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -127079,6 +129033,8 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutTourneeInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -127156,6 +129112,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -127206,6 +129163,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128037,6 +129995,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -128087,6 +130046,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -128312,6 +130272,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -128362,6 +130323,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128566,6 +130528,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -128616,6 +130579,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -128711,6 +130675,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -128761,6 +130726,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128846,6 +130812,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -128896,6 +130863,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -129120,6 +131088,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -129170,6 +131139,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129621,6 +131591,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -129671,6 +131642,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -129963,6 +131935,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -130013,6 +131986,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130313,6 +132287,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -130363,6 +132338,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -130538,6 +132514,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -130588,6 +132565,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130966,6 +132944,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -131016,6 +132995,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -131180,6 +133160,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -131230,6 +133211,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131390,6 +133372,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -131440,6 +133423,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -131641,6 +133625,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -131691,6 +133676,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132094,6 +134080,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -132144,6 +134131,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -132416,6 +134404,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -132466,6 +134455,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132746,6 +134736,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -132796,6 +134787,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -132939,6 +134931,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -132989,6 +134982,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133122,6 +135116,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -133172,6 +135167,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -133315,6 +135311,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -133365,6 +135362,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133498,6 +135496,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -133548,6 +135547,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -133740,6 +135740,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -133790,6 +135791,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133978,6 +135980,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -134028,6 +136031,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -134119,6 +136123,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -134169,6 +136174,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -134451,6 +136457,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -134501,6 +136508,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -134791,6 +136799,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -134841,6 +136850,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -135218,6 +137228,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -135268,6 +137279,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -135493,6 +137505,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -135543,6 +137556,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -135975,6 +137989,11 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type TicketPublicationCreateManyCompanyInput = {
+    revision: number
+    library: string
+  }
+
   export type UnitCreateManyCompanyInput = {
     id?: string
     name: string
@@ -136088,6 +138107,8 @@ export namespace Prisma {
 
   export type SaleCreateManyCompanyInput = {
     id?: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -136740,6 +138761,21 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type TicketPublicationUpdateWithoutCompanyInput = {
+    revision?: IntFieldUpdateOperationsInput | number
+    library?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type TicketPublicationUncheckedUpdateWithoutCompanyInput = {
+    revision?: IntFieldUpdateOperationsInput | number
+    library?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type TicketPublicationUncheckedUpdateManyWithoutCompanyInput = {
+    revision?: IntFieldUpdateOperationsInput | number
+    library?: StringFieldUpdateOperationsInput | string
+  }
+
   export type UnitUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -137121,6 +139157,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -137158,6 +139196,8 @@ export namespace Prisma {
 
   export type SaleUncheckedUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -137195,6 +139235,8 @@ export namespace Prisma {
 
   export type SaleUncheckedUpdateManyWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -138251,6 +140293,8 @@ export namespace Prisma {
   export type SaleCreateManyTierInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -138430,6 +140474,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutTierInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -138468,6 +140514,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutTierInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -138505,6 +140553,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateManyWithoutTierInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -139298,6 +141348,8 @@ export namespace Prisma {
   export type SaleCreateManyCreatedByInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -139564,6 +141616,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -139602,6 +141656,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -139639,6 +141695,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateManyWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -139782,6 +141840,8 @@ export namespace Prisma {
   export type SaleCreateManyLocationInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -140160,6 +142220,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutLocationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -140198,6 +142260,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutLocationInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -140235,6 +142299,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateManyWithoutLocationInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -140848,6 +142914,8 @@ export namespace Prisma {
   export type SaleCreateManyClientInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -141016,6 +143084,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutClientInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -141054,6 +143124,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutClientInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -141091,6 +143163,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateManyWithoutClientInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142161,6 +144235,8 @@ export namespace Prisma {
   export type SaleCreateManySourceInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -142223,6 +144299,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutSourceInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142261,6 +144339,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutSourceInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142298,6 +144378,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateManyWithoutSourceInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142463,6 +144545,8 @@ export namespace Prisma {
   export type SaleCreateManyTourneeInput = {
     id?: string
     companyId: string
+    receiptDesign?: string | null
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
     status?: string
@@ -142526,6 +144610,8 @@ export namespace Prisma {
 
   export type SaleUpdateWithoutTourneeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142564,6 +144650,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutTourneeInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142601,6 +144689,8 @@ export namespace Prisma {
   export type SaleUncheckedUpdateManyWithoutTourneeInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { algiersDayKey } from "@/lib/tournees/days";
 import { ExpenseTypePicker, expenseTypeStyle, type ExpenseTypeOpt } from "@/components/expenses/ExpenseTypePicker";
 import { OnlineBadge } from "@/components/sync/OnlineBadge";
 import { UnsyncedBadge } from "@/components/sync/UnsyncedBadge";
@@ -66,12 +67,6 @@ function readTypesCache(): ExpenseTypeOpt[] {
   }
 }
 
-function todayLocal(): string {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
 function fmtDay(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso.slice(0, 10);
@@ -83,6 +78,7 @@ function fmtDay(iso: string): string {
 export function VanExpensesClient({
   locale,
   day,
+  today,
   vanId,
   vanName,
   rows,
@@ -91,6 +87,7 @@ export function VanExpensesClient({
 }: {
   locale: string;
   day: string;
+  today: string;
   vanId: string;
   vanName: string;
   rows: ServerRow[];
@@ -113,13 +110,14 @@ export function VanExpensesClient({
   const [typeId, setTypeId] = useState("");
   const [note, setNote] = useState("");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(todayLocal);
+  const [currentDay, setCurrentDay] = useState(today);
+  const [date, setDate] = useState(today);
 
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [fTypeId, setFTypeId] = useState("");
   const [fNote, setFNote] = useState("");
   const [fAmount, setFAmount] = useState("");
-  const [fDate, setFDate] = useState(todayLocal());
+  const [fDate, setFDate] = useState(today);
   const [confirming, setConfirming] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
@@ -159,8 +157,19 @@ export function VanExpensesClient({
   }, [reload]);
 
   useEffect(() => {
+    const refreshDay = () => setCurrentDay(algiersDayKey(new Date()));
+    refreshDay();
+    const timer = window.setInterval(refreshDay, 15_000);
+    window.addEventListener("focus", refreshDay);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshDay);
+    };
+  }, []);
+
+  useEffect(() => {
     void reload();
-  }, [reload]);
+  }, [currentDay, reload]);
 
   // ── merged view: server rows shadowed by pending ops ────────────────────
   const view: ViewRow[] = (() => {
@@ -176,7 +185,7 @@ export function VanExpensesClient({
         typeId: r.typeId ?? null,
         note: r.description ?? "",
         amount: Number(r.amount ?? 0),
-        date: dayOf(r.expenseDate, todayLocal()),
+        date: algiersDayKey(new Date(r.expenseDate)),
         pending: false,
       });
     }
@@ -201,7 +210,7 @@ export function VanExpensesClient({
           typeId: typeof p.typeId === "string" && p.typeId ? p.typeId : null,
           note: typeof p.description === "string" ? p.description : "",
           amount: Number(p.amount ?? 0),
-          date: dayOf(p.expenseDate, todayLocal()),
+          date: dayOf(p.expenseDate, currentDay),
           pending: true,
         });
       } else {
@@ -225,7 +234,7 @@ export function VanExpensesClient({
         }
       }
     }
-    return [...byId.values(), ...shadows];
+    return [...byId.values(), ...shadows].filter((row) => row.date === currentDay);
   })();
 
   const pendingOp = (opId: string | null) => pending.find((o) => o.opId === opId);
@@ -257,7 +266,7 @@ export function VanExpensesClient({
     setTypeId("");
     setNote("");
     setAmount("");
-    setDate(todayLocal());
+    setDate(currentDay);
   }
 
   async function submitCreate() {

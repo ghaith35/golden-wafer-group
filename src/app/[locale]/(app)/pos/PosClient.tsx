@@ -160,6 +160,7 @@ export function PosClient({
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   // 3pack: free colis appear automatically in the cart (price 0, deducted from
   // stock). The server recomputes them on save.
+  const tSales = useTranslations("sales");
   const t3 = useTranslations("threepack");
   const tProd = useTranslations("products");
   const tpRules = useThreePackRules(null, true);
@@ -753,7 +754,8 @@ export function PosClient({
                 <span className="tabular-nums">{fmt(done.paid >= done.total ? done.change : done.total - done.paid)}</span>
               </div>
             </div>
-            <div className="mt-4 flex gap-2">
+            <Link className="mt-4 block rounded-xl border border-(--border-default) p-2 text-sm font-bold" href={`/${locale}/sales/${done.id}/ticket`}>{tSales("print")}</Link>
+            <div className="mt-2 flex gap-2">
               <Link href={`/${locale}/sales/${done.id}`} className="flex-1">
                 <Button variant="secondary" className="w-full">
                   <ReceiptText size={16} className="me-1" />

@@ -141,7 +141,13 @@ export default async function LivreurDashPage({
       tournee={tournee ? JSON.parse(JSON.stringify(tournee)) : null}
       tourProgress={progress}
       requireTourCompletion={tournee?.location.requireTourCompletion ?? false}
-      dueCash={handoverAt ? Math.max(0, dueAll - remittedAll) : dueAll}
+      cashBreakdown={{
+        sales: till?.collected ?? 0,
+        debts: till?.clientPayments ?? 0,
+        expenses: till?.expenses ?? 0,
+        refunds: till?.returnsCash ?? 0,
+        remitted: remittedAll,
+      }}
       declared={handoverAt ? null : (() => {
         const d = closeRow?.declared;
         return d == null ? null : Number(d);
@@ -194,7 +200,7 @@ export default async function LivreurDashPage({
         declare: t("declare"), declaredOk: t("declaredOk"), queuedOk: t("queuedOk"),
         recapSales: t("recapSales"), recapDue: t("recapDue"), recapDeclared: t("recapDeclared"),
         recapNotDeclared: t("recapNotDeclared"), recapPending: t("recapPending"),
-        expense: t("expense"), expenseLabel: t("expenseLabel"), dueHint: t("dueHint"),
+        expense: t("expense"), expenseLabel: t("expenseLabel"),
         amount: tm("amount"), notes: tm("notes"), save: tm("save"), cancel: tm("cancel"),
         transferts: t("transferts"), reject: t("reject"), errSaveFailed: t("errSaveFailed"),
         noTransfers: t("noTransfers"), restock: t("restock"),

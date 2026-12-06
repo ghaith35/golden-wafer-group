@@ -136,6 +136,12 @@ exports.Prisma.CompanyScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.TicketPublicationScalarFieldEnum = {
+  companyId: 'companyId',
+  revision: 'revision',
+  library: 'library'
+};
+
 exports.Prisma.CompanySettingsScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
@@ -159,6 +165,9 @@ exports.Prisma.CompanySettingsScalarFieldEnum = {
   qrStrictMode: 'qrStrictMode',
   ticketWidth: 'ticketWidth',
   ticketLang: 'ticketLang',
+  ticketDraft: 'ticketDraft',
+  ticketPublished: 'ticketPublished',
+  ticketRevision: 'ticketRevision',
   ticketLogo: 'ticketLogo',
   supplierFilterEnabled: 'supplierFilterEnabled',
   threePackEnabled: 'threePackEnabled',
@@ -464,6 +473,8 @@ exports.Prisma.ProductQtyTierScalarFieldEnum = {
 exports.Prisma.SaleScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
+  receiptDesign: 'receiptDesign',
+  receiptOldDebt: 'receiptOldDebt',
   seasonId: 'seasonId',
   kind: 'kind',
   status: 'status',
@@ -1012,6 +1023,7 @@ exports.Prisma.QueryMode = {
 
 exports.Prisma.ModelName = {
   Company: 'Company',
+  TicketPublication: 'TicketPublication',
   CompanySettings: 'CompanySettings',
   Unit: 'Unit',
   PriceTier: 'PriceTier',

@@ -1,5 +1,7 @@
 "use client";
 
+import type { TicketVM } from "@/components/sales/TicketView";
+import { readLibrary, imageAsset } from "@/lib/tickets/design";
 import { ticketLogoAsset } from "@/lib/brand/ticket-logos";
 import type { AreaScope } from "@/lib/users/area-scope";
 import { parseClientScan } from "@/lib/clients/qr";
@@ -154,6 +156,7 @@ export type SnapshotCompany = {
   nif: string | null;
   ai: string | null;
   logoUrl: string | null;
+  ticketPublished?: string | null;
   ticketLogo?: string;
 } | null;
 
@@ -607,6 +610,7 @@ export type PendingDocLine = {
   bonus?: boolean;
 };
 export type PendingDoc = {
+  receipt?:TicketVM;
   opId: string;
   kind: "ticket" | "order";
   ts: number;
@@ -704,6 +708,7 @@ export async function getPendingDocs(): Promise<PendingDoc[]> {
         kind: o.kind as "ticket" | "order",
         ts: o.ts,
         clientId: cid,
+        receipt:o.kind === "ticket" ? p.__receipt as TicketVM|undefined : undefined,
         clientName: cname,
         clientCode: ccode,
         clientPhone: cphone,
@@ -1552,7 +1557,7 @@ async function syncNowInner(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         deviceToken, locationId: getVanId(), pull,
-        ops: ops.map(({ opId, kind, payload, ts, attempts, error }) => ({
+        ops: ops.map(({ opId, kind, payload: { __receipt: _localReceipt, ...payload }, ts, attempts, error }) => ({
           opId, kind, payload, occurredAt: ts, retry: attempts === 0 && !!error,
         })),
       }),
@@ -1658,9 +1663,21 @@ async function syncNowInner(
       products,
       clients,
     });
-    await db.kvSet(SNAP_KEY, JSON.stringify(data.pulled));
-    const logo = ticketLogoAsset(snap.company?.ticketLogo);
-    if (logo) void fetch(logo).catch(() => {});
+    if (snap.company && typeof caches !== "undefined") {
+      const assets = new Set(readLibrary(snap.company.ticketPublished).designs.flatMap(design => design.blocks.map(block => imageAsset(block.asset))));
+      assets.add(ticketLogoAsset(snap.company.ticketLogo));
+      try {
+        const cache = await caches.open("dili-ticket-art-v1");
+        await Promise.all([...assets].map(async asset => {
+          if (asset && !await cache.match(asset)) await cache.add(asset);
+        }));
+      } catch {
+        const previous = (await getVanSnapshot().catch(() => null))?.company;
+        snap.company.ticketPublished = previous?.id === snap.company.id ? previous.ticketPublished : null;
+        snap.company.ticketLogo = previous?.id === snap.company.id ? previous.ticketLogo : "default";
+      }
+    }
+    await db.kvSet(SNAP_KEY, JSON.stringify(snap));
     let imagesTotal = 0;
     await precacheSnapshotImages(snap, (done, total) => {
       imagesTotal = total;

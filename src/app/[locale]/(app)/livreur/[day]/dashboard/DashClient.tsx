@@ -42,7 +42,7 @@ export function DashClient({
   tournee: tourneeP,
   tourProgress,
   requireTourCompletion,
-  dueCash: dueCashP,
+  cashBreakdown,
   declared: declaredP,
   role,
   newClientRefs,
@@ -61,7 +61,7 @@ export function DashClient({
   tournee: { id: string; status: string; startedAt: string | null; finishedAt: string | null; autoClosed?: boolean | null } | null;
   tourProgress: TourProgress | null;
   requireTourCompletion: boolean;
-  dueCash: number;
+  cashBreakdown: { sales: number; debts: number; expenses: number; refunds: number; remitted: number };
   declared: number | null;
   role: string;
   newClientRefs: {
@@ -74,6 +74,7 @@ export function DashClient({
 }) {
   const tProgress = useTranslations("tourProgress");
   const tStats = useTranslations("vanStatistics");
+  const tTill = useTranslations("cashHandover");
   const tDebts = useTranslations("driverDebts");
   const router = useRouter();
   const today = todaySlug();
@@ -81,10 +82,22 @@ export function DashClient({
   const savedTours = useSavedDayTours(today, localDay.shifted);
   const tournee = localDay.shifted ? pickCurrentTour(savedTours) : tourneeP;
   const shifted = localDay.shifted;
-  const [summary, setSummary] = useState({ count: 0, total: 0, cash: 0, declared: null as number | null });
+  const [summary, setSummary] = useState({ count: 0, total: 0, sales: 0, debts: 0, expenses: 0, declared: null as number | null });
   const dayCount = (shifted ? 0 : dayCountP) + summary.count;
   const dayTotal = (shifted ? 0 : dayTotalP) + summary.total;
-  const dueCash = (shifted ? 0 : dueCashP) + summary.cash;
+  const salesCash = (shifted ? 0 : cashBreakdown.sales) + summary.sales;
+  const debtsCash = (shifted ? 0 : cashBreakdown.debts) + summary.debts;
+  const expensesCash = (shifted ? 0 : cashBreakdown.expenses) + summary.expenses;
+  const refundsCash = shifted ? 0 : cashBreakdown.refunds;
+  const remittedCash = shifted ? 0 : cashBreakdown.remitted;
+  const dueCash = Math.max(0, Math.round((salesCash + debtsCash - expensesCash - refundsCash - remittedCash) * 100) / 100);
+  const cashRows = [
+    { key: "sales", amount: salesCash, Icon: ReceiptText },
+    { key: "debts", amount: debtsCash, Icon: Banknote },
+    { key: "expenses", amount: -expensesCash, Icon: Wallet },
+    ...(refundsCash ? [{ key: "refunds", amount: -refundsCash, Icon: RefreshCw }] : []),
+    ...(remittedCash ? [{ key: "remitted", amount: -remittedCash, Icon: PackageCheck }] : []),
+  ] as const;
   const declared = summary.declared ?? (shifted ? null : declaredP);
   /// New-client popup (no page navigation).
   const [addingClient, setAddingClient] = useState(false);
@@ -92,7 +105,9 @@ export function DashClient({
   const [lastSync, setLastSync] = useState<string | null>(null);
   /// Till declaration state (pre-filled from his sales — still editable).
   const [tillOpen, setTillOpen] = useState(false);
-  const [tillAmount, setTillAmount] = useState("");
+  const [tillOverride, setTillOverride] = useState<string | null>(null);
+  const tillAmount = tillOverride ?? String(dueCash);
+  const validTillAmount = tillAmount !== "" && Number.isFinite(Number(tillAmount)) && Number(tillAmount) >= 0;
   const [tillNotes, setTillNotes] = useState("");
   const [tillSaving, setTillSaving] = useState(false);
   const [tillMsg, setTillMsg] = useState<string | null>(null);
@@ -285,18 +300,20 @@ export function DashClient({
       const todayDocs = docs.filter((doc) => doc.kind === "ticket" && algiersDayKey(new Date(doc.ts)) === key);
       const todayOps = ops.filter((op) => !op.permanent && (op.payload.expenseDate ?? algiersDayKey(new Date(op.ts))) === key);
       const amount = (value: unknown) => Number(value) || 0;
-      let cash = todayDocs.reduce((total, doc) => total + amount(doc.paid), 0);
+      let sales = todayDocs.reduce((total, doc) => total + amount(doc.paid), 0);
+      let debts = 0;
+      let expenses = 0;
       let declared: number | null = null;
       for (const op of todayOps) {
-        if (op.kind === "versement") cash += amount(op.payload.amount);
-        if (op.kind === "expense") cash -= amount(op.payload.amount);
-        if (op.kind === "order-deliver") cash += amount(op.payload.paid);
+        if (op.kind === "versement") debts += amount(op.payload.amount);
+        if (op.kind === "expense") expenses += amount(op.payload.amount);
+        if (op.kind === "order-deliver") sales += amount(op.payload.paid);
         if (op.kind === "cash-declare") declared = amount(op.payload.amount);
       }
       setSummary({
         count: todayDocs.length,
         total: todayDocs.reduce((total, doc) => total + amount(doc.total), 0),
-        cash, declared,
+        sales, debts, expenses, declared,
       });
     } catch { /* no indexeddb */ }
   }
@@ -318,12 +335,11 @@ export function DashClient({
   function openTill() {
     setTillMsg(null);
     setTillError(null);
-    const suggested = declared ?? dueCash;
-    setTillAmount(suggested > 0 ? String(Math.round(suggested * 100) / 100) : "");
+    setTillOverride(null);
     setTillOpen(true);
   }
   async function submitTill() {
-    if (tillSaving || tillAmount === "") return;
+    if (tillSaving || !validTillAmount) return;
     setTillSaving(true);
     setTillError(null);
     setTillMsg(null);
@@ -342,13 +358,13 @@ export function DashClient({
         return;
       }
       setTillMsg(labels.declaredOk ?? "saved");
-      setTillAmount("");
+      setTillOverride(null);
       setTillNotes("");
     } catch {
       try {
         await queueOp("cash-declare", { vanId, dateIso: iso, amount: Number(tillAmount), notes: tillNotes.trim() || null });
         setTillMsg(labels.queuedOk ?? "queued");
-        setTillAmount("");
+        setTillOverride(null);
         setTillNotes("");
         void refreshSync();
       } catch {
@@ -706,11 +722,11 @@ export function DashClient({
           </div>
           <div className="flex items-center justify-between rounded-xl bg-(--bg-sunken) px-3 py-2 text-sm font-bold">
             <span className="opacity-60">{labels.recapDue ?? ""}</span>
-            <span className="tabular-nums" dir="ltr">{dzMoney(dueCash)}</span>
+            <span className="tabular-nums" dir="ltr">{dzMoney(dueCash, 2)}</span>
           </div>
           <div className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-bold ${declared == null ? "bg-amber-500/10 text-amber-600" : "bg-(--bg-sunken)"}`}>
             <span className="opacity-80">{labels.recapDeclared ?? ""}</span>
-            <span className="tabular-nums" dir="ltr">{declared == null ? (labels.recapNotDeclared ?? "!") : dzMoney(declared)}</span>
+            <span className="tabular-nums" dir="ltr">{declared == null ? (labels.recapNotDeclared ?? "!") : dzMoney(declared, 2)}</span>
           </div>
           {declared == null && (
             <p className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-600">{labels.recapNotDeclared ?? ""}</p>
@@ -737,24 +753,51 @@ export function DashClient({
       {/* تسليم الصندوق: counted till → DECLARED (online, else queued). */}
       <Modal open={tillOpen} onClose={() => setTillOpen(false)} title={labels.declare} subtitle={vanName} icon="💵" width="sm">
         <div className="space-y-3">
-          {Number.isFinite(dueCash) && dueCash > 0 && (
-            <p className="rounded-xl bg-(--bg-sunken) p-2.5 text-xs font-bold opacity-80" dir="auto">
-              {labels.dueHint ?? ""} <bdi className="tabular-nums">{dzMoney(dueCash)}</bdi>
-            </p>
-          )}
+          <div className="rounded-2xl border border-amber-300/50 bg-gradient-to-br from-amber-950 to-stone-950 p-4 text-white shadow-lg sm:p-5">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-300/15 text-amber-200">
+                <Wallet size={21} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-amber-100">{tTill("due")}</p>
+                <bdi className="block break-words text-2xl font-black tabular-nums sm:text-3xl">{dzMoney(dueCash, 2)}</bdi>
+              </div>
+            </div>
+          </div>
+          <dl className="divide-y divide-(--border) overflow-hidden rounded-xl border border-(--border) bg-(--bg-surface)">
+            {cashRows.map(({ key, amount, Icon }) => (
+              <div key={key} className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <dt className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                  <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", amount < 0 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300")}>
+                    <Icon size={16} aria-hidden="true" />
+                  </span>
+                  {tTill(key)}
+                </dt>
+                <dd className="shrink-0 text-sm font-bold tabular-nums">
+                  <bdi dir="ltr">{amount > 0 ? "+" : amount < 0 ? "−" : ""}{dzMoney(Math.abs(amount), 2)}</bdi>
+                </dd>
+              </div>
+            ))}
+          </dl>
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.amount}</label>
-            <Input type="number" min={0} step="any" value={tillAmount} onChange={(e) => setTillAmount(e.target.value)} dir="ltr" inputMode="decimal" />
+            <label htmlFor="till-amount" className="mb-1 block text-sm font-bold">{tTill("actual")}</label>
+            <Input id="till-amount" type="number" min={0} step="any" value={tillAmount} onChange={(e) => setTillOverride(e.target.value)} dir="ltr" inputMode="decimal" className="min-h-12 text-lg font-bold tabular-nums" />
+            {validTillAmount && Number(tillAmount) !== dueCash && (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span>{tTill("difference")} <bdi className="font-bold tabular-nums">{dzMoney(Number(tillAmount) - dueCash, 2)}</bdi></span>
+                <button type="button" className="font-bold underline underline-offset-4" onClick={() => setTillOverride(null)}>{tTill("useDue")}</button>
+              </div>
+            )}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.notes}</label>
-            <Input value={tillNotes} onChange={(e) => setTillNotes(e.target.value)} />
+            <label htmlFor="till-notes" className="mb-1 block text-sm font-semibold">{labels.notes}</label>
+            <Input id="till-notes" value={tillNotes} onChange={(e) => setTillNotes(e.target.value)} />
           </div>
           {tillMsg && <p className="rounded-xl bg-emerald-500/10 p-2.5 text-xs font-bold text-emerald-600">{tillMsg}</p>}
           {tillError && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500">{tillError}</p>}
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setTillOpen(false)} className="flex-1">{labels.cancel}</Button>
-            <Button onClick={() => void submitTill()} disabled={tillSaving || tillAmount === ""} className="flex-[2]">
+            <Button onClick={() => void submitTill()} disabled={tillSaving || !validTillAmount} className="flex-[2]">
               {tillSaving ? "…" : labels.save}
             </Button>
           </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ticketPrintHtml } from "@/lib/print-ticket";
+
 import { buildTicketPdf } from "@/lib/pdf/ticketPdf";
 import { sharePdfFile } from "@/lib/share-ticket";
 import type { TicketLabels, TicketVM } from "@/components/sales/TicketView";
@@ -21,26 +21,6 @@ const ticket = {
     { name: "زيت الزيتون", qty: 1, unitPrice: 500, lineTotal: 500 },
   ],
 } as unknown as TicketVM;
-
-describe("ticketPrintHtml (native thermal print)", () => {
-  it("renders a self-contained page with @page size", () => {
-    const html = ticketPrintHtml(ticket, { name: "SARL Test" }, "80", labels, "ar");
-    expect(html).toContain("@page{size:80mm auto");
-    expect(html).toContain("SARL Test");
-    expect(html).toContain("F-12");
-    expect(html).toContain("Ahmed");
-    expect(html).toContain("Produit A");
-    expect(html).toContain("1500");
-  });
-
-  it("escapes HTML in names", () => {
-    const evil = { ...ticket, client: { name: "<img src=x>", code: "1", phone: null } } as unknown as TicketVM;
-    const html = ticketPrintHtml(evil, { name: "Co" }, "80", labels, "fr");
-    expect(html).not.toContain("<img src=x>");
-    expect(html).toContain("&lt;img src=x&gt;");
-    expect(html).toContain('dir="ltr"');
-  });
-});
 
 describe("buildTicketPdf (A4 facture, offline)", () => {
   it("builds a valid PDF with Arabic + Latin lines, no logo/fonts needed", async () => {

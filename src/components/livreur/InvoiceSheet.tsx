@@ -1,5 +1,7 @@
 "use client";
 
+import { ticketUnits } from "@/lib/tickets/values";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -17,23 +19,25 @@ import { dz, dzMoney, fmtDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Line = {
-  id: string; productId: string; qty: unknown; baseQty: unknown; unitId: string | null; unitPrice: unknown; lineTotal: unknown;
+  id: string; productId: string; qty: unknown; baseQty: unknown; unitId: string | null; unitPrice: unknown; remise?:unknown; lineTotal: unknown;
   isBonus?: boolean;
   product: {
-    name: string;
+    reference?:string | null; name: string;
     images?: Array<{ url: string }>;
     conversions?: Array<{ unitId: string; factor: unknown; unit?: { name: string } | null }>;
     baseUnit?: { name: string } | null;
   } | null;
 };
 type Detail = {
+  createdBy?:{ fullName:string; phone?:string|null } | null;
+  receiptDesign?:string | null; receiptOldDebt?:number|string|null; channel?:string;
   id: string; number: string; status: string; kind?: string;
   total: unknown; paid: unknown; remise: unknown; notes: string | null; date: unknown; confirmedAt?: unknown;
   client: { id: string; name: string; code: string; phone: string | null } | null;
   location: { id: string; name: string } | null;
   lines: Line[];
 };
-type Company = { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null };
+type Company = { name: string; phone?: string | null; address?: string | null; rc?: string | null; nif?: string | null; nis?: string | null; logoUrl?: string | null; ticketLogo?: string | null; ticketPublished?: string | null };
 
 /// Full-detail invoice popup for the client page: hero with payment progress,
 /// every product with photo / quantity / colisage maths, totals, then print
@@ -127,15 +131,16 @@ export function InvoiceSheet({
       date: String(detail.date ?? new Date().toISOString()),
       total: detail.total as number | string,
       paid: Number(detail.paid ?? 0),
-      remise: 0,
-      oldDebt: null,
-      newDebt: null,
+      remise: Number(detail.remise ?? 0),
+      channel:detail.channel ?? "VAN", receiptDesign:detail.receiptDesign,
+      oldDebt:detail.receiptOldDebt,
+      newDebt:detail.receiptOldDebt == null ? null : Number(detail.receiptOldDebt) + Number(detail.total) - Number(detail.paid),
       client: detail.client ? { name: detail.client.name, code: detail.client.code, phone: detail.client.phone, tierName: null } : null,
       location: detail.location ? { name: detail.location.name } : null,
-      seller: driver?.fullName ?? null,
-      sellerPhone: driver?.phone ?? null,
+      seller: detail.createdBy?.fullName ?? driver?.fullName ?? null,
+      sellerPhone: detail.createdBy ? detail.createdBy.phone ?? null : driver?.phone ?? null,
       lines: detail.lines.map((l) => ({
-        name: l.product?.name ?? "",
+        name: l.product?.name ?? "", reference:l.product?.reference, discount:Number(l.remise ?? 0), ...ticketUnits(l.product),
         qty: l.qty as number | string,
         baseQty: l.baseQty as number | string | null,
         unitPrice: l.unitPrice as number | string,
@@ -167,10 +172,7 @@ export function InvoiceSheet({
 
   async function doPrint() {
     if (!ticket) return;
-    const company: Company = {
-      name: co?.company.name ?? "", phone: co?.company.phone ?? null, address: co?.company.address ?? null,
-      rc: co?.company.rc ?? null, nif: co?.company.nif ?? null, nis: co?.company.nis ?? null, logoUrl: co?.company.logoUrl ?? null, ticketLogo: co?.company.ticketLogo,
-    };
+    const company: Company = co?.company ?? { name: "" };
     // APK first: Bluetooth printer screen / system dialog (window.print is a no-op in the WebView).
     const r = await printTicketNative({ ticket, company, width: co?.width ?? "80", labels: ticketLabels, lang: ticketLang, qrDataUrl: qr });
     if (r.ok) return;
@@ -350,7 +352,7 @@ export function InvoiceSheet({
             {pdfView && (
               <PdfViewer
                 ticket={ticket}
-                company={{ name: co?.company.name ?? "", phone: co?.company.phone ?? null, address: co?.company.address ?? null, rc: co?.company.rc ?? null, nif: co?.company.nif ?? null, nis: co?.company.nis ?? null, logoUrl: co?.company.logoUrl ?? null, ticketLogo: co?.company.ticketLogo }}
+                company={co?.company ?? { name: "" }}
                 lang={ticketLang}
                 labels={ticketLabels}
                 qrDataUrl={qr}

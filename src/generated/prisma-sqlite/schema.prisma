@@ -32,40 +32,51 @@ model Company {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  users            User[]
-  stores           Store[]
-  customers        Customer[]
-  suppliers        Supplier[]
-  products         Product[]
-  seasons          Season[]
-  settings         CompanySettings?
-  units            Unit[]
-  priceTiers       PriceTier[]
-  expenseTypes     ExpenseType[]
-  secteurs         Secteur[]
-  purchaseInvoices PurchaseInvoice[]
-  supplierReturns  SupplierReturn[]
-  stockBatches     StockBatch[]
-  transfers        Transfer[]
-  stockCounts      StockCount[]
-  stockLosses      StockLoss[]
-  sales            Sale[]
-  orderGroups      OrderConfirmationGroup[]
-  threePackRules   ThreePackRule[]
-  clientReturns    ClientReturn[]
-  closedVisits     ClosedVisit[]
-  tournees         Tournee[]
-  tourneePlans     TourneePlan[]
-  expenses         Expense[]
-  employees        Employee[]
-  versements       Versement[]
-  distances        ClientDistance[]
-  deposits         Deposit[]
-  devices          Device[]
-  syncOps          SyncOp[]
-  dailyCloses      DailyClose[]
+  users              User[]
+  stores             Store[]
+  customers          Customer[]
+  suppliers          Supplier[]
+  products           Product[]
+  seasons            Season[]
+  ticketPublications TicketPublication[]
+  settings           CompanySettings?
+  units              Unit[]
+  priceTiers         PriceTier[]
+  expenseTypes       ExpenseType[]
+  secteurs           Secteur[]
+  purchaseInvoices   PurchaseInvoice[]
+  supplierReturns    SupplierReturn[]
+  stockBatches       StockBatch[]
+  transfers          Transfer[]
+  stockCounts        StockCount[]
+  stockLosses        StockLoss[]
+  sales              Sale[]
+  orderGroups        OrderConfirmationGroup[]
+  threePackRules     ThreePackRule[]
+  clientReturns      ClientReturn[]
+  closedVisits       ClosedVisit[]
+  tournees           Tournee[]
+  tourneePlans       TourneePlan[]
+  expenses           Expense[]
+  employees          Employee[]
+  versements         Versement[]
+  distances          ClientDistance[]
+  deposits           Deposit[]
+  devices            Device[]
+  syncOps            SyncOp[]
+  dailyCloses        DailyClose[]
 
   @@map("companies")
+}
+
+model TicketPublication {
+  companyId String
+  revision  Int
+  library   String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, revision])
+  @@map("ticket_publications")
 }
 
 model CompanySettings {
@@ -98,6 +109,9 @@ model CompanySettings {
   ticketWidth             String    @default("80")
   /// Thermal ticket language (admin setting: "ar" or "fr", default French).
   ticketLang              String    @default("fr")
+  ticketDraft             String?
+  ticketPublished         String?
+  ticketRevision          Int       @default(0)
   ticketLogo              String    @default("default")
   /// Purchase picker: only the chosen supplier's products (default ON).
   supplierFilterEnabled   Boolean   @default(true)
@@ -691,6 +705,8 @@ model Sale {
   id                 String     @id @default(cuid())
   companyId          String
   company            Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  receiptDesign      String?
+  receiptOldDebt     Decimal?
   seasonId           String?
   kind               String
   status             String     @default("DRAFT")

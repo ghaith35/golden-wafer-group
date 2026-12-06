@@ -327,6 +327,17 @@ self.addEventListener("fetch", (event) => {
   // API + live data: never intercepted (stale prices/stock break everything).
   if (url.pathname.startsWith("/api/")) return;
 
+  if (url.pathname.startsWith("/icons/tickets/") || url.pathname.startsWith("/uploads/tickets/")) {
+    event.respondWith(caches.open("dili-ticket-art-v1").then(async cache => {
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      const response = await fetch(req);
+      if (response.ok && response.headers.get("content-type")?.startsWith("image/")) await cache.put(req, response.clone());
+      return response;
+    }));
+    return;
+  }
+
   // App shell assets: JS/CSS chunks, uploads, fonts, icons, manifest.
   // Cache-first, but NEVER synthesize the HTML offline page for these: an
   // HTML body served as a .js chunk parses as SyntaxError ("Unexpected

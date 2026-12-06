@@ -7,7 +7,7 @@ export async function GET() {
   const auth = await requireAdmin();
   if (!auth.ok) return auth.response;
   const settings = await getOrCreateSettings(auth.session.companyId);
-  const clientSettings = Object.fromEntries(Object.entries(settings).filter(([key]) => key !== "remoteDomain"));
+  const clientSettings = Object.fromEntries(Object.entries(settings).filter(([key]) => !["remoteDomain","ticketDraft","ticketPublished"].includes(key)));
   return NextResponse.json(clientSettings);
 }
 

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { getLivreurVan } from "../../_data";
+import { algiersDayKey, algiersDayRange } from "@/lib/tournees/days";
 import { parseDay } from "../../_days";
 import { SALARY_TYPE_NAME } from "@/lib/employees/service";
 import { VanExpensesClient } from "./VanExpensesClient";
@@ -28,9 +29,10 @@ export default async function LivreurExpensesPage({
   const van = await getLivreurVan(session.companyId, session.userId);
   if (!van) redirect(`/${locale}/livreur`);
 
+  const now = new Date();
   const [rows, types] = await Promise.all([
     prisma.expense.findMany({
-      where: { companyId: session.companyId, locationId: van.id, deletedAt: null },
+      where: { companyId: session.companyId, locationId: van.id, deletedAt: null, expenseDate: algiersDayRange(now) },
       orderBy: { expenseDate: "desc" },
       take: 200,
     }),
@@ -46,6 +48,7 @@ export default async function LivreurExpensesPage({
     <VanExpensesClient
       locale={locale}
       day={day}
+      today={algiersDayKey(now)}
       vanId={van.id}
       vanName={van.name}
       rows={JSON.parse(JSON.stringify(rows))}
