@@ -374,6 +374,7 @@ model Transfer {
   companyId      String
   company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   seasonId       String?
+  sourceOrderId  String?
   number         String
   fromLocationId String
   fromLocation   Store    @relation("TransferFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
@@ -399,6 +400,7 @@ model Transfer {
   @@unique([companyId, number])
   @@unique([companyId, opId])
   @@index([companyId, status])
+  @@index([companyId, sourceOrderId])
   @@map("transfers")
 }
 
@@ -702,61 +704,62 @@ model ProductQtyTier {
 /// ORDER = bon de commande (no stock move) → DELIVERY (stock out) → INVOICE.
 /// TICKET = immediate van/POS cash sale (delivered + paid at once).
 model Sale {
-  id                 String     @id @default(cuid())
-  companyId          String
-  company            Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  receiptDesign      String?
-  receiptOldDebt     Decimal?
-  seasonId           String?
-  kind               String
-  status             String     @default("DRAFT")
-  channel            String     @default("DEPOT")
-  number             String
-  clientId           String?
-  client             Customer?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
-  locationId         String?
-  location           Store?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
-  tierId             String?
-  tier               PriceTier? @relation(fields: [tierId], references: [id], onDelete: SetNull)
+  id                    String     @id @default(cuid())
+  companyId             String
+  company               Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  receiptDesign         String?
+  sameDayPaymentPending Boolean    @default(false)
+  receiptOldDebt        Decimal?
+  seasonId              String?
+  kind                  String
+  status                String     @default("DRAFT")
+  channel               String     @default("DEPOT")
+  number                String
+  clientId              String?
+  client                Customer?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  locationId            String?
+  location              Store?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  tierId                String?
+  tier                  PriceTier? @relation(fields: [tierId], references: [id], onDelete: SetNull)
   /// Staff member who created the doc (vendeur order, van ticket). Null = back-office/legacy.
-  createdById        String?
-  createdBy          User?      @relation("CreatedSales", fields: [createdById], references: [id], onDelete: SetNull)
+  createdById           String?
+  createdBy             User?      @relation("CreatedSales", fields: [createdById], references: [id], onDelete: SetNull)
   /// Commercial van before the order is assigned to a delivery van.
-  salesVanId         String?
+  salesVanId            String?
   /// Operator who fulfilled the order, independently of its seller.
-  deliveredById      String?
-  tourneeId          String?
-  tournee            Tournee?   @relation(fields: [tourneeId], references: [id], onDelete: SetNull)
+  deliveredById         String?
+  tourneeId             String?
+  tournee               Tournee?   @relation(fields: [tourneeId], references: [id], onDelete: SetNull)
   /// Source doc in the chain (delivery ← order, invoice ← delivery).
-  sourceId           String?
-  source             Sale?      @relation("SaleChain", fields: [sourceId], references: [id], onDelete: SetNull)
-  children           Sale[]     @relation("SaleChain")
-  remise             Decimal    @default(0)
-  total              Decimal    @default(0)
+  sourceId              String?
+  source                Sale?      @relation("SaleChain", fields: [sourceId], references: [id], onDelete: SetNull)
+  children              Sale[]     @relation("SaleChain")
+  remise                Decimal    @default(0)
+  total                 Decimal    @default(0)
   /// Cash received at sale time (versement link in Phase 6).
-  paid               Decimal    @default(0)
+  paid                  Decimal    @default(0)
   /// Van sale without QR scan while strict mode off.
-  offList            Boolean    @default(false)
-  qrScanned          Boolean    @default(false)
+  offList               Boolean    @default(false)
+  qrScanned             Boolean    @default(false)
   /// Order placed by the client through the portal (staff validates).
-  isPortal           Boolean    @default(false)
+  isPortal              Boolean    @default(false)
   /// Van order may still be edited by its creator. Null marks pre-upgrade orders.
-  staffDraftEditable Boolean?
+  staffDraftEditable    Boolean?
   /// Quantity ladder or a manually selected category for van orders.
-  orderPricingMode   String?
+  orderPricingMode      String?
   /// Silent sale-site check (van tickets): GPS captured on the phone at
   /// sale time + distance to the client's registered position, for the
   /// admin only. Null = no fix (denied/offline) or client has no position.
-  saleLat            Float?
-  saleLng            Float?
-  saleDistM          Float?
+  saleLat               Float?
+  saleLng               Float?
+  saleDistM             Float?
   /// Van tickets: null = ON HOLD (driver may edit / delete it), set = CONFIRMED (final,
   /// only an admin can edit or cancel it).
-  confirmedAt        DateTime?
-  notes              String?
-  date               DateTime   @default(now())
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
+  confirmedAt           DateTime?
+  notes                 String?
+  date                  DateTime   @default(now())
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
 
   lines   SaleLine[]
   returns ClientReturn[]
@@ -770,6 +773,7 @@ model Sale {
   @@index([companyId, clientId])
   @@index([companyId, status])
   @@index([companyId, salesVanId, date])
+  @@index([companyId, sameDayPaymentPending, date])
   @@map("sales")
 }
 

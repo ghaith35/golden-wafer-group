@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { verifyToken, toStaffClaims, ACCESS_MAX_AGE, REFRESH_MAX_AGE, type SessionPayload } from "./tokens";
+import { postExpiredTicketDebt } from "@/lib/sales/same-day-payment";
 import { prisma } from "@/lib/db";
 
 export { ACCESS_MAX_AGE, REFRESH_MAX_AGE };
@@ -25,6 +26,7 @@ export async function getSession(): Promise<(SessionPayload & { userId: string }
     // returning null degrades to a clean login redirect instead.
     const company = await prisma.company.findUnique({ where: { id: companyId }, select: { id: true } });
     if (!company) return null;
+    await postExpiredTicketDebt(companyId);
     return {
       userId: payload.sub,
       companyId,

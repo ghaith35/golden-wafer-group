@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { ArrowDownUp, ArrowLeft, Minus, Plus, Trash2, Truck, Warehouse } from "lucide-react";
+import { ArrowDownUp, ArrowLeft, ClipboardList, Download, Minus, PackageCheck, Plus, Trash2, Truck, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -12,6 +13,8 @@ import { currentServerOrigin, getVanId, getVanSnapshot, serverUnreachable, queue
 import { pendingEffects } from "@/lib/sync/offline-rules";
 import type { OutboxRow } from "@/lib/sync/offline-db";
 import { beepAdd, beepConfirm } from "@/lib/beep";
+import { useSyncedState } from "@/lib/data-sync";
+import { fmtDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { ErrText } from "@/components/ui/ErrText";
@@ -26,11 +29,11 @@ type Prod = {
 type Line = { productId: string; qty: number };
 type ServerLine = {
   id: string; productId: string; declaredQty: unknown; confirmedQty: unknown;
-  product: { id: string; name: string; baseUnit?: { id: string; name: string } | null; conversions?: Array<{ unitId: string; factor: unknown; unit: { name: string } }> } | null;
+  product: { id: string; name: string; reference?: string | null; baseUnit?: { id: string; name: string } | null; conversions?: Array<{ unitId: string; factor: unknown; unit: { name: string } }> } | null;
 };
 type SyncedReq = {
-  id: string; number: string; status: string; date: unknown; notes: string | null;
-  fromLocation: { name: string } | null;
+  id: string; number: string; status: string; date: unknown; notes: string | null; orderNumber?: string;
+  fromLocation: { name: string; kind: string } | null;
   lines: ServerLine[];
 };
 type PendingReq = { opId: string; ts: number; depotId: string; notes: string | null; lines: Array<{ productId: string; qty: number }> };
@@ -45,6 +48,7 @@ const DEPOT_KEY = "dili_restock_depot_v1";
 /// delete. Admin validates in vans/orders — validation confirms
 /// immediately, no van-side confirmation step.
 export function DemandeClient({
+  initialView,
   locale,
   day,
   vanId,
@@ -58,6 +62,7 @@ export function DemandeClient({
   allowPieces,
   labels,
 }: {
+  initialView: "requests" | "compose";
   locale: string;
   day: string;
   vanId: string;
@@ -72,6 +77,10 @@ export function DemandeClient({
   labels: Record<string, string>;
 }) {
   const router = useRouter();
+  const t = useTranslations("vanGoods");
+  const [view, setView] = useState(initialView);
+  const [filter, setFilter] = useState<"all" | "pending" | "received">("all");
+  const [downloading, setDownloading] = useState<string | null>(null);
   const [cat, setCat] = useState("");
   const [pq, setPq] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
@@ -88,7 +97,7 @@ export function DemandeClient({
   /// Editing target: rewriting a previous request instead of a fresh one.
   const [editing, setEditing] = useState<{ kind: "pending"; opId: string } | { kind: "synced"; id: string } | null>(null);
   const [pendingReqs, setPendingReqs] = useState<PendingReq[]>([]);
-  const [rows, setRows] = useState<SyncedReq[]>(initialRequests);
+  const [rows, setRows] = useSyncedState(initialRequests);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [queuedOut, setQueuedOut] = useState<OutboxRow[]>([]);
   const [snapshot, setSnapshot] = useState<VanSnapshot | null>(null);
@@ -266,6 +275,7 @@ export function DemandeClient({
   /// Modify: load the request back into the composer. The old one is
   /// replaced on send (pending: rewritten in place; synced: rejected).
   function startModify(kind: "pending" | "synced", id: string, reqLines: Array<{ productId: string; qty: number }>) {
+    setView("compose");
     setLines(reqLines.map((l) => ({ productId: l.productId, qty: l.qty })));
     setEditing(kind === "pending" ? { kind, opId: id } : { kind, id });
     setShowRecap(true);
@@ -306,6 +316,7 @@ export function DemandeClient({
       setLines([]);
       setNotes("");
       setShowRecap(false);
+      setView("requests");
       beepConfirm();
       setNotice(labels.queuedOk ?? "queued");
       await reloadPending();
@@ -316,6 +327,7 @@ export function DemandeClient({
         if (typeof navigator === "undefined" || navigator.onLine !== false) {
           await syncNow();
           await reloadPending();
+          router.refresh();
         }
       } catch {
         /* stays queued for the next sync */
@@ -358,6 +370,39 @@ export function DemandeClient({
     }
   }
 
+  const receivedCount = rows.filter((row) => row.status === "CONFIRMED").length;
+  const visibleRows = rows.filter((row) => filter === "all" ||
+    row.status === (filter === "received" ? "CONFIRMED" : "DECLARED"));
+  const visiblePending = filter === "received" ? [] : pendingReqs;
+
+  async function downloadTransfer(row: SyncedReq) {
+    setDownloading(row.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const [{ buildDepotTransferPdf }, { savePdfFile }] = await Promise.all([
+        import("@/lib/pdf/depotTransferPdf"), import("@/lib/share-ticket"),
+      ]);
+      const blob = await buildDepotTransferPdf({
+        locale, number: row.number, orderNumber: row.orderNumber, van: vanName, depot: row.fromLocation?.name ?? "—",
+        date: fmtDT(row.date as string, locale === "ar" ? "fr-DZ" : locale),
+        labels: { title: t("pdfTitle"), product: t("product"), reference: t("reference"), quantity: t("quantity"), depot: labels.depot, van: t("van") },
+        rows: row.lines.filter((line) => Number(line.confirmedQty) > 0).map((line) => ({
+          product: line.product?.name ?? prodName(line.productId),
+          reference: line.product?.reference ?? "—",
+          quantity: colisText(line.productId, Number(line.confirmedQty), line.product),
+        })),
+      });
+      const result = await savePdfFile({ fileName: `depot-${row.number.replace(/[^\w-]/g, "-")}.pdf`, blob });
+      if (result === "failed") setError("failed");
+      if (result === "saved") setNotice(t("pdfSaved"));
+    } catch {
+      setError("failed");
+    } finally {
+      setDownloading(null);
+    }
+  }
+
   return (
     <div className="space-y-3 p-4 pb-28 md:p-5 md:pb-28">
       <div className="flex items-center gap-2">
@@ -369,10 +414,19 @@ export function DemandeClient({
           <ArrowLeft size={18} className="rtl:rotate-180" />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-black">{labels.restock}</h1>
+          <h1 className="truncate text-lg font-black">{t("title")}</h1>
           <p className="truncate text-xs opacity-60">{vanName}</p>
         </div>
       </div>
+      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-(--border-default) bg-(--bg-sunken) p-1.5">
+        <Button variant={view === "requests" ? "primary" : "ghost"} aria-pressed={view === "requests"} onClick={() => { setView("requests"); router.refresh(); }}>
+          <ClipboardList size={17} className="me-1.5 shrink-0" />{t("title")}
+        </Button>
+        <Button variant={view === "compose" ? "primary" : "ghost"} aria-pressed={view === "compose"} onClick={() => setView("compose")}>
+          <Plus size={17} className="me-1.5 shrink-0" />{t("newRequest")}
+        </Button>
+      </div>
+      {view === "compose" && <>
       <p className="text-xs font-bold opacity-60">{labels.restockHint}</p>
       {depots.length === 0 && (
         <p className="rounded-xl bg-amber-500/10 p-2.5 text-xs font-bold text-amber-600">{labels.empty}</p>
@@ -561,10 +615,20 @@ export function DemandeClient({
         );
       })()}
 
-      {/* My requests: synced (status) + queued (⏳) — modify/delete. */}
-      <div className="space-y-1.5 pt-2">
-        <h2 className="text-sm font-black opacity-60">{labels.myRequests} ({rows.length + pendingReqs.length})</h2>
-        {pendingReqs.map((r) => (
+      </>}
+      {view === "requests" && (
+      <div className="space-y-3">
+        <section className="rounded-2xl border border-(--brand-500)/30 bg-linear-to-br from-(--gold-wash) to-(--bg-overlay) p-4">
+          <h2 className="flex items-center gap-2 text-base font-black"><Warehouse size={20} />{t("activity")}</h2>
+          <div role="group" aria-label={t("activity")} className="mt-3 flex flex-wrap gap-2">
+            {(["all", "pending", "received"] as const).map((value) => (
+              <Button key={value} variant={filter === value ? "primary" : "secondary"} aria-pressed={filter === value} onClick={() => setFilter(value)} className="flex-auto">
+                {t(value)} · {value === "all" ? rows.length + pendingReqs.length : value === "received" ? receivedCount : rows.filter((row) => row.status === "DECLARED").length + pendingReqs.length}
+              </Button>
+            ))}
+          </div>
+        </section>
+        {visiblePending.map((r) => (
           <div key={r.opId} className="rounded-xl border border-amber-500/40 bg-(--bg-overlay) p-2.5">
             <div className="flex items-center justify-between gap-2 text-sm font-black">
               <span>… · {depots.find((d) => d.id === r.depotId)?.name ?? ""}</span>
@@ -586,25 +650,37 @@ export function DemandeClient({
             </div>
           </div>
         ))}
-        {rows.map((r) => (
-          <div key={r.id} className="rounded-xl border border-(--border-default) bg-(--bg-overlay) p-2.5">
+        {visibleRows.map((r) => {
+          const received = r.status === "CONFIRMED";
+          const lines = received ? r.lines.filter((line) => Number(line.confirmedQty) > 0) : r.lines;
+          return (
+          <article key={r.id} className="rounded-2xl border border-(--border-default) bg-(--bg-overlay) p-3 shadow-sm sm:p-4">
             <div className="flex items-center justify-between gap-2 text-sm font-black">
-              <span>{r.number} · {r.fromLocation?.name ?? ""}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <PackageCheck size={18} className="shrink-0 text-(--brand-600)" aria-hidden="true" />
+                <span><bdi>{r.number}</bdi>{r.orderNumber && <bdi className="ms-2 rounded bg-(--gold-wash) px-1.5 py-0.5 text-xs">{r.orderNumber}</bdi>}<span className="block text-xs font-semibold opacity-65">{r.fromLocation?.name} → {vanName}</span></span>
+              </span>
               <span className={cn(
                 "rounded-full px-1.5 py-px text-[10px]",
                 r.status === "DECLARED" ? "bg-amber-500/10 text-amber-600" : r.status === "CONFIRMED" ? "bg-emerald-500/15 text-emerald-600" : "bg-(--bg-sunken) opacity-60"
               )}>
-                {r.status}
+                {r.status === "DECLARED" ? t("pending") : received ? t("received") : t("cancelled")}
               </span>
             </div>
-            <div className="mt-1 space-y-0.5">
-              {r.lines.map((l) => (
-                <div key={l.id} className="flex justify-between gap-2 text-xs tabular-nums">
-                  <span className="truncate">{l.product?.name ?? ""}</span>
-                  <span className="shrink-0 font-bold" dir="ltr">{colisText(l.productId, Number(l.declaredQty ?? 0), l.product)}</span>
+            <p className="mt-1 text-xs opacity-65">{fmtDT(r.date as string, locale)}</p>
+            <div className="mt-2 divide-y divide-(--border-default) rounded-xl bg-(--bg-sunken) px-3">
+              {lines.map((l) => (
+                <div key={l.id} className="flex flex-wrap justify-between gap-2 py-2 text-xs tabular-nums">
+                  <span className="min-w-0 break-words font-bold">{l.product?.name ?? ""}</span>
+                  <span className="shrink-0 font-bold" dir="ltr">{colisText(l.productId, Number(received ? l.confirmedQty : l.declaredQty), l.product)}</span>
                 </div>
               ))}
             </div>
+            {received && r.fromLocation?.kind === "DEPOT" && lines.length > 0 && (
+              <Button onClick={() => void downloadTransfer(r)} disabled={downloading !== null} className="mt-3 w-full sm:w-auto">
+                <Download size={16} className="me-1.5" aria-hidden="true" />{downloading === r.id ? t("preparing") : t("download")}
+              </Button>
+            )}
             {r.status === "DECLARED" && (
               <div className="mt-2 flex gap-2">
                 <Button
@@ -619,10 +695,12 @@ export function DemandeClient({
                 </Button>
               </div>
             )}
-          </div>
-        ))}
-        {rows.length + pendingReqs.length === 0 && <p className="text-center text-sm opacity-60">{labels.empty}</p>}
+          </article>
+          );
+        })}
+        {visibleRows.length + visiblePending.length === 0 && <p className="rounded-xl border border-dashed border-(--border-default) p-5 text-center text-sm opacity-70">{t("empty")}</p>}
       </div>
+      )}
 
       <Modal open={confirming !== null} onClose={() => setConfirming(null)} title={labels.cancel} icon={<Trash2 size={18} />} width="sm">
         <div className="flex gap-2">
@@ -640,7 +718,7 @@ export function DemandeClient({
         </div>
       </Modal>
       {notice && <p className="rounded-xl bg-emerald-500/10 p-2.5 text-xs font-bold text-emerald-600">{notice}</p>}
-      {error && !showRecap && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
+      {error && (view === "requests" || !showRecap) && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
     </div>
   );
 }

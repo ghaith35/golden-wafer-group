@@ -1388,7 +1388,13 @@
     "selected": "{n} selected",
     "confirmSel": "Confirm selected",
     "groups": {
-      "vanTransferHint": "Selecting a van transfers the group quantities from the depot to that van.",
+      "vanTransferHint": "Choose the van and how much to reserve from its stock. The remaining quantities transfer from the depot when you confirm.",
+      "stockSource": "Stock source",
+      "sourceAll": "All products",
+      "sourceVan": "From the van",
+      "sourceDepot": "From the depot",
+      "emptySource": "No quantities from this source.",
+      "printDepot": "Print depot loading sheet",
       "printBatch": "Print whole batch",
       "review": "Review group",
       "history": "Confirmed groups",
@@ -1744,6 +1750,31 @@
     "late": "Late",
     "overtime": "OT",
     "unclosed": "Unclosed"
+  },
+  "sameDayPayment": {
+    "pending": "Awaiting payment today",
+    "amount": "Amount received now",
+    "collect": "Record payment",
+    "hint": "Payments count toward today’s sales. Any remaining balance becomes debt at the end of the day.",
+    "online": "Connect to the internet to record payment."
+  },
+  "vanGoods": {
+    "title": "Goods requests",
+    "newRequest": "New request",
+    "activity": "Goods activity",
+    "all": "All",
+    "pending": "Pending",
+    "received": "Received",
+    "cancelled": "Cancelled",
+    "empty": "No requests or transfers in this view.",
+    "download": "Download A4 PDF",
+    "preparing": "Preparing PDF…",
+    "pdfSaved": "PDF saved",
+    "pdfTitle": "Depot loading sheet",
+    "product": "Product",
+    "reference": "Reference",
+    "quantity": "Quantity received",
+    "van": "Van"
   },
   "cashHandover": {
     "sales": "Cash collected from sales",

@@ -18,8 +18,8 @@ export async function POST(req: Request) {
     include: { lines: { include: { product: true } }, client: { include: { tier: true } }, location: true },
   }) : null;
   const replay = (row: NonNullable<Awaited<ReturnType<typeof existing>>>) => {
-    const newDebt = row.receiptOldDebt != null ? Number(row.receiptOldDebt) + Number(row.total) - Number(row.paid) : row.client ? Number(row.client.balance) : null;
-    const due = row.status === "DELIVERED" ? Number(row.total) - Number(row.paid) : 0;
+    const due = row.status === "DELIVERED" && !row.sameDayPaymentPending ? Number(row.total) - Number(row.paid) : 0;
+    const newDebt = row.receiptOldDebt != null ? Number(row.receiptOldDebt) + due : row.client ? Number(row.client.balance) : null;
     return NextResponse.json({ ...row, oldDebt: newDebt === null ? null : newDebt - due, newDebt }, { status: 201 });
   };
   const prior = await existing();
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   try {
     const row = await createTicket(session.companyId, session.userId, parsed.data, { opId, live: true });
     const oldDebt = row.receiptOldDebt == null ? null : Number(row.receiptOldDebt);
-    const due = Number(row.total) - Number(row.paid);
+    const due = row.sameDayPaymentPending ? 0 : Number(row.total) - Number(row.paid);
     return NextResponse.json({ ...row, oldDebt, newDebt: oldDebt === null ? null : oldDebt + due }, { status: 201 });
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") {

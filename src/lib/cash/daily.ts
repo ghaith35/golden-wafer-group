@@ -1,3 +1,4 @@
+import { algiersDayRange } from "@/lib/tournees/days";
 import { prisma } from "@/lib/db";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
 
@@ -52,7 +53,8 @@ export async function vanDayCash(
   clientPayments: number; expenses: number; returnsCash: number;
   remittedLive: number; salesCount: number; closeRow: unknown;
 }> {
-  const { s, e } = dayRange(day);
+  const { s } = dayRange(day);
+  const range = algiersDayRange(new Date(`${iso(day)}T12:00:00Z`));
   const [sales, versements, expenseRows, returnRows, closeRow] = await Promise.all([
     prisma.sale.findMany({
       where: {
@@ -60,20 +62,20 @@ export async function vanDayCash(
         locationId: vanId,
         kind: { in: ["DELIVERY", "TICKET"] },
         status: { notIn: ["CANCELLED", "DRAFT"] },
-        date: { gte: s, lt: e },
+        date: range,
       },
       select: { total: true, paid: true },
     }),
     prisma.versement.findMany({
-      where: { companyId, locationId: vanId, date: { gte: s, lt: e } },
+      where: { companyId, locationId: vanId, date: range },
       select: { kind: true, amount: true, transferId: true },
     }),
     prisma.expense.findMany({
-      where: { companyId, locationId: vanId, expenseDate: { gte: s, lt: e }, deletedAt: null },
+      where: { companyId, locationId: vanId, expenseDate: range, deletedAt: null },
       select: { amount: true },
     }),
     prisma.clientReturn.findMany({
-      where: { companyId, locationId: vanId, refundType: "CASH", date: { gte: s, lt: e } },
+      where: { companyId, locationId: vanId, refundType: "CASH", date: range },
       select: { total: true },
     }),
     prisma.dailyClose.findFirst({ where: { companyId, vanId, date: s } }),

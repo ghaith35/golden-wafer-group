@@ -35,7 +35,7 @@ export async function declareTransfer(
   companyId: string,
   userId: string,
   input: TransferInput,
-  opts?: { opId?: string | null; occurredAt?: Date | null; tx?: Tx },
+  opts?: { opId?: string | null; occurredAt?: Date | null; tx?: Tx; sourceOrderId?: string },
 ) {
   const db = opts?.tx ?? prisma;
   const settings = await getOrCreateSettings(companyId, db);
@@ -93,6 +93,7 @@ export async function declareTransfer(
         declaredById: userId,
         date,
         opId: opts?.opId ?? null,
+        sourceOrderId: opts?.sourceOrderId,
       },
     });
 

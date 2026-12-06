@@ -121,6 +121,7 @@ export async function POST(req: Request) {
         where: {
           companyId: session.companyId,
           clientId,
+          sameDayPaymentPending: false,
           kind: { in: [...OPEN_KINDS] as never[] },
           status: { in: [...OPEN_STATUS] as never[] },
         },

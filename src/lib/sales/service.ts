@@ -221,6 +221,7 @@ async function checkCredit(
   due: number,
   settings: { creditSalesEnabled: boolean; debtTrackingEnabled: boolean },
   db: Prisma.TransactionClient = prisma,
+  editingTicketId?: string,
 ) {
   if (due <= 1e-9) return;
   if (!settings.creditSalesEnabled) throw Object.assign(new Error("cash_only"), { status: 400 });
@@ -229,8 +230,15 @@ async function checkCredit(
   const client = await db.customer.findFirst({ where: { id: clientId, companyId } });
   if (!client) throw Object.assign(new Error("bad_client"), { status: 400 });
   const limit = Number(client.creditLimit);
-  if (limit > 0 && Number(client.balance) + due > limit + 1e-9) {
-    throw Object.assign(new Error("credit_limit_exceeded"), { status: 400 });
+  if (limit > 0) {
+    const pending = await db.sale.aggregate({
+      where: { companyId, clientId, sameDayPaymentPending: true, status: "DELIVERED", id: { not: editingTicketId } },
+      _sum: { total: true, paid: true },
+    });
+    const exposure = Number(pending._sum.total ?? 0) - Number(pending._sum.paid ?? 0);
+    if (Number(client.balance) + exposure + due > limit + 1e-9) {
+      throw Object.assign(new Error("credit_limit_exceeded"), { status: 400 });
+    }
   }
 }
 
@@ -648,6 +656,7 @@ export async function createTicket(
   const due = ticketMoney(total - paid);
 
   const date = opts?.occurredAt ?? new Date();
+  const sameDay = channel === "VAN" && algiersDayKey(date) === algiersDayKey(new Date());
   const season = await ensureSeasonFor(companyId, date);
   // Silent sale-site check (admin eyes only): phone fix vs the client's
   // registered position. Out-of-range/missing → all null, never a failure.
@@ -710,6 +719,7 @@ export async function createTicket(
       data: {
         companyId,
         receiptOldDebt: atSale?.balance,
+        sameDayPaymentPending: sameDay && !!client,
         receiptDesign,
         seasonId: season.id,
         kind: "TICKET",
@@ -748,7 +758,7 @@ export async function createTicket(
       include: { lines: { include: { product: true } }, client: { include: { tier: true } }, location: true },
     });
 
-    if (due > 0 && client) {
+    if (!sameDay && due > 0 && client) {
       await tx.customer.update({ where: { id: client.id }, data: { balance: { increment: due } } });
     }
     // Tournée progress: mark the stop visited + sold.
@@ -839,7 +849,7 @@ export async function updateTicket(
       }
     }
     const oldDue = Number(sale.total) - Number(sale.paid);
-    if (oldDue > 1e-9 && sale.clientId) {
+    if (!sale.sameDayPaymentPending && oldDue > 1e-9 && sale.clientId) {
       await tx.customer.update({ where: { id: sale.clientId }, data: { balance: { decrement: oldDue } } });
     }
     await tx.saleLine.deleteMany({ where: { saleId: sale.id } });
@@ -860,7 +870,7 @@ export async function updateTicket(
     if (due > 0 && oldDue <= 1e-9 && client) {
       await tx.$executeRaw`UPDATE "customers" SET "balance" = "balance" WHERE "id" = ${client.id}`;
     }
-    await checkCredit(companyId, client?.id ?? null, due, settings, tx);
+    await checkCredit(companyId, client?.id ?? null, due, settings, tx, sale.id);
 
     // 3. Apply new lines (mirror createTicket consume loop, VAN oversell incl.).
     const costs: number[] = [];
@@ -913,7 +923,7 @@ export async function updateTicket(
       include: { lines: { include: { product: true } }, client: { include: { tier: true } }, location: true },
     });
 
-    if (due > 0 && client) {
+    if (!sale.sameDayPaymentPending && due > 0 && client) {
       await tx.customer.update({ where: { id: client.id }, data: { balance: { increment: due } } });
     }
     if (sale.tourneeId && client) {
@@ -1004,7 +1014,7 @@ async function reverseDelivery(
     await tx.product.update({ where: { id: line.productId }, data: { stockQty: { increment: Number(line.baseQty) } } });
   }
   const due = Number(sale.total) - Number(sale.paid);
-  if (due > 1e-9 && sale.clientId && (sale.kind === "TICKET" || debtTrackingEnabled)) {
+  if (!sale.sameDayPaymentPending && due > 1e-9 && sale.clientId && (sale.kind === "TICKET" || debtTrackingEnabled)) {
     await tx.customer.update({ where: { id: sale.clientId }, data: { balance: { decrement: due } } });
   }
 }

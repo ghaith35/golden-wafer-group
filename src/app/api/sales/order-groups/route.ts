@@ -3,19 +3,22 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
-import { confirmOrderGroup, previewOrderGroup } from "@/lib/sales/order-groups";
+import { confirmOrderGroup, previewOrderGroup, previewOrderGroupLoad } from "@/lib/sales/order-groups";
 
 const saleId = z.string().min(1).max(128);
+const versionsSchema = z.record(saleId, z.iso.datetime()).refine((versions) => {
+  const count = Object.keys(versions).length;
+  return count > 0 && count <= 300;
+});
 const requestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("preview"), ids: z.array(saleId).min(1).max(300) }),
+  z.object({ action: z.literal("load-preview"), vanId: saleId, versions: versionsSchema }),
   z.object({
     action: z.literal("confirm"),
     id: z.uuid(),
     vanId: saleId.optional(),
-    versions: z.record(saleId, z.iso.datetime()).refine((versions) => {
-      const count = Object.keys(versions).length;
-      return count > 0 && count <= 300;
-    }),
+    versions: versionsSchema,
+    fromVan: z.record(saleId, z.number().finite().nonnegative()).optional(),
   }),
 ]);
 
@@ -47,9 +50,13 @@ export async function POST(req: Request) {
 
   try {
     const data = parsed.data;
-    return NextResponse.json(data.action === "preview"
-      ? { id: randomUUID(), summary: await previewOrderGroup(session.companyId, [...new Set(data.ids)]) }
-      : await confirmOrderGroup(session.companyId, session.userId, data.id, data.versions, data.vanId));
+    if (data.action === "preview") {
+      return NextResponse.json({ id: randomUUID(), summary: await previewOrderGroup(session.companyId, [...new Set(data.ids)]) });
+    }
+    if (data.action === "load-preview") {
+      return NextResponse.json(await previewOrderGroupLoad(session.companyId, data.versions, data.vanId));
+    }
+    return NextResponse.json(await confirmOrderGroup(session.companyId, session.userId, data.id, data.versions, data.vanId, data.fromVan));
   } catch (error) {
     const err = error as Error & { status?: number; short?: unknown };
     if (!err.status || err.status >= 500) console.error("Order group request failed", error);

@@ -16,6 +16,8 @@ import { getVanSnapshot, offlineFetch, queueOp, goPage, getUnsyncedDocKeys, getP
 import { PdfViewer } from "@/components/sales/PdfViewer";
 import { printTicketNative } from "@/lib/print-ticket";
 
+import { algiersDayKey } from "@/lib/tournees/days";
+import { Input } from "@/components/ui/Input";
 import { dz, dzMoney, fmtDT } from "@/lib/format";
 import { ProductThumb, useProductImages } from "@/components/products/ProductThumb";
 import { useSyncedState } from "@/lib/data-sync";
@@ -27,6 +29,7 @@ type Row = { id: string; number: string; total: unknown; date: unknown; confirme
 type Detail = {
   createdBy?:{ fullName:string; phone?:string|null } | null;
   pendingReceipt?:TicketVM;
+  sameDayPaymentPending?: boolean;
   receiptDesign?:string | null; receiptOldDebt?:number|string|null; channel?:string;
   id: string; number: string; status: string;
   total: unknown; paid: unknown; remise: unknown;
@@ -72,6 +75,7 @@ export function FacturesClient({
 }) {
   const router = useRouter();
   const t3 = useTranslations("threepack");
+  const tPayment = useTranslations("sameDayPayment");
   const [rows, setRows] = useSyncedState(initial);
   /// Product photos for lines whose detail carries none (offline-created tickets).
   const phoneImages = useProductImages();
@@ -113,6 +117,8 @@ export function FacturesClient({
       return n;
     });
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [paymentOverride, setPaymentOverride] = useState<string | null>(null);
+  const [collecting, setCollecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -168,6 +174,7 @@ export function FacturesClient({
   }
 
   async function openDetail(r: Row): Promise<Detail | null> {
+    setPaymentOverride(null);
     setError(null);
     // Offline-created ticket: open from the outbox payload, no server needed.
     if (r.id.startsWith("pending:")) {
@@ -200,6 +207,32 @@ export function FacturesClient({
       }
       setError(labels.offline ?? "offline");
       return null;
+    }
+  }
+
+  async function collectToday(ticket: Detail, payment: number) {
+    setCollecting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/sales/${ticket.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "collect-today", expectedPaid: Number(ticket.paid), payment }),
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        setError(result.error ?? "failed");
+        return;
+      }
+      const updated = { ...ticket, paid: result.paid };
+      setDetail((current) => current?.id === ticket.id ? updated : current);
+      setPaymentOverride(null);
+      void saveCachedDetail(ticket.id, updated);
+      router.refresh();
+    } catch {
+      setError("failed");
+    } finally {
+      setCollecting(false);
     }
   }
 
@@ -249,7 +282,7 @@ export function FacturesClient({
       remise: Number(src.remise ?? 0),
       channel:src.channel ?? "VAN", receiptDesign:src.receiptDesign,
       oldDebt:src.receiptOldDebt,
-      newDebt:src.receiptOldDebt == null ? null : Number(src.receiptOldDebt) + Number(src.total) - Number(src.paid),
+      newDebt:src.receiptOldDebt == null ? null : Number(src.receiptOldDebt) + (src.sameDayPaymentPending ? 0 : Number(src.total) - Number(src.paid)),
       client: src.client ? { name: src.client.name, code: src.client.code, phone: src.client.phone, tierName: null } : null,
       location: src.location ? { name: src.location.name } : null,
       seller: src.createdBy?.fullName ?? driver?.fullName ?? null,
@@ -672,6 +705,10 @@ export function FacturesClient({
           const paid = Number(detail.paid ?? 0);
           const remise = Number(detail.remise ?? 0);
           const remaining = Math.round((total - paid) * 100) / 100;
+          const awaitingToday = detail.status === "DELIVERED" && detail.sameDayPaymentPending &&
+            remaining > 0 && algiersDayKey(new Date(detail.date as string)) === algiersDayKey(new Date());
+          const paymentInput = paymentOverride ?? String(remaining);
+          const payment = Number(paymentInput.trim().replace(",", "."));
           const confirmed = !!rows.find((r) => r.id === detail.id)?.confirmedAt;
           const queued = detail.status === "QUEUED" || detail.id.startsWith("pending:");
           const lineInfo = detail.lines.map((l) => {
@@ -788,10 +825,23 @@ export function FacturesClient({
                   <span className="tabular-nums" dir="ltr">{dzMoney(paid, 2)}</span>
                 </div>
                 <div className={cn("flex items-center justify-between border-t border-(--border-default) px-3 py-2 text-sm font-black", remaining > 0.005 ? "bg-red-500/10 text-red-600" : "bg-emerald-600/10 text-emerald-600")}>
-                  <span>{remaining > 0.005 ? labels.invRemaining : labels.invSettled}</span>
+                  <span>{awaitingToday ? tPayment("pending") : remaining > 0.005 ? labels.invRemaining : labels.invSettled}</span>
                   {remaining > 0.005 && <span className="tabular-nums" dir="ltr">{dzMoney(remaining, 2)}</span>}
                 </div>
               </div>
+              {awaitingToday && (
+                <div className="space-y-2 rounded-xl border border-(--border-default) bg-(--bg-overlay) p-3">
+                  <label htmlFor="same-day-payment" className="text-sm font-bold">{tPayment("amount")}</label>
+                  <div className="flex flex-wrap gap-2">
+                    <Input id="same-day-payment" className="min-w-24 flex-1" dir="ltr" inputMode="decimal" value={paymentInput} onChange={(e) => setPaymentOverride(e.target.value)} />
+                    <Button disabled={!online || collecting || !(payment > 0 && payment <= remaining && Math.abs(payment * 100 - Math.round(payment * 100)) < 1e-6)} onClick={() => void collectToday(detail, payment)}>
+                      {tPayment("collect")}
+                    </Button>
+                  </div>
+                  <p className="text-xs opacity-70">{tPayment(online ? "hint" : "online")}</p>
+                  {error && <p role="alert" className="text-sm text-red-600"><ErrText code={error} /></p>}
+                </div>
+              )}
               {detail.notes && (
                 <p className="rounded-xl bg-(--bg-sunken) px-3 py-2 text-xs font-bold"><span className="opacity-60">{labels.notes}: </span>{detail.notes}</p>
               )}

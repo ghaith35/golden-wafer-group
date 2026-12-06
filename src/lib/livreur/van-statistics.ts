@@ -73,6 +73,7 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
     prisma.sale.findMany({
       where: {
         companyId, date: currentWindow, status: { in: ["DELIVERED", "INVOICED"] },
+        sameDayPaymentPending: false,
         total: { gt: prisma.sale.fields.paid },
         client: { companyId, balance: { gt: 0 } },
         AND: [

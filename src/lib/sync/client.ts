@@ -1296,7 +1296,7 @@ export function warmManifest(locale: string, day: string, role?: string): string
     `${base}/gifts`,
   ];
   if (role !== "Vendeur") {
-    pages.push(`${base}/vente`, `${base}/factures`, `${base}/demande`, `${base}/commandes?ready=1`, `${base}/debts`);
+    pages.push(`${base}/vente`, `${base}/factures`, `${base}/demande`, `${base}/demande?view=requests`, `${base}/commandes?ready=1`, `${base}/debts`);
   }
   return pages;
 }

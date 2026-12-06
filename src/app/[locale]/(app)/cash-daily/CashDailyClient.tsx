@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -84,6 +85,7 @@ export function CashDailyClient({
   labels: Record<string, string>;
 }) {
   const router = useRouter();
+  const tTill = useTranslations("cashHandover");
   const [q, setQ] = useState("");
   const [dayIso, setDayIso] = useState(() => {
     const now = new Date();
@@ -133,13 +135,13 @@ export function CashDailyClient({
 
   const openModal = (kind: "declare" | "remit" | "close", row: Row) => {
     setModal({ kind, row });
-    // Receiving: pre-fill what is still owed (never negative); declaring: the
-    // driver's own counted amount.
     const remaining = Math.max(0, Math.round((row.dueCash - row.remitted) * 100) / 100);
-    setAmount(kind === "remit" ? (remaining > 0 ? String(remaining) : "") : row.declared != null ? String(row.declared) : "");
+    setAmount(kind === "close" || (kind === "remit" && remaining === 0) ? "" : String(remaining));
     setNotes("");
     setError(null);
   };
+
+  const modalRemaining = modal ? Math.max(0, Math.round((modal.row.dueCash - modal.row.remitted) * 100) / 100) : 0;
 
   async function submit() {
     if (!modal) return;
@@ -355,34 +357,46 @@ export function CashDailyClient({
         {modal && (
           <div className="space-y-3">
             <div className="rounded-xl bg-(--bg-sunken) px-3 py-2 text-sm font-bold">
-              {vanById.get(modal.row.vanId)?.name} · {modal.row.dayIso} · {labels.dueCash}: {num(modal.row.dueCash)}
+              <bdi>{vanById.get(modal.row.vanId)?.name}</bdi> · <bdi>{modal.row.dayIso}</bdi>
             </div>
-            {modal.kind === "remit" && (
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-1.5 text-center">
-                {([
-                  [labels.declared, modal.row.declared != null ? num(modal.row.declared) : "—"],
-                  [labels.remitted, num(modal.row.remitted)],
-                  [labels.remaining ?? labels.difference, num(Math.max(0, modal.row.dueCash - modal.row.remitted))],
-                ] as Array<[string, string]>).map(([k, v]) => (
-                  <div key={k} className="rounded-xl bg-(--bg-sunken) px-1.5 py-2">
-                    <div className="break-words text-[11px] font-black uppercase leading-tight opacity-60">{k}</div>
-                    <div className="break-words text-sm font-black tabular-nums" dir="ltr">{v}</div>
+            {modal.kind !== "close" && (
+              <>
+                <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-amber-950 to-stone-950 px-4 py-3 text-white">
+                  <Wallet size={22} className="shrink-0 text-amber-200" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-amber-100">{tTill("due")}</div>
+                    <bdi className="block text-2xl font-black tabular-nums">{dzMoney(modalRemaining, 2)}</bdi>
                   </div>
-                ))}
-              </div>
+                </div>
+                <dl className="divide-y divide-(--border-default) rounded-xl border border-(--border-default)">
+                  {([
+                    [tTill("sales"), modal.row.collected],
+                    [tTill("debts"), modal.row.clientPayments],
+                    [tTill("expenses"), -modal.row.expenses],
+                    ...(modal.row.returnsCash ? [[tTill("refunds"), -modal.row.returnsCash] as const] : []),
+                    ...(modal.row.remitted ? [[tTill("remitted"), -modal.row.remitted] as const] : []),
+                  ] as const).map(([label, value]) => (
+                    <div key={label} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+                      <dt>{label}</dt>
+                      <dd className="shrink-0 font-bold tabular-nums"><bdi dir="ltr">{value > 0 ? "+" : value < 0 ? "−" : ""}{dzMoney(Math.abs(value), 2)}</bdi></dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
             )}
             {modal.kind !== "close" && (
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.amount}</label>
+                <label htmlFor="admin-handover-amount" className="mb-1 block text-sm font-bold">{modal.kind === "declare" ? tTill("actual") : labels.amount}</label>
                 <Input
-                  type="number" min={0} step="any" value={amount}
+                  id="admin-handover-amount" type="number" min={0} step="any" value={amount}
                   onChange={(e) => setAmount(e.target.value)} dir="ltr" inputMode="decimal"
                 />
               </div>
             )}
+            {modal.kind === "close" && <p className="text-sm font-bold">{labels.dueCash} · <bdi>{dzMoney(modal.row.dueCash, 2)}</bdi></p>}
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase opacity-60">{labels.notes}</label>
-              <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <label htmlFor="admin-handover-notes" className="mb-1 block text-sm font-semibold">{labels.notes}</label>
+              <Input id="admin-handover-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
             {error && <p className="rounded-lg bg-red-500/10 p-2 text-sm text-red-500"><ErrText code={error} /></p>}
             {modal.kind === "remit" && (

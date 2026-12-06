@@ -1,10 +1,11 @@
+import { collectSameDayTicketPayment } from "@/lib/sales/same-day-payment";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
 import { deliverSchema, orderSchema, staffDraftChangesSchema, staffDraftVersionSchema, ticketSchema } from "@/lib/sales/validation";
 import { confirmOrder, deliverOrder, createInvoice, cancelSale, uncancelDelivery, reopenOrder, moveSale, assignOrder, updateTicket, updateOrder, deleteOrder, deleteStaffDraft, confirmTicket } from "@/lib/sales/service";
-import { confirmAndLoadOrder, previewOrderLoad } from "@/lib/sales/order-load";
+import { confirmAndLoadOrder, orderDepotTransferWhere, previewOrderLoad } from "@/lib/sales/order-load";
 import { isStaffOrderDraft } from "@/lib/sales/staff-order-draft";
 import { canEditOwnOrders } from "@/lib/staff-permissions";
 import { requestOperationId } from "@/lib/sync/validation";
@@ -40,8 +41,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     },
   });
   if (!row) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  const depotTransfer = session.role === "Admin" && row.kind === "ORDER" ? await prisma.transfer.findFirst({
+    where: orderDepotTransferWhere(session.companyId, id),
+    select: { id: true },
+  }) : null;
   return NextResponse.json({
     ...row,
+    hasDepotTransfer: !!depotTransfer,
     canEditDraft: canEditOwnOrders(session.role) && isStaffOrderDraft(row, session.userId, row.location),
   });
 }
@@ -56,6 +62,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   const staffUserId = session.role === "Admin" ? undefined : session.userId;
   try {
+    if (action === "collect-today") {
+      if (session.role !== "Admin" && session.role !== "Livreur") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      const parsed = z.object({
+        expectedPaid: z.number().nonnegative().max(1e12).multipleOf(0.01),
+        payment: z.number().positive().max(1e12).multipleOf(0.01),
+      }).safeParse(body);
+      if (!parsed.success) return NextResponse.json({ error: "bad_amount" }, { status: 400 });
+      return NextResponse.json(await collectSameDayTicketPayment(session.companyId, id, staffUserId, parsed.data.expectedPaid, parsed.data.payment));
+    }
     if (action === "validate") {
       if (session.role === "Vendeur") return NextResponse.json({ error: "forbidden" }, { status: 403 });
       return NextResponse.json(await confirmTicket(session.companyId, id, staffUserId));

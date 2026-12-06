@@ -1388,7 +1388,13 @@
     "selected": "{n} sélectionnée(s)",
     "confirmSel": "Confirmer la sélection",
     "groups": {
-      "vanTransferHint": "Sélectionner un camion transfère les quantités du groupe depuis le dépôt vers ce camion.",
+      "vanTransferHint": "Choisissez le camion et les quantités à réserver dans son stock. Le reste est transféré depuis le dépôt à la confirmation.",
+      "stockSource": "Origine du stock",
+      "sourceAll": "Tous les produits",
+      "sourceVan": "Depuis le camion",
+      "sourceDepot": "Depuis le dépôt",
+      "emptySource": "Aucune quantité pour cette origine.",
+      "printDepot": "Imprimer le bon de chargement dépôt",
       "printBatch": "Imprimer tout le lot",
       "review": "Vérifier le groupe",
       "history": "Groupes confirmés",
@@ -1744,6 +1750,31 @@
     "late": "En retard",
     "overtime": "Sup.",
     "unclosed": "Non clôturée"
+  },
+  "sameDayPayment": {
+    "pending": "En attente de paiement aujourd’hui",
+    "amount": "Montant encaissé maintenant",
+    "collect": "Enregistrer le paiement",
+    "hint": "Le paiement est ajouté aux ventes du jour. Le solde devient une créance en fin de journée.",
+    "online": "Connectez-vous à Internet pour enregistrer le paiement."
+  },
+  "vanGoods": {
+    "title": "Demandes de marchandise",
+    "newRequest": "Nouvelle demande",
+    "activity": "Suivi des marchandises",
+    "all": "Tout",
+    "pending": "En attente",
+    "received": "Reçu",
+    "cancelled": "Annulé",
+    "empty": "Aucune demande ou aucun transfert dans cette vue.",
+    "download": "Télécharger le PDF A4",
+    "preparing": "Préparation du PDF…",
+    "pdfSaved": "PDF enregistré",
+    "pdfTitle": "Bon de chargement dépôt",
+    "product": "Produit",
+    "reference": "Référence",
+    "quantity": "Quantité reçue",
+    "van": "Camion"
   },
   "cashHandover": {
     "sales": "Encaissements des ventes",

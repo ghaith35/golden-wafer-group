@@ -76,17 +76,39 @@ async function buildPreview(db: Db, companyId: string, { order, van, depot, pack
     entry.needed = qty(entry.needed + Number(line.baseQty));
     needs.set(line.productId, entry);
   }
-  const ids = [...needs.keys()];
-  const availability = await vanStockAvailability(db, companyId, van.id, ids, order.id);
-  const depotStock = depot ? await db.stockBatch.groupBy({
+  return orderLoadAvailability(db, companyId, van.id, depot?.id, [...needs.values()], order.id);
+}
+
+export async function orderLoadAvailability(
+  db: Db, companyId: string, vanId: string, depotId: string | undefined, rows: OrderLoadRow[], exceptOrderId?: string,
+) {
+  const ids = rows.map((row) => row.productId);
+  const availability = await vanStockAvailability(db, companyId, vanId, ids, exceptOrderId);
+  const depotStock = depotId ? await db.stockBatch.groupBy({
     by: ["productId"],
-    where: { companyId, storeId: depot.id, transferId: null, productId: { in: ids }, qty: { gt: 0 } },
+    where: { companyId, storeId: depotId, transferId: null, productId: { in: ids }, qty: { gt: 0 } },
     _sum: { qty: true },
   }) : [];
   const depotQty = new Map(depotStock.map((row) => [row.productId, Number(row._sum.qty ?? 0)]));
-  return [...needs.values()].map((row) => ({
+  return rows.map((row) => ({
     ...row, ...availability.get(row.productId), depotStock: qty(depotQty.get(row.productId) ?? 0),
   }));
+}
+
+export function orderLoadTransferLines(rows: OrderLoadRow[], fromVan: Record<string, number>) {
+  const ids = new Set(rows.map((row) => row.productId));
+  if (Object.keys(fromVan).some((id) => !ids.has(id))) fail("validation_error");
+
+  const transferLines = [];
+  for (const row of rows) {
+    const selected = Object.hasOwn(fromVan, row.productId) ? fromVan[row.productId] : 0;
+    if (!Number.isFinite(selected) || selected < 0 || Math.abs(qty(selected) - selected) > 1e-9 || selected > row.needed) fail("validation_error");
+    const remaining = qty(row.needed - selected);
+    if (selected > row.free || row.vanStock + 1e-9 < row.held) fail(`van_stock_changed: ${row.name}`, 409);
+    if (remaining > row.depotStock) fail(`insufficient_stock: ${row.name} (${row.depotStock}/${remaining})`);
+    if (remaining > 0) transferLines.push({ productId: row.productId, qty: remaining });
+  }
+  return transferLines;
 }
 
 export async function previewOrderLoad(companyId: string, saleId: string, vanId: string, status: LoadStatus = "DRAFT") {
@@ -122,26 +144,13 @@ export async function confirmAndLoadOrder(
     if (orderVersion && load.order.updatedAt.toISOString() !== orderVersion) fail("order_changed", 409);
     await lockStockProducts(tx, companyId, load.order.lines.map((line) => line.productId));
     const rows = await buildPreview(tx, companyId, load);
-    const ids = new Set(rows.map((row) => row.productId));
-    if (Object.keys(fromVan).some((id) => !ids.has(id))) fail("validation_error");
-
-    const transferLines = [];
-    for (const row of rows) {
-      const selected = Object.hasOwn(fromVan, row.productId) ? fromVan[row.productId] : 0;
-      if (!Number.isFinite(selected) || selected < 0 || Math.abs(qty(selected) - selected) > 1e-9 || selected > row.needed) fail("validation_error");
-      const remaining = qty(row.needed - selected);
-      if (selected > row.free || row.vanStock + 1e-9 < row.held) {
-        fail(`van_stock_changed: ${row.name}`, 409);
-      }
-      if (remaining > row.depotStock) fail(`insufficient_stock: ${row.name} (${row.depotStock}/${remaining})`);
-      if (remaining > 0) transferLines.push({ productId: row.productId, qty: remaining });
-    }
+    const transferLines = orderLoadTransferLines(rows, fromVan);
     if (transferLines.length) {
       if (!load.depot) fail("no_depot");
       const transfer = await declareTransfer(companyId, userId, {
         fromLocationId: load.depot.id, toLocationId: load.van.id,
         notes: `Commande ${load.order.number}`, lines: transferLines,
-      }, { tx });
+      }, { tx, sourceOrderId: saleId });
       if (transfer.status !== "CONFIRMED") fail("bad_status");
     }
     return tx.sale.update({
@@ -153,4 +162,14 @@ export async function confirmAndLoadOrder(
       include: { client: true, location: true, lines: { include: { product: true } } },
     });
   });
+}
+
+/** Latest confirmed depot delivery linked to this individual order. */
+export function orderDepotTransferWhere(companyId: string, sourceOrderId: string) {
+  return {
+    companyId, sourceOrderId, status: "CONFIRMED" as const,
+    fromLocation: { kind: "DEPOT" as const },
+    toLocation: { kind: "VAN" as const },
+    lines: { some: { confirmedQty: { gt: 0 } } },
+  };
 }

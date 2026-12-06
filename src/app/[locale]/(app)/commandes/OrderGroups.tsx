@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Check, ClipboardCheck, History, Package, Printer, Truck, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ErrText } from "@/components/ui/ErrText";
 import { OrderCartonQuantity } from "@/components/sales/OrderCartonQuantity";
+import { OrderLoadAllocations, orderLoadAllocations } from "@/components/sales/OrderLoadAllocations";
+import type { OrderLoadRow } from "@/lib/sales/order-load";
 import { OrderVanButtons } from "@/components/sales/OrderVanButtons";
 import { dzMoney } from "@/lib/format";
 import { orderGroupDestinations } from "@/lib/sales/order-group-destinations";
@@ -14,6 +16,7 @@ import type { OrderGroupSummary, SavedOrderGroup } from "@/lib/sales/order-group
 
 type Labels = Record<string, string>;
 type Screen = "review" | "history" | "saved";
+type StockSource = "all" | "van" | "depot";
 const endpoint = "/api/sales/order-groups";
 
 async function request<T>(url: string, body?: object): Promise<T> {
@@ -25,11 +28,29 @@ async function request<T>(url: string, body?: object): Promise<T> {
   return data;
 }
 
-function GroupSummary({ summary, locale, labels }: { summary: OrderGroupSummary; locale: string; labels: Labels }) {
+function GroupSummary({ summary, locale, labels, loadContent, source = "all" }: {
+  summary: OrderGroupSummary;
+  locale: string;
+  labels: Labels;
+  loadContent?: ReactNode;
+  source?: StockSource;
+}) {
+  const t = useTranslations("commandes.groups");
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
   const products = [...summary.products].sort((a, b) => a.name.localeCompare(b.name, locale));
   const productById = new Map(products.map((product) => [product.id, product]));
-  const destinations = orderGroupDestinations(summary);
+  const depotQuantities = new Map(summary.depotLoad?.products.map(({ productId, quantity }) => [productId, quantity]));
+  const destinations = orderGroupDestinations(summary).flatMap((destination) => {
+    if (source === "all" || !summary.depotLoad) return [destination];
+    const quantities = new Map(
+      [...destination.quantities].flatMap(([id, total]) => {
+        const depot = depotQuantities.get(id) ?? 0;
+        const quantity = source === "depot" ? depot : Math.round((total - depot) * 1000) / 1000;
+        return quantity > 0 ? [[id, quantity] as const] : [];
+      }),
+    );
+    return quantities.size ? [{ ...destination, quantities }] : [];
+  });
   return (
     <div className="space-y-5">
       <div className="overflow-hidden rounded-2xl border border-(--brand-500)/35 bg-linear-to-br from-(--brand-500)/18 via-(--bg-surface) to-(--bg-overlay) p-4 sm:p-5">
@@ -47,9 +68,14 @@ function GroupSummary({ summary, locale, labels }: { summary: OrderGroupSummary;
         </div>
       </div>
 
-      <section>
+      {loadContent ?? <section>
         <h3 className="mb-2 text-sm font-extrabold">{labels.pickList}</h3>
         <div className="space-y-3">
+          {destinations.length === 0 && (
+            <p className="rounded-xl border border-(--border-default) p-4 text-sm text-(--text-secondary)">
+              {t("emptySource")}
+            </p>
+          )}
           {destinations.map(({ key, name, orders, quantities }) => (
             <section key={key} className="overflow-hidden rounded-2xl border border-(--border-default)">
               <h4 className="flex items-center gap-2 border-b border-(--border-default) bg-(--brand-500)/10 px-3 py-2.5 text-sm font-extrabold sm:px-4">
@@ -76,7 +102,7 @@ function GroupSummary({ summary, locale, labels }: { summary: OrderGroupSummary;
             </section>
           ))}
         </div>
-      </section>
+      </section>}
 
       <details className="rounded-2xl border border-(--border-default)">
         <summary className="cursor-pointer px-4 py-3 text-sm font-extrabold">{labels.orders} <span className="text-(--text-secondary)">({format.format(summary.orders.length)})</span></summary>
@@ -118,6 +144,7 @@ export function OrderGroups({
   const [preview, setPreview] = useState<OrderGroupSummary | null>(null);
   const [groupId, setGroupId] = useState("");
   const [saved, setSaved] = useState<SavedOrderGroup | null>(null);
+  const [source, setSource] = useState<StockSource>("all");
   const [history, setHistory] = useState<SavedOrderGroup[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -125,6 +152,12 @@ export function OrderGroups({
   const [short, setShort] = useState<{ name: string; need: number; have: number }[]>([]);
   const [stale, setStale] = useState(false);
   const [vanId, setVanId] = useState("");
+  const [loadRows, setLoadRows] = useState<OrderLoadRow[] | null>(null);
+  const [choices, setChoices] = useState<Record<string, string>>({});
+  const allocations = orderLoadAllocations(loadRows ?? [], choices);
+  const blocked = allocations.some((row) => row.invalid || row.vanShort || row.packShort || row.depotShort);
+  const canConfirmLoad = !!loadRows?.length && !blocked;
+  const versions = preview ? Object.fromEntries(preview.orders.map((order) => [order.id, order.version])) : {};
   const van = vans.find((item) => item.id === vanId);
   const reviewSummary = preview && van
     ? { ...preview, orders: preview.orders.map((order) => ({ ...order, location: van.name, locationId: van.id })) }
@@ -151,6 +184,8 @@ export function OrderGroups({
     setScreen("review");
     setPreview(null);
     setVanId("");
+    setLoadRows(null);
+    setChoices({});
     clearError();
     setBusy(true);
     try {
@@ -164,14 +199,34 @@ export function OrderGroups({
     }
   }
 
+  async function selectVan(id: string) {
+    if (busy || !preview || stale) return;
+    setVanId(id);
+    setLoadRows(null);
+    setChoices({});
+    clearError();
+    if (!id) return;
+    setBusy(true);
+    try {
+      const result = await request<{ rows: OrderLoadRow[] }>(endpoint, { action: "load-preview", vanId: id, versions });
+      setLoadRows(result.rows);
+    } catch (cause) {
+      showError(cause);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function confirm() {
-    if (busy || !preview) return;
+    if (busy || !preview || (van && !canConfirmLoad)) return;
     setBusy(true);
     clearError();
     try {
       const result = await request<SavedOrderGroup>(endpoint, {
-        action: "confirm", id: groupId, vanId: van?.id, versions: Object.fromEntries(preview.orders.map((order) => [order.id, order.version])),
+        action: "confirm", id: groupId, vanId: van?.id, versions,
+        fromVan: van ? Object.fromEntries(allocations.map(({ row, selected }) => [row.productId, selected])) : undefined,
       });
+      setSource("all");
       setSaved(result);
       setScreen("saved");
       onConfirmed(result.summary.orders.map((order) => order.id));
@@ -229,9 +284,10 @@ export function OrderGroups({
         icon={screen === "history" ? <History size={20} /> : <ClipboardCheck size={20} />}
         width="lg"
         footer={screen === "review" && preview && !stale ? (
-          <div className="flex justify-end">
-            <Button disabled={busy} onClick={() => void confirm()} className="min-h-11">
-              <Check size={17} className="me-1.5" aria-hidden="true" />{busy ? labels.loading : labels.confirm}
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2 sm:flex sm:justify-end">
+            <Button variant="secondary" disabled={busy} onClick={() => setScreen(null)}>{t("cancel")}</Button>
+            <Button disabled={busy || (!!van && !canConfirmLoad)} onClick={() => void confirm()} className="min-h-11">
+              <Check size={17} className="me-1.5" aria-hidden="true" />{busy ? labels.loading : van ? (allocations.some(({ remaining }) => remaining > 0) ? t("confirmLoad") : t("loadConfirmReserve")) : labels.confirm}
             </Button>
           </div>
         ) : screen === "saved" && saved ? (
@@ -239,14 +295,22 @@ export function OrderGroups({
             <Button variant="ghost" onClick={() => void loadHistory()}>
               <ArrowLeft size={16} className="me-1.5 rtl:rotate-180" aria-hidden="true" />{labels.history}
             </Button>
-            <a
-              href={`/${locale}/commandes/groups/${saved.id}/doc`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-(--brand-500) px-4 text-sm font-extrabold text-(--brand-contrast)"
-            >
-              <Printer size={17} aria-hidden="true" />{labels.printBatch}
-            </a>
+            <div className="flex flex-wrap gap-2">
+              {!!saved.summary.depotLoad?.products.length && (
+                <a href={`/${locale}/commandes/groups/${saved.id}/depot`} target="_blank" rel="noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-(--brand-500) px-4 text-sm font-extrabold text-(--brand-contrast)">
+                  <Truck size={17} aria-hidden="true" />{tg("printDepot")}
+                </a>
+              )}
+              <a
+                href={`/${locale}/commandes/groups/${saved.id}/doc`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-(--border-default) px-4 text-sm font-extrabold"
+              >
+                <Printer size={17} aria-hidden="true" />{labels.printBatch}
+              </a>
+            </div>
           </div>
         ) : undefined}
       >
@@ -269,16 +333,42 @@ export function OrderGroups({
                 <h3 className="text-sm font-black">{t("loadPickVan")}</h3>
                 <p className="text-xs text-(--text-secondary)">{tg("vanTransferHint")}</p>
                 <OrderVanButtons vans={vans} selected={vanId} label={t("vanLabel")} disabled={busy}
-                  onSelect={(id) => { setVanId(vanId === id ? "" : id); if (!stale) clearError(); }} />
+                  onSelect={(id) => void selectVan(vanId === id ? "" : id)} />
               </section>
             )}
-            <GroupSummary summary={reviewSummary} labels={labels} locale={locale} />
+            <GroupSummary summary={reviewSummary} labels={labels} locale={locale} loadContent={van ? (
+              <section className="space-y-3">
+                <h3 className="flex items-center gap-2 text-sm font-black">
+                  <Truck size={18} className="text-(--brand-600)" aria-hidden="true" />
+                  {labels.pickList} · <bdi>{van.name}</bdi>
+                </h3>
+                {loadRows && <OrderLoadAllocations allocations={allocations} busy={busy}
+                  onChange={(id, value) => setChoices((previous) => ({ ...previous, [id]: value }))} />}
+                {!busy && error && !stale && <Button variant="secondary" onClick={() => void selectVan(van.id)}>{t("loadRefresh")}</Button>}
+              </section>
+            ) : undefined} />
           </div>
         )}
         {screen === "saved" && saved && (
           <>
             <p className="mb-3 text-sm text-(--text-secondary)">{dates.format(new Date(saved.createdAt))} · {saved.id.slice(0, 8).toUpperCase()}</p>
-            <GroupSummary summary={saved.summary} labels={labels} locale={locale} />
+            {saved.summary.depotLoad && (
+              <div role="group" aria-label={tg("stockSource")} className="mb-4 grid grid-cols-1 gap-1 rounded-xl border border-(--border-default) bg-(--bg-sunken) p-1 min-[360px]:grid-cols-3">
+                {(["all", "van", "depot"] as const).map((value) => {
+                  const Icon = value === "van" ? Truck : value === "depot" ? Package : ClipboardCheck;
+                  return (
+                    <button key={value} type="button" aria-pressed={source === value} onClick={() => setSource(value)}
+                      className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-center text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--brand-500) sm:text-sm ${source === value
+                        ? "bg-(--brand-500) text-(--brand-contrast) shadow-sm"
+                        : "text-(--text-secondary) hover:bg-(--bg-overlay)"}`}>
+                      <Icon size={16} className="shrink-0" aria-hidden="true" />
+                      {tg(value === "all" ? "sourceAll" : value === "van" ? "sourceVan" : "sourceDepot")}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <GroupSummary summary={saved.summary} labels={labels} locale={locale} source={source} />
           </>
         )}
         {screen === "history" && (
@@ -288,7 +378,7 @@ export function OrderGroups({
               <button
                 key={group.id}
                 type="button"
-                onClick={() => { setSaved(group); setScreen("saved"); }}
+                onClick={() => { setSource("all"); setSaved(group); setScreen("saved"); }}
                 disabled={busy}
                 className="flex w-full items-center gap-3 rounded-2xl border border-(--border-default) bg-(--bg-surface) p-3 text-start hover:border-(--brand-500)"
               >

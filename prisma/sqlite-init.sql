@@ -210,6 +210,7 @@ CREATE TABLE "transfers" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "companyId" TEXT NOT NULL,
     "seasonId" TEXT,
+    "sourceOrderId" TEXT,
     "number" TEXT NOT NULL,
     "fromLocationId" TEXT NOT NULL,
     "toLocationId" TEXT NOT NULL,
@@ -433,6 +434,7 @@ CREATE TABLE "sales" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "companyId" TEXT NOT NULL,
     "receiptDesign" TEXT,
+    "sameDayPaymentPending" BOOLEAN NOT NULL DEFAULT false,
     "receiptOldDebt" DECIMAL,
     "seasonId" TEXT,
     "kind" TEXT NOT NULL,
@@ -1104,6 +1106,9 @@ CREATE UNIQUE INDEX "stores_companyId_userId_key" ON "stores"("companyId", "user
 CREATE INDEX "transfers_companyId_status_idx" ON "transfers"("companyId", "status");
 
 -- CreateIndex
+CREATE INDEX "transfers_companyId_sourceOrderId_idx" ON "transfers"("companyId", "sourceOrderId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "transfers_companyId_number_key" ON "transfers"("companyId", "number");
 
 -- CreateIndex
@@ -1189,6 +1194,9 @@ CREATE INDEX "sales_companyId_status_idx" ON "sales"("companyId", "status");
 
 -- CreateIndex
 CREATE INDEX "sales_companyId_salesVanId_date_idx" ON "sales"("companyId", "salesVanId", "date");
+
+-- CreateIndex
+CREATE INDEX "sales_companyId_sameDayPaymentPending_date_idx" ON "sales"("companyId", "sameDayPaymentPending", "date");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "sales_companyId_kind_number_key" ON "sales"("companyId", "kind", "number");

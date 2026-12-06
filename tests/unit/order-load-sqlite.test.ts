@@ -81,6 +81,7 @@ describe("Van stock reservation when accepting an order", () => {
     const transfers = await prisma.transfer.findMany({ where: { companyId }, include: { lines: true } });
     expect(transfers).toHaveLength(1);
     expect(transfers[0].status).toBe("CONFIRMED");
+    expect(transfers[0].sourceOrderId).toBe(draft.id);
     expect(transfers[0].lines.map((line) => Number(line.confirmedQty))).toEqual([2]);
     expect((await vanHolds(companyId, vanId)).holds[0]).toMatchObject({ held: 14, free: 0 });
     await expect(load.confirmAndLoadOrder(companyId, userId, draft.id, vanId, { [productId]: 8 })).rejects.toThrow("bad_status");
@@ -412,21 +413,31 @@ describe("Order confirmation groups", () => {
     expect((await groupRequest({ action: "preview", ids: [first.id] })).status).toBe(409);
   });
 
-  it("transfers the group to the chosen van and never repeats the transfer on retry", async () => {
-    const { companyId, userId, vanId, depotId, order, stock } = await fixture(5, 10);
+  it("reserves free van stock and transfers only the group remainder, even on retry", async () => {
+    const { companyId, userId, vanId, depotId, productId, order, stock } = await fixture(5, 10);
     const destination = await prisma.store.create({ data: { companyId, name: "Chosen van", kind: "VAN" } });
+    await prisma.stockBatch.create({ data: { companyId, productId, storeId: destination.id, qty: 4, initialQty: 4, unitCost: 0.5 } });
+    await prisma.product.update({ where: { id: productId }, data: { stockQty: { increment: 4 } } });
     const orders = [await order(2), await order(3)];
     getSession.mockResolvedValue({ companyId, userId, role: "Admin" });
     const review = await groupRequest({ action: "preview", ids: orders.map(({ id }) => id) });
     expect(review.status).toBe(200);
     const { id, summary } = await review.json() as { id: string; summary: import("@/lib/sales/order-groups").OrderGroupSummary };
-    const body = { action: "confirm", id, vanId: destination.id, versions: Object.fromEntries(summary.orders.map((entry) => [entry.id, entry.version])) };
+    const versions = Object.fromEntries(summary.orders.map((entry) => [entry.id, entry.version]));
+    const loadPreview = await groupRequest({ action: "load-preview", vanId: destination.id, versions });
+    expect(loadPreview.status).toBe(200);
+    expect(await loadPreview.json()).toMatchObject({ rows: [{ productId, needed: 5, free: 4, depotStock: 10 }] });
+    const body = { action: "confirm", id, vanId: destination.id, versions, fromVan: { [productId]: 4 } };
+    expect((await groupRequest({ ...body, fromVan: { [productId]: 5 } })).status).toBe(409);
+    expect(await stock(depotId)).toBe(10);
     const confirmed = await groupRequest(body);
     expect(confirmed.status).toBe(200);
-    expect((await confirmed.json()).summary.orders).toMatchObject(orders.map(() => ({ locationId: destination.id, location: "Chosen van" })));
+    const { summary: savedSummary } = await confirmed.json();
+    expect(savedSummary.orders).toMatchObject(orders.map(() => ({ locationId: destination.id, location: "Chosen van" })));
+    expect(savedSummary.depotLoad).toEqual({ vanName: "Chosen van", products: [{ productId, quantity: 1 }] });
     expect((await groupRequest(body)).status).toBe(200);
     expect(await prisma.transfer.count({ where: { companyId, status: "CONFIRMED" } })).toBe(1);
-    expect(await stock(depotId)).toBe(5);
+    expect(await stock(depotId)).toBe(9);
     expect(await stock(destination.id)).toBe(5);
     expect(await stock(vanId)).toBe(5);
   });

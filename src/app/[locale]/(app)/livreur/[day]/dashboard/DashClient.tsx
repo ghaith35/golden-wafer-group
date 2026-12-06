@@ -74,6 +74,7 @@ export function DashClient({
 }) {
   const tProgress = useTranslations("tourProgress");
   const tStats = useTranslations("vanStatistics");
+  const tGoods = useTranslations("vanGoods");
   const tTill = useTranslations("cashHandover");
   const tDebts = useTranslations("driverDebts");
   const router = useRouter();
@@ -388,6 +389,7 @@ export function DashClient({
     { key: "factures", label: labels.factures, Icon: ReceiptText, cls: "bg-sky-500/15 text-sky-600", go: () => goPage(router, `/${locale}/livreur/${day}/factures`) },
     { key: "orders", label: labels.commandes, Icon: ClipboardList, cls: "bg-indigo-500/15 text-indigo-500", go: () => goPage(router, `/${locale}/livreur/${day}/commandes`) },
     { key: "demande", label: labels.restock ?? "Restock", Icon: PackageCheck, cls: "bg-teal-500/15 text-teal-600", go: () => goPage(router, `/${locale}/livreur/${day}/demande`) },
+    { key: "goodsRequests", label: tGoods("title"), Icon: ClipboardList, cls: "bg-teal-500/15 text-teal-600", go: () => goPage(router, `/${locale}/livreur/${day}/demande?view=requests`) },
     { key: "ready", label: labels.ready, badge: readyCount, Icon: Truck, cls: "bg-emerald-500/15 text-emerald-600", go: () => goPage(router, `/${locale}/livreur/${day}/commandes?ready=1`) },
     { key: "stock", label: role === "Vendeur" ? (labels.stockDepot ?? labels.stock) : labels.stock, Icon: Package, cls: "bg-amber-500/15 text-amber-600", go: () => goPage(router, `/${locale}/livreur/${day}/stock`) },
     { key: "till", label: labels.declare, Icon: Banknote, cls: "bg-lime-500/15 text-lime-600", go: () => { openTill(); } },
@@ -397,7 +399,7 @@ export function DashClient({
   // Vendeur (مندوب): orders/stock/expenses only — no sale creation, no
   // factures, no restock requests, no "ready to deliver" lane, no till
   // (cash-box) declaration. Money side = expenses only.
-  const notSeller = ["sale", "factures", "demande"];
+  const notSeller = ["sale", "factures", "demande", "goodsRequests"];
   const vendeurOnly = ["ready", "till"];
   const visibleTiles = canSell(role)
     ? tiles

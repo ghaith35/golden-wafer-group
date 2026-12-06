@@ -379,6 +379,7 @@ model Transfer {
   companyId      String
   company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
   seasonId       String?
+  sourceOrderId  String?
   number         String
   fromLocationId String
   fromLocation   Store          @relation("TransferFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
@@ -404,6 +405,7 @@ model Transfer {
   @@unique([companyId, number])
   @@unique([companyId, opId])
   @@index([companyId, status])
+  @@index([companyId, sourceOrderId])
   @@map("transfers")
 }
 
@@ -715,6 +717,7 @@ model Sale {
   companyId   String
   company     Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
   receiptDesign  String?
+  sameDayPaymentPending Boolean @default(false)
   receiptOldDebt Decimal?
   seasonId    String?
   kind        String
@@ -779,6 +782,7 @@ model Sale {
   @@index([companyId, clientId])
   @@index([companyId, status])
   @@index([companyId, salesVanId, date])
+  @@index([companyId, sameDayPaymentPending, date])
   @@map("sales")
 }
 

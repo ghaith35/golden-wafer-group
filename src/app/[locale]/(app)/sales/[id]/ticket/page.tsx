@@ -36,7 +36,7 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
   const width = "80" as const; // thermal tickets are 80mm only
   const total = Number(sale.total);
   const paid = Number(sale.paid);
-  const due = total - paid;
+  const due = sale.sameDayPaymentPending ? 0 : total - paid;
   // Balance already includes this ticket → old debt = current − due.
   const balance = Number(sale.client?.balance ?? 0);
   const qrDataUrl = await QRCode.toDataURL(

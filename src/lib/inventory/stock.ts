@@ -17,7 +17,7 @@ export function heldVanLines(companyId: string, locationId: string, exceptOrderI
   } satisfies Prisma.SaleLineWhereInput;
 }
 
-export async function vanStockAvailability(tx: Tx, companyId: string, vanId: string, productIds: string[], exceptOrderId: string) {
+export async function vanStockAvailability(tx: Tx, companyId: string, vanId: string, productIds: string[], exceptOrderId?: string) {
   const productId = { in: productIds };
   const stock = await tx.stockBatch.groupBy({
     by: ["productId"], where: { companyId, storeId: vanId, transferId: null, productId }, _sum: { qty: true },

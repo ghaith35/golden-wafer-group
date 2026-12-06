@@ -26367,6 +26367,7 @@ export namespace Prisma {
     id: string | null
     companyId: string | null
     seasonId: string | null
+    sourceOrderId: string | null
     number: string | null
     fromLocationId: string | null
     toLocationId: string | null
@@ -26385,6 +26386,7 @@ export namespace Prisma {
     id: string | null
     companyId: string | null
     seasonId: string | null
+    sourceOrderId: string | null
     number: string | null
     fromLocationId: string | null
     toLocationId: string | null
@@ -26403,6 +26405,7 @@ export namespace Prisma {
     id: number
     companyId: number
     seasonId: number
+    sourceOrderId: number
     number: number
     fromLocationId: number
     toLocationId: number
@@ -26431,6 +26434,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     seasonId?: true
+    sourceOrderId?: true
     number?: true
     fromLocationId?: true
     toLocationId?: true
@@ -26449,6 +26453,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     seasonId?: true
+    sourceOrderId?: true
     number?: true
     fromLocationId?: true
     toLocationId?: true
@@ -26467,6 +26472,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     seasonId?: true
+    sourceOrderId?: true
     number?: true
     fromLocationId?: true
     toLocationId?: true
@@ -26572,6 +26578,7 @@ export namespace Prisma {
     id: string
     companyId: string
     seasonId: string | null
+    sourceOrderId: string | null
     number: string
     fromLocationId: string
     toLocationId: string
@@ -26609,6 +26616,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     seasonId?: boolean
+    sourceOrderId?: boolean
     number?: boolean
     fromLocationId?: boolean
     toLocationId?: boolean
@@ -26634,6 +26642,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     seasonId?: boolean
+    sourceOrderId?: boolean
     number?: boolean
     fromLocationId?: boolean
     toLocationId?: boolean
@@ -26655,6 +26664,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     seasonId?: boolean
+    sourceOrderId?: boolean
     number?: boolean
     fromLocationId?: boolean
     toLocationId?: boolean
@@ -26676,6 +26686,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     seasonId?: boolean
+    sourceOrderId?: boolean
     number?: boolean
     fromLocationId?: boolean
     toLocationId?: boolean
@@ -26690,7 +26701,7 @@ export namespace Prisma {
     opId?: boolean
   }
 
-  export type TransferOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "number" | "fromLocationId" | "toLocationId" | "status" | "cashAmount" | "notes" | "declaredById" | "confirmedById" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["transfer"]>
+  export type TransferOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "sourceOrderId" | "number" | "fromLocationId" | "toLocationId" | "status" | "cashAmount" | "notes" | "declaredById" | "confirmedById" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["transfer"]>
   export type TransferInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     fromLocation?: boolean | StoreDefaultArgs<ExtArgs>
@@ -26725,6 +26736,7 @@ export namespace Prisma {
       id: string
       companyId: string
       seasonId: string | null
+      sourceOrderId: string | null
       number: string
       fromLocationId: string
       toLocationId: string
@@ -27175,6 +27187,7 @@ export namespace Prisma {
     readonly id: FieldRef<"Transfer", 'String'>
     readonly companyId: FieldRef<"Transfer", 'String'>
     readonly seasonId: FieldRef<"Transfer", 'String'>
+    readonly sourceOrderId: FieldRef<"Transfer", 'String'>
     readonly number: FieldRef<"Transfer", 'String'>
     readonly fromLocationId: FieldRef<"Transfer", 'String'>
     readonly toLocationId: FieldRef<"Transfer", 'String'>
@@ -43734,6 +43747,7 @@ export namespace Prisma {
     id: string | null
     companyId: string | null
     receiptDesign: string | null
+    sameDayPaymentPending: boolean | null
     receiptOldDebt: Decimal | null
     seasonId: string | null
     kind: string | null
@@ -43771,6 +43785,7 @@ export namespace Prisma {
     id: string | null
     companyId: string | null
     receiptDesign: string | null
+    sameDayPaymentPending: boolean | null
     receiptOldDebt: Decimal | null
     seasonId: string | null
     kind: string | null
@@ -43808,6 +43823,7 @@ export namespace Prisma {
     id: number
     companyId: number
     receiptDesign: number
+    sameDayPaymentPending: number
     receiptOldDebt: number
     seasonId: number
     kind: number
@@ -43867,6 +43883,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     receiptDesign?: true
+    sameDayPaymentPending?: true
     receiptOldDebt?: true
     seasonId?: true
     kind?: true
@@ -43904,6 +43921,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     receiptDesign?: true
+    sameDayPaymentPending?: true
     receiptOldDebt?: true
     seasonId?: true
     kind?: true
@@ -43941,6 +43959,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     receiptDesign?: true
+    sameDayPaymentPending?: true
     receiptOldDebt?: true
     seasonId?: true
     kind?: true
@@ -44065,6 +44084,7 @@ export namespace Prisma {
     id: string
     companyId: string
     receiptDesign: string | null
+    sameDayPaymentPending: boolean
     receiptOldDebt: Decimal | null
     seasonId: string | null
     kind: string
@@ -44121,6 +44141,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     receiptDesign?: boolean
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: boolean
     seasonId?: boolean
     kind?: boolean
@@ -44169,6 +44190,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     receiptDesign?: boolean
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: boolean
     seasonId?: boolean
     kind?: boolean
@@ -44213,6 +44235,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     receiptDesign?: boolean
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: boolean
     seasonId?: boolean
     kind?: boolean
@@ -44257,6 +44280,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     receiptDesign?: boolean
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: boolean
     seasonId?: boolean
     kind?: boolean
@@ -44290,7 +44314,7 @@ export namespace Prisma {
     opId?: boolean
   }
 
-  export type SaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "receiptDesign" | "receiptOldDebt" | "seasonId" | "kind" | "status" | "channel" | "number" | "clientId" | "locationId" | "tierId" | "createdById" | "salesVanId" | "deliveredById" | "tourneeId" | "sourceId" | "remise" | "total" | "paid" | "offList" | "qrScanned" | "isPortal" | "staffDraftEditable" | "orderPricingMode" | "saleLat" | "saleLng" | "saleDistM" | "confirmedAt" | "notes" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["sale"]>
+  export type SaleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "receiptDesign" | "sameDayPaymentPending" | "receiptOldDebt" | "seasonId" | "kind" | "status" | "channel" | "number" | "clientId" | "locationId" | "tierId" | "createdById" | "salesVanId" | "deliveredById" | "tourneeId" | "sourceId" | "remise" | "total" | "paid" | "offList" | "qrScanned" | "isPortal" | "staffDraftEditable" | "orderPricingMode" | "saleLat" | "saleLng" | "saleDistM" | "confirmedAt" | "notes" | "date" | "createdAt" | "updatedAt" | "opId", ExtArgs["result"]["sale"]>
   export type SaleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | Sale$clientArgs<ExtArgs>
@@ -44341,6 +44365,7 @@ export namespace Prisma {
       id: string
       companyId: string
       receiptDesign: string | null
+      sameDayPaymentPending: boolean
       receiptOldDebt: Prisma.Decimal | null
       seasonId: string | null
       kind: string
@@ -44848,6 +44873,7 @@ export namespace Prisma {
     readonly id: FieldRef<"Sale", 'String'>
     readonly companyId: FieldRef<"Sale", 'String'>
     readonly receiptDesign: FieldRef<"Sale", 'String'>
+    readonly sameDayPaymentPending: FieldRef<"Sale", 'Boolean'>
     readonly receiptOldDebt: FieldRef<"Sale", 'Decimal'>
     readonly seasonId: FieldRef<"Sale", 'String'>
     readonly kind: FieldRef<"Sale", 'String'>
@@ -87561,6 +87587,7 @@ export namespace Prisma {
     id: 'id',
     companyId: 'companyId',
     seasonId: 'seasonId',
+    sourceOrderId: 'sourceOrderId',
     number: 'number',
     fromLocationId: 'fromLocationId',
     toLocationId: 'toLocationId',
@@ -87779,6 +87806,7 @@ export namespace Prisma {
     id: 'id',
     companyId: 'companyId',
     receiptDesign: 'receiptDesign',
+    sameDayPaymentPending: 'sameDayPaymentPending',
     receiptOldDebt: 'receiptOldDebt',
     seasonId: 'seasonId',
     kind: 'kind',
@@ -89859,6 +89887,7 @@ export namespace Prisma {
     id?: StringFilter<"Transfer"> | string
     companyId?: StringFilter<"Transfer"> | string
     seasonId?: StringNullableFilter<"Transfer"> | string | null
+    sourceOrderId?: StringNullableFilter<"Transfer"> | string | null
     number?: StringFilter<"Transfer"> | string
     fromLocationId?: StringFilter<"Transfer"> | string
     toLocationId?: StringFilter<"Transfer"> | string
@@ -89883,6 +89912,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     seasonId?: SortOrderInput | SortOrder
+    sourceOrderId?: SortOrderInput | SortOrder
     number?: SortOrder
     fromLocationId?: SortOrder
     toLocationId?: SortOrder
@@ -89912,6 +89942,7 @@ export namespace Prisma {
     NOT?: TransferWhereInput | TransferWhereInput[]
     companyId?: StringFilter<"Transfer"> | string
     seasonId?: StringNullableFilter<"Transfer"> | string | null
+    sourceOrderId?: StringNullableFilter<"Transfer"> | string | null
     number?: StringFilter<"Transfer"> | string
     fromLocationId?: StringFilter<"Transfer"> | string
     toLocationId?: StringFilter<"Transfer"> | string
@@ -89936,6 +89967,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     seasonId?: SortOrderInput | SortOrder
+    sourceOrderId?: SortOrderInput | SortOrder
     number?: SortOrder
     fromLocationId?: SortOrder
     toLocationId?: SortOrder
@@ -89962,6 +89994,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Transfer"> | string
     companyId?: StringWithAggregatesFilter<"Transfer"> | string
     seasonId?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    sourceOrderId?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
     number?: StringWithAggregatesFilter<"Transfer"> | string
     fromLocationId?: StringWithAggregatesFilter<"Transfer"> | string
     toLocationId?: StringWithAggregatesFilter<"Transfer"> | string
@@ -91130,6 +91163,7 @@ export namespace Prisma {
     id?: StringFilter<"Sale"> | string
     companyId?: StringFilter<"Sale"> | string
     receiptDesign?: StringNullableFilter<"Sale"> | string | null
+    sameDayPaymentPending?: BoolFilter<"Sale"> | boolean
     receiptOldDebt?: DecimalNullableFilter<"Sale"> | Decimal | DecimalJsLike | number | string | null
     seasonId?: StringNullableFilter<"Sale"> | string | null
     kind?: StringFilter<"Sale"> | string
@@ -91177,6 +91211,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     receiptDesign?: SortOrderInput | SortOrder
+    sameDayPaymentPending?: SortOrder
     receiptOldDebt?: SortOrderInput | SortOrder
     seasonId?: SortOrderInput | SortOrder
     kind?: SortOrder
@@ -91229,6 +91264,7 @@ export namespace Prisma {
     NOT?: SaleWhereInput | SaleWhereInput[]
     companyId?: StringFilter<"Sale"> | string
     receiptDesign?: StringNullableFilter<"Sale"> | string | null
+    sameDayPaymentPending?: BoolFilter<"Sale"> | boolean
     receiptOldDebt?: DecimalNullableFilter<"Sale"> | Decimal | DecimalJsLike | number | string | null
     seasonId?: StringNullableFilter<"Sale"> | string | null
     kind?: StringFilter<"Sale"> | string
@@ -91276,6 +91312,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     receiptDesign?: SortOrderInput | SortOrder
+    sameDayPaymentPending?: SortOrder
     receiptOldDebt?: SortOrderInput | SortOrder
     seasonId?: SortOrderInput | SortOrder
     kind?: SortOrder
@@ -91321,6 +91358,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Sale"> | string
     companyId?: StringWithAggregatesFilter<"Sale"> | string
     receiptDesign?: StringNullableWithAggregatesFilter<"Sale"> | string | null
+    sameDayPaymentPending?: BoolWithAggregatesFilter<"Sale"> | boolean
     receiptOldDebt?: DecimalNullableWithAggregatesFilter<"Sale"> | Decimal | DecimalJsLike | number | string | null
     seasonId?: StringNullableWithAggregatesFilter<"Sale"> | string | null
     kind?: StringWithAggregatesFilter<"Sale"> | string
@@ -96022,6 +96060,7 @@ export namespace Prisma {
   export type TransferCreateInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     status?: string
     cashAmount?: Decimal | DecimalJsLike | number | string
@@ -96044,6 +96083,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     toLocationId: string
@@ -96064,6 +96104,7 @@ export namespace Prisma {
   export type TransferUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     cashAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -96086,6 +96127,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
@@ -96107,6 +96149,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     toLocationId: string
@@ -96124,6 +96167,7 @@ export namespace Prisma {
   export type TransferUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     cashAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -96140,6 +96184,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
@@ -97337,6 +97382,7 @@ export namespace Prisma {
   export type SaleCreateInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -97378,6 +97424,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -97417,6 +97464,7 @@ export namespace Prisma {
   export type SaleUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -97458,6 +97506,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -97498,6 +97547,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -97534,6 +97584,7 @@ export namespace Prisma {
   export type SaleUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -97565,6 +97616,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -102292,6 +102344,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     seasonId?: SortOrder
+    sourceOrderId?: SortOrder
     number?: SortOrder
     fromLocationId?: SortOrder
     toLocationId?: SortOrder
@@ -102314,6 +102367,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     seasonId?: SortOrder
+    sourceOrderId?: SortOrder
     number?: SortOrder
     fromLocationId?: SortOrder
     toLocationId?: SortOrder
@@ -102332,6 +102386,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     seasonId?: SortOrder
+    sourceOrderId?: SortOrder
     number?: SortOrder
     fromLocationId?: SortOrder
     toLocationId?: SortOrder
@@ -103233,6 +103288,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     receiptDesign?: SortOrder
+    sameDayPaymentPending?: SortOrder
     receiptOldDebt?: SortOrder
     seasonId?: SortOrder
     kind?: SortOrder
@@ -103280,6 +103336,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     receiptDesign?: SortOrder
+    sameDayPaymentPending?: SortOrder
     receiptOldDebt?: SortOrder
     seasonId?: SortOrder
     kind?: SortOrder
@@ -103317,6 +103374,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     receiptDesign?: SortOrder
+    sameDayPaymentPending?: SortOrder
     receiptOldDebt?: SortOrder
     seasonId?: SortOrder
     kind?: SortOrder
@@ -113330,6 +113388,7 @@ export namespace Prisma {
   export type TransferCreateWithoutCompanyInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     status?: string
     cashAmount?: Decimal | DecimalJsLike | number | string
@@ -113350,6 +113409,7 @@ export namespace Prisma {
   export type TransferUncheckedCreateWithoutCompanyInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     toLocationId: string
@@ -113445,6 +113505,7 @@ export namespace Prisma {
   export type SaleCreateWithoutCompanyInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -113484,6 +113545,7 @@ export namespace Prisma {
   export type SaleUncheckedCreateWithoutCompanyInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -114646,6 +114708,7 @@ export namespace Prisma {
     id?: StringFilter<"Transfer"> | string
     companyId?: StringFilter<"Transfer"> | string
     seasonId?: StringNullableFilter<"Transfer"> | string | null
+    sourceOrderId?: StringNullableFilter<"Transfer"> | string | null
     number?: StringFilter<"Transfer"> | string
     fromLocationId?: StringFilter<"Transfer"> | string
     toLocationId?: StringFilter<"Transfer"> | string
@@ -114746,6 +114809,7 @@ export namespace Prisma {
     id?: StringFilter<"Sale"> | string
     companyId?: StringFilter<"Sale"> | string
     receiptDesign?: StringNullableFilter<"Sale"> | string | null
+    sameDayPaymentPending?: BoolFilter<"Sale"> | boolean
     receiptOldDebt?: DecimalNullableFilter<"Sale"> | Decimal | DecimalJsLike | number | string | null
     seasonId?: StringNullableFilter<"Sale"> | string | null
     kind?: StringFilter<"Sale"> | string
@@ -116487,6 +116551,7 @@ export namespace Prisma {
   export type SaleCreateWithoutTierInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -116527,6 +116592,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -118221,6 +118287,7 @@ export namespace Prisma {
   export type SaleCreateWithoutCreatedByInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -118261,6 +118328,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -119155,6 +119223,7 @@ export namespace Prisma {
   export type TransferCreateWithoutFromLocationInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     status?: string
     cashAmount?: Decimal | DecimalJsLike | number | string
@@ -119176,6 +119245,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     toLocationId: string
     status?: string
@@ -119204,6 +119274,7 @@ export namespace Prisma {
   export type TransferCreateWithoutToLocationInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     status?: string
     cashAmount?: Decimal | DecimalJsLike | number | string
@@ -119225,6 +119296,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     status?: string
@@ -119319,6 +119391,7 @@ export namespace Prisma {
   export type SaleCreateWithoutLocationInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -119359,6 +119432,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -120841,6 +120915,7 @@ export namespace Prisma {
   export type TransferCreateWithoutLinesInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     status?: string
     cashAmount?: Decimal | DecimalJsLike | number | string
@@ -120862,6 +120937,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     toLocationId: string
@@ -120968,6 +121044,7 @@ export namespace Prisma {
   export type TransferUpdateWithoutLinesInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     cashAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -120989,6 +121066,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
@@ -122739,6 +122817,7 @@ export namespace Prisma {
   export type SaleCreateWithoutClientInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -122779,6 +122858,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -126385,6 +126465,7 @@ export namespace Prisma {
   export type SaleCreateWithoutChildrenInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -126425,6 +126506,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -126468,6 +126550,7 @@ export namespace Prisma {
   export type SaleCreateWithoutSourceInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -126508,6 +126591,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -127066,6 +127150,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutChildrenInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -127106,6 +127191,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -127412,6 +127498,7 @@ export namespace Prisma {
   export type SaleCreateWithoutLinesInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -127452,6 +127539,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -127577,6 +127665,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutLinesInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -127617,6 +127706,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -127916,6 +128006,7 @@ export namespace Prisma {
   export type SaleCreateWithoutReturnsInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -127956,6 +128047,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -128308,6 +128400,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutReturnsInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -128348,6 +128441,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -128994,6 +129088,7 @@ export namespace Prisma {
   export type SaleCreateWithoutTourneeInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -129034,6 +129129,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -131826,6 +131922,7 @@ export namespace Prisma {
   export type TransferCreateWithoutHoldingBatchesInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     status?: string
     cashAmount?: Decimal | DecimalJsLike | number | string
@@ -131847,6 +131944,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     toLocationId: string
@@ -132188,6 +132286,7 @@ export namespace Prisma {
   export type TransferUpdateWithoutHoldingBatchesInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     cashAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -132209,6 +132308,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
@@ -134287,6 +134387,7 @@ export namespace Prisma {
   export type TransferCreateWithoutVersementsInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     status?: string
     cashAmount?: Decimal | DecimalJsLike | number | string
@@ -134308,6 +134409,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     toLocationId: string
@@ -134629,6 +134731,7 @@ export namespace Prisma {
   export type TransferUpdateWithoutVersementsInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     cashAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -134650,6 +134753,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
@@ -138068,6 +138172,7 @@ export namespace Prisma {
   export type TransferCreateManyCompanyInput = {
     id?: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     toLocationId: string
@@ -138108,6 +138213,7 @@ export namespace Prisma {
   export type SaleCreateManyCompanyInput = {
     id?: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -139030,6 +139136,7 @@ export namespace Prisma {
   export type TransferUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     cashAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -139050,6 +139157,7 @@ export namespace Prisma {
   export type TransferUncheckedUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
@@ -139070,6 +139178,7 @@ export namespace Prisma {
   export type TransferUncheckedUpdateManyWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
@@ -139158,6 +139267,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -139197,6 +139307,7 @@ export namespace Prisma {
   export type SaleUncheckedUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -139236,6 +139347,7 @@ export namespace Prisma {
   export type SaleUncheckedUpdateManyWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -140294,6 +140406,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -140475,6 +140588,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutTierInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -140515,6 +140629,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -140554,6 +140669,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -141349,6 +141465,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -141617,6 +141734,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -141657,6 +141775,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -141696,6 +141815,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -141784,6 +141904,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     toLocationId: string
     status?: string
@@ -141801,6 +141922,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     seasonId?: string | null
+    sourceOrderId?: string | null
     number: string
     fromLocationId: string
     status?: string
@@ -141841,6 +141963,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -142036,6 +142159,7 @@ export namespace Prisma {
   export type TransferUpdateWithoutFromLocationInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     cashAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -142057,6 +142181,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142077,6 +142202,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     toLocationId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142093,6 +142219,7 @@ export namespace Prisma {
   export type TransferUpdateWithoutToLocationInput = {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     cashAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -142114,6 +142241,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142134,6 +142262,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: StringFieldUpdateOperationsInput | string
     fromLocationId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -142221,6 +142350,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutLocationInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -142261,6 +142391,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -142300,6 +142431,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -142915,6 +143047,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -143085,6 +143218,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutClientInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -143125,6 +143259,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -143164,6 +143299,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -144236,6 +144372,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -144300,6 +144437,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutSourceInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -144340,6 +144478,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -144379,6 +144518,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -144546,6 +144686,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
     receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
     seasonId?: string | null
     kind: string
@@ -144611,6 +144752,7 @@ export namespace Prisma {
   export type SaleUpdateWithoutTourneeInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -144651,6 +144793,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -144690,6 +144833,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
     receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string

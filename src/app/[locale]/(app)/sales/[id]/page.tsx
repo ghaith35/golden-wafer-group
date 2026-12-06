@@ -1,6 +1,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect, notFound } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
+import { orderDepotTransferWhere } from "@/lib/sales/order-load";
 import { prisma } from "@/lib/db";
 import { SaleActions } from "./SaleActions";
 import { BackButton } from "@/components/ui/BackButton";
@@ -11,7 +12,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ loc
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
   const t = await getTranslations("sales");
-  const [sale, locations] = await Promise.all([
+  const [sale, locations, depotTransfer] = await Promise.all([
     prisma.sale.findFirst({
       where: { id, companyId: session.companyId },
       include: {
@@ -34,6 +35,10 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ loc
       },
     }),
     prisma.store.findMany({ where: { companyId: session.companyId, isActive: true }, include: { user: { select: { role: true } } }, orderBy: { name: "asc" } }),
+    session.role === "Admin" ? prisma.transfer.findFirst({
+      where: orderDepotTransferWhere(session.companyId, id),
+      select: { id: true },
+    }) : null,
   ]);
   if (!sale) notFound();
 
@@ -42,7 +47,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ loc
       <BackButton fallback={`/${locale}/commandes`} />
       <SaleActions
         locale={locale}
-        sale={JSON.parse(JSON.stringify(sale))}
+        sale={JSON.parse(JSON.stringify({ ...sale, hasDepotTransfer: !!depotTransfer }))}
         locations={locations.map((l) => ({ id: l.id, name: l.name, kind: l.kind, noStock: l.kind === "VAN" && l.user?.role === "Vendeur" }))}
         labels={{
           client: t("client"), walkin: t("walkin"), total: t("total"), paid: t("paid"), due: t("due"),

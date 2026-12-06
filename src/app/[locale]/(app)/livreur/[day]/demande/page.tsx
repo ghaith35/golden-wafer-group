@@ -14,10 +14,13 @@ import { DemandeClient } from "./DemandeClient";
 /// confirms immediately, no van-side confirmation step.
 export default async function LivreurDemandePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; day: string }>;
+  searchParams: Promise<{ view?: string }>;
 }) {
   const { locale, day } = await params;
+  const { view } = await searchParams;
   setRequestLocale(locale);
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
@@ -56,8 +59,8 @@ export default async function LivreurDemandePage({
     prisma.transfer.findMany({
       where: { companyId: session.companyId, toLocationId: van.id },
       include: {
-        fromLocation: { select: { name: true } },
-        lines: { include: { product: { select: { id: true, name: true, baseUnitId: true, baseUnit: { select: { id: true, name: true } }, conversions: { select: { unitId: true, factor: true, unit: { select: { name: true } } } } } } } },
+        fromLocation: { select: { name: true, kind: true } },
+        lines: { include: { product: { select: { id: true, name: true, reference: true, baseUnitId: true, baseUnit: { select: { id: true, name: true } }, conversions: { select: { unitId: true, factor: true, unit: { select: { name: true } } } } } } } },
       },
       orderBy: { date: "desc" },
       take: 30,
@@ -68,6 +71,17 @@ export default async function LivreurDemandePage({
     }),
   ]);
 
+  const orderIds = [...new Set(transfers.flatMap((transfer) => transfer.sourceOrderId ? [transfer.sourceOrderId] : []))];
+  const linkedOrders = orderIds.length ? await prisma.sale.findMany({
+    where: { companyId: session.companyId, id: { in: orderIds }, kind: "ORDER" },
+    select: { id: true, number: true },
+  }) : [];
+  const orderNumbers = new Map(linkedOrders.map(({ id, number }) => [id, number]));
+  const requests = transfers.map((transfer) => ({
+    ...transfer,
+    orderNumber: transfer.sourceOrderId ? orderNumbers.get(transfer.sourceOrderId) : undefined,
+  }));
+
   const depotStocks: Record<string, Record<string, number>> = {};
   for (const b of batches) {
     if (!b.storeId) continue;
@@ -77,6 +91,8 @@ export default async function LivreurDemandePage({
   // A goods request is open at any time — before, during or after the tour.
   return (
     <DemandeClient
+      key={view === "requests" ? "requests" : "compose"}
+      initialView={view === "requests" ? "requests" : "compose"}
       locale={locale}
       day={day}
       vanId={van.id}
@@ -86,7 +102,7 @@ export default async function LivreurDemandePage({
       depots={JSON.parse(JSON.stringify(depots))}
       depotStocks={depotStocks}
       vanStock={depotStocks[van.id] ?? {}}
-      initialRequests={JSON.parse(JSON.stringify(transfers))}
+      initialRequests={JSON.parse(JSON.stringify(requests))}
       allowPieces={settings?.pieceSalesEnabled ?? false}
       labels={{
         restock: t("restock"), restockHint: t("restockHint"), myRequests: t("myRequests"),

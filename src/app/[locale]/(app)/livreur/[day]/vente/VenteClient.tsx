@@ -187,7 +187,7 @@ export function VenteClient({
   /// Edit mode: tapping a product already in the facture edits its single
   /// line — one line per product, never duplicates.
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
-  const [paid, setPaid] = useState(editingTicket ? String(editingTicket.paid) : "");
+  const [paymentOverride, setPaymentOverride] = useState<string | null>(editingTicket ? String(editingTicket.paid) : null);
   /// The order in progress is backed up in this tab's session storage, so a
   /// reload for ANY reason (offline switch, app update, accidental refresh)
   /// never costs the driver his selection. Per van + client; cleared the moment
@@ -206,17 +206,17 @@ export function VenteClient({
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore on mount
       setLines(d.lines);
       if (d.manualTierId === null || typeof d.manualTierId === "string") setManualTierId(d.manualTierId);
-      if (d.paidTouched && typeof d.paid === "string") setPaid(d.paid);
+      if (d.paidTouched && typeof d.paid === "string") setPaymentOverride(d.paid);
     } catch { /* corrupt draft: ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (editingTicket) return;
     try {
-      if (lines.length) sessionStorage.setItem(draftKey, JSON.stringify({ t: Date.now(), lines, paid, paidTouched: !!paid.trim(), manualTierId }));
+      if (lines.length) sessionStorage.setItem(draftKey, JSON.stringify({ t: Date.now(), lines, paid: paymentOverride, paidTouched: paymentOverride !== null, manualTierId }));
       else sessionStorage.removeItem(draftKey);
     } catch { /* storage full / private mode */ }
-  }, [lines, paid, draftKey, editingTicket, manualTierId]);
+  }, [lines, paymentOverride, draftKey, editingTicket, manualTierId]);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -540,6 +540,7 @@ export function VenteClient({
   const total = effLines.reduce((s, l) => s + l.qty * l.unitPrice, 0);
   // Exact total (decimals kept when there are any) — same text everywhere it is shown.
   const totalTxt = dzMoney(total, Math.round(total * 100) % 100 !== 0 ? 2 : 0);
+  const paid = paymentOverride ?? String(Math.round(total * 100) / 100);
   const paidNow = Number(paid.trim().replace(",", "."));
   const validPayment = Number.isFinite(paidNow) && paidNow >= 0;
   const dueNow = validPayment ? Math.max(0, Math.round(total * 100) - Math.round(paidNow * 100)) / 100 : null;
@@ -756,7 +757,7 @@ export function VenteClient({
         });
         setLines([]);
         setShowFacture(false);
-        setPaid("");
+        setPaymentOverride(null);
         endClientSelection();
         const remainingStock = { ...baseStock };
         for (const [productId, qty] of cartStock) remainingStock[productId] = (remainingStock[productId] ?? 0) - qty;
@@ -777,7 +778,7 @@ export function VenteClient({
           paid: snapPaid,
           remise: 0,
           oldDebt: priorOfflineDebt,
-          newDebt: priorOfflineDebt === null ? null : priorOfflineDebt + snapTotal - snapPaid,
+          newDebt: priorOfflineDebt === null ? null : priorOfflineDebt,
           client: snapClient ? { name: snapClient.name, code: snapClient.code, phone: snapClient.phone, tierName: null } : null,
           location: { name: vanName },
           seller: driver?.fullName ?? null,
@@ -810,7 +811,7 @@ export function VenteClient({
         setDoneTicket(offlineReceipt);
         setLines([]);
         setShowFacture(false);
-        setPaid("");
+        setPaymentOverride(null);
         endClientSelection();
       } finally {
         setSaving(false);
@@ -1079,8 +1080,8 @@ export function VenteClient({
           </div>
           <div className="flex items-center gap-2">
             <span className="shrink-0 text-sm font-bold opacity-70">{labels.paid}</span>
-            <Input className="min-w-0" value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" placeholder="0" dir="ltr" />
-            <Button type="button" variant="outline" className="shrink-0 whitespace-nowrap px-2.5" onClick={() => setPaid(String(Math.round(total * 100) / 100))} data-testid="pay-all">
+            <Input className="min-w-0" value={paid} onChange={(e) => setPaymentOverride(e.target.value)} inputMode="decimal" placeholder="0" dir="ltr" />
+            <Button type="button" variant="outline" className="shrink-0 whitespace-nowrap px-2.5" onClick={() => setPaymentOverride(null)} data-testid="pay-all">
               {labels.payAll}
             </Button>
           </div>

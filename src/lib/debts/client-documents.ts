@@ -4,7 +4,7 @@ import { money2 } from "@/lib/employees/payroll";
 export async function clientDebtDocuments(db: Pick<Prisma.TransactionClient, "sale">, companyId: string, clientId: string, balance: number) {
   const sales = await db.sale.findMany({
     where: {
-      companyId, clientId, status: { in: ["DELIVERED", "INVOICED"] },
+      companyId, clientId, sameDayPaymentPending: false, status: { in: ["DELIVERED", "INVOICED"] },
       OR: [{ kind: { in: ["DELIVERY", "TICKET"] } }, { kind: "INVOICE", sourceId: null }],
       total: { gt: db.sale.fields.paid },
     },

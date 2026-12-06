@@ -25,6 +25,7 @@ import { ClientName } from "@/components/clients/ClientName";
 export type SaleDetail = {
   id: string;
   kind: string;
+  hasDepotTransfer?: boolean;
   status: string;
   channel: string;
   number: string;
@@ -194,6 +195,7 @@ export function SaleActions({
   canEdit?: boolean;
 }) {
   const router = useRouter();
+  const tGroups = useTranslations("commandes.groups");
   const t = useTranslations("sales");
   const [locationId, setLocationId] = useState(sale.locationId ?? "");
   const [assignTo, setAssignTo] = useState(sale.locationId ?? "");
@@ -365,6 +367,12 @@ export function SaleActions({
                   <Button onClick={() => setBcOpen(true)} className="gap-1.5">
                     <Printer size={14} />{labels.printOrder ?? "Print order"}
                   </Button>
+                )}
+                {isAdmin && sale.kind === "ORDER" && !cancelled && sale.hasDepotTransfer && (
+                  <Link href={`/${locale}/sales/${sale.id}/depot`} target="_blank" rel="noreferrer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-(--brand-500) bg-(--gold-wash) px-3 py-1 text-xs font-black text-(--gold-text)">
+                    <Truck size={15} aria-hidden="true" />{tGroups("printDepot")}
+                  </Link>
                 )}
                 {sale.kind !== "ORDER" && (
                   <Button onClick={() => setModal("facture")} className="gap-1.5">

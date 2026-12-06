@@ -72,16 +72,17 @@ export function HandoverClient({
   labels: Record<string, string>;
 }) {
   const router = useRouter();
-  const [amount, setAmount] = useState("");
+  const [amountOverride, setAmount] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const closed = row?.close?.status === "CLOSED";
-  const remaining = Math.max(0, (row?.dueCash ?? 0) - (row?.remitted ?? 0));
+  const remaining = Math.max(0, Math.round(((row?.dueCash ?? 0) - (row?.remitted ?? 0)) * 100) / 100);
+  const amount = amountOverride ?? String(remaining);
 
-  async function act(kind: "declare" | "remit" | "close" | "reopen", amountOverride?: string) {
-    const val = amountOverride ?? amount;
+  async function act(kind: "declare" | "remit" | "close" | "reopen") {
+    const val = amount;
     if (kind !== "reopen" && kind !== "close" && !(Number(val) >= 0 && val !== "")) {
       setError("bad_amount");
       return;
@@ -107,7 +108,7 @@ export function HandoverClient({
         setError(d?.error ?? "failed");
         return;
       }
-      setAmount("");
+      setAmount(null);
       setNotes("");
       if (kind === "close") celebrate();
       else if (kind !== "reopen") haptic("success");
@@ -218,10 +219,7 @@ export function HandoverClient({
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Button
                   variant="secondary"
-                  onClick={() => {
-                    setAmount(row.declared != null ? String(row.declared) : "");
-                    void act("declare");
-                  }}
+                  onClick={() => void act("declare")}
                   disabled={busy}
                   className="flex-1"
                 >
@@ -231,11 +229,7 @@ export function HandoverClient({
                   <>
                     <Button
                       variant="secondary"
-                      onClick={() => {
-                        const v = amount === "" ? String(remaining) : amount;
-                        setAmount(v);
-                        void act("remit", v);
-                      }}
+                      onClick={() => void act("remit")}
                       disabled={busy}
                       className="flex-1"
                     >
