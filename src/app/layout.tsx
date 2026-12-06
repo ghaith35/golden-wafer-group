@@ -34,9 +34,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             discover them late. */}
         <link rel="preload" href="/fonts/cairo-var-arabic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/cairo-var-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        {/* Theme init must run before paint: plain script in <head> is
-            blocking by default — next/script beforeInteractive must NOT be
-            nested here (React warns: script tag inside component). */}
+      </head>
+      {/* suppressHydrationWarning: browser extensions sometimes add their own
+          attributes to <body> before React hydrates. */}
+      <body suppressHydrationWarning>
+        {/* Run before visible markup and keep positional inline scripts out of
+            the head, where extensions can insert their own scripts. */}
         <script
           id="theme-init"
           dangerouslySetInnerHTML={{
@@ -54,10 +57,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             __html: `(function(){try{if(window.distribuili&&window.distribuili.setZoom)return;var r=localStorage.getItem('dili_ui_zoom');if(r===null)return;var n=Math.min(150,Math.max(70,Math.round(Number(r)/10)*10));if(!isFinite(n)||n===100)return;var d=document.documentElement;d.style.zoom=String(n/100);d.setAttribute('data-ui-zoom',String(n));d.style.setProperty('--ui-zoom',String(n/100))}catch(e){}})()`,
           }}
         />
-      </head>
-      {/* suppressHydrationWarning: browser extensions sometimes add their own
-          attributes to <body> before React hydrates. */}
-      <body suppressHydrationWarning>
         <SwRegister />
         <OfflineBackGuard />
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>

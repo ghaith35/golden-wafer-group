@@ -1,6 +1,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
+import { addDaysKey, algiersDayKey, algiersDayRange, weekStartKey } from "@/lib/tournees/days";
 import { prisma } from "@/lib/db";
 import { getLivreurVan } from "../../_data";
 import { parseDay } from "../../_days";
@@ -29,6 +30,11 @@ export default async function LivreurDemandePage({
   const van = await getLivreurVan(session.companyId, session.userId);
   if (!van) redirect(`/${locale}/livreur`);
 
+  const weekStart = weekStartKey(algiersDayKey(new Date()));
+  const weekRange = {
+    gte: algiersDayRange(new Date(`${weekStart}T12:00:00Z`)).gte,
+    lt: algiersDayRange(new Date(`${addDaysKey(weekStart, 7)}T12:00:00Z`)).gte,
+  };
   const [products, categories, depots, batches, transfers, settings] = await Promise.all([
     prisma.product.findMany({
       where: { companyId: session.companyId, isActive: true },
@@ -57,13 +63,12 @@ export default async function LivreurDemandePage({
       _sum: { qty: true },
     }),
     prisma.transfer.findMany({
-      where: { companyId: session.companyId, toLocationId: van.id },
+      where: { companyId: session.companyId, toLocationId: van.id, date: weekRange },
       include: {
         fromLocation: { select: { name: true, kind: true } },
         lines: { include: { product: { select: { id: true, name: true, reference: true, baseUnitId: true, baseUnit: { select: { id: true, name: true } }, conversions: { select: { unitId: true, factor: true, unit: { select: { name: true } } } } } } } },
       },
       orderBy: { date: "desc" },
-      take: 30,
     }),
     prisma.companySettings.findUnique({
       where: { companyId: session.companyId },
@@ -92,6 +97,7 @@ export default async function LivreurDemandePage({
   return (
     <DemandeClient
       key={view === "requests" ? "requests" : "compose"}
+      weekStart={weekStart}
       initialView={view === "requests" ? "requests" : "compose"}
       locale={locale}
       day={day}

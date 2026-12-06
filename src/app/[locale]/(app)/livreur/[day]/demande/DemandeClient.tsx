@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { ArrowDownUp, ArrowLeft, ClipboardList, Download, Minus, PackageCheck, Plus, Trash2, Truck, Warehouse } from "lucide-react";
+import { ArrowDownUp, ArrowLeft, ClipboardList, Download, FileText, Minus, PackageCheck, Plus, Trash2, Truck, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -14,6 +14,7 @@ import { pendingEffects } from "@/lib/sync/offline-rules";
 import type { OutboxRow } from "@/lib/sync/offline-db";
 import { beepAdd, beepConfirm } from "@/lib/beep";
 import { useSyncedState } from "@/lib/data-sync";
+import { algiersDayKey, weekStartKey } from "@/lib/tournees/days";
 import { fmtDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,7 @@ const DEPOT_KEY = "dili_restock_depot_v1";
 /// immediately, no van-side confirmation step.
 export function DemandeClient({
   initialView,
+  weekStart,
   locale,
   day,
   vanId,
@@ -63,6 +65,7 @@ export function DemandeClient({
   labels,
 }: {
   initialView: "requests" | "compose";
+  weekStart: string;
   locale: string;
   day: string;
   vanId: string;
@@ -80,7 +83,9 @@ export function DemandeClient({
   const t = useTranslations("vanGoods");
   const [view, setView] = useState(initialView);
   const [filter, setFilter] = useState<"all" | "pending" | "received">("all");
-  const [downloading, setDownloading] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ number: string; blob?: Blob; pages: string[]; failed?: boolean } | null>(null);
+  const [savingPdf, setSavingPdf] = useState(false);
+  const [pdfMessage, setPdfMessage] = useState<"saved" | "failed" | null>(null);
   const [cat, setCat] = useState("");
   const [pq, setPq] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
@@ -370,18 +375,25 @@ export function DemandeClient({
     }
   }
 
-  const receivedCount = rows.filter((row) => row.status === "CONFIRMED").length;
-  const visibleRows = rows.filter((row) => filter === "all" ||
+  const inWeek = (date: Date) => !Number.isNaN(date.getTime()) && weekStartKey(algiersDayKey(date)) === weekStart;
+  const weeklyRows = rows.filter((row) => inWeek(new Date(row.date as string)));
+  const weeklyPending = pendingReqs.filter((row) => inWeek(new Date(row.ts)));
+  const receivedCount = weeklyRows.filter((row) => row.status === "CONFIRMED").length;
+  const visibleRows = weeklyRows.filter((row) => filter === "all" ||
     row.status === (filter === "received" ? "CONFIRMED" : "DECLARED"));
-  const visiblePending = filter === "received" ? [] : pendingReqs;
+  const visiblePending = filter === "received" ? [] : weeklyPending;
+  const counts = {
+    all: weeklyRows.length + weeklyPending.length,
+    pending: weeklyRows.filter((row) => row.status === "DECLARED").length + weeklyPending.length,
+    received: receivedCount,
+  };
 
-  async function downloadTransfer(row: SyncedReq) {
-    setDownloading(row.id);
-    setError(null);
-    setNotice(null);
+  async function previewTransfer(row: SyncedReq) {
+    setPreview({ number: row.number, pages: [] });
+    setPdfMessage(null);
     try {
-      const [{ buildDepotTransferPdf }, { savePdfFile }] = await Promise.all([
-        import("@/lib/pdf/depotTransferPdf"), import("@/lib/share-ticket"),
+      const [{ buildDepotTransferPdf }, { pdfBlobToPngs }] = await Promise.all([
+        import("@/lib/pdf/depotTransferPdf"), import("@/lib/pdf/pdfToImages"),
       ]);
       const blob = await buildDepotTransferPdf({
         locale, number: row.number, orderNumber: row.orderNumber, van: vanName, depot: row.fromLocation?.name ?? "—",
@@ -393,13 +405,28 @@ export function DemandeClient({
           quantity: colisText(line.productId, Number(line.confirmedQty), line.product),
         })),
       });
-      const result = await savePdfFile({ fileName: `depot-${row.number.replace(/[^\w-]/g, "-")}.pdf`, blob });
-      if (result === "failed") setError("failed");
-      if (result === "saved") setNotice(t("pdfSaved"));
+      const { images } = await pdfBlobToPngs(blob, 120);
+      setPreview((current) => current?.number === row.number ? { ...current, blob, pages: images } : current);
     } catch {
-      setError("failed");
+      setPreview((current) => current?.number === row.number ? { ...current, failed: true } : current);
+    }
+  }
+
+  async function saveTransferPdf() {
+    if (!preview?.blob || savingPdf) return;
+    setSavingPdf(true);
+    setPdfMessage(null);
+    try {
+      const { savePdfFile } = await import("@/lib/share-ticket");
+      const result = await savePdfFile({
+        fileName: `depot-${preview.number.replace(/[^\w-]/g, "-")}.pdf`,
+        blob: preview.blob,
+      });
+      if (result !== "cancelled") setPdfMessage(result);
+    } catch {
+      setPdfMessage("failed");
     } finally {
-      setDownloading(null);
+      setSavingPdf(false);
     }
   }
 
@@ -623,7 +650,7 @@ export function DemandeClient({
           <div role="group" aria-label={t("activity")} className="mt-3 flex flex-wrap gap-2">
             {(["all", "pending", "received"] as const).map((value) => (
               <Button key={value} variant={filter === value ? "primary" : "secondary"} aria-pressed={filter === value} onClick={() => setFilter(value)} className="flex-auto">
-                {t(value)} · {value === "all" ? rows.length + pendingReqs.length : value === "received" ? receivedCount : rows.filter((row) => row.status === "DECLARED").length + pendingReqs.length}
+                {t(value)} · {counts[value]}
               </Button>
             ))}
           </div>
@@ -677,8 +704,8 @@ export function DemandeClient({
               ))}
             </div>
             {received && r.fromLocation?.kind === "DEPOT" && lines.length > 0 && (
-              <Button onClick={() => void downloadTransfer(r)} disabled={downloading !== null} className="mt-3 w-full sm:w-auto">
-                <Download size={16} className="me-1.5" aria-hidden="true" />{downloading === r.id ? t("preparing") : t("download")}
+              <Button onClick={() => void previewTransfer(r)} aria-haspopup="dialog" className="mt-3 w-full sm:w-auto">
+                <FileText size={16} className="me-1.5" aria-hidden="true" />{t("preview")}
               </Button>
             )}
             {r.status === "DECLARED" && (
@@ -701,6 +728,32 @@ export function DemandeClient({
         {visibleRows.length + visiblePending.length === 0 && <p className="rounded-xl border border-dashed border-(--border-default) p-5 text-center text-sm opacity-70">{t("empty")}</p>}
       </div>
       )}
+
+      <Modal open={preview !== null} onClose={() => setPreview(null)} locked={savingPdf}
+        title={t("pdfTitle")} subtitle={preview?.number} icon={<FileText size={18} />} width="xl"
+        footer={
+          <div className="space-y-2">
+            {pdfMessage === "saved" && <p role="status" className="text-sm font-semibold text-emerald-600">{t("pdfSaved")}</p>}
+            {pdfMessage === "failed" && <p role="alert" className="text-sm text-red-600"><ErrText code="failed" /></p>}
+            <div className="flex gap-2">
+              <Button variant="secondary" disabled={savingPdf} onClick={() => setPreview(null)} className="flex-1">{t("close")}</Button>
+              <Button disabled={!preview?.blob || savingPdf} onClick={() => void saveTransferPdf()} className="flex-1">
+                <Download size={16} className="me-1.5" aria-hidden="true" />{t("download")}
+              </Button>
+            </div>
+          </div>
+        }>
+        {preview?.failed ? (
+          <p role="alert" className="py-6 text-center text-red-600"><ErrText code="failed" /></p>
+        ) : preview?.pages.length ? (
+          <div className="space-y-3 rounded-xl bg-(--bg-sunken) p-2 sm:p-4">
+            {preview.pages.map((page, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={page} alt={t("pdfPage", { page: i + 1 })} className="mx-auto h-auto w-full max-w-[210mm] rounded-sm bg-white shadow-sm" />
+            ))}
+          </div>
+        ) : <p role="status" className="py-8 text-center text-sm font-semibold">{t("preparing")}</p>}
+      </Modal>
 
       <Modal open={confirming !== null} onClose={() => setConfirming(null)} title={labels.cancel} icon={<Trash2 size={18} />} width="sm">
         <div className="flex gap-2">
