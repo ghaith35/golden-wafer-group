@@ -149,8 +149,9 @@ export function TicketView({
     labels = thermalLabels[lang];
   }
   const values = receiptValues(ticket, company, language);
+  const itemMoney = design.showItemCurrency ? dzMoney : dz;
   function content(b: Block) {
-    const custom = <CustomBlock block={b} ticket={ticket} values={values} lang={language} />;
+    const custom = <CustomBlock block={b} ticket={ticket} values={values} lang={language} showItemCurrency={design.showItemCurrency} />;
     if (
       b.hideZeroDebt || b.fields ||
       b.labels ||
@@ -223,22 +224,22 @@ export function TicketView({
                 {labels.design}
               </span>
               <span
-                className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-1 pb-0.5 text-center text-[9px] font-black opacity-60"
+                className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-0.5 pb-0.5 text-center text-[9px] font-black opacity-60"
                 dir="ltr"
               >
                 {labels.unitPrice}
               </span>
-              <span className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-1 pb-0.5 text-center text-[9px] font-black opacity-60">
+              <span className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-0.5 pb-0.5 text-center text-[9px] font-black opacity-60">
                 {labels.qty}
               </span>
               <span
-                className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-1 pb-0.5 text-center text-[9px] font-black opacity-60"
+                className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-0.5 pb-0.5 text-center text-[9px] font-black opacity-60"
                 dir="ltr"
               >
                 {labels.price}
               </span>
               <span
-                className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-1 pb-0.5 text-end text-[9px] font-black opacity-60"
+                className="border-b border-dashed border-black/10 border-s border-dotted border-black/10 px-0.5 pb-0.5 text-end text-[9px] font-black opacity-60"
                 dir="ltr"
               >
                 {labels.total}
@@ -252,8 +253,8 @@ export function TicketView({
                 const rowBorder = lastRow ? "" : "border-b border-dotted border-black/10";
                 return (
                   <Fragment key={i}>
-                    <span className={`min-w-0 break-words px-1 py-1 text-start font-black ${rowBorder}`}>
-                      <TicketProductName name={l.name} size={b.size} />
+                    <span className={`min-w-0 px-1 py-1 text-start font-black ${rowBorder}`}>
+                      <TicketProductName name={l.name} />
                       {l.bonus && (
                         <span className="block text-[9px] font-black uppercase">
                           ★ {lang === "fr" ? "Gratuit" : "مجاني"}
@@ -261,29 +262,29 @@ export function TicketView({
                       )}
                     </span>
                     <span
-                      className={`whitespace-nowrap border-s border-dotted border-black/10 px-1 py-1 text-center font-black ${rowBorder}`}
+                      className={`whitespace-nowrap border-s border-dotted border-black/10 px-0.5 py-1 text-center font-black ${rowBorder}`}
                       dir="ltr"
                     >
-                      {f > 1 && perPiece > 0 ? money(perPiece) : "—"}
+                      {f > 1 && perPiece > 0 ? itemMoney(perPiece, 2) : "—"}
                     </span>
                     <span
-                      className={`whitespace-nowrap border-s border-dotted border-black/10 px-1 py-1 text-center font-black ${rowBorder}`}
+                      className={`whitespace-nowrap border-s border-dotted border-black/10 px-0.5 py-1 text-center font-black ${rowBorder}`}
                       dir="ltr"
                     >
                       {dz(num(l.qty))}
                       {f > 1 ? ` × [${f % 1 === 0 ? f : f.toFixed(2)}]` : ""}
                     </span>
                     <span
-                      className={`whitespace-nowrap border-s border-dotted border-black/10 px-1 py-1 text-center font-black ${rowBorder}`}
+                      className={`whitespace-nowrap border-s border-dotted border-black/10 px-0.5 py-1 text-center font-black ${rowBorder}`}
                       dir="ltr"
                     >
-                      {money(num(l.unitPrice))}
+                      {itemMoney(num(l.unitPrice), 2)}
                     </span>
                     <span
-                      className={`whitespace-nowrap border-s border-dotted border-black/10 px-1 py-1 text-end font-black ${rowBorder}`}
+                      className={`whitespace-nowrap border-s border-dotted border-black/10 px-0.5 py-1 text-end font-black ${rowBorder}`}
                       dir="ltr"
                     >
-                      {money(num(l.lineTotal))}
+                      {itemMoney(num(l.lineTotal), 2)}
                     </span>
                   </Fragment>
                 );

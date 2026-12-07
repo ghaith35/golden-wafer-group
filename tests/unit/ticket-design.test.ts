@@ -46,6 +46,29 @@ describe("80 mm ticket designs", () => {
       pieces: 11,
     });
   });
+  it.each([undefined, "compact"] as const)("toggles DA on item prices for table style %s", (tableStyle) => {
+    const design: Design = {
+      id: "currency",
+      name: "Currency",
+      blocks: [{ id: "items", kind: "table", tableStyle }],
+    };
+    const render = (showItemCurrency?: boolean) =>
+      renderToStaticMarkup(createElement(TicketView, {
+        ticket: {
+          ...sampleTicket("cash", "VAN", "2026-12-05T12:00:00Z"),
+          receiptDesign: JSON.stringify({ ...design, showItemCurrency }),
+        },
+        company: { name: "GW" },
+        lang: "fr",
+        locale: "fr",
+        width: "80",
+        labels: sampleLabels("fr"),
+      }));
+
+    expect(render()).not.toContain(" DA");
+    expect(render(false)).not.toContain(" DA");
+    expect(render(true)).toContain(" DA");
+  });
   it("renders the issued design after another is published, preserving escaped text and receipt language", () => {
     const design: Design = {
       id: "saved",

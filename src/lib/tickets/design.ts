@@ -94,6 +94,7 @@ export type Column = (typeof columns)[number];
 export type Field = (typeof fields)[number];
 export const designSchema = z.object({
   id,
+  showItemCurrency: z.boolean().optional(),
   language: z.enum(["ar", "fr"]).optional(),
   name: z.string().trim().min(1).max(60),
   blocks: z

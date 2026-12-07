@@ -2691,6 +2691,7 @@
     "booked": "يُسجَّل في المصاريف تحت «Salaires»"
   },
   "ticketEditor": {
+    "showItemCurrency": "إظهار دج في أسطر المنتجات",
     "makeDefault": "تعيين كتصميم افتراضي",
     "hideZeroDebt": "إخفاء رصيد الدين الصفري",
     "piecePrice": "سعر القطعة",

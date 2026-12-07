@@ -2691,6 +2691,7 @@
     "booked": "Enregistré dans Dépenses sous « Salaires »"
   },
   "ticketEditor": {
+    "showItemCurrency": "Afficher DA sur les lignes d’articles",
     "makeDefault": "Utiliser comme modèle général",
     "hideZeroDebt": "Masquer les soldes client nuls",
     "piecePrice": "Prix pièce",

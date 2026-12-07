@@ -2691,6 +2691,7 @@
     "booked": "Booked in Expenses as “Salaires”"
   },
   "ticketEditor": {
+    "showItemCurrency": "Show DA on item rows",
     "makeDefault": "Use as company default",
     "hideZeroDebt": "Hide zero client balances",
     "piecePrice": "Piece price",

@@ -141,6 +141,7 @@ export function TicketDesigner({
       id: uid(),
       name: copy ? d.name.slice(0, 52) + " (2)" : t("blank"),
       blocks: copy ? structuredClone(d.blocks) : [],
+      showItemCurrency: copy ? d.showItemCurrency : undefined,
     };
     update({ ...lib, designs: [...lib.designs, design] });
     setId(design.id);
@@ -263,6 +264,14 @@ export function TicketDesigner({
             <label>
               {t("rename")}
               <input maxLength={60} value={d.name} onChange={(e) => edit({ name: e.target.value })} />
+            </label>
+            <label className={styles.fieldRow}>
+              <input
+                type="checkbox"
+                checked={d.showItemCurrency ?? false}
+                onChange={(e) => edit({ showItemCurrency: e.target.checked })}
+              />
+              {t("showItemCurrency")}
             </label>
             <div className={styles.tools}>
               <button disabled={lib.designs.length >= 16} onClick={() => addDesign(false)}>
