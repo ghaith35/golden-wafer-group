@@ -1,3 +1,4 @@
+import { TicketProductName } from "@/components/sales/TicketProductName";
 import { thermalLabels } from "@/lib/tickets/labels";
 import { blockVisible, designSchema, readLibrary, selectDesign, type Block, type Design } from "@/lib/tickets/design";
 import { receiptValues } from "@/lib/tickets/values";
@@ -244,15 +245,15 @@ export function TicketView({
               </span>
               {ticket.lines.map((l, i) => {
                 const f = packFactor(l);
-                const b = num(l.baseQty);
+                const baseQty = num(l.baseQty);
                 // Per-piece price from the line total (exact even with remise).
-                const perPiece = b > 0 ? num(l.lineTotal) / b : f > 1 ? num(l.unitPrice) / f : 0;
+                const perPiece = baseQty > 0 ? num(l.lineTotal) / baseQty : f > 1 ? num(l.unitPrice) / f : 0;
                 const lastRow = i === ticket.lines.length - 1;
                 const rowBorder = lastRow ? "" : "border-b border-dotted border-black/10";
                 return (
                   <Fragment key={i}>
                     <span className={`min-w-0 break-words px-1 py-1 text-start font-black ${rowBorder}`}>
-                      {l.name}
+                      <TicketProductName name={l.name} size={b.size} />
                       {l.bonus && (
                         <span className="block text-[9px] font-black uppercase">
                           ★ {lang === "fr" ? "Gratuit" : "مجاني"}

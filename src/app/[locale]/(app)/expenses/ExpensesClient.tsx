@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RowActions } from "@/components/ui/RowActions";
-import { dz, dzMoney, fmtDT } from "@/lib/format";
+import { dzMoney, fmtDT } from "@/lib/format";
 import { useDataVersion } from "@/lib/data-sync";
 
 import { ErrText } from "@/components/ui/ErrText";
@@ -71,8 +71,7 @@ function ExpenseFilterRow({ label, all, options, value, onChange, Icon }: {
 const inputCls =
   "h-11 w-full rounded-lg border border-(--border-default) bg-(--bg-surface) px-2 text-sm outline-none focus:border-(--brand-500)";
 
-const fmtAmount = (v: unknown) => dz(v as number);
-const fmtTotal = (v: number) => dzMoney(v);
+const fmtTotal = (v: number) => dzMoney(v, 2);
 
 function ExpenseForm({
   initial,
@@ -109,6 +108,7 @@ function ExpenseForm({
           min={0}
           step="any"
           placeholder={labels.amount}
+          aria-label={labels.amount}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
         />
@@ -306,7 +306,7 @@ export function ExpensesClient({
       <div className="grid shrink-0 grid-cols-2 gap-2">
         <KpiCard
           label={labels.total}
-          value={dzMoney(total)}
+          value={fmtTotal(total)}
           icon={<Wallet size={18} />}
           accent="bg-red-500/15 text-red-500"
           compact valueClassName="whitespace-normal! text-clip! break-words leading-tight" />
@@ -334,6 +334,7 @@ export function ExpensesClient({
         <div className="flex flex-wrap gap-2">
           <Input
             type="month"
+            lang={locale}
             value={month}
             onChange={(e) => setMonth(e.target.value)}
             className="min-w-0 flex-auto basis-36 lg:w-44 lg:flex-none"
@@ -348,9 +349,9 @@ export function ExpensesClient({
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl border border-(--border-default) bg-(--bg-overlay) px-4 py-3">
-        <span className="text-sm font-bold capitalize opacity-80">
-          {monthLabel}
-          <span className="ms-2 rounded-full bg-(--bg-sunken) px-2 py-0.5 text-xs font-black opacity-80">
+        <span className="inline-flex items-center gap-2 text-sm font-bold capitalize opacity-80">
+          <bdi>{monthLabel}</bdi>
+          <span className="rounded-full bg-(--bg-sunken) px-2 py-0.5 text-xs font-black opacity-80">
             {filtered.length}
           </span>
         </span>
@@ -379,7 +380,7 @@ export function ExpensesClient({
                 {r.location ? ` · 🚚 ${r.location.name}` : ""}
               </div>
             </div>
-            <div className="shrink-0 whitespace-nowrap text-sm font-black">{fmtAmount(r.amount)}</div>
+            <div className="shrink-0 whitespace-nowrap text-sm font-black">{fmtTotal(Number(r.amount))}</div>
             <RowActions
               onEdit={() => { setError(null); setEditing(r); }}
               onDelete={() => setDeleting(r)}

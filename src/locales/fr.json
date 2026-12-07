@@ -95,6 +95,17 @@
     "resetDone": "Mot de passe modifié. Connectez-vous maintenant.",
     "resetClose": "OK"
   },
+  "dashboardKpi": {
+    "previous": "Période précédente",
+    "gross": "Marge brute",
+    "cost": "Coût des marchandises vendues",
+    "outstanding": "Reste dû à la vente",
+    "collectionRate": "Taux d’encaissement",
+    "operating": "Dépenses d’exploitation",
+    "payroll": "Dépenses salariales",
+    "byLocation": "Par site",
+    "other": "Dépôt, caisse et sans affectation"
+  },
   "dashboard": {
     "title": "Tableau de bord",
     "welcome": "Bienvenue sur Golden Wafer Group",
@@ -845,6 +856,7 @@
     "queued": "En file — envoyé à la connexion"
   },
   "expenses": {
+    "all": "Tout",
     "title": "Dépenses",
     "new": "Nouvelle dépense",
     "label": "Libellé",

@@ -15,6 +15,7 @@ import { profitAfterSalary, type Agg, type DashboardData, type Period } from "@/
 import { MiniBars, TrendChart, compactNum, useCountUp } from "./charts";
 import { ClientName } from "@/components/clients/ClientName";
 import { VanPickerDialog } from "@/components/dashboard/VanPickerDialog";
+import { Modal } from "@/components/ui/Modal";
 import { RangePicker, type RangeLabels } from "./RangePicker";
 
 const ICONS: Record<string, LucideIcon> = { Store, ShoppingCart, Users, Boxes, ArrowLeftRight, Wallet, NotebookPen, BarChart3 };
@@ -178,6 +179,7 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
     setPeriod((p) => (rangeKey ? "custom" : p === "custom" ? "day" : p));
   }, [rangeKey]);
   const [prodMetric, setProdMetric] = React.useState<"revenue" | "profit" | "qty">("revenue");
+  const [openKpi, setOpenKpi] = React.useState<string | null>(null);
   const [openVan, setOpenVan] = React.useState<string | null>(null);
   const [refreshing, startRefresh] = React.useTransition();
   const money = dzMoney;
@@ -347,21 +349,53 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
   };
 
   const kpis = [
-    { l: t("orders"), v: dz(cur.count, 0), icon: Receipt, c: "bg-sky-500/15 text-sky-600", sub: <Delta cur={cur.count} prev={prev.count} className="px-1.5 py-0 text-[11px] lg:text-[10px]" /> },
-    { l: t("avgBasket"), v: money(Math.round(avg)), icon: ShoppingCart, c: "bg-emerald-500/15 text-emerald-600", sub: null },
-    { l: t("marginPct"), v: `${marginPct.toFixed(1)}%`, icon: Percent, c: "bg-(--brand-500)/15 text-(--gold-text)", sub: null },
-    { l: t("collected"), v: money(Math.round(cur.paid)), icon: Wallet2, c: "bg-teal-500/15 text-teal-600", sub: <span className="text-[11px] lg:text-[10px] font-black text-(--text-tertiary)" dir="ltr">{collectedPct.toFixed(0)}%</span> },
-    { l: t("expenses"), v: money(Math.round(cur.expenses)), icon: Wallet, c: "bg-orange-500/15 text-orange-500", sub: null },
+    { id: "orders", l: t("orders"), v: dz(cur.count, 0), icon: Receipt, c: "bg-sky-500/15 text-sky-600", sub: <Delta cur={cur.count} prev={prev.count} className="px-1.5 py-0 text-[11px] lg:text-[10px]" /> },
+    { id: "avgBasket", l: t("avgBasket"), v: money(Math.round(avg)), icon: ShoppingCart, c: "bg-emerald-500/15 text-emerald-600", sub: null },
+    { id: "marginPct", l: t("marginPct"), v: `${marginPct.toFixed(1)}%`, icon: Percent, c: "bg-(--brand-500)/15 text-(--gold-text)", sub: null },
+    { id: "collected", l: t("collected"), v: money(Math.round(cur.paid)), icon: Wallet2, c: "bg-teal-500/15 text-teal-600", sub: <span className="text-[11px] lg:text-[10px] font-black text-(--text-tertiary)" dir="ltr">{collectedPct.toFixed(0)}%</span> },
+    { id: "expenses", l: t("expenses"), v: money(Math.round(cur.expenses)), icon: Wallet, c: "bg-orange-500/15 text-orange-500", sub: null },
     ...(period === "month" ? [{
-      l: t("monthlySalaries"), v: money(Math.round(data.monthlySalary)), icon: Users,
+      id: "monthlySalaries", l: t("monthlySalaries"), v: money(Math.round(data.monthlySalary)), icon: Users,
       c: "bg-violet-500/15 text-violet-500", sub: null,
     }] : []),
-    { l: t("netProfit"), v: money(Math.round(net)), icon: PiggyBank, c: net >= 0 ? "bg-emerald-500/15 text-emerald-600" : "bg-red-500/15 text-red-500", sub: null },
+    { id: "netProfit", l: t("netProfit"), v: money(Math.round(net)), icon: PiggyBank, c: net >= 0 ? "bg-emerald-500/15 text-emerald-600" : "bg-red-500/15 text-red-500", sub: null },
     ...(period === "month" ? [{
-      l: t("profitAfterSalaries"), v: money(Math.round(monthlyNet)), icon: PiggyBank,
+      id: "profitAfterSalaries", l: t("profitAfterSalaries"), v: money(Math.round(monthlyNet)), icon: PiggyBank,
       c: monthlyNet >= 0 ? "bg-emerald-500/15 text-emerald-600" : "bg-red-500/15 text-red-500", sub: null,
     }] : []),
   ];
+
+  const activeKpi = kpis.find((kpi) => kpi.id === openKpi);
+  const details = useTranslations("dashboardKpi");
+  const number = (value: number) => dz(value, 0);
+  const exact = (value: number) => money(value, 2);
+  const ratio = (n: number, d: number) => `${(d > 0 ? n / d * 100 : 0).toFixed(1)}%`;
+  const metrics: Record<string, (a: Agg, salary: number) => string> = {
+    orders: (a) => number(a.count),
+    avgBasket: (a) => exact(a.count ? a.revenue / a.count : 0),
+    marginPct: (a) => ratio(a.profit, a.revenue),
+    collected: (a) => exact(a.paid),
+    expenses: (a) => exact(a.expenses),
+    netProfit: (a) => exact(a.profit - a.expenses),
+    monthlySalaries: (_, salary) => exact(salary),
+    profitAfterSalaries: (a, salary) => exact(profitAfterSalary(a, salary)),
+  };
+  const revenue = [t("revenue"), exact(cur.revenue)];
+  const invoices = [t("orders"), number(cur.count)];
+  const profit = [details("gross"), exact(cur.profit)];
+  const expenses = [t("expenses"), exact(cur.expenses)];
+  const salaries = [t("monthlySalaries"), exact(data.monthlySalary)];
+  const explanation: Record<string, string[][]> = {
+    orders: [revenue, [t("avgBasket"), exact(avg)]],
+    avgBasket: [revenue, invoices],
+    marginPct: [revenue, [details("cost"), exact(cur.revenue - cur.profit)], profit],
+    collected: [revenue, [details("outstanding"), exact(Math.max(0, cur.revenue - cur.paid))], [details("collectionRate"), `${collectedPct.toFixed(1)}%`]],
+    expenses: [[details("operating"), exact(cur.expenses - cur.payrollExpenses)], [details("payroll"), exact(cur.payrollExpenses)]],
+    netProfit: [profit, expenses],
+    monthlySalaries: [salaries],
+    profitAfterSalaries: [profit, [details("operating"), exact(cur.expenses - cur.payrollExpenses)], salaries],
+  };
+  const activeMetric = activeKpi ? metrics[activeKpi.id] : null;
 
   const channelBlock = chTotal <= 0 ? null : (
     <div className="shrink-0">
@@ -634,7 +668,7 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
   const kpiStrip = (
     <div className={cn("grid shrink-0 gap-2.5", fit ? (period === "month" ? "grid-cols-8" : "grid-cols-6") : "grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] md:grid-cols-3 2xl:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]")}>
       {kpis.map((k) => (
-        <div key={k.l} className={cn("group relative flex min-w-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-(--border-default) bg-(--bg-overlay) transition-all duration-300 hover:-translate-y-0.5 hover:border-(--border-strong)", fit ? "p-2" : "p-3")}>
+        <button type="button" key={k.id} aria-haspopup="dialog" onClick={() => setOpenKpi(k.id)} className={cn("group relative flex min-w-0 text-start items-center gap-2.5 overflow-hidden rounded-2xl border border-(--border-default) bg-(--bg-overlay) transition-all duration-300 hover:-translate-y-0.5 hover:border-(--border-strong)", fit ? "p-2" : "p-3")}>
           <span className={cn("flex shrink-0 items-center justify-center rounded-xl", fit ? "h-8 w-8" : "h-10 w-10", k.c)}><k.icon size={fit ? 15 : 18} /></span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5">
@@ -643,7 +677,7 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
             </div>
             <div className="break-words text-[clamp(13px,1.2vw,17px)] font-black leading-tight tabular-nums lg:whitespace-nowrap">{k.v}</div>
           </div>
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -755,6 +789,46 @@ export function DashboardClient({ data, locale, userName, extras, actions, vanOp
           </div>
         )}
       </div>
+      <Modal open={!!activeKpi} onClose={() => setOpenKpi(null)} title={activeKpi?.l ?? ""}
+        subtitle={label(period)} icon={activeKpi ? <activeKpi.icon size={21} /> : undefined} width="md">
+        {activeKpi && activeMetric && (
+          <div className="space-y-4">
+            <section className="rounded-2xl bg-linear-to-br from-amber-950 to-stone-950 p-5 text-white">
+              <p className="text-xs font-bold text-amber-100">{label(period)}</p>
+              <bdi className="block text-3xl font-black tabular-nums">{activeMetric(cur, data.monthlySalary)}</bdi>
+              {activeKpi.id !== "monthlySalaries" && activeKpi.id !== "profitAfterSalaries" && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/20 pt-3 text-sm">
+                  <span className="text-amber-100">{details("previous")}</span>
+                  <bdi className="font-bold tabular-nums">{activeMetric(prev, 0)}</bdi>
+                </div>
+              )}
+            </section>
+            <dl className="divide-y divide-(--border-default) rounded-xl border border-(--border-default)">
+              {explanation[activeKpi.id].map(([name, value]) => (
+                <div key={name} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm">
+                  <dt>{name}</dt><dd className="font-black tabular-nums"><bdi>{value}</bdi></dd>
+                </div>
+              ))}
+            </dl>
+            <section className="space-y-2">
+              <h3 className="text-sm font-black">{details("byLocation")}</h3>
+              <dl className="divide-y divide-(--border-default) rounded-xl border border-(--border-default)">
+                {[...data.vans.map((van) => ({ id: van.id, name: van.name, agg: van.periods[period], salary: van.monthlySalary })),
+                  ...(!vansFiltered ? [{
+                    id: "other", name: details("other"), agg: data.other[period],
+                    salary: data.monthlySalary - data.vans.reduce((sum, van) => sum + van.monthlySalary, 0),
+                  }] : []),
+                ].map(({ id, name, agg, salary }) => (
+                  <div key={id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm">
+                    <dt><bdi>{name}</bdi></dt>
+                    <dd className="font-black tabular-nums"><bdi>{activeMetric(agg, salary)}</bdi></dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </div>
+        )}
+      </Modal>
       <VanPickerDialog vans={vanOptions} draft={draftVans} onChange={setDraftVans} onApply={applyVans} onClose={() => setDraftVans(null)} />
     </>
   );

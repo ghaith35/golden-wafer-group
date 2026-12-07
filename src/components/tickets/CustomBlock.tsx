@@ -1,3 +1,4 @@
+import { TicketProductName } from "@/components/sales/TicketProductName";
 import QRCode from "qrcode";
 import type { TicketLineVM, TicketVM } from "@/components/sales/TicketView";
 import type { Block, Field, Column } from "@/lib/tickets/design";
@@ -72,14 +73,14 @@ function ProductTable({ block: b, ticket, lang }: Props) {
             {stacked && tracks.length < cols.length && (
               <tr>
                 <th colSpan={tracks.length} style={{ ...cell, textAlign: "start" }}>
-                  {line.name}
+                  <TicketProductName name={line.name} size={b.size} />
                 </th>
               </tr>
             )}
             <tr>
               {tracks.map((c) => (
                 <td style={cell} key={c}>
-                  <bdi>{values[c]}</bdi>
+                  {c === "name" ? <TicketProductName name={line.name} size={b.size} /> : <bdi>{values[c]}</bdi>}
                 </td>
               ))}
             </tr>

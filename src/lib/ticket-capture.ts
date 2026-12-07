@@ -196,6 +196,8 @@ export async function captureTicketHtml(a: CaptureArgs): Promise<string> {
         "text-align",
         "white-space",
         "overflow-wrap",
+        "overflow",
+        "text-overflow",
         "color",
         "background-color",
         "padding",

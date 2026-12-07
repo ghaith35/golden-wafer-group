@@ -95,6 +95,17 @@
     "resetDone": "Password changed. Sign in with it now.",
     "resetClose": "OK"
   },
+  "dashboardKpi": {
+    "previous": "Previous period",
+    "gross": "Gross profit",
+    "cost": "Cost of goods sold",
+    "outstanding": "Outstanding at sale",
+    "collectionRate": "Collection rate",
+    "operating": "Operating expenses",
+    "payroll": "Payroll expenses",
+    "byLocation": "By location",
+    "other": "Depot, POS and unassigned"
+  },
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome to Golden Wafer Group",
@@ -845,6 +856,7 @@
     "queued": "Queued — will send on reconnect"
   },
   "expenses": {
+    "all": "All",
     "title": "Expenses",
     "new": "New expense",
     "label": "Label",

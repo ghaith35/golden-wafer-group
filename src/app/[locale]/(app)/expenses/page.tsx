@@ -20,7 +20,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ local
       types={types}
       locations={locations}
       labels={{
-        title: t("title"), new: t("new"), label: t("label"), type: t("type"), location: t("location"), all: tc("all"),
+        title: t("title"), new: t("new"), label: t("label"), type: t("type"), location: t("location"), all: t("all"),
         amount: t("amount"), date: t("date"), empty: t("empty"), total: tc("total"),
         search: tc("search"), edit: tc("edit"), delete: tc("delete"),
         deleteTitle: tc("deleteTitle"), deleteMessage: tc("deleteMessage"),
