@@ -62,7 +62,7 @@ beforeEach(() => {
     const writes: any[] = [];
     const tx = {
       $executeRaw: vi.fn(async () => 1),
-      sale: { aggregate: vi.fn(async () => ({ _sum: { total: null, paid: null } })), create: vi.fn(async (a: any) => ({ id: "sale1", ...a.data, _writes: writes })) },
+      sale: { aggregate: vi.fn(async () => ({ _sum: { total: null, paid: null } })), create: vi.fn(async (a: any) => ({ id: "sale1", sameDayPaymentPending: false, ...a.data, _writes: writes })) },
       product: { update: vi.fn(async () => ({})), findUniqueOrThrow: vi.fn(async () => ({ costPrice: 60 })) },
       customer: { findFirst: prisma.customer.findFirst, update: vi.fn(async (a: any) => { writes.push(a); return {}; }) },
       tourneeStop: { findUnique: vi.fn(async () => null) },
@@ -156,14 +156,14 @@ describe("createTicket money guards (phone → PC)", () => {
     expect(custUpdate).toMatchObject({ where: { id: "c1" }, data: { balance: { increment: 50 } } });
   });
 
-  it("keeps the full amount pending when a van driver leaves payment blank", async () => {
+  it("books the full debt immediately when a van driver leaves payment blank", async () => {
     vi.mocked(prisma.user.findFirst).mockResolvedValue({ id: "u1", role: "Livreur", assignedVans: [] } as never);
     const res = await createTicket("co", "u1", ticket({ clientId: "c1" }) as Parameters<typeof createTicket>[2]);
     expect(res).toMatchObject({
       total: 200,
       paid: 0,
-      sameDayPaymentPending: true,
-      _writes: [],
+      sameDayPaymentPending: false,
+      _writes: [{ where: { id: "c1" }, data: { balance: { increment: 200 } } }],
     });
   });
 

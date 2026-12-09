@@ -84,3 +84,66 @@ it("collects a scoped debt once, reconciles the oldest invoice, and keeps sale c
   ]);
   expect(Number((await prisma.sale.findUniqueOrThrow({ where: { id: delivery.id } })).paid)).toBe(0);
 });
+
+it("posts the unpaid amount on save and reduces it when the livreur records more cash", async () => {
+  const { POST: sell } = await import("@/app/api/sales/tickets/route");
+  const { GET: facture, POST: payFacture } = await import("@/app/api/sales/[id]/route");
+  const { algiersDayKey } = await import("@/lib/tournees/days");
+  const day = algiersDayKey(new Date());
+  const { id: companyId } = await prisma.company.create({ data: { name: "Immediate sale debt" } });
+  await prisma.companySettings.create({ data: { companyId, creditSalesEnabled: true } });
+  const { id: userId } = await prisma.user.create({ data: {
+    companyId, username: "driver", fullName: "Driver", role: "Livreur", passwordHash: "test",
+  } });
+  const { id: locationId } = await prisma.store.create({ data: { companyId, kind: "VAN", name: "Van", userId } });
+  const wilaya = await prisma.wilaya.create({ data: { code: 31, nameFr: "Oran", nameAr: "وهران" } });
+  const sector = await prisma.secteur.create({ data: { companyId, wilayaCode: wilaya.code, name: "Assigned" } });
+  await prisma.tourneePlan.create({ data: { companyId, locationId, secteurId: sector.id, weekday: 1, anchorKey: day } });
+  const { id: clientId } = await prisma.customer.create({ data: { companyId, name: "Shop", code: "A", secteurId: sector.id } });
+  const { id: productId } = await prisma.product.create({ data: { companyId, name: "Wafers", salePrice: 100, stockQty: 2 } });
+  await prisma.stockBatch.create({ data: { companyId, productId, storeId: locationId, qty: 2, initialQty: 2, unitCost: 60 } });
+  getSession.mockResolvedValue({ companyId, userId, role: "Livreur" });
+
+  const save = () => sell(new Request("http://localhost/api/sales/tickets", {
+    method: "POST",
+    headers: { "Idempotency-Key": "sale-credit-1" },
+    body: JSON.stringify({ clientId, locationId, channel: "VAN", qrScanned: true, paid: 150, lines: [{ productId, qty: 2 }] }),
+  }));
+  const saved = await save();
+  expect(saved.status).toBe(201);
+  const ticket = await saved.json();
+  expect(ticket).toMatchObject({ oldDebt: 0, newDebt: 50, sameDayPaymentPending: false });
+  expect(await (await save()).json()).toMatchObject({ id: ticket.id, newDebt: 50 });
+
+  const debtUrl = `http://localhost/api/livreur/debts?clientId=${clientId}&day=${day}`;
+  const ticketUrl = `http://localhost/api/sales/${ticket.id}`;
+  const params = { params: Promise.resolve({ id: ticket.id }) };
+  expect(await (await route.GET(new Request(debtUrl))).json()).toMatchObject({ balance: 50, documents: [{ due: 50 }] });
+  expect(await (await facture(new Request(ticketUrl), params)).json()).toMatchObject({ sameDayCollectible: 50 });
+  const accountPayment = await route.POST(new Request(debtUrl, {
+    method: "POST", body: JSON.stringify({ amount: 10, opId: "account-pay-1" }),
+  }));
+  expect(await accountPayment.json()).toMatchObject({ balance: 40 });
+
+  const collect = (payment: number) => payFacture(new Request(ticketUrl, {
+    method: "POST", body: JSON.stringify({ action: "collect-today", expectedPaid: 150, payment }),
+  }), params);
+  expect((await collect(50)).status).toBe(400);
+  expect(await (await collect(15)).json()).toEqual({ paid: 165, remaining: 25 });
+  expect(await (await collect(15)).json()).toEqual({ paid: 165, remaining: 25 });
+  expect(await (await route.GET(new Request(debtUrl))).json()).toMatchObject({ balance: 25, documents: [{ due: 25 }] });
+});
+
+it("books a ticket pending under the old rule once even if it is still the sale day", async () => {
+  const { postPendingTicketDebt } = await import("@/lib/sales/same-day-payment");
+  const { id: companyId } = await prisma.company.create({ data: { name: "Pending sale debt" } });
+  const { id: clientId } = await prisma.customer.create({ data: { companyId, name: "Shop", code: "A", balance: 25 } });
+  const { id } = await prisma.sale.create({ data: {
+    companyId, clientId, number: "TCK-1", kind: "TICKET", channel: "VAN", status: "DELIVERED",
+    total: 100, paid: 40, sameDayPaymentPending: true,
+  } });
+  await postPendingTicketDebt(companyId);
+  await postPendingTicketDebt(companyId);
+  expect(Number((await prisma.customer.findUniqueOrThrow({ where: { id: clientId } })).balance)).toBe(85);
+  expect((await prisma.sale.findUniqueOrThrow({ where: { id } })).sameDayPaymentPending).toBe(false);
+});

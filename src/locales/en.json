@@ -1764,10 +1764,9 @@
     "unclosed": "Unclosed"
   },
   "sameDayPayment": {
-    "pending": "Awaiting payment today",
     "amount": "Amount received now",
     "collect": "Record payment",
-    "hint": "Payments count toward today’s sales. Any remaining balance becomes debt at the end of the day.",
+    "hint": "This payment counts toward today’s sales and reduces the client’s debt.",
     "online": "Connect to the internet to record payment."
   },
   "vanGoods": {

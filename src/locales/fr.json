@@ -1764,10 +1764,9 @@
     "unclosed": "Non clôturée"
   },
   "sameDayPayment": {
-    "pending": "En attente de paiement aujourd’hui",
     "amount": "Montant encaissé maintenant",
     "collect": "Enregistrer le paiement",
-    "hint": "Le paiement est ajouté aux ventes du jour. Le solde devient une créance en fin de journée.",
+    "hint": "Ce paiement est comptabilisé dans les ventes du jour et réduit la dette du client.",
     "online": "Connectez-vous à Internet pour enregistrer le paiement."
   },
   "vanGoods": {

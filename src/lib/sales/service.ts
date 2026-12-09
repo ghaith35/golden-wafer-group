@@ -656,7 +656,6 @@ export async function createTicket(
   const due = ticketMoney(total - paid);
 
   const date = opts?.occurredAt ?? new Date();
-  const sameDay = channel === "VAN" && algiersDayKey(date) === algiersDayKey(new Date());
   const season = await ensureSeasonFor(companyId, date);
   // Silent sale-site check (admin eyes only): phone fix vs the client's
   // registered position. Out-of-range/missing → all null, never a failure.
@@ -719,7 +718,6 @@ export async function createTicket(
       data: {
         companyId,
         receiptOldDebt: atSale?.balance,
-        sameDayPaymentPending: sameDay && !!client,
         receiptDesign,
         seasonId: season.id,
         kind: "TICKET",
@@ -758,7 +756,7 @@ export async function createTicket(
       include: { lines: { include: { product: true } }, client: { include: { tier: true } }, location: true },
     });
 
-    if (!sameDay && due > 0 && client) {
+    if (due > 0 && client) {
       await tx.customer.update({ where: { id: client.id }, data: { balance: { increment: due } } });
     }
     // Tournée progress: mark the stop visited + sold.

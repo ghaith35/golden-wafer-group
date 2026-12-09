@@ -1,4 +1,4 @@
-import { collectSameDayTicketPayment } from "@/lib/sales/same-day-payment";
+import { collectSameDayTicketPayment, ticketDebtDue } from "@/lib/sales/same-day-payment";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -9,6 +9,7 @@ import { confirmAndLoadOrder, orderDepotTransferWhere, previewOrderLoad } from "
 import { isStaffOrderDraft } from "@/lib/sales/staff-order-draft";
 import { canEditOwnOrders } from "@/lib/staff-permissions";
 import { requestOperationId } from "@/lib/sync/validation";
+import { algiersDayKey } from "@/lib/tournees/days";
 
 const orderVersionSchema = z.iso.datetime().optional();
 
@@ -45,8 +46,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     where: orderDepotTransferWhere(session.companyId, id),
     select: { id: true },
   }) : null;
+  const canCollect = session.role === "Admin" || (session.role === "Livreur" &&
+    (row.createdById === session.userId || row.location?.userId === session.userId));
+  const sameDayCollectible = canCollect && row.kind === "TICKET" && row.channel === "VAN" && row.status === "DELIVERED" &&
+    row.location?.kind === "VAN" && row.client && Number(row.total) > Number(row.paid) &&
+    algiersDayKey(row.date) === algiersDayKey(new Date())
+    ? await ticketDebtDue(prisma, session.companyId, row.client.id, row.id, Number(row.client.balance))
+    : null;
   return NextResponse.json({
     ...row,
+    sameDayCollectible,
     hasDepotTransfer: !!depotTransfer,
     canEditDraft: canEditOwnOrders(session.role) && isStaffOrderDraft(row, session.userId, row.location),
   });

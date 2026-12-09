@@ -13,7 +13,7 @@ const jar = new Map<string, string>();
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (n: string) => (jar.has(n) ? { value: jar.get(n)! } : undefined) }),
 }));
-vi.mock("@/lib/sales/same-day-payment", () => ({ postExpiredTicketDebt: vi.fn(async () => {}) }));
+vi.mock("@/lib/sales/same-day-payment", () => ({ postPendingTicketDebt: vi.fn(async () => {}) }));
 vi.mock("@/lib/db", () => ({
   prisma: { company: { findUnique: vi.fn(async ({ where }: { where: { id: string } }) => (where.id === "co1" ? { id: "co1" } : null)) } },
 }));

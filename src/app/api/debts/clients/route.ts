@@ -116,6 +116,11 @@ export async function POST(req: Request) {
       const balance = Number(c.balance);
       if (amount > balance + 1e-9) throw Object.assign(new Error("overpayment"), { status: 400 });
       if (balance <= 1e-9) throw Object.assign(new Error("no_balance"), { status: 400 });
+      const updated = await tx.customer.updateMany({
+        where: { id: c.id, companyId: session.companyId, balance: c.balance },
+        data: { balance: { decrement: amount } },
+      });
+      if (!updated.count) throw Object.assign(new Error("order_changed"), { status: 409 });
 
       const docs = await tx.sale.findMany({
         where: {
@@ -141,8 +146,6 @@ export async function POST(req: Request) {
           notes: parsed.data.notes ?? null,
         },
       });
-      await tx.customer.update({ where: { id: clientId }, data: { balance: { decrement: amount } } });
-
       let remaining = amount;
       const applied: Array<{ saleId: string; number: string; amount: number }> = [];
       for (const d of open) {

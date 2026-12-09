@@ -1,4 +1,4 @@
-import { postExpiredTicketDebt } from "@/lib/sales/same-day-payment";
+import { postPendingTicketDebt } from "@/lib/sales/same-day-payment";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
@@ -829,7 +829,7 @@ export async function handleSync(input: SyncInput) {
     throw Object.assign(new Error("user_inactive"), { status: 401 });
   }
   const companyId = device.companyId;
-  await postExpiredTicketDebt(companyId);
+  await postPendingTicketDebt(companyId);
   const settings = await getOrCreateSettings(companyId);
 
   // Van binding: LOCKED pins ops to the device van; PICK accepts the

@@ -778,7 +778,7 @@ export function VenteClient({
           paid: snapPaid,
           remise: 0,
           oldDebt: priorOfflineDebt,
-          newDebt: priorOfflineDebt === null ? null : priorOfflineDebt,
+          newDebt: priorOfflineDebt === null ? null : Math.round((priorOfflineDebt + snapTotal - snapPaid) * 100) / 100,
           client: snapClient ? { name: snapClient.name, code: snapClient.code, phone: snapClient.phone, tierName: null } : null,
           location: { name: vanName },
           seller: driver?.fullName ?? null,

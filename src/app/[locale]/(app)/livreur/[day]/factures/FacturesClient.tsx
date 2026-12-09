@@ -30,6 +30,7 @@ type Detail = {
   createdBy?:{ fullName:string; phone?:string|null } | null;
   pendingReceipt?:TicketVM;
   sameDayPaymentPending?: boolean;
+  sameDayCollectible?: number | null;
   receiptDesign?:string | null; receiptOldDebt?:number|string|null; channel?:string;
   id: string; number: string; status: string;
   total: unknown; paid: unknown; remise: unknown;
@@ -224,7 +225,7 @@ export function FacturesClient({
         setError(result.error ?? "failed");
         return;
       }
-      const updated = { ...ticket, paid: result.paid };
+      const updated = { ...ticket, paid: result.paid, sameDayCollectible: result.remaining };
       setDetail((current) => current?.id === ticket.id ? updated : current);
       setPaymentOverride(null);
       void saveCachedDetail(ticket.id, updated);
@@ -704,9 +705,9 @@ export function FacturesClient({
           const total = Number(detail.total ?? 0);
           const paid = Number(detail.paid ?? 0);
           const remise = Number(detail.remise ?? 0);
-          const remaining = Math.round((total - paid) * 100) / 100;
-          const awaitingToday = detail.status === "DELIVERED" && detail.sameDayPaymentPending &&
-            remaining > 0 && algiersDayKey(new Date(detail.date as string)) === algiersDayKey(new Date());
+          const remaining = detail.sameDayCollectible ?? Math.round((total - paid) * 100) / 100;
+          const canCollectToday = (detail.sameDayCollectible ?? 0) > 0 &&
+            algiersDayKey(new Date(detail.date as string)) === algiersDayKey(new Date());
           const paymentInput = paymentOverride ?? String(remaining);
           const payment = Number(paymentInput.trim().replace(",", "."));
           const confirmed = !!rows.find((r) => r.id === detail.id)?.confirmedAt;
@@ -825,11 +826,11 @@ export function FacturesClient({
                   <span className="tabular-nums" dir="ltr">{dzMoney(paid, 2)}</span>
                 </div>
                 <div className={cn("flex items-center justify-between border-t border-(--border-default) px-3 py-2 text-sm font-black", remaining > 0.005 ? "bg-red-500/10 text-red-600" : "bg-emerald-600/10 text-emerald-600")}>
-                  <span>{awaitingToday ? tPayment("pending") : remaining > 0.005 ? labels.invRemaining : labels.invSettled}</span>
+                  <span>{remaining > 0.005 ? labels.invRemaining : labels.invSettled}</span>
                   {remaining > 0.005 && <span className="tabular-nums" dir="ltr">{dzMoney(remaining, 2)}</span>}
                 </div>
               </div>
-              {awaitingToday && (
+              {canCollectToday && (
                 <div className="space-y-2 rounded-xl border border-(--border-default) bg-(--bg-overlay) p-3">
                   <label htmlFor="same-day-payment" className="text-sm font-bold">{tPayment("amount")}</label>
                   <div className="flex flex-wrap gap-2">
