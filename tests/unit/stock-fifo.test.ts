@@ -1,3 +1,5 @@
+vi.mock("@/lib/notifications/service", () => ({ notifyDepotMinimum: vi.fn(async () => {}) }));
+
 import { describe, expect, it, vi } from "vitest";
 import { addStock, consumeStock, locationQty, weightedCost } from "@/lib/inventory/stock";
 

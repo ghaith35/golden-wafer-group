@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const parsed = clientReturnSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
   try {
-    const row = await createClientReturn(session.companyId, parsed.data);
+    const row = await createClientReturn(session.companyId, parsed.data, { actorId: session.userId });
     return NextResponse.json(row, { status: 201 });
   } catch (e) {
     const err = e as Error & { status?: number };

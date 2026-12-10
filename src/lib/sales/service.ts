@@ -1,3 +1,4 @@
+import { notifyAdmin, notifySale } from "@/lib/notifications/service";
 import { readLibrary, issuedReceipt } from "@/lib/tickets/design";
 import type { Prisma } from "@prisma/client";
 import { priceForQty, qtyUnitKey } from "@/lib/pricing";
@@ -20,7 +21,7 @@ type ReturnInput = z.infer<typeof clientReturnSchema>;
 
 const SERIES = { ORDER: "CMD", DELIVERY: "BL", INVOICE: "FAC", TICKET: "TCK" } as const;
 
-type OrderAction = { staffUserId?: string; orderVersion?: string; before?: Date };
+type OrderAction = { actorId?: string; staffUserId?: string; orderVersion?: string; before?: Date };
 
 type StaffDraftAction = {
   userId: string;
@@ -280,7 +281,7 @@ export async function createOrder(
   return prisma.$transaction(async (tx) => {
     const number = await nextDocNumber(tx, companyId, "sale_order", date.getFullYear(), SERIES.ORDER);
     const now = new Date();
-    return tx.sale.create({
+    const order = await tx.sale.create({
       data: {
         companyId,
         seasonId: season.id,
@@ -321,12 +322,14 @@ export async function createOrder(
       },
       include: { lines: { include: { product: true } }, client: true },
     });
+    if (opts?.createdBy && !opts.portal) await notifySale(tx, order, "order");
+    return order;
   });
 }
 
 /// Replaces the lines and re-prices them, keeping the order's identity and assignment.
 export async function updateOrder(
-  companyId: string, saleId: string, input: Partial<OrderInput> & Pick<OrderInput, "lines">, staff?: StaffDraftAction,
+  companyId: string, saleId: string, input: Partial<OrderInput> & Pick<OrderInput, "lines">, staff?: StaffDraftAction, actorId = staff?.userId,
 ): Promise<StaffDraftResult> {
   const kind = "order-draft-update";
   if (staff && await hasDraftReceipt(prisma, companyId, saleId, kind, staff.opId)) return { id: saleId };
@@ -390,6 +393,7 @@ export async function updateOrder(
       include: { lines: { include: { product: true } }, client: true },
     });
     if (staff) await recordDraftReceipt(tx, companyId, saleId, kind, staff);
+    if (actorId) await notifySale(tx, updated, "edited", actorId, { previousTotal: Number(order.total) });
     return updated;
   });
 }
@@ -408,6 +412,7 @@ export async function deleteStaffDraft(companyId: string, saleId: string, staff:
     if (order._count.children || order._count.returns) {
       throw Object.assign(new Error("order_draft_locked"), { status: 409 });
     }
+    await notifySale(tx, { ...order, updatedAt: new Date() }, "cancelled", staff.userId, {}, "/commandes");
     await tx.sale.delete({ where: { id: saleId } });
     await recordDraftReceipt(tx, companyId, saleId, kind, staff);
     return { id: saleId };
@@ -569,6 +574,7 @@ export async function deliverOrder(companyId: string, saleId: string, locationId
         });
       }
     }
+    await notifySale(tx, delivery, "delivered", opts?.deliveredById);
     return delivery;
   });
 }
@@ -771,7 +777,9 @@ export async function createTicket(
         });
       }
     }
-    void userId;
+    if (actor && actor.role !== "Admin" && channel === "VAN") {
+      await notifySale(tx, ticket, "sale", userId, { offList });
+    }
     return ticket;
   });
 }
@@ -785,6 +793,7 @@ export async function updateTicket(
   saleId: string,
   input: TicketInput,
   staffUserId?: string,
+  actorId = staffUserId,
 ) {
   const settings = await getOrCreateSettings(companyId);
   const sale = await prisma.sale.findFirst({
@@ -935,6 +944,7 @@ export async function updateTicket(
         });
       }
     }
+    if (actorId) await notifySale(tx, updated, "edited", actorId, { previousTotal: Number(sale.total) });
     return updated;
   });
 }
@@ -1047,7 +1057,8 @@ export async function cancelSale(companyId: string, saleId: string, action: Orde
     if ((sale.kind === "DELIVERY" || sale.kind === "TICKET") && sale.status === "DELIVERED") {
       await reverseDelivery(tx, sale, settings.debtTrackingEnabled);
     }
-    await tx.sale.update({ where: { id: sale.id }, data: { status: "CANCELLED" } });
+    const cancelled = await tx.sale.update({ where: { id: sale.id }, data: { status: "CANCELLED" } });
+    if (action.actorId || action.staffUserId) await notifySale(tx, cancelled, "cancelled", action.actorId ?? action.staffUserId);
     return { ok: true };
   });
 }
@@ -1245,7 +1256,7 @@ export async function assignOrder(companyId: string, saleId: string, locationId:
 export async function createClientReturn(
   companyId: string,
   input: ReturnInput,
-  opts?: { opId?: string | null; occurredAt?: Date | null },
+  opts?: { opId?: string | null; occurredAt?: Date | null; actorId?: string },
 ) {
   const settings = await getOrCreateSettings(companyId);
   void settings;
@@ -1287,6 +1298,13 @@ export async function createClientReturn(
     }
     if (input.refundType === "DEBT_CREDIT") {
       await tx.customer.update({ where: { id: client.id }, data: { balance: { decrement: total } } });
+    }
+    if (opts?.actorId) {
+      const actor = await tx.user.findUnique({ where: { id: opts.actorId }, select: { fullName: true } });
+      await notifyAdmin(tx, companyId, "returned", ret.id, ret.date, ret.saleId ? `/sales/${ret.saleId}` : "/sales", {
+        actor: actor?.fullName ?? location.name, client: client.name, total, number: ret.number, refund: ret.refundType,
+        quantity: input.lines.reduce((sum, line) => sum + line.baseQty, 0),
+      });
     }
     return tx.clientReturn.findUniqueOrThrow({
       where: { id: ret.id },

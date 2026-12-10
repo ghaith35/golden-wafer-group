@@ -31,6 +31,11 @@ contextBridge.exposeInMainWorld("distribuili", {
   serverGetUrl: invoke("server-get-url"),
   serverSaveUrl: invoke("server-save-url"),
   setZoom: invoke("ui-zoom-set"),
+  showAdminNotification: invoke("admin-notification-show"),
+  onAdminNotificationClicked: (callback: () => void) => {
+    ipcRenderer.on("admin-notification-clicked", callback);
+    return () => ipcRenderer.removeListener("admin-notification-clicked", callback);
+  },
   pdfOpen: invoke("pdf-open"),
   pdfSave: invoke("pdf-save"),
   printLabels: invoke("print-labels"),

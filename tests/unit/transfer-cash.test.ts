@@ -1,3 +1,5 @@
+vi.mock("@/lib/notifications/service", () => ({ notifyAdmin: vi.fn(async () => {}) }));
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Transfer + till: stock must leave the source at declare, arrive only at
@@ -181,6 +183,7 @@ describe("vanDayCash till math (phone declare + PC close must agree)", () => {
     });
     (prisma.versement.create as any).mockResolvedValue({ id: "v1" });
     (prisma.dailyClose.upsert as any).mockResolvedValue({});
+    vi.mocked(prisma.$transaction).mockImplementationOnce((async (run: (tx: unknown) => unknown) => run({ ...prisma, store: { findUnique: vi.fn(async () => null) } })) as never);
     const r = await remitCash("co", "u1", "van1", "2026-10-06", 200);
     // dueCash = 700, remitted = 100+200 = 300, difference = -400
     expect(r).toMatchObject({ remitted: 300, difference: -400 });

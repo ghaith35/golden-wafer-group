@@ -67,7 +67,7 @@ export function TourneeDay({
             ? `https://www.google.com/maps?q=${s.client.gpsLat},${s.client.gpsLng}`
             : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.client.name)}`;
         return (
-          <Card key={s.id}>
+          <Card key={s.id} id={`client-${s.client.id}`} className="scroll-mt-24">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-bold">

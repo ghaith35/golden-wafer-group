@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { notifyPayment } from "@/lib/notifications/service";
 import { clientDebtDocuments } from "@/lib/debts/client-documents";
 import { algiersDayKey, algiersDayRange } from "@/lib/tournees/days";
 
@@ -60,7 +61,7 @@ export async function collectSameDayTicketPayment(
     await tx.$executeRaw`UPDATE "customers" SET "balance" = "balance" WHERE "id" = ${clientId}`;
     const ticket = await tx.sale.findFirst({
       where: { ...where, clientId },
-      select: { paid: true, total: true, locationId: true, updatedAt: true },
+      select: { paid: true, total: true, locationId: true, tourneeId: true, updatedAt: true },
     });
     if (!ticket) throw Object.assign(new Error("not_found"), { status: 404 });
     const next = Math.round((expectedPaid + payment) * 100) / 100;
@@ -87,6 +88,7 @@ export async function collectSameDayTicketPayment(
         data: { collected: { increment: payment }, dueTotal: { decrement: payment }, difference: { decrement: payment } },
       });
     }
+    if (userId) await notifyPayment(tx, companyId, `facture:${id}:${next}`, userId, clientId, payment, now, ticket.tourneeId ?? undefined);
     return { paid: next, remaining: ticketBalance(due, payment) };
   });
 }

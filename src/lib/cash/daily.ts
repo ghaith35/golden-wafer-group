@@ -1,3 +1,4 @@
+import { notifyAdmin } from "@/lib/notifications/service";
 import { algiersDayRange } from "@/lib/tournees/days";
 import { prisma } from "@/lib/db";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
@@ -218,21 +219,34 @@ export async function declareCash(
     throw Object.assign(new Error("already_closed"), { status: 400 });
   }
   const season = await ensureSeasonFor(companyId, day);
-  return prisma.dailyClose.upsert({
-    where: { companyId_vanId_date: { companyId, vanId, date: day } },
-    create: {
-      companyId, seasonId: season.id, vanId, date: day,
-      expected: live.expected, collected: live.collected,
-      clientPayments: live.clientPayments, expenses: live.expenses,
-      returnsCash: live.returnsCash, dueTotal: live.dueTotal,
-      declared: amount, declaredById: userId, declaredAt: new Date(),
-      remitted: 0, difference: 0 - (live.collected + live.clientPayments - live.expenses - live.returnsCash),
-      status: "DECLARED", notes: notes ?? null,
-    },
-    update: {
-      declared: amount, declaredById: userId, declaredAt: new Date(),
-      ...(notes !== undefined ? { notes: notes ?? null } : {}),
-    },
+  return prisma.$transaction(async (tx) => {
+    const row = await tx.dailyClose.upsert({
+      where: { companyId_vanId_date: { companyId, vanId, date: day } },
+      create: {
+        companyId, seasonId: season.id, vanId, date: day,
+        expected: live.expected, collected: live.collected,
+        clientPayments: live.clientPayments, expenses: live.expenses,
+        returnsCash: live.returnsCash, dueTotal: live.dueTotal,
+        declared: amount, declaredById: userId, declaredAt: new Date(),
+        remitted: 0, difference: 0 - (live.collected + live.clientPayments - live.expenses - live.returnsCash),
+        status: "DECLARED", notes: notes ?? null,
+      },
+      update: {
+        declared: amount, declaredById: userId, declaredAt: new Date(),
+        ...(notes !== undefined ? { notes: notes ?? null } : {}),
+      },
+    });
+    if (role !== "Admin" && row.declaredAt) {
+      const [actor, van] = await Promise.all([
+        tx.user.findUnique({ where: { id: userId }, select: { fullName: true } }),
+        tx.store.findUnique({ where: { id: vanId }, select: { name: true } }),
+      ]);
+      const due = live.collected + live.clientPayments - live.expenses - live.returnsCash;
+      await notifyAdmin(tx, companyId, "cashDeclared", [row.id, amount].join(":"), row.declaredAt, "/cash-daily", {
+        actor: actor?.fullName ?? "—", van: van?.name ?? "—", day: dateIso, total: amount, due, difference: amount - due,
+      });
+    }
+    return row;
   });
 }
 
@@ -253,28 +267,33 @@ export async function remitCash(
   }
   const season = await ensureSeasonFor(companyId, day);
   const dueCash = live.collected + live.clientPayments - live.expenses - live.returnsCash;
-  const v = await prisma.versement.create({
-    data: {
-      companyId, seasonId: season.id, kind: "CASH_COLLECTION",
-      locationId: vanId, amount, date: day, notes: notes ?? null,
-    },
+  return prisma.$transaction(async (tx) => {
+    const v = await tx.versement.create({
+      data: {
+        companyId, seasonId: season.id, kind: "CASH_COLLECTION",
+        locationId: vanId, amount, date: day, notes: notes ?? null,
+      },
+    });
+    // Ensure a row exists so the declaration/close flow has something to lock.
+    await tx.dailyClose.upsert({
+      where: { companyId_vanId_date: { companyId, vanId, date: day } },
+      create: {
+        companyId, seasonId: season.id, vanId, date: day,
+        expected: live.expected, collected: live.collected,
+        clientPayments: live.clientPayments, expenses: live.expenses,
+        returnsCash: live.returnsCash, dueTotal: live.dueTotal,
+        remitted: 0, difference: 0 - dueCash,
+        status: "DECLARED", notes: notes ?? null,
+      },
+      update: {},
+    });
+    const van = await tx.store.findUnique({ where: { id: vanId }, select: { name: true } });
+    await notifyAdmin(tx, companyId, "cashReceived", v.id, new Date(), "/cash-daily", {
+      van: van?.name ?? "—", day: dateIso, total: amount,
+    });
+    const remitted = live.remittedLive + amount;
+    return { id: v.id, remitted, difference: remitted - dueCash };
   });
-  // Ensure a row exists so the declaration/close flow has something to lock.
-  await prisma.dailyClose.upsert({
-    where: { companyId_vanId_date: { companyId, vanId, date: day } },
-    create: {
-      companyId, seasonId: season.id, vanId, date: day,
-      expected: live.expected, collected: live.collected,
-      clientPayments: live.clientPayments, expenses: live.expenses,
-      returnsCash: live.returnsCash, dueTotal: live.dueTotal,
-      remitted: 0, difference: 0 - dueCash,
-      status: "DECLARED", notes: notes ?? null,
-    },
-    update: {},
-  });
-  void userId;
-  const remitted = live.remittedLive + amount;
-  return { id: v.id, remitted, difference: remitted - dueCash };
 }
 
 /// Admin locks the day: recompute + snapshot. Reopen returns to DECLARED.

@@ -1,3 +1,4 @@
+import { notifyAdmin, notifyPayment } from "@/lib/notifications/service";
 import { postPendingTicketDebt } from "@/lib/sales/same-day-payment";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -485,6 +486,7 @@ async function applyOp(
             data: { companyId, seasonId: season.id, kind, clientId: client.id, amount, date: occurredAt, notes: (p.notes as string) ?? null, locationId: till.locationId, tourneeId: till.tourneeId, opId: op.opId },
           });
           await tx.customer.update({ where: { id: client.id }, data: { balance: { decrement: amount } } });
+          await notifyPayment(tx, companyId, v.id, userId, client.id, amount, occurredAt, till.tourneeId ?? undefined);
           return v.id;
         });
       } else {
@@ -700,7 +702,7 @@ async function applyOp(
           notes: (p.notes as string) ?? null,
           lines: p.lines as never,
         },
-        { opId: op.opId, occurredAt },
+        { opId: op.opId, occurredAt, actorId: userId },
       );
       id = row.id;
     } else if (op.kind === "transfer-declare") {
@@ -752,7 +754,7 @@ async function applyOp(
         visited: p.visited as boolean | undefined,
         sold: p.sold as boolean | undefined,
         skipped: p.skipped as boolean | undefined,
-      });
+      }, { id: userId, role: staffer?.role ?? "Vendeur", occurredAt: occurredAt ?? undefined });
       id = row.id;
     } else if (op.kind === "client-no-sale-visit") {
       if (!vanId || p.locationId !== vanId) throw Object.assign(new Error("bad_van"), { status: 400 });
@@ -808,9 +810,17 @@ async function applyOp(
     }
     const err = e as Error & { status?: number };
     const permanent = typeof err.status === "number" && err.status >= 400 && err.status < 500;
-    if (permanent) await prisma.syncOp.create({
-      data: { companyId, deviceId, opId: op.opId, kind: op.kind, status: "FAILED", error: err.message.slice(0, 500), occurredAt },
-    }).catch(() => {});
+    if (permanent) {
+      await prisma.$transaction(async (tx) => {
+        await tx.syncOp.create({
+          data: { companyId, deviceId, opId: op.opId, kind: op.kind, status: "FAILED", error: err.message.slice(0, 500), occurredAt },
+        });
+        const actor = await tx.user.findUnique({ where: { id: userId }, select: { fullName: true } });
+        await notifyAdmin(tx, companyId, "syncFailed", op.opId, occurredAt, "/devices", {
+          actor: actor?.fullName ?? "—", operation: op.kind, reason: err.message.slice(0, 250),
+        });
+      }).catch(() => {});
+    }
     return { opId: op.opId, ok: false, error: err.message, permanent };
   }
 }

@@ -68,7 +68,9 @@ model Company {
   deposits         Deposit[]
   devices          Device[]
   syncOps          SyncOp[]
-  dailyCloses      DailyClose[]
+  dailyCloses        DailyClose[]
+  adminNotifications AdminNotification[]
+  adminPushDevices   AdminPushDevice[]
 
   @@map("companies")
 }
@@ -251,6 +253,8 @@ model User {
   assignedVans Store[]  @relation("AssignedVan")
   devices      Device[]
   closedVisits ClosedVisit[]
+  notificationReads AdminNotificationRead[]
+  adminPushDevices  AdminPushDevice[]
   createdSales Sale[]   @relation("CreatedSales")
   employee     Employee?
 
@@ -1620,4 +1624,60 @@ model VanPosition {
   @@index([vanId, recordedAt])
   @@index([companyId, recordedAt])
   @@map("van_positions")
+}
+
+model AdminNotification {
+  companyId String
+  key       String
+  kind      String
+  details   Json
+  href      String
+  occurredAt DateTime
+  createdAt DateTime @default(now())
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  reads     AdminNotificationRead[]
+  deliveries AdminPushDelivery[]
+
+  @@id([companyId, key])
+  @@index([companyId, createdAt])
+  @@map("admin_notifications")
+}
+
+model AdminNotificationRead {
+  companyId String
+  userId    String
+  key       String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notification AdminNotification @relation(fields: [companyId, key], references: [companyId, key], onDelete: Cascade)
+
+  @@id([companyId, userId, key])
+  @@map("admin_notification_reads")
+}
+
+model AdminPushDevice {
+  token      String   @id
+  companyId  String
+  userId     String
+  locale     String
+  company    Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries AdminPushDelivery[]
+
+  @@index([companyId, userId])
+  @@map("admin_push_devices")
+}
+
+model AdminPushDelivery {
+  token       String
+  companyId   String
+  key         String
+  availableAt DateTime? @default(now())
+  attempts    Int      @default(0)
+  device      AdminPushDevice @relation(fields: [token], references: [token], onDelete: Cascade)
+  notification AdminNotification @relation(fields: [companyId, key], references: [companyId, key], onDelete: Cascade)
+
+  @@id([token, companyId, key])
+  @@index([availableAt])
+  @@index([companyId, key])
+  @@map("admin_push_deliveries")
 }

@@ -98,7 +98,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (action === "cancel") {
       const parsed = orderVersionSchema.safeParse(body.orderVersion);
       if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
-      return NextResponse.json(await cancelSale(session.companyId, id, { staffUserId, orderVersion: parsed.data }));
+      return NextResponse.json(await cancelSale(session.companyId, id, { staffUserId, actorId: session.userId, orderVersion: parsed.data }));
     }
     if (action === "uncancel") {
       return NextResponse.json(await uncancelDelivery(session.companyId, id));
@@ -120,7 +120,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (session.role !== "Admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
       const parsed = orderSchema.safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
-      return NextResponse.json(await updateOrder(session.companyId, id, parsed.data));
+      return NextResponse.json(await updateOrder(session.companyId, id, parsed.data, undefined, session.userId));
     }
     if (action === "edit-draft" || action === "delete-draft") {
       if (!canEditOwnOrders(session.role)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
@@ -150,7 +150,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (action === "edit") {
       const parsed = ticketSchema.safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
-      return NextResponse.json(await updateTicket(session.companyId, id, parsed.data, staffUserId));
+      return NextResponse.json(await updateTicket(session.companyId, id, parsed.data, staffUserId, session.userId));
     }
     return NextResponse.json({ error: "bad_action" }, { status: 400 });
   } catch (e) {

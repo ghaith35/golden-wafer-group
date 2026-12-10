@@ -1,3 +1,4 @@
+import { notifyVisit } from "@/lib/notifications/service";
 import { writeFile, mkdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -53,20 +54,24 @@ export async function createClosedVisit(i: ClosedVisitInput): Promise<string> {
       await writeFile(join(dir, name), b);
       saved.push({ file: join(dir, name), url: `/uploads/closed/${name}` });
     }
-    const row = await prisma.closedVisit.create({
-      data: {
-        companyId: i.companyId,
-        customerId: client.id,
-        locationId: i.vanId,
-        userId: i.userId,
-        opId: i.opId,
-        note: i.note ? i.note.slice(0, 500) : null,
-        lat: i.lat,
-        lng: i.lng,
-        occurredAt: i.occurredAt,
-        photos: { create: saved.map((s, n) => ({ url: s.url, sortOrder: n })) },
-      },
-      select: { id: true },
+    const row = await prisma.$transaction(async (tx) => {
+      const visit = await tx.closedVisit.create({
+        data: {
+          companyId: i.companyId,
+          customerId: client.id,
+          locationId: i.vanId,
+          userId: i.userId,
+          opId: i.opId,
+          note: i.note ? i.note.slice(0, 500) : null,
+          lat: i.lat,
+          lng: i.lng,
+          occurredAt: i.occurredAt,
+          photos: { create: saved.map((s, n) => ({ url: s.url, sortOrder: n })) },
+        },
+        select: { id: true },
+      });
+      await notifyVisit(tx, i.companyId, "clientClosed", visit.id, i.userId, i.clientId, i.occurredAt);
+      return visit;
     });
     // The stop of this client on the van's tour of that day is now "visited"
     // (not sold): the tour progress counts the closed shop as a done visit.
@@ -157,6 +162,7 @@ export async function createNoSaleVisit(i: Omit<ClosedVisitInput, "photos" | "no
       where: { clientId: i.clientId, tourneeId: tour.id },
       data: { visited: true },
     });
+    await notifyVisit(tx, i.companyId, "noSale", visit.id, i.userId, i.clientId, i.occurredAt, reason || note);
     return visit.id;
   });
 }

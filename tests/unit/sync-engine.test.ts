@@ -1,3 +1,5 @@
+vi.mock("@/lib/notifications/service", () => ({ notifyAdmin: vi.fn(async () => {}), notifyPayment: vi.fn(async () => {}) }));
+
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
 // ─── Sync engine: idempotency + auth — the client-delivery safety net ───
@@ -29,7 +31,8 @@ vi.mock("@/lib/db", () => ({
     tournee: { findMany: vi.fn(async () => []) },
     tourneePlan: { findMany: vi.fn(async () => []) },
     company: { findUnique: vi.fn(async () => null) },
-    user: { findFirst: vi.fn(async () => ({ role: "Livreur" })) },
+    $transaction: (run: (tx: unknown) => unknown) => run(prisma),
+    user: { findUnique: vi.fn(async () => null), findFirst: vi.fn(async () => ({ role: "Livreur" })) },
   },
 }));
 vi.mock("@/lib/settings/helpers", () => ({ getOrCreateSettings: vi.fn() }));

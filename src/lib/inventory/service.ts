@@ -1,3 +1,5 @@
+import { algiersDayKey } from "@/lib/tournees/days";
+import { notifyAdmin } from "@/lib/notifications/service";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 import { getOrCreateSettings } from "@/lib/settings/helpers";
@@ -146,6 +148,11 @@ export async function declareTransfer(
       });
     }
 
+    if (from.kind === "DEPOT" && to.kind === "VAN" && actor?.role !== "Admin") {
+      await notifyAdmin(tx, companyId, "stockRequested", transfer.id, transfer.date, `/inventory/transfers/${transfer.id}`, {
+        van: to.name, number, products: input.lines.map((line) => `${products.find((product) => product.id === line.productId)?.name ?? "—"} × ${line.qty}`).join(", "),
+      });
+    }
     return tx.transfer.findUniqueOrThrow({
       where: { id: transfer.id },
       include: { lines: { include: { product: true } }, fromLocation: true, toLocation: true },
@@ -173,6 +180,7 @@ async function deliverHolding(
 ) {
   const { companyId, transferId, fromLocationId, toLocationId, cashAmount, number, lineQtys, confirmedById, season } = args;
   const lines = await tx.transferLine.findMany({ where: { transferId } });
+  let received = 0;
   for (const line of lines) {
     const confirmed = Math.min(lineQtys.get(line.id) ?? Number(line.declaredQty), Number(line.declaredQty));
     // Empty the holding for this product (FIFO within holding).
@@ -192,6 +200,7 @@ async function deliverHolding(
       remaining -= take;
     }
     const sendQty = Math.min(confirmed, movedQty);
+    received += sendQty;
     const backQty = movedQty - sendQty;
     const avgCost = movedQty > 0 ? movedCost / movedQty : 0;
     if (sendQty > 1e-9) {
@@ -221,9 +230,15 @@ async function deliverHolding(
     await tx.transferLine.update({ where: { id: line.id }, data: { confirmedQty: sendQty } });
   }
   await tx.transfer.update({ where: { id: transferId }, data: { status: "CONFIRMED", confirmedById } });
+  const destination = await tx.store.findUnique({ where: { id: toLocationId }, select: { name: true, kind: true } });
+  if (destination?.kind === "VAN") {
+    await notifyAdmin(tx, companyId, "transferReceived", transferId, new Date(), `/inventory/transfers/${transferId}`, {
+      number, van: destination.name, dispatched: lines.reduce((sum, line) => sum + Number(line.declaredQty), 0), received,
+    });
+  }
   // Van cash handover: auto-record the collection linked to this transfer.
   if (cashAmount > 0) {
-    await tx.versement.create({
+    const handover = await tx.versement.create({
       data: {
         companyId,
         seasonId: season.id,
@@ -233,6 +248,10 @@ async function deliverHolding(
         amount: cashAmount,
         notes: `Handover ${number}`,
       },
+    });
+    const source = await tx.store.findUnique({ where: { id: fromLocationId }, select: { name: true } });
+    await notifyAdmin(tx, companyId, "cashReceived", handover.id, handover.date, `/inventory/transfers/${transferId}`, {
+      van: source?.name ?? "—", day: algiersDayKey(handover.date), total: cashAmount,
     });
   }
 }
@@ -307,6 +326,7 @@ export async function resolveTransfer(companyId: string, userId: string, transfe
       where: { id: transfer.id },
       include: { lines: { include: { product: true } }, fromLocation: true, toLocation: true },
     });
+
   });
 }
 

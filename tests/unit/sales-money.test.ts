@@ -1,3 +1,5 @@
+vi.mock("@/lib/notifications/service", () => ({ notifySale: vi.fn(async () => {}) }));
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Money guards on every synced ticket/order: overpaid / cash-only /

@@ -1,3 +1,5 @@
+vi.mock("@/lib/notifications/service", () => ({ notifySale: vi.fn(async () => {}), notifyAdmin: vi.fn(async () => {}) }));
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Reverse flows: client returns restock the van, cancellations reverse stock

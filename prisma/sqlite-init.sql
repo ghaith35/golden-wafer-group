@@ -1060,6 +1060,54 @@ CREATE TABLE "van_positions" (
     CONSTRAINT "van_positions_vanId_fkey" FOREIGN KEY ("vanId") REFERENCES "stores" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- CreateTable
+CREATE TABLE "admin_notifications" (
+    "companyId" TEXT NOT NULL,
+    "key" TEXT NOT NULL,
+    "kind" TEXT NOT NULL,
+    "details" JSONB NOT NULL,
+    "href" TEXT NOT NULL,
+    "occurredAt" DATETIME NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY ("companyId", "key"),
+    CONSTRAINT "admin_notifications_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "admin_notification_reads" (
+    "companyId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "key" TEXT NOT NULL,
+
+    PRIMARY KEY ("companyId", "userId", "key"),
+    CONSTRAINT "admin_notification_reads_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "admin_notification_reads_companyId_key_fkey" FOREIGN KEY ("companyId", "key") REFERENCES "admin_notifications" ("companyId", "key") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "admin_push_devices" (
+    "token" TEXT NOT NULL PRIMARY KEY,
+    "companyId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "locale" TEXT NOT NULL,
+    CONSTRAINT "admin_push_devices_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "admin_push_devices_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "admin_push_deliveries" (
+    "token" TEXT NOT NULL,
+    "companyId" TEXT NOT NULL,
+    "key" TEXT NOT NULL,
+    "availableAt" DATETIME DEFAULT CURRENT_TIMESTAMP,
+    "attempts" INTEGER NOT NULL DEFAULT 0,
+
+    PRIMARY KEY ("token", "companyId", "key"),
+    CONSTRAINT "admin_push_deliveries_token_fkey" FOREIGN KEY ("token") REFERENCES "admin_push_devices" ("token") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "admin_push_deliveries_companyId_key_fkey" FOREIGN KEY ("companyId", "key") REFERENCES "admin_notifications" ("companyId", "key") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "company_settings_companyId_key" ON "company_settings"("companyId");
 
@@ -1389,3 +1437,15 @@ CREATE INDEX "van_positions_vanId_recordedAt_idx" ON "van_positions"("vanId", "r
 
 -- CreateIndex
 CREATE INDEX "van_positions_companyId_recordedAt_idx" ON "van_positions"("companyId", "recordedAt");
+
+-- CreateIndex
+CREATE INDEX "admin_notifications_companyId_createdAt_idx" ON "admin_notifications"("companyId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "admin_push_devices_companyId_userId_idx" ON "admin_push_devices"("companyId", "userId");
+
+-- CreateIndex
+CREATE INDEX "admin_push_deliveries_availableAt_idx" ON "admin_push_deliveries"("availableAt");
+
+-- CreateIndex
+CREATE INDEX "admin_push_deliveries_companyId_key_idx" ON "admin_push_deliveries"("companyId", "key");

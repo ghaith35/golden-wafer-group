@@ -114,6 +114,9 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
   const ticket = await saved.json();
   expect(ticket).toMatchObject({ oldDebt: 0, newDebt: 50, sameDayPaymentPending: false });
   expect(await (await save()).json()).toMatchObject({ id: ticket.id, newDebt: 50 });
+  expect(await prisma.adminNotification.findMany({ where: { companyId } })).toEqual([
+    expect.objectContaining({ kind: "sale", details: expect.objectContaining({ actor: "Driver", client: "Shop", total: 200, paid: 150, due: 50 }) }),
+  ]);
 
   const debtUrl = `http://localhost/api/livreur/debts?clientId=${clientId}&day=${day}`;
   const ticketUrl = `http://localhost/api/sales/${ticket.id}`;
@@ -124,6 +127,9 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
     method: "POST", body: JSON.stringify({ amount: 10, opId: "account-pay-1" }),
   }));
   expect(await accountPayment.json()).toMatchObject({ balance: 40 });
+  expect(await prisma.adminNotification.findFirst({ where: { companyId, kind: "debtPaid" } })).toMatchObject({
+    details: { actor: "Driver", client: "Shop", total: 10, balance: 40 },
+  });
 
   const collect = (payment: number) => payFacture(new Request(ticketUrl, {
     method: "POST", body: JSON.stringify({ action: "collect-today", expectedPaid: 150, payment }),
@@ -146,4 +152,53 @@ it("books a ticket pending under the old rule once even if it is still the sale 
   await postPendingTicketDebt(companyId);
   expect(Number((await prisma.customer.findUniqueOrThrow({ where: { id: clientId } })).balance)).toBe(85);
   expect((await prisma.sale.findUniqueOrThrow({ where: { id } })).sameDayPaymentPending).toBe(false);
+});
+
+it("keeps the notification inbox company-scoped and read state private to each admin", async () => {
+  const { GET, POST } = await import("@/app/api/notifications/route");
+  const inbox = () => GET(new Request("http://localhost/api/notifications"));
+  const { notifyAdmin } = await import("@/lib/notifications/service");
+  const company = await prisma.company.create({ data: { name: "Notification tenant" } });
+  const other = await prisma.company.create({ data: { name: "Other tenant" } });
+  const users = await Promise.all(["first", "second", "driver"].map((username) => prisma.user.create({
+    data: { companyId: company.id, username, fullName: username, role: username === "driver" ? "Livreur" : "Admin", passwordHash: "test" },
+  })));
+  const record = (companyId: string, id: string) => prisma.$transaction((tx) =>
+    notifyAdmin(tx, companyId, "visited", id, new Date(), "/tournees/test", { client: "Shop" }));
+  await record(company.id, "stop-1");
+  await record(company.id, "stop-1");
+  await record(other.id, "other-stop");
+
+  const actAs = (user: typeof users[number]) => getSession.mockResolvedValue({ companyId: company.id, userId: user.id, role: user.role });
+  actAs(users[2]);
+  expect((await inbox()).status).toBe(403);
+  actAs(users[0]);
+  expect(await (await inbox()).json()).toMatchObject({ unread: 1, rows: [{ key: "visited:stop-1", read: false }] });
+  const mark = (key: string) => POST(new Request("http://localhost/api/notifications", { method: "POST", body: JSON.stringify({ key }) }));
+  expect((await mark("visited:other-stop")).status).toBe(404);
+  expect((await mark("visited:stop-1")).status).toBe(200);
+  expect(await (await inbox()).json()).toMatchObject({ unread: 0, rows: [{ read: true }] });
+  actAs(users[1]);
+  expect(await (await inbox()).json()).toMatchObject({ unread: 1, rows: [{ read: false }] });
+
+  const { POST: registerDevice } = await import("@/app/api/notifications/device/route");
+  const device = (token: string) => registerDevice(new Request("http://localhost/api/notifications/device", {
+    method: "POST", body: JSON.stringify({ token, locale: "fr" }),
+  }));
+  actAs(users[2]);
+  expect((await device("driver-device-for-notifications")).status).toBe(403);
+  actAs(users[0]);
+  expect((await device("admin-device-for-notifications")).status).toBe(200);
+
+  vi.stubEnv("FCM_PROJECT_ID", "golden-wafer-test");
+  try {
+    await record(company.id, "stop-2");
+    await record(company.id, "stop-2");
+    await record(other.id, "other-stop-2");
+    expect(await prisma.adminPushDelivery.findMany({ where: { companyId: company.id } })).toEqual([
+      expect.objectContaining({ token: "admin-device-for-notifications", key: "visited:stop-2" }),
+    ]);
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

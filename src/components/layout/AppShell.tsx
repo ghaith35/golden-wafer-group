@@ -202,6 +202,7 @@ export function AppShell({ children, initialRole = null, initialUsername = null,
     // (otherwise the old HttpOnly session silently resumes on reconnect).
     // Only a confirmed server logout clears the flag.
     try {
+      if (role === "Admin") await import("@/lib/notifications/device").then(({ disableAdminPush }) => disableAdminPush()).catch(() => {});
       const res = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
       if (res.ok) {
         try {
@@ -443,7 +444,7 @@ export function AppShell({ children, initialRole = null, initialUsername = null,
       )}
 
       <div data-shell-content className={cn("pt-[calc(60px+env(safe-area-inset-top))] transition-all duration-300 ease-in-out md:pt-[calc(3.5rem+env(safe-area-inset-top))] print:pt-0", !hideChrome && (collapsed ? "md:ps-[68px]" : "md:ps-60"))}>
-        <TopBar onMenuClick={() => setNavOpen(true)} onLogout={logout} syncLabels={syncLabels} forceSyncShow={role !== "Admin"} hideMenu={hideChrome} username={username} sidebarOffset={hideChrome ? "none" : collapsed ? "slim" : "wide"} />
+        <TopBar onMenuClick={() => setNavOpen(true)} onLogout={logout} syncLabels={syncLabels} forceSyncShow={role !== "Admin"} showAdminNotifications={role === "Admin"} hideMenu={hideChrome} username={username} sidebarOffset={hideChrome ? "none" : collapsed ? "slim" : "wide"} />
         <main ref={mainRef} className={!hideChrome && visibleTabs.length > 0 ? "pb-20 md:pb-0" : ""}>{children}</main>
         {!hideChrome && <PullToRefresh />}
         {/* Global connection-loss dialog: one controlled reload into offline

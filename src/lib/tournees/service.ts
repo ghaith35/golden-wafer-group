@@ -1,3 +1,4 @@
+import { notifyTour } from "@/lib/notifications/service";
 import { prisma } from "@/lib/db";
 import { z } from "zod";
 import { tourneeSchema, tourneeStopsSchema, stopUpdateSchema } from "@/lib/sales/validation";
@@ -85,17 +86,26 @@ export async function updateStop(
   companyId: string,
   stopId: string,
   input: z.infer<typeof stopUpdateSchema>,
+  actor?: { id: string; role: string; occurredAt?: Date },
 ) {
-  const stop = await prisma.tourneeStop.findFirst({ where: { id: stopId, tournee: { companyId } } });
-  if (!stop) throw Object.assign(new Error("not_found"), { status: 404 });
-  return prisma.tourneeStop.update({
-    where: { id: stop.id },
-    data: {
-      ...(input.visited !== undefined ? { visited: input.visited } : {}),
-      ...(input.sold !== undefined ? { sold: input.sold } : {}),
-      ...(input.skipped !== undefined ? { skipped: input.skipped } : {}),
-      ...(input.position !== undefined ? { position: input.position } : {}),
-    },
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`UPDATE "tournee_stops" SET "position" = "position" WHERE "id" = ${stopId}
+      AND "tourneeId" IN (SELECT "id" FROM "tournees" WHERE "companyId" = ${companyId})`;
+    const stop = await tx.tourneeStop.findFirst({ where: { id: stopId, tournee: { companyId } } });
+    if (!stop) throw Object.assign(new Error("not_found"), { status: 404 });
+    const updated = await tx.tourneeStop.update({
+      where: { id: stop.id },
+      data: {
+        ...(input.visited !== undefined ? { visited: input.visited } : {}),
+        ...(input.sold !== undefined ? { sold: input.sold } : {}),
+        ...(input.skipped !== undefined ? { skipped: input.skipped } : {}),
+        ...(input.position !== undefined ? { position: input.position } : {}),
+      },
+    });
+    if (actor && actor.role !== "Admin" && !stop.visited && input.visited === true && !input.sold && !input.skipped) {
+      await notifyTour(tx, companyId, stop.tourneeId, "visited", actor.occurredAt ?? new Date(), actor.id, stop.clientId);
+    }
+    return updated;
   });
 }
 
@@ -259,12 +269,22 @@ export async function startDay(
   }
   const lat = cleanCoord(stamp?.lat);
   const lng = cleanCoord(stamp?.lng);
-  return prisma.tournee.update({
-    where: { id: tournee.id },
-    data: {
-      startedAt: occurredAt ?? new Date(),
-      ...(lat != null && lng != null ? { startedLat: lat, startedLng: lng } : {}),
-    },
+  const startedAt = occurredAt ?? new Date();
+  return prisma.$transaction(async (tx) => {
+    const changed = await tx.tournee.updateMany({
+      where: { id: tournee.id, startedAt: null },
+      data: { startedAt, ...(lat != null && lng != null ? { startedLat: lat, startedLng: lng } : {}) },
+    });
+    const row = await tx.tournee.findUniqueOrThrow({ where: { id: tournee.id } });
+    if (changed.count && role !== "Admin") {
+      await notifyTour(tx, companyId, row.id, "tourStarted", startedAt, userId);
+      const settings = await tx.companySettings.findUnique({ where: { companyId }, select: { workStartAt: true } });
+      const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Algiers" }).format(startedAt);
+      if (settings?.workStartAt && time > settings.workStartAt && row.slot === 0) {
+        await notifyTour(tx, companyId, row.id, "tourLate", startedAt, userId);
+      }
+    }
+    return row;
   });
 }
 
@@ -304,7 +324,7 @@ export async function finishDay(
         throw Object.assign(new Error("tour_incomplete"), { status: 409 });
       }
     }
-    return tx.tournee.update({
+    const row = await tx.tournee.update({
       where: { id: tournee.id },
       data: {
         finishedAt,
@@ -312,6 +332,8 @@ export async function finishDay(
         ...(lat != null && lng != null ? { finishedLat: lat, finishedLng: lng } : {}),
       },
     });
+    if (role !== "Admin") await notifyTour(tx, companyId, row.id, "tourEnded", finishedAt, userId);
+    return row;
   });
 }
 
@@ -339,11 +361,16 @@ export async function closeStaleDays(companyId: string, now = new Date()): Promi
     }
     if (key >= today) continue;
     try {
-      await prisma.tournee.update({
-        where: { id: t.id },
-        data: { finishedAt: endOfAlgiersDay(new Date(t.date)), autoClosed: true },
+      const finishedAt = endOfAlgiersDay(new Date(t.date));
+      const changed = await prisma.$transaction(async (tx) => {
+        const result = await tx.tournee.updateMany({
+          where: { id: t.id, finishedAt: null },
+          data: { finishedAt, autoClosed: true },
+        });
+        if (result.count) await notifyTour(tx, companyId, t.id, "tourAutoClosed", finishedAt);
+        return result.count;
       });
-      closed.push(t.id);
+      if (changed) closed.push(t.id);
     } catch {
       /* one bad row never blocks the rest */
     }

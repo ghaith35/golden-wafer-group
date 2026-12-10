@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, nativeImage, shell, ipcMain, Tray, dialog, session, screen } from "electron";
+import { app, BrowserWindow, Menu, nativeImage, shell, ipcMain, Tray, dialog, session, screen, Notification } from "electron";
 import { TRAY_ICON_B64 } from "./tray-icon";
 import { join } from "node:path";
 import { existsSync, readFileSync, writeFileSync, copyFileSync, appendFileSync, mkdirSync } from "node:fs";
@@ -1421,6 +1421,21 @@ app.whenReady().then(async () => {
     const n = typeof pct === "number" && Number.isFinite(pct) ? Math.min(200, Math.max(50, pct)) : 100;
     e.sender.setZoomFactor(n / 100);
     return n;
+  });
+  ipcMain.handle("admin-notification-show", (event, body: unknown) => {
+    const window = mainWindow;
+    if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame ||
+        typeof body !== "string" || !body.trim() || !Notification.isSupported()) return false;
+    const notice = new Notification({ title: "Golden Wafer Group", body: body.slice(0, 300) });
+    notice.on("click", () => {
+      if (window.isDestroyed()) return;
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
+      window.webContents.send("admin-notification-clicked");
+    });
+    notice.show();
+    return true;
   });
   // Standard menus: without the Edit menu macOS disables Cmd+C/X/V/A/Z
   // app-wide (text can be selected but never copied). Roles give native

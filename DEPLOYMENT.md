@@ -120,3 +120,14 @@ PWA wrapped via Capacitor — see `docs/APK.md`. Phones sync to
 3. Products → Purchases → Clients → Vans → Tournées
 4. Devices: register each van APK; Licenses: mint keys for desktop installs
 5. Backups cron + systemd deploy timer
+
+## Golden Wafer admin Android push
+
+The notification bell and inbox run on the Golden Wafer server. Firebase Cloud Messaging delivers optional Android alerts. Use a separate Golden Wafer Firebase project and keep its service account on the server.
+
+1. Create the **Golden Wafer** project in the [Firebase Console](https://console.firebase.google.com/). Add the Admin/Server Android app with package name `com.distribuili.van.server`.
+2. Download the Android app’s `google-services.json` into `android/app/google-services.json` on the build machine.
+3. Enable **Firebase Cloud Messaging API (V1)** in the Golden Wafer project. Configure a service account with the Firebase Cloud Messaging API Admin role. Set `FCM_PROJECT_ID` to the Golden Wafer project ID and provide its credentials as `FCM_SERVICE_ACCOUNT_JSON` in the server environment or through Google Application Default Credentials. Keep private keys out of source control and APKs.
+4. Apply the deployment’s database migration, restart the server, run `DISTRIBUILI_SERVER_APK=1 npx cap sync android`, and build the Admin APK with Gradle’s `-PgoldenWaferServer` flag. Sign in as an admin, open the bell, and tap **Enable Android alerts**. A driver sale or visit is an end-to-end test.
+
+The Node server checks its push queue every 15 seconds when `FCM_PROJECT_ID` is set. An optional `FCM_DISPATCH_SECRET` enables bearer-authenticated manual dispatch at `POST /api/notifications/dispatch`. Push alerts show a generic message on the lock screen. Client names, amounts, and other details appear in the signed-in admin inbox.

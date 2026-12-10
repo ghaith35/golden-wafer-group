@@ -1,3 +1,4 @@
+import { notifyPayment } from "@/lib/notifications/service";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
@@ -28,7 +29,7 @@ async function scope(request: Request) {
   const { companyId, userId } = session;
   const van = await getLivreurVan(companyId, userId);
   if (!van) return { error: "forbidden", status: 403 } as const;
-  return { companyId, clientId, vanId: van.id, where: { ...vanDebtors(companyId, van.id, dayBounds(date)), id: clientId } };
+  return { companyId, userId, sessionRole: session.role, clientId, vanId: van.id, where: { ...vanDebtors(companyId, van.id, dayBounds(date)), id: clientId } };
 }
 
 export async function GET(request: Request) {
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
   const parsed = paymentSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad_amount" }, { status: 400 });
   const { amount, opId } = parsed.data;
-  const { companyId, clientId, vanId, where } = access;
+  const { companyId, clientId, vanId, where, sessionRole } = access;
   const receipt = async () => {
     const payment = await prisma.versement.findUnique({ where: { companyId_opId: { companyId, opId } } });
     return payment?.kind === "CLIENT_PAYMENT" && payment.clientId === clientId
@@ -83,9 +84,10 @@ export async function POST(request: Request) {
         data: { balance: { decrement: amount } },
       });
       if (!changed.count) return false;
-      await tx.versement.create({
+      const payment = await tx.versement.create({
         data: { companyId, clientId, locationId: vanId, tourneeId: pickCurrentTour(tours)?.id, seasonId: season.id, kind: "CLIENT_PAYMENT", date, amount, opId },
       });
+      if (sessionRole !== "Admin") await notifyPayment(tx, companyId, payment.id, access.userId, clientId, amount, date, payment.tourneeId ?? undefined);
       return true;
     });
     if (saved || await receipt()) return result();

@@ -1,3 +1,4 @@
+import { notifyDepotMinimum } from "@/lib/notifications/service";
 import type { Prisma } from "@prisma/client";
 
 type Tx = Prisma.TransactionClient;
@@ -67,6 +68,9 @@ export async function consumeStock(
     await tx.stockBatch.update({ where: { id: b.id }, data: { qty: { decrement: take } } });
     out.push({ batchId: b.id, qty: take, unitCost: Number(b.unitCost) });
     remaining -= take;
+  }
+  if (!opts.useVanStock && out.length) {
+    await notifyDepotMinimum(tx, opts.companyId, opts.locationId, opts.productId, opts.qty);
   }
   return out;
 }

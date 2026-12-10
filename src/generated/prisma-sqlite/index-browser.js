@@ -992,6 +992,37 @@ exports.Prisma.VanPositionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.AdminNotificationScalarFieldEnum = {
+  companyId: 'companyId',
+  key: 'key',
+  kind: 'kind',
+  details: 'details',
+  href: 'href',
+  occurredAt: 'occurredAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AdminNotificationReadScalarFieldEnum = {
+  companyId: 'companyId',
+  userId: 'userId',
+  key: 'key'
+};
+
+exports.Prisma.AdminPushDeviceScalarFieldEnum = {
+  token: 'token',
+  companyId: 'companyId',
+  userId: 'userId',
+  locale: 'locale'
+};
+
+exports.Prisma.AdminPushDeliveryScalarFieldEnum = {
+  token: 'token',
+  companyId: 'companyId',
+  key: 'key',
+  availableAt: 'availableAt',
+  attempts: 'attempts'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1087,7 +1118,11 @@ exports.Prisma.ModelName = {
   ClosedVisit: 'ClosedVisit',
   ClosedVisitPhoto: 'ClosedVisitPhoto',
   TourneePlan: 'TourneePlan',
-  VanPosition: 'VanPosition'
+  VanPosition: 'VanPosition',
+  AdminNotification: 'AdminNotification',
+  AdminNotificationRead: 'AdminNotificationRead',
+  AdminPushDevice: 'AdminPushDevice',
+  AdminPushDelivery: 'AdminPushDelivery'
 };
 
 /**

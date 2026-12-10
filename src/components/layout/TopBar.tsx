@@ -9,6 +9,7 @@ import { notifyDataChanged, useRefreshPending } from "@/lib/data-sync";
 import { ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, getZoom, subscribeZoom, zoomIn, zoomOut, zoomReset } from "@/lib/ui-zoom";
 import { serverUnreachable, popCrumb } from "@/lib/sync/client";
 import { SyncBadge, type SyncBadgeLabels } from "@/components/sync/SyncBadge";
+import { AdminNotifications } from "@/components/layout/AdminNotifications";
 import { ApkOnly } from "@/components/layout/ApkOnly";
 import { isDarkNow, toggleDark, THEME_CHANGED_EVENT } from "@/components/theme/ThemeSelector";
 import { getLogoOn, setLogoOn, LOGO_BG_EVENT } from "@/lib/logo-bg";
@@ -92,6 +93,7 @@ export function TopBar({
   onLogout,
   syncLabels,
   forceSyncShow = false,
+  showAdminNotifications = false,
   hideMenu = false,
   username = null,
   sidebarOffset = "none",
@@ -100,6 +102,7 @@ export function TopBar({
   onLogout: () => void;
   syncLabels: SyncBadgeLabels;
   forceSyncShow?: boolean;
+  showAdminNotifications?: boolean;
   hideMenu?: boolean;
   username?: string | null;
   /// Fixed-header compensation for the desktop sidebar (which the header
@@ -137,6 +140,7 @@ export function TopBar({
           this spacer always pushes them to the END (left in Arabic). */}
       <span aria-hidden className="ms-auto" />
 
+      {showAdminNotifications && <AdminNotifications />}
       <ApkOnly><SyncBadge labels={syncLabels} forceShow={forceSyncShow} /></ApkOnly>
 
       <RefreshButton />
