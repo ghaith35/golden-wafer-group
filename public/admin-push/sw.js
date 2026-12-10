@@ -19,7 +19,7 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const requestedLocale = event.notification.data?.locale;
   const locale = ["ar", "fr", "en"].includes(requestedLocale) ? requestedLocale : "fr";
-  const destination = new URL(`/${locale}/dashboard?notifications=open`, self.location.origin);
+  const destination = new URL(`/${locale}/notifications`, self.location.origin);
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const target = windows.find((client) => new URL(client.url).origin === self.location.origin && client.visibilityState === "visible");

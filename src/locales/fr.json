@@ -2802,6 +2802,14 @@
     "discard": "Abandonner les modifications ?"
   },
   "adminNotifications": {
+    "disablePush": "Désactiver les notifications",
+    "openInbox": "Ouvrir les notifications",
+    "back": "Retour",
+    "pushLoading": "Chargement des paramètres…",
+    "pushUnavailable": "L’activation est temporairement indisponible. Rouvrez la cloche pour réessayer.",
+    "pushUnsupported": "Les notifications push sont indisponibles dans ce navigateur. Sur iPhone, ouvrez l’application depuis l’écran d’accueil sous iOS 16.4 ou ultérieur.",
+    "pushBlocked": "Les notifications sont bloquées. Autorisez-les dans les réglages de l’appareil ou du navigateur, puis rouvrez l’application.",
+    "loadingInbox": "Chargement des notifications…",
     "enableWebPush": "Activer les notifications",
     "webPushEnabled": "Les notifications sont activées sur cet appareil.",
     "webPushInstall": "Sur iPhone, ajoutez Golden Wafer à l’écran d’accueil puis ouvrez l’application depuis son icône pour activer les notifications.",

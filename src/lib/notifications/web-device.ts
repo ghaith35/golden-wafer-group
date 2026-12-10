@@ -13,7 +13,8 @@ export function webPushAvailability() {
   if (apple && !(navigator as Navigator & { standalone?: boolean }).standalone && !matchMedia("(display-mode: standalone)").matches) {
     return "install";
   }
-  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window ? "supported" : "unsupported";
+  return "serviceWorker" in navigator && "Notification" in window &&
+    ("PushManager" in window || ("ServiceWorkerRegistration" in window && "pushManager" in ServiceWorkerRegistration.prototype)) ? "supported" : "unsupported";
 }
 
 export async function prepareWebPush() {

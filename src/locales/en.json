@@ -2802,6 +2802,14 @@
     "discard": "Discard unsaved edits?"
   },
   "adminNotifications": {
+    "disablePush": "Disable notifications",
+    "openInbox": "Open notification inbox",
+    "back": "Back",
+    "pushLoading": "Loading notification settings…",
+    "pushUnavailable": "Push setup is temporarily unavailable. Try opening the bell again.",
+    "pushUnsupported": "Push notifications are unavailable in this browser. On iPhone, use the Home Screen app on iOS 16.4 or later.",
+    "pushBlocked": "Notifications are blocked. Allow them in your device or browser settings, then reopen the app.",
+    "loadingInbox": "Loading notifications…",
     "enableWebPush": "Enable notifications",
     "webPushEnabled": "Notifications are enabled on this device.",
     "webPushInstall": "On iPhone, add Golden Wafer to your Home Screen, then open it from the icon to enable notifications.",
