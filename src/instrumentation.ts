@@ -8,8 +8,8 @@ export async function register() {
     running = true;
     try {
       await dispatchAdminPush(project);
-    } catch {
-      console.warn("Admin push dispatcher could not complete");
+    } catch (error) {
+      console.warn("Admin push dispatcher could not complete", error);
     } finally {
       running = false;
     }

@@ -1,4 +1,3 @@
-import { createTranslator } from "next-intl";
 import ar from "@/locales/ar.json";
 import en from "@/locales/en.json";
 import fr from "@/locales/fr.json";
@@ -10,20 +9,32 @@ import { adminWebPushConfig, isWebPushEndpoint } from "./web-push-config";
 
 const messages = { ar, en, fr };
 
+// The push dispatcher runs outside a request (instrumentation), where the
+// bundled next-intl translator is not callable ("c is not a function") and
+// would fail every delivery. These alerts only need simple {field} placeholders.
+function fill(template: string, values: Record<string, unknown>) {
+  let missing = false;
+  const body = template.replace(/\{(\w+)\}/g, (_match, name: string) => {
+    const value = values[name];
+    if (value === undefined || value === null) {
+      missing = true;
+      return "";
+    }
+    return String(value);
+  });
+  return missing ? null : body;
+}
+
 function localizedBody(language: string, notification: { kind: string; details: unknown }) {
   const locale = language === "ar" || language === "en" ? language : "fr";
-  const catalog: Record<string, string> = messages[locale].adminNotifications;
-  let invalid = false;
-  const t = createTranslator({
-    locale, messages: { adminNotifications: catalog }, namespace: "adminNotifications",
-    onError: () => { invalid = true; },
-  });
+  const catalog = messages[locale].adminNotifications as Record<string, string>;
   const { kind, values } = adminAlertCopy(notification.kind, notification.details);
-  if (!t.has(kind)) return t("pushFallback");
-  const body = t(kind, values).replace(/\s+/g, " ").trim();
-  if (invalid || !body) return t("pushFallback");
-  const characters = Array.from(body);
-  return characters.length > 650 ? characters.slice(0, 649).join("") + "…" : body;
+  const body = fill(catalog[kind] ?? catalog.pushFallback, values)
+    ?? fill(catalog.pushFallback, {});
+  if (!body) return catalog.pushFallback;
+  const compact = body.replace(/\s+/g, " ").trim();
+  const characters = Array.from(compact);
+  return characters.length > 650 ? characters.slice(0, 649).join("") + "…" : compact;
 }
 
 async function firebaseAccessToken() {
