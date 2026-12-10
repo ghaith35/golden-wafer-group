@@ -1,13 +1,29 @@
+import { createTranslator } from "next-intl";
+import ar from "@/locales/ar.json";
+import en from "@/locales/en.json";
+import fr from "@/locales/fr.json";
+import { adminAlertCopy } from "./copy";
 import { GoogleAuth } from "google-auth-library";
 import { sendNotification } from "web-push";
 import { prisma } from "@/lib/db";
 import { adminWebPushConfig, isWebPushEndpoint } from "./web-push-config";
 
-const bodies: Record<string, string> = {
-  ar: "لديك إشعار إداري جديد. افتح التطبيق للاطلاع عليه.",
-  fr: "Vous avez une nouvelle notification. Ouvrez l’application pour la consulter.",
-  en: "You have a new admin notification. Open the app to view it.",
-};
+const messages = { ar, en, fr };
+
+function localizedBody(language: string, notification: { kind: string; details: unknown }) {
+  const locale = language === "ar" || language === "en" ? language : "fr";
+  let invalid = false;
+  const t = createTranslator({
+    locale, messages: { adminNotifications: messages[locale].adminNotifications }, namespace: "adminNotifications",
+    onError: () => { invalid = true; },
+  });
+  const { kind, values } = adminAlertCopy(notification.kind, notification.details);
+  if (!t.has(kind)) return t("pushFallback");
+  const body = t(kind, values).replace(/\s+/g, " ").trim();
+  if (invalid || !body) return t("pushFallback");
+  const characters = Array.from(body);
+  return characters.length > 650 ? characters.slice(0, 649).join("") + "…" : body;
+}
 
 async function firebaseAccessToken() {
   const auth = new GoogleAuth({
@@ -28,7 +44,10 @@ export async function dispatchAdminPush(project: string | undefined) {
         ...(web ? [{ device: { webP256dh: { not: null }, webAuth: { not: null } } }] : []),
       ],
     },
-    include: { device: { include: { user: { select: { isActive: true, companyId: true, role: true } } } } },
+    include: {
+      device: { include: { user: { select: { isActive: true, companyId: true, role: true } } } },
+      notification: { select: { kind: true, details: true } },
+    },
     orderBy: { availableAt: "asc" },
     take: 50,
   });
@@ -36,7 +55,7 @@ export async function dispatchAdminPush(project: string | undefined) {
   let accessToken: Promise<string | null | undefined> | undefined;
   let sent = 0;
   let failed = 0;
-  for (const { token, companyId, key, device, availableAt, attempts } of deliveries) {
+  for (const { token, companyId, key, device, notification, availableAt, attempts } of deliveries) {
     const where = { token, companyId, key, availableAt };
     if (device.companyId !== companyId || device.user.companyId !== companyId || device.user.role !== "Admin" || !device.user.isActive) {
       await prisma.adminPushDelivery.updateMany({ where, data: { availableAt: null } });
@@ -50,7 +69,7 @@ export async function dispatchAdminPush(project: string | undefined) {
 
     let delivered = false;
     let expired = false;
-    const body = bodies[device.locale] ?? bodies.fr;
+    const body = localizedBody(device.locale, notification);
     if (web && device.webP256dh && device.webAuth) {
       if (!isWebPushEndpoint(token)) {
         expired = true;

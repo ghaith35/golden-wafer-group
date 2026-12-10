@@ -2802,6 +2802,7 @@
     "discard": "Discard unsaved edits?"
   },
   "adminNotifications": {
+    "pushFallback": "You have a new admin notification. Open the app to view it.",
     "disablePush": "Disable notifications",
     "openInbox": "Open notification inbox",
     "back": "Back",

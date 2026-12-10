@@ -10,7 +10,7 @@ import { useDataVersion } from "@/lib/data-sync";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { adminPushEnabled, disableAdminPush, enableAdminPush, saveAdminPushToken, supportsAdminPush } from "@/lib/notifications/device";
 import { disableWebPush, enableWebPush, prepareWebPush, webPushAvailability } from "@/lib/notifications/web-device";
-import { dzMoney } from "@/lib/format";
+import { adminAlertCopy } from "@/lib/notifications/copy";
 
 type Alert = {
   key: string;
@@ -28,14 +28,6 @@ type DesktopNotifications = {
 
 function desktopBridge() {
   return (window as Window & { distribuili?: DesktopNotifications }).distribuili;
-}
-
-function alertCopy(row: Alert) {
-  const money = ["total", "paid", "due", "balance", "previousTotal", "difference", "collected"];
-  const values = Object.fromEntries(Object.entries(row.details).map(([name, value]) => [
-    name, typeof value === "number" && money.includes(name) ? dzMoney(value) : value ?? "—",
-  ]));
-  return { values, kind: row.kind === "sale" && row.details.offList ? "offListSale" : row.kind };
 }
 
 type Inbox = { rows: Alert[]; unread: number; next: string | null };
@@ -136,7 +128,7 @@ export function AdminNotifications() {
         if (desktop?.showAdminNotification && seen.current) {
           for (const row of [...data.rows].reverse()) {
             if (row.read || seen.current.has(row.key)) continue;
-            const { kind, values } = alertCopy(row);
+            const { kind, values } = adminAlertCopy(row.kind, row.details);
             void desktop.showAdminNotification(t(kind, values)).catch(() => {});
           }
         }
@@ -293,7 +285,7 @@ export function AdminNotificationInbox({ backHref }: { backHref: string }) {
     {!failed && loaded && rows.length === 0 && <p className="rounded-xl border border-(--border-default) bg-(--bg-overlay) px-4 py-8 text-center text-sm">{t("empty")}</p>}
     {rows.length > 0 && <ul className="divide-y divide-(--border-default) rounded-2xl border border-(--border-default) bg-(--bg-overlay)">
       {rows.map((row) => {
-        const { kind, values } = alertCopy(row);
+        const { kind, values } = adminAlertCopy(row.kind, row.details);
         return <li key={row.key}>
           <button type="button" onClick={() => void view(row)} className="flex min-h-14 w-full items-start gap-2.5 px-3 py-3.5 text-start hover:bg-(--bg-sunken) sm:px-4">
             <span aria-hidden className={`mt-2 size-2 shrink-0 rounded-full ${row.read ? "opacity-0" : "bg-red-600"}`} />

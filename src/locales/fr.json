@@ -2802,6 +2802,7 @@
     "discard": "Abandonner les modifications ?"
   },
   "adminNotifications": {
+    "pushFallback": "Vous avez une nouvelle notification. Ouvrez l’application pour la consulter.",
     "disablePush": "Désactiver les notifications",
     "openInbox": "Ouvrir les notifications",
     "back": "Retour",

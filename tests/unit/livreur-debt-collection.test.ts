@@ -230,15 +230,27 @@ it("enrolls an admin PWA, queues one Web Push delivery, and removes it with the 
     expect((await POST(request("POST", { locale: "fr", endpoint, keys }))).status).toBe(200);
     expect(await (await PATCH(request("PATCH", { endpoint }))).json()).toEqual({ registered: true });
 
-    const add = () => prisma.$transaction((tx) => notifyAdmin(tx, companyId, "visited", "pwa-test", new Date(), "/tournees/test", { client: "Shop" }));
+    const add = () => prisma.$transaction((tx) => notifyAdmin(tx, companyId, "visited", "pwa-test", new Date(), "/tournees/test", { actor: "Ahmed", client: "Shop", day: "2026-12-10", sector: "Centre" }));
     await add();
     await add();
     expect(await prisma.adminPushDelivery.findMany({ where: { companyId } })).toEqual([
       expect.objectContaining({ token: endpoint, key: "visited:pwa-test" }),
     ]);
     expect(await dispatchAdminPush(undefined)).toEqual({ sent: 1, failed: 0 });
-    expect(sendNotification).toHaveBeenCalledWith({ endpoint, keys }, expect.stringContaining("visited:pwa-test"), expect.objectContaining({ TTL: 3600 }));
+    expect(sendNotification).toHaveBeenCalledWith({ endpoint, keys }, JSON.stringify({
+      key: "visited:pwa-test", body: "Ahmed a marqué Shop comme visité sur la tournée du 2026-12-10 dans Centre.", locale: "fr",
+    }), expect.objectContaining({ TTL: 3600 }));
     expect(await dispatchAdminPush(undefined)).toEqual({ sent: 0, failed: 0 });
+    expect((await POST(request("POST", { locale: "ar", endpoint, keys }))).status).toBe(200);
+    await prisma.$transaction((tx) => notifyAdmin(tx, companyId, "sale", "sale-preview", new Date(), "/sales/test", {
+      actor: "أحمد", client: "متجر الاختبار", day: "2026-12-10", sector: "الوسط", total: 12500.5, paid: 10000, due: 2500.5,
+    }));
+    expect(await dispatchAdminPush(undefined)).toEqual({ sent: 1, failed: 0 });
+    const preview = JSON.parse(vi.mocked(sendNotification).mock.calls.at(-1)?.[1] as string);
+    expect(preview.body).toContain("باع أحمد للزبون متجر الاختبار");
+    expect(preview.body).toMatch(/12\s*500\.50? DA/);
+    expect(preview.body).toMatch(/2\s*500\.50? DA/);
+
     expect((await DELETE(request("DELETE", { endpoint }))).status).toBe(200);
     expect(await (await PATCH(request("PATCH", { endpoint }))).json()).toEqual({ registered: false });
     expect(await prisma.adminPushDelivery.count({ where: { companyId } })).toBe(0);
