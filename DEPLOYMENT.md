@@ -131,3 +131,9 @@ The notification bell and inbox run on the Golden Wafer server. Firebase Cloud M
 4. Apply the deployment’s database migration, restart the server, run `DISTRIBUILI_SERVER_APK=1 npx cap sync android`, and build the Admin APK with Gradle’s `-PgoldenWaferServer` flag. Sign in as an admin, open the bell, and tap **Enable Android alerts**. A driver sale or visit is an end-to-end test.
 
 The Node server checks its push queue every 15 seconds when `FCM_PROJECT_ID` is set. An optional `FCM_DISPATCH_SECRET` enables bearer-authenticated manual dispatch at `POST /api/notifications/dispatch`. Push alerts show a generic message on the lock screen. Client names, amounts, and other details appear in the signed-in admin inbox.
+
+## Golden Wafer admin Web Push
+
+Set `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, and `WEB_PUSH_SUBJECT` on the server. Generate a dedicated stable VAPID key pair for Golden Wafer with `npx web-push generate-vapid-keys`. Keep the private key in the server environment. Use the app's HTTPS origin as the subject. Changing the key pair requires current PWA users to subscribe again.
+
+On iOS 16.4 or later, add Golden Wafer to the Home Screen, open it from that icon, sign in as an admin, and tap **Enable notifications** in the bell. On Android, the same option works in supported browsers and installed PWAs. The browser service worker handles push independently from the APK’s offline worker.

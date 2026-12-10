@@ -7,7 +7,7 @@ const digest = (value: string) => createHash("sha256").update(value).digest();
 export async function POST(request: Request) {
   const secret = process.env.FCM_DISPATCH_SECRET;
   const project = process.env.FCM_PROJECT_ID;
-  if (!secret || !project) return NextResponse.json({ error: "push_unavailable" }, { status: 503 });
+  if (!secret || (!project && !process.env.WEB_PUSH_PUBLIC_KEY)) return NextResponse.json({ error: "push_unavailable" }, { status: 503 });
   if (!timingSafeEqual(digest(request.headers.get("authorization") ?? ""), digest(`Bearer ${secret}`))) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }

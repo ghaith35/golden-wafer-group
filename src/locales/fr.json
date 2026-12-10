@@ -2802,6 +2802,10 @@
     "discard": "Abandonner les modifications ?"
   },
   "adminNotifications": {
+    "enableWebPush": "Activer les notifications",
+    "webPushEnabled": "Les notifications sont activées sur cet appareil.",
+    "webPushInstall": "Sur iPhone, ajoutez Golden Wafer à l’écran d’accueil puis ouvrez l’application depuis son icône pour activer les notifications.",
+    "webPushFailed": "Impossible d’activer les notifications. Vérifiez les autorisations de votre navigateur puis réessayez.",
     "more": "Charger les notifications précédentes",
     "enablePush": "Activer les alertes Android",
     "pushFailed": "Impossible d’activer les alertes Android.",

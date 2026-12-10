@@ -6,9 +6,8 @@ export function SwRegister() {
   useEffect(() => {
     // Desktop serves the bundled app locally and clears old workers before boot.
     if (window.distribuili?.isDesktop) return;
-    // The offline shell ("لا يوجد اتصال") exists for the van APK only. Plain web
-    // browsers never get a worker; any worker/caches left from earlier visits
-    // are removed so that page can never appear on the web.
+    // The offline shell belongs to the APK. Browser push uses a separate
+    // worker with a limited scope and no offline page cache.
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
     const isApk = !!(window as unknown as { androidBridge?: unknown }).androidBridge ||
       (!!cap && (typeof cap.isNativePlatform !== "function" || cap.isNativePlatform()));
@@ -27,7 +26,7 @@ export function SwRegister() {
         const wasControlled = !!navigator.serviceWorker.controller;
         navigator.serviceWorker
           .getRegistrations()
-          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+          .then((regs) => Promise.all(regs.filter((r) => new URL(r.scope).pathname !== "/admin-push/").map((r) => r.unregister())))
           .then(() => (typeof caches !== "undefined" ? caches.keys() : []))
           .then((keys) => Promise.all(keys.filter((k) => /^dili|distribuili|workbox/i.test(k)).map((k) => caches.delete(k))))
           .then(() => {

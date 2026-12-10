@@ -1639,6 +1639,8 @@ model AdminNotificationRead {
 
 model AdminPushDevice {
   token      String              @id
+  webP256dh  String?
+  webAuth    String?
   companyId  String
   userId     String
   locale     String

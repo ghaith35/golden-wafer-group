@@ -6,6 +6,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 const getSession = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/auth/session", () => ({ getSession }));
+vi.mock("web-push", () => ({ sendNotification: vi.fn(async () => ({ statusCode: 201 })) }));
 
 const require = createRequire(import.meta.url);
 const root = mkdtempSync(join(tmpdir(), "gw-driver-debt-"));
@@ -198,6 +199,49 @@ it("keeps the notification inbox company-scoped and read state private to each a
     expect(await prisma.adminPushDelivery.findMany({ where: { companyId: company.id } })).toEqual([
       expect.objectContaining({ token: "admin-device-for-notifications", key: "visited:stop-2" }),
     ]);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it("enrolls an admin PWA, queues one Web Push delivery, and removes it with the subscription", async () => {
+  const { GET, POST, PATCH, DELETE } = await import("@/app/api/notifications/web/route");
+  const { notifyAdmin } = await import("@/lib/notifications/service");
+  const { dispatchAdminPush } = await import("@/lib/notifications/push-worker");
+  const { sendNotification } = await import("web-push");
+  const { id: companyId } = await prisma.company.create({ data: { name: "PWA tenant" } });
+  const { id: userId } = await prisma.user.create({ data: {
+    companyId, username: "pwa-admin", fullName: "PWA Admin", role: "Admin", passwordHash: "test",
+  } });
+  const endpoint = "https://web.push.apple.com/example-subscription";
+  const keys = { p256dh: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 1)]).toString("base64url"), auth: Buffer.alloc(16, 2).toString("base64url") };
+  const request = (method: string, fields: object) => new Request("http://localhost/api/notifications/web", {
+    method, body: JSON.stringify(fields),
+  });
+  vi.stubEnv("WEB_PUSH_PUBLIC_KEY", "test-public");
+  vi.stubEnv("WEB_PUSH_PRIVATE_KEY", "test-private");
+  vi.stubEnv("WEB_PUSH_SUBJECT", "https://golden-wafer-group.khiatadz.com");
+  try {
+    getSession.mockResolvedValue({ companyId, userId, role: "Livreur" });
+    expect((await POST(request("POST", { locale: "fr", endpoint, keys }))).status).toBe(403);
+    getSession.mockResolvedValue({ companyId, userId, role: "Admin" });
+    expect(await (await GET()).json()).toEqual({ enabled: true, publicKey: "test-public" });
+    expect((await POST(request("POST", { locale: "fr", endpoint: "https://127.0.0.1/private", keys }))).status).toBe(400);
+    expect((await POST(request("POST", { locale: "fr", endpoint, keys }))).status).toBe(200);
+    expect(await (await PATCH(request("PATCH", { endpoint }))).json()).toEqual({ registered: true });
+
+    const add = () => prisma.$transaction((tx) => notifyAdmin(tx, companyId, "visited", "pwa-test", new Date(), "/tournees/test", { client: "Shop" }));
+    await add();
+    await add();
+    expect(await prisma.adminPushDelivery.findMany({ where: { companyId } })).toEqual([
+      expect.objectContaining({ token: endpoint, key: "visited:pwa-test" }),
+    ]);
+    expect(await dispatchAdminPush(undefined)).toEqual({ sent: 1, failed: 0 });
+    expect(sendNotification).toHaveBeenCalledWith({ endpoint, keys }, expect.stringContaining("visited:pwa-test"), expect.objectContaining({ TTL: 3600 }));
+    expect(await dispatchAdminPush(undefined)).toEqual({ sent: 0, failed: 0 });
+    expect((await DELETE(request("DELETE", { endpoint }))).status).toBe(200);
+    expect(await (await PATCH(request("PATCH", { endpoint }))).json()).toEqual({ registered: false });
+    expect(await prisma.adminPushDelivery.count({ where: { companyId } })).toBe(0);
   } finally {
     vi.unstubAllEnvs();
   }

@@ -90132,6 +90132,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceMinAggregateOutputType = {
     token: string | null
+    webP256dh: string | null
+    webAuth: string | null
     companyId: string | null
     userId: string | null
     locale: string | null
@@ -90139,6 +90141,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceMaxAggregateOutputType = {
     token: string | null
+    webP256dh: string | null
+    webAuth: string | null
     companyId: string | null
     userId: string | null
     locale: string | null
@@ -90146,6 +90150,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCountAggregateOutputType = {
     token: number
+    webP256dh: number
+    webAuth: number
     companyId: number
     userId: number
     locale: number
@@ -90155,6 +90161,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceMinAggregateInputType = {
     token?: true
+    webP256dh?: true
+    webAuth?: true
     companyId?: true
     userId?: true
     locale?: true
@@ -90162,6 +90170,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceMaxAggregateInputType = {
     token?: true
+    webP256dh?: true
+    webAuth?: true
     companyId?: true
     userId?: true
     locale?: true
@@ -90169,6 +90179,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCountAggregateInputType = {
     token?: true
+    webP256dh?: true
+    webAuth?: true
     companyId?: true
     userId?: true
     locale?: true
@@ -90249,6 +90261,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceGroupByOutputType = {
     token: string
+    webP256dh: string | null
+    webAuth: string | null
     companyId: string
     userId: string
     locale: string
@@ -90273,6 +90287,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     token?: boolean
+    webP256dh?: boolean
+    webAuth?: boolean
     companyId?: boolean
     userId?: boolean
     locale?: boolean
@@ -90284,6 +90300,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     token?: boolean
+    webP256dh?: boolean
+    webAuth?: boolean
     companyId?: boolean
     userId?: boolean
     locale?: boolean
@@ -90293,6 +90311,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     token?: boolean
+    webP256dh?: boolean
+    webAuth?: boolean
     companyId?: boolean
     userId?: boolean
     locale?: boolean
@@ -90302,12 +90322,14 @@ export namespace Prisma {
 
   export type AdminPushDeviceSelectScalar = {
     token?: boolean
+    webP256dh?: boolean
+    webAuth?: boolean
     companyId?: boolean
     userId?: boolean
     locale?: boolean
   }
 
-  export type AdminPushDeviceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"token" | "companyId" | "userId" | "locale", ExtArgs["result"]["adminPushDevice"]>
+  export type AdminPushDeviceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"token" | "webP256dh" | "webAuth" | "companyId" | "userId" | "locale", ExtArgs["result"]["adminPushDevice"]>
   export type AdminPushDeviceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -90332,6 +90354,8 @@ export namespace Prisma {
     }
     scalars: $Extensions.GetPayloadResult<{
       token: string
+      webP256dh: string | null
+      webAuth: string | null
       companyId: string
       userId: string
       locale: string
@@ -90762,6 +90786,8 @@ export namespace Prisma {
    */
   interface AdminPushDeviceFieldRefs {
     readonly token: FieldRef<"AdminPushDevice", 'String'>
+    readonly webP256dh: FieldRef<"AdminPushDevice", 'String'>
+    readonly webAuth: FieldRef<"AdminPushDevice", 'String'>
     readonly companyId: FieldRef<"AdminPushDevice", 'String'>
     readonly userId: FieldRef<"AdminPushDevice", 'String'>
     readonly locale: FieldRef<"AdminPushDevice", 'String'>
@@ -93411,6 +93437,8 @@ export namespace Prisma {
 
   export const AdminPushDeviceScalarFieldEnum: {
     token: 'token',
+    webP256dh: 'webP256dh',
+    webAuth: 'webAuth',
     companyId: 'companyId',
     userId: 'userId',
     locale: 'locale'
@@ -99677,6 +99705,8 @@ export namespace Prisma {
     OR?: AdminPushDeviceWhereInput[]
     NOT?: AdminPushDeviceWhereInput | AdminPushDeviceWhereInput[]
     token?: StringFilter<"AdminPushDevice"> | string
+    webP256dh?: StringNullableFilter<"AdminPushDevice"> | string | null
+    webAuth?: StringNullableFilter<"AdminPushDevice"> | string | null
     companyId?: StringFilter<"AdminPushDevice"> | string
     userId?: StringFilter<"AdminPushDevice"> | string
     locale?: StringFilter<"AdminPushDevice"> | string
@@ -99687,6 +99717,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceOrderByWithRelationInput = {
     token?: SortOrder
+    webP256dh?: SortOrderInput | SortOrder
+    webAuth?: SortOrderInput | SortOrder
     companyId?: SortOrder
     userId?: SortOrder
     locale?: SortOrder
@@ -99700,6 +99732,8 @@ export namespace Prisma {
     AND?: AdminPushDeviceWhereInput | AdminPushDeviceWhereInput[]
     OR?: AdminPushDeviceWhereInput[]
     NOT?: AdminPushDeviceWhereInput | AdminPushDeviceWhereInput[]
+    webP256dh?: StringNullableFilter<"AdminPushDevice"> | string | null
+    webAuth?: StringNullableFilter<"AdminPushDevice"> | string | null
     companyId?: StringFilter<"AdminPushDevice"> | string
     userId?: StringFilter<"AdminPushDevice"> | string
     locale?: StringFilter<"AdminPushDevice"> | string
@@ -99710,6 +99744,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceOrderByWithAggregationInput = {
     token?: SortOrder
+    webP256dh?: SortOrderInput | SortOrder
+    webAuth?: SortOrderInput | SortOrder
     companyId?: SortOrder
     userId?: SortOrder
     locale?: SortOrder
@@ -99723,6 +99759,8 @@ export namespace Prisma {
     OR?: AdminPushDeviceScalarWhereWithAggregatesInput[]
     NOT?: AdminPushDeviceScalarWhereWithAggregatesInput | AdminPushDeviceScalarWhereWithAggregatesInput[]
     token?: StringWithAggregatesFilter<"AdminPushDevice"> | string
+    webP256dh?: StringNullableWithAggregatesFilter<"AdminPushDevice"> | string | null
+    webAuth?: StringNullableWithAggregatesFilter<"AdminPushDevice"> | string | null
     companyId?: StringWithAggregatesFilter<"AdminPushDevice"> | string
     userId?: StringWithAggregatesFilter<"AdminPushDevice"> | string
     locale?: StringWithAggregatesFilter<"AdminPushDevice"> | string
@@ -106410,6 +106448,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCreateInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     locale: string
     company: CompanyCreateNestedOneWithoutAdminPushDevicesInput
     user: UserCreateNestedOneWithoutAdminPushDevicesInput
@@ -106418,6 +106458,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedCreateInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     companyId: string
     userId: string
     locale: string
@@ -106426,6 +106468,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUpdateInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: StringFieldUpdateOperationsInput | string
     company?: CompanyUpdateOneRequiredWithoutAdminPushDevicesNestedInput
     user?: UserUpdateOneRequiredWithoutAdminPushDevicesNestedInput
@@ -106434,6 +106478,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedUpdateInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     locale?: StringFieldUpdateOperationsInput | string
@@ -106442,6 +106488,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCreateManyInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     companyId: string
     userId: string
     locale: string
@@ -106449,11 +106497,15 @@ export namespace Prisma {
 
   export type AdminPushDeviceUpdateManyMutationInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: StringFieldUpdateOperationsInput | string
   }
 
   export type AdminPushDeviceUncheckedUpdateManyInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     locale?: StringFieldUpdateOperationsInput | string
@@ -111052,6 +111104,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCountOrderByAggregateInput = {
     token?: SortOrder
+    webP256dh?: SortOrder
+    webAuth?: SortOrder
     companyId?: SortOrder
     userId?: SortOrder
     locale?: SortOrder
@@ -111059,6 +111113,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceMaxOrderByAggregateInput = {
     token?: SortOrder
+    webP256dh?: SortOrder
+    webAuth?: SortOrder
     companyId?: SortOrder
     userId?: SortOrder
     locale?: SortOrder
@@ -111066,6 +111122,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceMinOrderByAggregateInput = {
     token?: SortOrder
+    webP256dh?: SortOrder
+    webAuth?: SortOrder
     companyId?: SortOrder
     userId?: SortOrder
     locale?: SortOrder
@@ -120218,6 +120276,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCreateWithoutCompanyInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     locale: string
     user: UserCreateNestedOneWithoutAdminPushDevicesInput
     deliveries?: AdminPushDeliveryCreateNestedManyWithoutDeviceInput
@@ -120225,6 +120285,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedCreateWithoutCompanyInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     userId: string
     locale: string
     deliveries?: AdminPushDeliveryUncheckedCreateNestedManyWithoutDeviceInput
@@ -121474,6 +121536,8 @@ export namespace Prisma {
     OR?: AdminPushDeviceScalarWhereInput[]
     NOT?: AdminPushDeviceScalarWhereInput | AdminPushDeviceScalarWhereInput[]
     token?: StringFilter<"AdminPushDevice"> | string
+    webP256dh?: StringNullableFilter<"AdminPushDevice"> | string | null
+    webAuth?: StringNullableFilter<"AdminPushDevice"> | string | null
     companyId?: StringFilter<"AdminPushDevice"> | string
     userId?: StringFilter<"AdminPushDevice"> | string
     locale?: StringFilter<"AdminPushDevice"> | string
@@ -124509,6 +124573,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCreateWithoutUserInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     locale: string
     company: CompanyCreateNestedOneWithoutAdminPushDevicesInput
     deliveries?: AdminPushDeliveryCreateNestedManyWithoutDeviceInput
@@ -124516,6 +124582,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedCreateWithoutUserInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     companyId: string
     locale: string
     deliveries?: AdminPushDeliveryUncheckedCreateNestedManyWithoutDeviceInput
@@ -145400,6 +145468,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCreateWithoutDeliveriesInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     locale: string
     company: CompanyCreateNestedOneWithoutAdminPushDevicesInput
     user: UserCreateNestedOneWithoutAdminPushDevicesInput
@@ -145407,6 +145477,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedCreateWithoutDeliveriesInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     companyId: string
     userId: string
     locale: string
@@ -145457,6 +145529,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUpdateWithoutDeliveriesInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: StringFieldUpdateOperationsInput | string
     company?: CompanyUpdateOneRequiredWithoutAdminPushDevicesNestedInput
     user?: UserUpdateOneRequiredWithoutAdminPushDevicesNestedInput
@@ -145464,6 +145538,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedUpdateWithoutDeliveriesInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     locale?: StringFieldUpdateOperationsInput | string
@@ -145979,6 +146055,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCreateManyCompanyInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     userId: string
     locale: string
   }
@@ -147578,6 +147656,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUpdateWithoutCompanyInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: StringFieldUpdateOperationsInput | string
     user?: UserUpdateOneRequiredWithoutAdminPushDevicesNestedInput
     deliveries?: AdminPushDeliveryUpdateManyWithoutDeviceNestedInput
@@ -147585,6 +147665,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedUpdateWithoutCompanyInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: StringFieldUpdateOperationsInput | string
     locale?: StringFieldUpdateOperationsInput | string
     deliveries?: AdminPushDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
@@ -147592,6 +147674,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedUpdateManyWithoutCompanyInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: StringFieldUpdateOperationsInput | string
     locale?: StringFieldUpdateOperationsInput | string
   }
@@ -149056,6 +149140,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceCreateManyUserInput = {
     token: string
+    webP256dh?: string | null
+    webAuth?: string | null
     companyId: string
     locale: string
   }
@@ -149346,6 +149432,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUpdateWithoutUserInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     locale?: StringFieldUpdateOperationsInput | string
     company?: CompanyUpdateOneRequiredWithoutAdminPushDevicesNestedInput
     deliveries?: AdminPushDeliveryUpdateManyWithoutDeviceNestedInput
@@ -149353,6 +149441,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedUpdateWithoutUserInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     companyId?: StringFieldUpdateOperationsInput | string
     locale?: StringFieldUpdateOperationsInput | string
     deliveries?: AdminPushDeliveryUncheckedUpdateManyWithoutDeviceNestedInput
@@ -149360,6 +149450,8 @@ export namespace Prisma {
 
   export type AdminPushDeviceUncheckedUpdateManyWithoutUserInput = {
     token?: StringFieldUpdateOperationsInput | string
+    webP256dh?: NullableStringFieldUpdateOperationsInput | string | null
+    webAuth?: NullableStringFieldUpdateOperationsInput | string | null
     companyId?: StringFieldUpdateOperationsInput | string
     locale?: StringFieldUpdateOperationsInput | string
   }

@@ -2802,6 +2802,10 @@
     "discard": "Discard unsaved edits?"
   },
   "adminNotifications": {
+    "enableWebPush": "Enable notifications",
+    "webPushEnabled": "Notifications are enabled on this device.",
+    "webPushInstall": "On iPhone, add Golden Wafer to your Home Screen, then open it from the icon to enable notifications.",
+    "webPushFailed": "Could not enable notifications. Check your browser’s notification permissions and try again.",
     "more": "Load older notifications",
     "enablePush": "Enable Android alerts",
     "pushFailed": "Android alerts could not be enabled.",

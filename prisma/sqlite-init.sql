@@ -1088,6 +1088,8 @@ CREATE TABLE "admin_notification_reads" (
 -- CreateTable
 CREATE TABLE "admin_push_devices" (
     "token" TEXT NOT NULL PRIMARY KEY,
+    "webP256dh" TEXT,
+    "webAuth" TEXT,
     "companyId" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
     "locale" TEXT NOT NULL,

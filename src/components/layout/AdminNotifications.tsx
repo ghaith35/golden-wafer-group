@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useDataVersion } from "@/lib/data-sync";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { adminPushEnabled, enableAdminPush, saveAdminPushToken, supportsAdminPush } from "@/lib/notifications/device";
+import { enableWebPush, prepareWebPush, webPushAvailability } from "@/lib/notifications/web-device";
 import { dzMoney } from "@/lib/format";
 
 type Alert = {
@@ -48,6 +49,9 @@ export function AdminNotifications() {
   const [push, setPush] = useState(false);
   const [pushError, setPushError] = useState(false);
   const [android, setAndroid] = useState(false);
+  const [web, setWeb] = useState<Awaited<ReturnType<typeof prepareWebPush>>>(null);
+  const [installWeb, setInstallWeb] = useState(false);
+  const [enablingWeb, setEnablingWeb] = useState(false);
   const seen = useRef<Set<string> | null>(null);
 
   useEffect(() => desktopBridge()?.onAdminNotificationClicked?.(() => setOpen(true)), []);
@@ -68,6 +72,48 @@ export function AdminNotifications() {
     return () => { void Promise.all(listeners).then((items) => Promise.all(items.map((item) => item.remove()))); };
   }, [locale]);
 
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("notifications") === "open") {
+      setOpen(true);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("notifications");
+      window.history.replaceState(window.history.state, "", url);
+    }
+    if (!("serviceWorker" in navigator)) return;
+    const onPushClick = (event: MessageEvent) => {
+      if (event.data?.type === "GOLDEN_WAFER_ADMIN_PUSH") setOpen(true);
+    };
+    navigator.serviceWorker.addEventListener("message", onPushClick);
+    return () => navigator.serviceWorker.removeEventListener("message", onPushClick);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const availability = webPushAvailability();
+    setInstallWeb(availability === "install");
+    if (availability !== "supported") return;
+    let active = true;
+    void prepareWebPush().then((setup) => {
+      if (active) setWeb(setup);
+    }).catch(() => { if (active) setPushError(true); });
+    return () => { active = false; };
+  }, [open]);
+
+  async function activateWebPush() {
+    if (!web || enablingWeb) return;
+    setEnablingWeb(true);
+    setPushError(false);
+    try {
+      const subscription = await enableWebPush(web, locale);
+      setWeb({ ...web, subscription, registered: true });
+    } catch {
+      setPushError(true);
+    } finally {
+      setEnablingWeb(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -146,7 +192,10 @@ export function AdminNotifications() {
         setPushError(false);
         void enableAdminPush(true).then((allowed) => setPushError(!allowed)).catch(() => setPushError(true));
       }}>{t("enablePush")}</button>}
-      {pushError && <p role="alert">{t("pushFailed")}</p>}
+      {web && !web.registered && <button type="button" disabled={enablingWeb} className="mb-3 underline" onClick={() => void activateWebPush()}>{t("enableWebPush")}</button>}
+      {web?.registered && <p className="mb-3 text-sm">{t("webPushEnabled")}</p>}
+      {installWeb && <p className="mb-3 text-sm">{t("webPushInstall")}</p>}
+      {pushError && <p role="alert">{t(android ? "pushFailed" : "webPushFailed")}</p>}
       {failed && <p role="alert">{t("failed")}</p>}
       {!failed && rows.length === 0 && <p>{t("empty")}</p>}
       <ul className="divide-y divide-(--border-default)">

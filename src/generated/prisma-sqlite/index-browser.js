@@ -1010,6 +1010,8 @@ exports.Prisma.AdminNotificationReadScalarFieldEnum = {
 
 exports.Prisma.AdminPushDeviceScalarFieldEnum = {
   token: 'token',
+  webP256dh: 'webP256dh',
+  webAuth: 'webAuth',
   companyId: 'companyId',
   userId: 'userId',
   locale: 'locale'

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getNotificationAdmin } from "@/lib/notifications/admin-session";
 import { prisma } from "@/lib/db";
 
-const schema = z.object({ token: z.string().min(20).max(4096), locale: z.enum(["ar", "en", "fr"]) });
+const schema = z.object({ token: z.string().min(20).max(4096).refine((token) => !token.includes("://")), locale: z.enum(["ar", "en", "fr"]) });
 
 export async function POST(request: Request) {
   const session = await getNotificationAdmin();

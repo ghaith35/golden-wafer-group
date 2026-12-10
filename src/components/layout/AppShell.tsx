@@ -202,7 +202,10 @@ export function AppShell({ children, initialRole = null, initialUsername = null,
     // (otherwise the old HttpOnly session silently resumes on reconnect).
     // Only a confirmed server logout clears the flag.
     try {
-      if (role === "Admin") await import("@/lib/notifications/device").then(({ disableAdminPush }) => disableAdminPush()).catch(() => {});
+      if (role === "Admin") await Promise.allSettled([
+        import("@/lib/notifications/device").then(({ disableAdminPush }) => disableAdminPush()),
+        import("@/lib/notifications/web-device").then(({ disableWebPush }) => disableWebPush()),
+      ]);
       const res = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
       if (res.ok) {
         try {

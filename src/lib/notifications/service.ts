@@ -1,3 +1,4 @@
+import { adminWebPushConfig } from "./web-push-config";
 import type { Prisma } from "@prisma/client";
 import { algiersDayKey } from "@/lib/tournees/days";
 
@@ -13,9 +14,18 @@ export async function notifyAdmin(
     create: { companyId, key, kind, details, href, occurredAt },
     update: {},
   });
-  if (process.env.FCM_PROJECT_ID) {
+  const firebase = Boolean(process.env.FCM_PROJECT_ID);
+  const web = Boolean(adminWebPushConfig());
+  if (firebase || web) {
     const devices = await db.adminPushDevice.findMany({
-      where: { companyId, user: { isActive: true, role: "Admin" } }, select: { token: true },
+      where: {
+        companyId, user: { isActive: true, role: "Admin" },
+        OR: [
+          ...(firebase ? [{ webP256dh: null }] : []),
+          ...(web ? [{ webP256dh: { not: null }, webAuth: { not: null } }] : []),
+        ],
+      },
+      select: { token: true },
     });
     for (const { token } of devices) {
       await db.adminPushDelivery.upsert({
