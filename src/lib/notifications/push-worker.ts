@@ -12,9 +12,10 @@ const messages = { ar, en, fr };
 
 function localizedBody(language: string, notification: { kind: string; details: unknown }) {
   const locale = language === "ar" || language === "en" ? language : "fr";
+  const catalog: Record<string, string> = messages[locale].adminNotifications;
   let invalid = false;
   const t = createTranslator({
-    locale, messages: { adminNotifications: messages[locale].adminNotifications }, namespace: "adminNotifications",
+    locale, messages: { adminNotifications: catalog }, namespace: "adminNotifications",
     onError: () => { invalid = true; },
   });
   const { kind, values } = adminAlertCopy(notification.kind, notification.details);
