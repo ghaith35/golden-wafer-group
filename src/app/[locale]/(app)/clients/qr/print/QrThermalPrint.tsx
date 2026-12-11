@@ -157,7 +157,7 @@ export function QrThermalPrint({
         {pdfUrl && (
           <iframe
             id="qr-pdf-frame"
-            src={labels.length === 1 ? `${pdfUrl}#navpanes=0` : pdfUrl}
+            src={pdfUrl}
             title="PDF"
             className="h-[min(72vh,700px)] w-full rounded-xl border border-(--border-default) bg-white"
           />
