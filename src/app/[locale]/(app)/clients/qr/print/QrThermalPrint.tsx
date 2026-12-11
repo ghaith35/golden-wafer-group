@@ -138,6 +138,7 @@ export function QrThermalPrint({
 
       <Modal
         open={pdfUrl !== null}
+        nested
         onClose={() => setPdfUrl(null)}
         title={ui.title}
         icon={<FileText size={18} />}
@@ -159,7 +160,7 @@ export function QrThermalPrint({
             id="qr-pdf-frame"
             src={pdfUrl}
             title="PDF"
-            className="h-[min(72vh,700px)] w-full rounded-xl border border-(--border-default) bg-white"
+            className="block h-[min(calc(var(--vh)*0.72),700px)] w-full rounded-xl border border-(--border-default) bg-white"
           />
         )}
       </Modal>

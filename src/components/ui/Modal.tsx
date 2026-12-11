@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePresence } from "@/lib/motion";
@@ -19,6 +20,7 @@ export function Modal({
   width = "md",
   wide,
   locked = false,
+  nested = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -33,6 +35,8 @@ export function Modal({
   /// Locked: no ✕ button, Escape ignored — user must complete the action
   /// inside (e.g. livreur must scan the client QR before selling).
   locked?: boolean;
+  /** Render above an open parent modal and keep Escape scoped to this dialog. */
+  nested?: boolean;
 }) {
   const { mounted, state } = usePresence(open);
   // Mobile: drag the handle/header down to dismiss (sheet follows the finger).
@@ -61,18 +65,18 @@ export function Modal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !locked) {
         // A nested popup (product picker) closes itself first.
-        if (document.querySelector("[data-nested-popup]")) return;
+        if (!nested && document.querySelector("[data-nested-popup]")) return;
         e.stopPropagation();
         onClose();
       }
     };
     document.addEventListener("keydown", onKey, true);
-    document.body.style.overflow = "hidden";
+    if (!nested) document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey, true);
-      document.body.style.overflow = "";
+      if (!nested) document.body.style.overflow = "";
     };
-  }, [open, onClose, locked]);
+  }, [open, onClose, locked, nested]);
 
   if (!mounted) return null;
 
@@ -87,13 +91,17 @@ export function Modal({
           ? "max-w-[440px]"
           : "max-w-[640px]";
 
-  return (
+  const dialog = (
     <div
       role="dialog"
       aria-modal
       aria-label={title}
+      data-nested-popup={nested && open ? "" : undefined}
       data-state={state}
-      className="gw-overlay fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm md:items-center md:p-5"
+      className={cn(
+        "gw-overlay fixed inset-0 flex items-end justify-center bg-black/55 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm md:items-center md:p-5",
+        nested ? "z-[60]" : "z-50"
+      )}
     >
       <div
         data-state={state}
@@ -145,4 +153,5 @@ export function Modal({
       </div>
     </div>
   );
+  return nested && typeof document !== "undefined" ? createPortal(dialog, document.body) : dialog;
 }
