@@ -70,6 +70,7 @@ model Company {
   syncOps          SyncOp[]
   dailyCloses        DailyClose[]
   adminNotifications AdminNotification[]
+  adminNotificationMutes AdminNotificationMute[]
   adminPushDevices   AdminPushDevice[]
 
   @@map("companies")
@@ -1636,6 +1637,7 @@ model AdminNotification {
   createdAt DateTime @default(now())
   company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
   reads     AdminNotificationRead[]
+  suppressed Boolean @default(false)
   deliveries AdminPushDelivery[]
 
   @@id([companyId, key])
@@ -1682,4 +1684,14 @@ model AdminPushDelivery {
   @@index([availableAt])
   @@index([companyId, key])
   @@map("admin_push_deliveries")
+}
+
+model AdminNotificationMute {
+  companyId String
+  role      String
+  kind      String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, role, kind])
+  @@map("admin_notification_mutes")
 }

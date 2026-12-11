@@ -999,7 +999,8 @@ exports.Prisma.AdminNotificationScalarFieldEnum = {
   details: 'details',
   href: 'href',
   occurredAt: 'occurredAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  suppressed: 'suppressed'
 };
 
 exports.Prisma.AdminNotificationReadScalarFieldEnum = {
@@ -1023,6 +1024,12 @@ exports.Prisma.AdminPushDeliveryScalarFieldEnum = {
   key: 'key',
   availableAt: 'availableAt',
   attempts: 'attempts'
+};
+
+exports.Prisma.AdminNotificationMuteScalarFieldEnum = {
+  companyId: 'companyId',
+  role: 'role',
+  kind: 'kind'
 };
 
 exports.Prisma.SortOrder = {
@@ -1124,7 +1131,8 @@ exports.Prisma.ModelName = {
   AdminNotification: 'AdminNotification',
   AdminNotificationRead: 'AdminNotificationRead',
   AdminPushDevice: 'AdminPushDevice',
-  AdminPushDelivery: 'AdminPushDelivery'
+  AdminPushDelivery: 'AdminPushDelivery',
+  AdminNotificationMute: 'AdminNotificationMute'
 };
 
 /**

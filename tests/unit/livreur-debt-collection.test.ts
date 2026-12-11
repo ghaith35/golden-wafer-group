@@ -116,7 +116,7 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
   expect(ticket).toMatchObject({ oldDebt: 0, newDebt: 50, sameDayPaymentPending: false });
   expect(await (await save()).json()).toMatchObject({ id: ticket.id, newDebt: 50 });
   expect(await prisma.adminNotification.findMany({ where: { companyId } })).toEqual([
-    expect.objectContaining({ kind: "sale", details: expect.objectContaining({ actor: "Driver", client: "Shop", total: 200, paid: 150, due: 50 }) }),
+    expect.objectContaining({ kind: "saleWithDebt", details: expect.objectContaining({ actor: "Driver", client: "Shop", total: 200, paid: 150, due: 50 }) }),
   ]);
 
   const debtUrl = `http://localhost/api/livreur/debts?clientId=${clientId}&day=${day}`;

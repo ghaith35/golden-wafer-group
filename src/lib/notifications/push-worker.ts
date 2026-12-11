@@ -58,7 +58,7 @@ export async function dispatchAdminPush(project: string | undefined) {
     },
     include: {
       device: { include: { user: { select: { isActive: true, companyId: true, role: true } } } },
-      notification: { select: { kind: true, details: true } },
+      notification: { select: { kind: true, details: true, suppressed: true } },
     },
     orderBy: { availableAt: "asc" },
     take: 50,
@@ -69,7 +69,7 @@ export async function dispatchAdminPush(project: string | undefined) {
   let failed = 0;
   for (const { token, companyId, key, device, notification, availableAt, attempts } of deliveries) {
     const where = { token, companyId, key, availableAt };
-    if (device.companyId !== companyId || device.user.companyId !== companyId || device.user.role !== "Admin" || !device.user.isActive) {
+    if (notification.suppressed || device.companyId !== companyId || device.user.companyId !== companyId || device.user.role !== "Admin" || !device.user.isActive) {
       await prisma.adminPushDelivery.updateMany({ where, data: { availableAt: null } });
       continue;
     }
@@ -78,6 +78,16 @@ export async function dispatchAdminPush(project: string | undefined) {
     const claimed = await prisma.adminPushDelivery.updateMany({ where, data: { availableAt: lease, attempts: { increment: 1 } } });
     if (!claimed.count) continue;
     const leaseWhere = { token, companyId, key, availableAt: lease };
+
+    const kind = adminAlertCopy(notification.kind, notification.details).kind;
+    const mute = await prisma.adminNotificationMute.findUnique({
+      where: { companyId_role_kind: { companyId, role: "Admin", kind } },
+      select: { kind: true },
+    });
+    if (mute) {
+      await prisma.adminPushDelivery.updateMany({ where: leaseWhere, data: { availableAt: null } });
+      continue;
+    }
 
     let delivered = false;
     let expired = false;

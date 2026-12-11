@@ -1,8 +1,8 @@
 "use client";
 
-import { Ticket, ShoppingCart, Boxes, MapPin, RefreshCw, Smartphone, CalendarDays, QrCode, Building2, ShieldCheck, DatabaseZap } from "lucide-react";
+import { Bell, Ticket, ShoppingCart, Boxes, MapPin, RefreshCw, Smartphone, CalendarDays, QrCode, Building2, ShieldCheck, DatabaseZap } from "lucide-react";
 
-export type SettingsSectionKey = "ticket" | "general" | "sales" | "catalog" | "sectors" | "dayAccess" | "qr" | "journal" | "company" | "updates" | "devices" | "license" | "admins" | "data";
+export type SettingsSectionKey = "ticket" | "general" | "sales" | "catalog" | "sectors" | "dayAccess" | "qr" | "journal" | "company" | "updates" | "devices" | "license" | "admins" | "data" | "notifications";
 
 export interface SettingsSection {
   key: SettingsSectionKey;
@@ -29,6 +29,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { key: "dayAccess", href: "day-access", Icon: CalendarDays, labelKey: "dayAccess", descriptionKey: "dayAccessDesc", adminOnly: true },
   { key: "qr", href: "qr", Icon: QrCode, labelKey: "qr", descriptionKey: "qrDesc", adminOnly: true },
   { key: "company", href: "company", Icon: Building2, labelKey: "company", descriptionKey: "companyDesc", adminOnly: true },
+  { key: "notifications", href: "notifications", Icon: Bell, labelKey: "notifications", descriptionKey: "notificationsDesc", adminOnly: true },
   { key: "admins", href: "admins", Icon: ShieldCheck, labelKey: "admins", descriptionKey: "adminsDesc", adminOnly: true },
   { key: "updates", href: "updates", Icon: RefreshCw, labelKey: "updates", descriptionKey: "updatesDesc" },
   { key: "data", href: "data", Icon: DatabaseZap, labelKey: "data", descriptionKey: "dataDesc", adminOnly: true },

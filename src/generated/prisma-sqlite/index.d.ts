@@ -20,7 +20,7 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
 export type Company = $Result.DefaultSelection<Prisma.$CompanyPayload>
 /**
  * Model TicketPublication
- *
+ * 
  */
 export type TicketPublication = $Result.DefaultSelection<Prisma.$TicketPublicationPayload>
 /**
@@ -169,7 +169,7 @@ export type ProductQtyTier = $Result.DefaultSelection<Prisma.$ProductQtyTierPayl
 export type Sale = $Result.DefaultSelection<Prisma.$SalePayload>
 /**
  * Model OrderConfirmationGroup
- *
+ * 
  */
 export type OrderConfirmationGroup = $Result.DefaultSelection<Prisma.$OrderConfirmationGroupPayload>
 /**
@@ -375,24 +375,29 @@ export type TourneePlan = $Result.DefaultSelection<Prisma.$TourneePlanPayload>
 export type VanPosition = $Result.DefaultSelection<Prisma.$VanPositionPayload>
 /**
  * Model AdminNotification
- *
+ * 
  */
 export type AdminNotification = $Result.DefaultSelection<Prisma.$AdminNotificationPayload>
 /**
  * Model AdminNotificationRead
- *
+ * 
  */
 export type AdminNotificationRead = $Result.DefaultSelection<Prisma.$AdminNotificationReadPayload>
 /**
  * Model AdminPushDevice
- *
+ * 
  */
 export type AdminPushDevice = $Result.DefaultSelection<Prisma.$AdminPushDevicePayload>
 /**
  * Model AdminPushDelivery
- *
+ * 
  */
 export type AdminPushDelivery = $Result.DefaultSelection<Prisma.$AdminPushDeliveryPayload>
+/**
+ * Model AdminNotificationMute
+ * 
+ */
+export type AdminNotificationMute = $Result.DefaultSelection<Prisma.$AdminNotificationMutePayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -1194,6 +1199,16 @@ export class PrismaClient<
     * ```
     */
   get adminPushDelivery(): Prisma.AdminPushDeliveryDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.adminNotificationMute`: Exposes CRUD operations for the **AdminNotificationMute** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AdminNotificationMutes
+    * const adminNotificationMutes = await prisma.adminNotificationMute.findMany()
+    * ```
+    */
+  get adminNotificationMute(): Prisma.AdminNotificationMuteDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1708,7 +1723,8 @@ export namespace Prisma {
     AdminNotification: 'AdminNotification',
     AdminNotificationRead: 'AdminNotificationRead',
     AdminPushDevice: 'AdminPushDevice',
-    AdminPushDelivery: 'AdminPushDelivery'
+    AdminPushDelivery: 'AdminPushDelivery',
+    AdminNotificationMute: 'AdminNotificationMute'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1724,7 +1740,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "ticketPublication" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition" | "adminNotification" | "adminNotificationRead" | "adminPushDevice" | "adminPushDelivery"
+      modelProps: "company" | "ticketPublication" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition" | "adminNotification" | "adminNotificationRead" | "adminPushDevice" | "adminPushDelivery" | "adminNotificationMute"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6760,6 +6776,80 @@ export namespace Prisma {
           }
         }
       }
+      AdminNotificationMute: {
+        payload: Prisma.$AdminNotificationMutePayload<ExtArgs>
+        fields: Prisma.AdminNotificationMuteFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AdminNotificationMuteFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AdminNotificationMuteFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>
+          }
+          findFirst: {
+            args: Prisma.AdminNotificationMuteFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AdminNotificationMuteFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>
+          }
+          findMany: {
+            args: Prisma.AdminNotificationMuteFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>[]
+          }
+          create: {
+            args: Prisma.AdminNotificationMuteCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>
+          }
+          createMany: {
+            args: Prisma.AdminNotificationMuteCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AdminNotificationMuteCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>[]
+          }
+          delete: {
+            args: Prisma.AdminNotificationMuteDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>
+          }
+          update: {
+            args: Prisma.AdminNotificationMuteUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>
+          }
+          deleteMany: {
+            args: Prisma.AdminNotificationMuteDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AdminNotificationMuteUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AdminNotificationMuteUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>[]
+          }
+          upsert: {
+            args: Prisma.AdminNotificationMuteUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationMutePayload>
+          }
+          aggregate: {
+            args: Prisma.AdminNotificationMuteAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAdminNotificationMute>
+          }
+          groupBy: {
+            args: Prisma.AdminNotificationMuteGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AdminNotificationMuteGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AdminNotificationMuteCountArgs<ExtArgs>
+            result: $Utils.Optional<AdminNotificationMuteCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -6951,6 +7041,7 @@ export namespace Prisma {
     adminNotificationRead?: AdminNotificationReadOmit
     adminPushDevice?: AdminPushDeviceOmit
     adminPushDelivery?: AdminPushDeliveryOmit
+    adminNotificationMute?: AdminNotificationMuteOmit
   }
 
   /* Types for Logging */
@@ -7064,6 +7155,7 @@ export namespace Prisma {
     syncOps: number
     dailyCloses: number
     adminNotifications: number
+    adminNotificationMutes: number
     adminPushDevices: number
   }
 
@@ -7101,6 +7193,7 @@ export namespace Prisma {
     syncOps?: boolean | CompanyCountOutputTypeCountSyncOpsArgs
     dailyCloses?: boolean | CompanyCountOutputTypeCountDailyClosesArgs
     adminNotifications?: boolean | CompanyCountOutputTypeCountAdminNotificationsArgs
+    adminNotificationMutes?: boolean | CompanyCountOutputTypeCountAdminNotificationMutesArgs
     adminPushDevices?: boolean | CompanyCountOutputTypeCountAdminPushDevicesArgs
   }
 
@@ -7344,6 +7437,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountAdminNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AdminNotificationWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountAdminNotificationMutesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AdminNotificationMuteWhereInput
   }
 
   /**
@@ -9048,6 +9148,7 @@ export namespace Prisma {
     syncOps?: boolean | Company$syncOpsArgs<ExtArgs>
     dailyCloses?: boolean | Company$dailyClosesArgs<ExtArgs>
     adminNotifications?: boolean | Company$adminNotificationsArgs<ExtArgs>
+    adminNotificationMutes?: boolean | Company$adminNotificationMutesArgs<ExtArgs>
     adminPushDevices?: boolean | Company$adminPushDevicesArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
@@ -9145,6 +9246,7 @@ export namespace Prisma {
     syncOps?: boolean | Company$syncOpsArgs<ExtArgs>
     dailyCloses?: boolean | Company$dailyClosesArgs<ExtArgs>
     adminNotifications?: boolean | Company$adminNotificationsArgs<ExtArgs>
+    adminNotificationMutes?: boolean | Company$adminNotificationMutesArgs<ExtArgs>
     adminPushDevices?: boolean | Company$adminPushDevicesArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -9188,6 +9290,7 @@ export namespace Prisma {
       syncOps: Prisma.$SyncOpPayload<ExtArgs>[]
       dailyCloses: Prisma.$DailyClosePayload<ExtArgs>[]
       adminNotifications: Prisma.$AdminNotificationPayload<ExtArgs>[]
+      adminNotificationMutes: Prisma.$AdminNotificationMutePayload<ExtArgs>[]
       adminPushDevices: Prisma.$AdminPushDevicePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -9641,6 +9744,7 @@ export namespace Prisma {
     syncOps<T extends Company$syncOpsArgs<ExtArgs> = {}>(args?: Subset<T, Company$syncOpsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SyncOpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     dailyCloses<T extends Company$dailyClosesArgs<ExtArgs> = {}>(args?: Subset<T, Company$dailyClosesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyClosePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     adminNotifications<T extends Company$adminNotificationsArgs<ExtArgs> = {}>(args?: Subset<T, Company$adminNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    adminNotificationMutes<T extends Company$adminNotificationMutesArgs<ExtArgs> = {}>(args?: Subset<T, Company$adminNotificationMutesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     adminPushDevices<T extends Company$adminPushDevicesArgs<ExtArgs> = {}>(args?: Subset<T, Company$adminPushDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminPushDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -10889,6 +10993,30 @@ export namespace Prisma {
   }
 
   /**
+   * Company.adminNotificationMutes
+   */
+  export type Company$adminNotificationMutesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    where?: AdminNotificationMuteWhereInput
+    orderBy?: AdminNotificationMuteOrderByWithRelationInput | AdminNotificationMuteOrderByWithRelationInput[]
+    cursor?: AdminNotificationMuteWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AdminNotificationMuteScalarFieldEnum | AdminNotificationMuteScalarFieldEnum[]
+  }
+
+  /**
    * Company.adminPushDevices
    */
   export type Company$adminPushDevicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11005,55 +11133,55 @@ export namespace Prisma {
     where?: TicketPublicationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of TicketPublications to fetch.
      */
     orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: TicketPublicationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` TicketPublications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` TicketPublications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned TicketPublications
     **/
     _count?: true | TicketPublicationCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to average
     **/
     _avg?: TicketPublicationAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
     **/
     _sum?: TicketPublicationSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: TicketPublicationMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
     **/
     _max?: TicketPublicationMaxAggregateInputType
@@ -11235,13 +11363,13 @@ export namespace Prisma {
      * @example
      * // Get all TicketPublications
      * const ticketPublications = await prisma.ticketPublication.findMany()
-     *
+     * 
      * // Get first 10 TicketPublications
      * const ticketPublications = await prisma.ticketPublication.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `companyId`
      * const ticketPublicationWithCompanyIdOnly = await prisma.ticketPublication.findMany({ select: { companyId: true } })
-     *
+     * 
      */
     findMany<T extends TicketPublicationFindManyArgs>(args?: SelectSubset<T, TicketPublicationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -11255,7 +11383,7 @@ export namespace Prisma {
      *     // ... data to create a TicketPublication
      *   }
      * })
-     *
+     * 
      */
     create<T extends TicketPublicationCreateArgs>(args: SelectSubset<T, TicketPublicationCreateArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -11269,7 +11397,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
     createMany<T extends TicketPublicationCreateManyArgs>(args?: SelectSubset<T, TicketPublicationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -11283,7 +11411,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many TicketPublications and only return the `companyId`
      * const ticketPublicationWithCompanyIdOnly = await prisma.ticketPublication.createManyAndReturn({
      *   select: { companyId: true },
@@ -11293,7 +11421,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     createManyAndReturn<T extends TicketPublicationCreateManyAndReturnArgs>(args?: SelectSubset<T, TicketPublicationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -11307,7 +11435,7 @@ export namespace Prisma {
      *     // ... filter to delete one TicketPublication
      *   }
      * })
-     *
+     * 
      */
     delete<T extends TicketPublicationDeleteArgs>(args: SelectSubset<T, TicketPublicationDeleteArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -11324,7 +11452,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     update<T extends TicketPublicationUpdateArgs>(args: SelectSubset<T, TicketPublicationUpdateArgs<ExtArgs>>): Prisma__TicketPublicationClient<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -11338,7 +11466,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
     deleteMany<T extends TicketPublicationDeleteManyArgs>(args?: SelectSubset<T, TicketPublicationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -11357,7 +11485,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     updateMany<T extends TicketPublicationUpdateManyArgs>(args: SelectSubset<T, TicketPublicationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -11374,7 +11502,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more TicketPublications and only return the `companyId`
      * const ticketPublicationWithCompanyIdOnly = await prisma.ticketPublication.updateManyAndReturn({
      *   select: { companyId: true },
@@ -11387,7 +11515,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     updateManyAndReturn<T extends TicketPublicationUpdateManyAndReturnArgs>(args: SelectSubset<T, TicketPublicationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -11476,7 +11604,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
+     * 
     **/
     groupBy<
       T extends TicketPublicationGroupByArgs,
@@ -11584,7 +11712,7 @@ export namespace Prisma {
     readonly revision: FieldRef<"TicketPublication", 'Int'>
     readonly library: FieldRef<"TicketPublication", 'String'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -11653,31 +11781,31 @@ export namespace Prisma {
     where?: TicketPublicationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of TicketPublications to fetch.
      */
     orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for TicketPublications.
      */
     cursor?: TicketPublicationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` TicketPublications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` TicketPublications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of TicketPublications.
      */
     distinct?: TicketPublicationScalarFieldEnum | TicketPublicationScalarFieldEnum[]
@@ -11705,31 +11833,31 @@ export namespace Prisma {
     where?: TicketPublicationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of TicketPublications to fetch.
      */
     orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for TicketPublications.
      */
     cursor?: TicketPublicationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` TicketPublications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` TicketPublications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of TicketPublications.
      */
     distinct?: TicketPublicationScalarFieldEnum | TicketPublicationScalarFieldEnum[]
@@ -11757,31 +11885,31 @@ export namespace Prisma {
     where?: TicketPublicationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of TicketPublications to fetch.
      */
     orderBy?: TicketPublicationOrderByWithRelationInput | TicketPublicationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing TicketPublications.
      */
     cursor?: TicketPublicationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` TicketPublications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` TicketPublications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of TicketPublications.
      */
     distinct?: TicketPublicationScalarFieldEnum | TicketPublicationScalarFieldEnum[]
@@ -46155,43 +46283,43 @@ export namespace Prisma {
     where?: OrderConfirmationGroupWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of OrderConfirmationGroups to fetch.
      */
     orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: OrderConfirmationGroupWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` OrderConfirmationGroups from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` OrderConfirmationGroups.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned OrderConfirmationGroups
     **/
     _count?: true | OrderConfirmationGroupCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: OrderConfirmationGroupMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
     **/
     _max?: OrderConfirmationGroupMaxAggregateInputType
@@ -46381,13 +46509,13 @@ export namespace Prisma {
      * @example
      * // Get all OrderConfirmationGroups
      * const orderConfirmationGroups = await prisma.orderConfirmationGroup.findMany()
-     *
+     * 
      * // Get first 10 OrderConfirmationGroups
      * const orderConfirmationGroups = await prisma.orderConfirmationGroup.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const orderConfirmationGroupWithIdOnly = await prisma.orderConfirmationGroup.findMany({ select: { id: true } })
-     *
+     * 
      */
     findMany<T extends OrderConfirmationGroupFindManyArgs>(args?: SelectSubset<T, OrderConfirmationGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -46401,7 +46529,7 @@ export namespace Prisma {
      *     // ... data to create a OrderConfirmationGroup
      *   }
      * })
-     *
+     * 
      */
     create<T extends OrderConfirmationGroupCreateArgs>(args: SelectSubset<T, OrderConfirmationGroupCreateArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -46415,7 +46543,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
     createMany<T extends OrderConfirmationGroupCreateManyArgs>(args?: SelectSubset<T, OrderConfirmationGroupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -46429,7 +46557,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many OrderConfirmationGroups and only return the `id`
      * const orderConfirmationGroupWithIdOnly = await prisma.orderConfirmationGroup.createManyAndReturn({
      *   select: { id: true },
@@ -46439,7 +46567,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     createManyAndReturn<T extends OrderConfirmationGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, OrderConfirmationGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -46453,7 +46581,7 @@ export namespace Prisma {
      *     // ... filter to delete one OrderConfirmationGroup
      *   }
      * })
-     *
+     * 
      */
     delete<T extends OrderConfirmationGroupDeleteArgs>(args: SelectSubset<T, OrderConfirmationGroupDeleteArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -46470,7 +46598,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     update<T extends OrderConfirmationGroupUpdateArgs>(args: SelectSubset<T, OrderConfirmationGroupUpdateArgs<ExtArgs>>): Prisma__OrderConfirmationGroupClient<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -46484,7 +46612,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
     deleteMany<T extends OrderConfirmationGroupDeleteManyArgs>(args?: SelectSubset<T, OrderConfirmationGroupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -46503,7 +46631,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     updateMany<T extends OrderConfirmationGroupUpdateManyArgs>(args: SelectSubset<T, OrderConfirmationGroupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -46520,7 +46648,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more OrderConfirmationGroups and only return the `id`
      * const orderConfirmationGroupWithIdOnly = await prisma.orderConfirmationGroup.updateManyAndReturn({
      *   select: { id: true },
@@ -46533,7 +46661,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     updateManyAndReturn<T extends OrderConfirmationGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, OrderConfirmationGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderConfirmationGroupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -46622,7 +46750,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
+     * 
     **/
     groupBy<
       T extends OrderConfirmationGroupGroupByArgs,
@@ -46732,7 +46860,7 @@ export namespace Prisma {
     readonly summary: FieldRef<"OrderConfirmationGroup", 'Json'>
     readonly createdAt: FieldRef<"OrderConfirmationGroup", 'DateTime'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -46801,31 +46929,31 @@ export namespace Prisma {
     where?: OrderConfirmationGroupWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of OrderConfirmationGroups to fetch.
      */
     orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for OrderConfirmationGroups.
      */
     cursor?: OrderConfirmationGroupWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` OrderConfirmationGroups from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` OrderConfirmationGroups.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of OrderConfirmationGroups.
      */
     distinct?: OrderConfirmationGroupScalarFieldEnum | OrderConfirmationGroupScalarFieldEnum[]
@@ -46853,31 +46981,31 @@ export namespace Prisma {
     where?: OrderConfirmationGroupWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of OrderConfirmationGroups to fetch.
      */
     orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for OrderConfirmationGroups.
      */
     cursor?: OrderConfirmationGroupWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` OrderConfirmationGroups from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` OrderConfirmationGroups.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of OrderConfirmationGroups.
      */
     distinct?: OrderConfirmationGroupScalarFieldEnum | OrderConfirmationGroupScalarFieldEnum[]
@@ -46905,31 +47033,31 @@ export namespace Prisma {
     where?: OrderConfirmationGroupWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of OrderConfirmationGroups to fetch.
      */
     orderBy?: OrderConfirmationGroupOrderByWithRelationInput | OrderConfirmationGroupOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing OrderConfirmationGroups.
      */
     cursor?: OrderConfirmationGroupWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` OrderConfirmationGroups from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` OrderConfirmationGroups.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of OrderConfirmationGroups.
      */
     distinct?: OrderConfirmationGroupScalarFieldEnum | OrderConfirmationGroupScalarFieldEnum[]
@@ -86315,7 +86443,7 @@ export namespace Prisma {
     readonly isActive: FieldRef<"TourneePlan", 'Boolean'>
     readonly createdAt: FieldRef<"TourneePlan", 'DateTime'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -86384,31 +86512,31 @@ export namespace Prisma {
     where?: TourneePlanWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of TourneePlans to fetch.
      */
     orderBy?: TourneePlanOrderByWithRelationInput | TourneePlanOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for TourneePlans.
      */
     cursor?: TourneePlanWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` TourneePlans from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` TourneePlans.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of TourneePlans.
      */
     distinct?: TourneePlanScalarFieldEnum | TourneePlanScalarFieldEnum[]
@@ -86436,31 +86564,31 @@ export namespace Prisma {
     where?: TourneePlanWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of TourneePlans to fetch.
      */
     orderBy?: TourneePlanOrderByWithRelationInput | TourneePlanOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for TourneePlans.
      */
     cursor?: TourneePlanWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` TourneePlans from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` TourneePlans.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of TourneePlans.
      */
     distinct?: TourneePlanScalarFieldEnum | TourneePlanScalarFieldEnum[]
@@ -86488,31 +86616,31 @@ export namespace Prisma {
     where?: TourneePlanWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of TourneePlans to fetch.
      */
     orderBy?: TourneePlanOrderByWithRelationInput | TourneePlanOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing TourneePlans.
      */
     cursor?: TourneePlanWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` TourneePlans from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` TourneePlans.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of TourneePlans.
      */
     distinct?: TourneePlanScalarFieldEnum | TourneePlanScalarFieldEnum[]
@@ -86896,55 +87024,55 @@ export namespace Prisma {
     where?: VanPositionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of VanPositions to fetch.
      */
     orderBy?: VanPositionOrderByWithRelationInput | VanPositionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: VanPositionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` VanPositions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` VanPositions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned VanPositions
     **/
     _count?: true | VanPositionCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to average
     **/
     _avg?: VanPositionAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
     **/
     _sum?: VanPositionSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: VanPositionMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
     **/
     _max?: VanPositionMaxAggregateInputType
@@ -87165,13 +87293,13 @@ export namespace Prisma {
      * @example
      * // Get all VanPositions
      * const vanPositions = await prisma.vanPosition.findMany()
-     *
+     * 
      * // Get first 10 VanPositions
      * const vanPositions = await prisma.vanPosition.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const vanPositionWithIdOnly = await prisma.vanPosition.findMany({ select: { id: true } })
-     *
+     * 
      */
     findMany<T extends VanPositionFindManyArgs>(args?: SelectSubset<T, VanPositionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VanPositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -87185,7 +87313,7 @@ export namespace Prisma {
      *     // ... data to create a VanPosition
      *   }
      * })
-     *
+     * 
      */
     create<T extends VanPositionCreateArgs>(args: SelectSubset<T, VanPositionCreateArgs<ExtArgs>>): Prisma__VanPositionClient<$Result.GetResult<Prisma.$VanPositionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -87199,7 +87327,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
     createMany<T extends VanPositionCreateManyArgs>(args?: SelectSubset<T, VanPositionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -87213,7 +87341,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many VanPositions and only return the `id`
      * const vanPositionWithIdOnly = await prisma.vanPosition.createManyAndReturn({
      *   select: { id: true },
@@ -87223,7 +87351,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     createManyAndReturn<T extends VanPositionCreateManyAndReturnArgs>(args?: SelectSubset<T, VanPositionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VanPositionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -87237,7 +87365,7 @@ export namespace Prisma {
      *     // ... filter to delete one VanPosition
      *   }
      * })
-     *
+     * 
      */
     delete<T extends VanPositionDeleteArgs>(args: SelectSubset<T, VanPositionDeleteArgs<ExtArgs>>): Prisma__VanPositionClient<$Result.GetResult<Prisma.$VanPositionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -87254,7 +87382,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     update<T extends VanPositionUpdateArgs>(args: SelectSubset<T, VanPositionUpdateArgs<ExtArgs>>): Prisma__VanPositionClient<$Result.GetResult<Prisma.$VanPositionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -87268,7 +87396,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
     deleteMany<T extends VanPositionDeleteManyArgs>(args?: SelectSubset<T, VanPositionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -87287,7 +87415,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     updateMany<T extends VanPositionUpdateManyArgs>(args: SelectSubset<T, VanPositionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -87304,7 +87432,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more VanPositions and only return the `id`
      * const vanPositionWithIdOnly = await prisma.vanPosition.updateManyAndReturn({
      *   select: { id: true },
@@ -87317,7 +87445,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     updateManyAndReturn<T extends VanPositionUpdateManyAndReturnArgs>(args: SelectSubset<T, VanPositionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VanPositionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -87406,7 +87534,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
+     * 
     **/
     groupBy<
       T extends VanPositionGroupByArgs,
@@ -87520,7 +87648,7 @@ export namespace Prisma {
     readonly recordedAt: FieldRef<"VanPosition", 'DateTime'>
     readonly createdAt: FieldRef<"VanPosition", 'DateTime'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -87589,31 +87717,31 @@ export namespace Prisma {
     where?: VanPositionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of VanPositions to fetch.
      */
     orderBy?: VanPositionOrderByWithRelationInput | VanPositionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for VanPositions.
      */
     cursor?: VanPositionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` VanPositions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` VanPositions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of VanPositions.
      */
     distinct?: VanPositionScalarFieldEnum | VanPositionScalarFieldEnum[]
@@ -87641,31 +87769,31 @@ export namespace Prisma {
     where?: VanPositionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of VanPositions to fetch.
      */
     orderBy?: VanPositionOrderByWithRelationInput | VanPositionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for VanPositions.
      */
     cursor?: VanPositionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` VanPositions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` VanPositions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of VanPositions.
      */
     distinct?: VanPositionScalarFieldEnum | VanPositionScalarFieldEnum[]
@@ -87693,31 +87821,31 @@ export namespace Prisma {
     where?: VanPositionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of VanPositions to fetch.
      */
     orderBy?: VanPositionOrderByWithRelationInput | VanPositionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing VanPositions.
      */
     cursor?: VanPositionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` VanPositions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` VanPositions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of VanPositions.
      */
     distinct?: VanPositionScalarFieldEnum | VanPositionScalarFieldEnum[]
@@ -87953,6 +88081,7 @@ export namespace Prisma {
     href: string | null
     occurredAt: Date | null
     createdAt: Date | null
+    suppressed: boolean | null
   }
 
   export type AdminNotificationMaxAggregateOutputType = {
@@ -87962,6 +88091,7 @@ export namespace Prisma {
     href: string | null
     occurredAt: Date | null
     createdAt: Date | null
+    suppressed: boolean | null
   }
 
   export type AdminNotificationCountAggregateOutputType = {
@@ -87972,6 +88102,7 @@ export namespace Prisma {
     href: number
     occurredAt: number
     createdAt: number
+    suppressed: number
     _all: number
   }
 
@@ -87983,6 +88114,7 @@ export namespace Prisma {
     href?: true
     occurredAt?: true
     createdAt?: true
+    suppressed?: true
   }
 
   export type AdminNotificationMaxAggregateInputType = {
@@ -87992,6 +88124,7 @@ export namespace Prisma {
     href?: true
     occurredAt?: true
     createdAt?: true
+    suppressed?: true
   }
 
   export type AdminNotificationCountAggregateInputType = {
@@ -88002,6 +88135,7 @@ export namespace Prisma {
     href?: true
     occurredAt?: true
     createdAt?: true
+    suppressed?: true
     _all?: true
   }
 
@@ -88012,43 +88146,43 @@ export namespace Prisma {
     where?: AdminNotificationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminNotifications to fetch.
      */
     orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: AdminNotificationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminNotifications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminNotifications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned AdminNotifications
     **/
     _count?: true | AdminNotificationCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: AdminNotificationMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
     **/
     _max?: AdminNotificationMaxAggregateInputType
@@ -88085,6 +88219,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date
     createdAt: Date
+    suppressed: boolean
     _count: AdminNotificationCountAggregateOutputType | null
     _min: AdminNotificationMinAggregateOutputType | null
     _max: AdminNotificationMaxAggregateOutputType | null
@@ -88112,6 +88247,7 @@ export namespace Prisma {
     href?: boolean
     occurredAt?: boolean
     createdAt?: boolean
+    suppressed?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     reads?: boolean | AdminNotification$readsArgs<ExtArgs>
     deliveries?: boolean | AdminNotification$deliveriesArgs<ExtArgs>
@@ -88126,6 +88262,7 @@ export namespace Prisma {
     href?: boolean
     occurredAt?: boolean
     createdAt?: boolean
+    suppressed?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminNotification"]>
 
@@ -88137,6 +88274,7 @@ export namespace Prisma {
     href?: boolean
     occurredAt?: boolean
     createdAt?: boolean
+    suppressed?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminNotification"]>
 
@@ -88148,9 +88286,10 @@ export namespace Prisma {
     href?: boolean
     occurredAt?: boolean
     createdAt?: boolean
+    suppressed?: boolean
   }
 
-  export type AdminNotificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"companyId" | "key" | "kind" | "details" | "href" | "occurredAt" | "createdAt", ExtArgs["result"]["adminNotification"]>
+  export type AdminNotificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"companyId" | "key" | "kind" | "details" | "href" | "occurredAt" | "createdAt" | "suppressed", ExtArgs["result"]["adminNotification"]>
   export type AdminNotificationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     reads?: boolean | AdminNotification$readsArgs<ExtArgs>
@@ -88179,6 +88318,7 @@ export namespace Prisma {
       href: string
       occurredAt: Date
       createdAt: Date
+      suppressed: boolean
     }, ExtArgs["result"]["adminNotification"]>
     composites: {}
   }
@@ -88258,13 +88398,13 @@ export namespace Prisma {
      * @example
      * // Get all AdminNotifications
      * const adminNotifications = await prisma.adminNotification.findMany()
-     *
+     * 
      * // Get first 10 AdminNotifications
      * const adminNotifications = await prisma.adminNotification.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `companyId`
      * const adminNotificationWithCompanyIdOnly = await prisma.adminNotification.findMany({ select: { companyId: true } })
-     *
+     * 
      */
     findMany<T extends AdminNotificationFindManyArgs>(args?: SelectSubset<T, AdminNotificationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -88278,7 +88418,7 @@ export namespace Prisma {
      *     // ... data to create a AdminNotification
      *   }
      * })
-     *
+     * 
      */
     create<T extends AdminNotificationCreateArgs>(args: SelectSubset<T, AdminNotificationCreateArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -88292,7 +88432,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
     createMany<T extends AdminNotificationCreateManyArgs>(args?: SelectSubset<T, AdminNotificationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -88306,7 +88446,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many AdminNotifications and only return the `companyId`
      * const adminNotificationWithCompanyIdOnly = await prisma.adminNotification.createManyAndReturn({
      *   select: { companyId: true },
@@ -88316,7 +88456,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     createManyAndReturn<T extends AdminNotificationCreateManyAndReturnArgs>(args?: SelectSubset<T, AdminNotificationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -88330,7 +88470,7 @@ export namespace Prisma {
      *     // ... filter to delete one AdminNotification
      *   }
      * })
-     *
+     * 
      */
     delete<T extends AdminNotificationDeleteArgs>(args: SelectSubset<T, AdminNotificationDeleteArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -88347,7 +88487,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     update<T extends AdminNotificationUpdateArgs>(args: SelectSubset<T, AdminNotificationUpdateArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -88361,7 +88501,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
     deleteMany<T extends AdminNotificationDeleteManyArgs>(args?: SelectSubset<T, AdminNotificationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -88380,7 +88520,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     updateMany<T extends AdminNotificationUpdateManyArgs>(args: SelectSubset<T, AdminNotificationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -88397,7 +88537,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more AdminNotifications and only return the `companyId`
      * const adminNotificationWithCompanyIdOnly = await prisma.adminNotification.updateManyAndReturn({
      *   select: { companyId: true },
@@ -88410,7 +88550,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     updateManyAndReturn<T extends AdminNotificationUpdateManyAndReturnArgs>(args: SelectSubset<T, AdminNotificationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -88499,7 +88639,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
+     * 
     **/
     groupBy<
       T extends AdminNotificationGroupByArgs,
@@ -88612,8 +88752,9 @@ export namespace Prisma {
     readonly href: FieldRef<"AdminNotification", 'String'>
     readonly occurredAt: FieldRef<"AdminNotification", 'DateTime'>
     readonly createdAt: FieldRef<"AdminNotification", 'DateTime'>
+    readonly suppressed: FieldRef<"AdminNotification", 'Boolean'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -88682,31 +88823,31 @@ export namespace Prisma {
     where?: AdminNotificationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminNotifications to fetch.
      */
     orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for AdminNotifications.
      */
     cursor?: AdminNotificationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminNotifications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminNotifications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminNotifications.
      */
     distinct?: AdminNotificationScalarFieldEnum | AdminNotificationScalarFieldEnum[]
@@ -88734,31 +88875,31 @@ export namespace Prisma {
     where?: AdminNotificationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminNotifications to fetch.
      */
     orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for AdminNotifications.
      */
     cursor?: AdminNotificationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminNotifications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminNotifications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminNotifications.
      */
     distinct?: AdminNotificationScalarFieldEnum | AdminNotificationScalarFieldEnum[]
@@ -88786,31 +88927,31 @@ export namespace Prisma {
     where?: AdminNotificationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminNotifications to fetch.
      */
     orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing AdminNotifications.
      */
     cursor?: AdminNotificationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminNotifications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminNotifications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminNotifications.
      */
     distinct?: AdminNotificationScalarFieldEnum | AdminNotificationScalarFieldEnum[]
@@ -89133,43 +89274,43 @@ export namespace Prisma {
     where?: AdminNotificationReadWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminNotificationReads to fetch.
      */
     orderBy?: AdminNotificationReadOrderByWithRelationInput | AdminNotificationReadOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: AdminNotificationReadWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminNotificationReads from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminNotificationReads.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned AdminNotificationReads
     **/
     _count?: true | AdminNotificationReadCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: AdminNotificationReadMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
     **/
     _max?: AdminNotificationReadMaxAggregateInputType
@@ -89354,13 +89495,13 @@ export namespace Prisma {
      * @example
      * // Get all AdminNotificationReads
      * const adminNotificationReads = await prisma.adminNotificationRead.findMany()
-     *
+     * 
      * // Get first 10 AdminNotificationReads
      * const adminNotificationReads = await prisma.adminNotificationRead.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `companyId`
      * const adminNotificationReadWithCompanyIdOnly = await prisma.adminNotificationRead.findMany({ select: { companyId: true } })
-     *
+     * 
      */
     findMany<T extends AdminNotificationReadFindManyArgs>(args?: SelectSubset<T, AdminNotificationReadFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationReadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -89374,7 +89515,7 @@ export namespace Prisma {
      *     // ... data to create a AdminNotificationRead
      *   }
      * })
-     *
+     * 
      */
     create<T extends AdminNotificationReadCreateArgs>(args: SelectSubset<T, AdminNotificationReadCreateArgs<ExtArgs>>): Prisma__AdminNotificationReadClient<$Result.GetResult<Prisma.$AdminNotificationReadPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -89388,7 +89529,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
     createMany<T extends AdminNotificationReadCreateManyArgs>(args?: SelectSubset<T, AdminNotificationReadCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -89402,7 +89543,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many AdminNotificationReads and only return the `companyId`
      * const adminNotificationReadWithCompanyIdOnly = await prisma.adminNotificationRead.createManyAndReturn({
      *   select: { companyId: true },
@@ -89412,7 +89553,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     createManyAndReturn<T extends AdminNotificationReadCreateManyAndReturnArgs>(args?: SelectSubset<T, AdminNotificationReadCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationReadPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -89426,7 +89567,7 @@ export namespace Prisma {
      *     // ... filter to delete one AdminNotificationRead
      *   }
      * })
-     *
+     * 
      */
     delete<T extends AdminNotificationReadDeleteArgs>(args: SelectSubset<T, AdminNotificationReadDeleteArgs<ExtArgs>>): Prisma__AdminNotificationReadClient<$Result.GetResult<Prisma.$AdminNotificationReadPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -89443,7 +89584,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     update<T extends AdminNotificationReadUpdateArgs>(args: SelectSubset<T, AdminNotificationReadUpdateArgs<ExtArgs>>): Prisma__AdminNotificationReadClient<$Result.GetResult<Prisma.$AdminNotificationReadPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -89457,7 +89598,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
     deleteMany<T extends AdminNotificationReadDeleteManyArgs>(args?: SelectSubset<T, AdminNotificationReadDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -89476,7 +89617,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     updateMany<T extends AdminNotificationReadUpdateManyArgs>(args: SelectSubset<T, AdminNotificationReadUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -89493,7 +89634,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more AdminNotificationReads and only return the `companyId`
      * const adminNotificationReadWithCompanyIdOnly = await prisma.adminNotificationRead.updateManyAndReturn({
      *   select: { companyId: true },
@@ -89506,7 +89647,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     updateManyAndReturn<T extends AdminNotificationReadUpdateManyAndReturnArgs>(args: SelectSubset<T, AdminNotificationReadUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationReadPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -89595,7 +89736,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
+     * 
     **/
     groupBy<
       T extends AdminNotificationReadGroupByArgs,
@@ -89704,7 +89845,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"AdminNotificationRead", 'String'>
     readonly key: FieldRef<"AdminNotificationRead", 'String'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -89773,31 +89914,31 @@ export namespace Prisma {
     where?: AdminNotificationReadWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminNotificationReads to fetch.
      */
     orderBy?: AdminNotificationReadOrderByWithRelationInput | AdminNotificationReadOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for AdminNotificationReads.
      */
     cursor?: AdminNotificationReadWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminNotificationReads from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminNotificationReads.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminNotificationReads.
      */
     distinct?: AdminNotificationReadScalarFieldEnum | AdminNotificationReadScalarFieldEnum[]
@@ -89825,31 +89966,31 @@ export namespace Prisma {
     where?: AdminNotificationReadWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminNotificationReads to fetch.
      */
     orderBy?: AdminNotificationReadOrderByWithRelationInput | AdminNotificationReadOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for AdminNotificationReads.
      */
     cursor?: AdminNotificationReadWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminNotificationReads from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminNotificationReads.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminNotificationReads.
      */
     distinct?: AdminNotificationReadScalarFieldEnum | AdminNotificationReadScalarFieldEnum[]
@@ -89877,31 +90018,31 @@ export namespace Prisma {
     where?: AdminNotificationReadWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminNotificationReads to fetch.
      */
     orderBy?: AdminNotificationReadOrderByWithRelationInput | AdminNotificationReadOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing AdminNotificationReads.
      */
     cursor?: AdminNotificationReadWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminNotificationReads from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminNotificationReads.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminNotificationReads.
      */
     distinct?: AdminNotificationReadScalarFieldEnum | AdminNotificationReadScalarFieldEnum[]
@@ -90194,43 +90335,43 @@ export namespace Prisma {
     where?: AdminPushDeviceWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminPushDevices to fetch.
      */
     orderBy?: AdminPushDeviceOrderByWithRelationInput | AdminPushDeviceOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: AdminPushDeviceWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminPushDevices from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminPushDevices.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned AdminPushDevices
     **/
     _count?: true | AdminPushDeviceCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: AdminPushDeviceMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
     **/
     _max?: AdminPushDeviceMaxAggregateInputType
@@ -90438,13 +90579,13 @@ export namespace Prisma {
      * @example
      * // Get all AdminPushDevices
      * const adminPushDevices = await prisma.adminPushDevice.findMany()
-     *
+     * 
      * // Get first 10 AdminPushDevices
      * const adminPushDevices = await prisma.adminPushDevice.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `token`
      * const adminPushDeviceWithTokenOnly = await prisma.adminPushDevice.findMany({ select: { token: true } })
-     *
+     * 
      */
     findMany<T extends AdminPushDeviceFindManyArgs>(args?: SelectSubset<T, AdminPushDeviceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminPushDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -90458,7 +90599,7 @@ export namespace Prisma {
      *     // ... data to create a AdminPushDevice
      *   }
      * })
-     *
+     * 
      */
     create<T extends AdminPushDeviceCreateArgs>(args: SelectSubset<T, AdminPushDeviceCreateArgs<ExtArgs>>): Prisma__AdminPushDeviceClient<$Result.GetResult<Prisma.$AdminPushDevicePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -90472,7 +90613,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
     createMany<T extends AdminPushDeviceCreateManyArgs>(args?: SelectSubset<T, AdminPushDeviceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -90486,7 +90627,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many AdminPushDevices and only return the `token`
      * const adminPushDeviceWithTokenOnly = await prisma.adminPushDevice.createManyAndReturn({
      *   select: { token: true },
@@ -90496,7 +90637,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     createManyAndReturn<T extends AdminPushDeviceCreateManyAndReturnArgs>(args?: SelectSubset<T, AdminPushDeviceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminPushDevicePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -90510,7 +90651,7 @@ export namespace Prisma {
      *     // ... filter to delete one AdminPushDevice
      *   }
      * })
-     *
+     * 
      */
     delete<T extends AdminPushDeviceDeleteArgs>(args: SelectSubset<T, AdminPushDeviceDeleteArgs<ExtArgs>>): Prisma__AdminPushDeviceClient<$Result.GetResult<Prisma.$AdminPushDevicePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -90527,7 +90668,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     update<T extends AdminPushDeviceUpdateArgs>(args: SelectSubset<T, AdminPushDeviceUpdateArgs<ExtArgs>>): Prisma__AdminPushDeviceClient<$Result.GetResult<Prisma.$AdminPushDevicePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -90541,7 +90682,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
     deleteMany<T extends AdminPushDeviceDeleteManyArgs>(args?: SelectSubset<T, AdminPushDeviceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -90560,7 +90701,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     updateMany<T extends AdminPushDeviceUpdateManyArgs>(args: SelectSubset<T, AdminPushDeviceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -90577,7 +90718,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more AdminPushDevices and only return the `token`
      * const adminPushDeviceWithTokenOnly = await prisma.adminPushDevice.updateManyAndReturn({
      *   select: { token: true },
@@ -90590,7 +90731,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     updateManyAndReturn<T extends AdminPushDeviceUpdateManyAndReturnArgs>(args: SelectSubset<T, AdminPushDeviceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminPushDevicePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -90679,7 +90820,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
+     * 
     **/
     groupBy<
       T extends AdminPushDeviceGroupByArgs,
@@ -92336,6 +92477,1041 @@ export namespace Prisma {
 
 
   /**
+   * Model AdminNotificationMute
+   */
+
+  export type AggregateAdminNotificationMute = {
+    _count: AdminNotificationMuteCountAggregateOutputType | null
+    _min: AdminNotificationMuteMinAggregateOutputType | null
+    _max: AdminNotificationMuteMaxAggregateOutputType | null
+  }
+
+  export type AdminNotificationMuteMinAggregateOutputType = {
+    companyId: string | null
+    role: string | null
+    kind: string | null
+  }
+
+  export type AdminNotificationMuteMaxAggregateOutputType = {
+    companyId: string | null
+    role: string | null
+    kind: string | null
+  }
+
+  export type AdminNotificationMuteCountAggregateOutputType = {
+    companyId: number
+    role: number
+    kind: number
+    _all: number
+  }
+
+
+  export type AdminNotificationMuteMinAggregateInputType = {
+    companyId?: true
+    role?: true
+    kind?: true
+  }
+
+  export type AdminNotificationMuteMaxAggregateInputType = {
+    companyId?: true
+    role?: true
+    kind?: true
+  }
+
+  export type AdminNotificationMuteCountAggregateInputType = {
+    companyId?: true
+    role?: true
+    kind?: true
+    _all?: true
+  }
+
+  export type AdminNotificationMuteAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AdminNotificationMute to aggregate.
+     */
+    where?: AdminNotificationMuteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminNotificationMutes to fetch.
+     */
+    orderBy?: AdminNotificationMuteOrderByWithRelationInput | AdminNotificationMuteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AdminNotificationMuteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminNotificationMutes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminNotificationMutes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AdminNotificationMutes
+    **/
+    _count?: true | AdminNotificationMuteCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AdminNotificationMuteMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AdminNotificationMuteMaxAggregateInputType
+  }
+
+  export type GetAdminNotificationMuteAggregateType<T extends AdminNotificationMuteAggregateArgs> = {
+        [P in keyof T & keyof AggregateAdminNotificationMute]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAdminNotificationMute[P]>
+      : GetScalarType<T[P], AggregateAdminNotificationMute[P]>
+  }
+
+
+
+
+  export type AdminNotificationMuteGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AdminNotificationMuteWhereInput
+    orderBy?: AdminNotificationMuteOrderByWithAggregationInput | AdminNotificationMuteOrderByWithAggregationInput[]
+    by: AdminNotificationMuteScalarFieldEnum[] | AdminNotificationMuteScalarFieldEnum
+    having?: AdminNotificationMuteScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AdminNotificationMuteCountAggregateInputType | true
+    _min?: AdminNotificationMuteMinAggregateInputType
+    _max?: AdminNotificationMuteMaxAggregateInputType
+  }
+
+  export type AdminNotificationMuteGroupByOutputType = {
+    companyId: string
+    role: string
+    kind: string
+    _count: AdminNotificationMuteCountAggregateOutputType | null
+    _min: AdminNotificationMuteMinAggregateOutputType | null
+    _max: AdminNotificationMuteMaxAggregateOutputType | null
+  }
+
+  type GetAdminNotificationMuteGroupByPayload<T extends AdminNotificationMuteGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AdminNotificationMuteGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AdminNotificationMuteGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AdminNotificationMuteGroupByOutputType[P]>
+            : GetScalarType<T[P], AdminNotificationMuteGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AdminNotificationMuteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    role?: boolean
+    kind?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["adminNotificationMute"]>
+
+  export type AdminNotificationMuteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    role?: boolean
+    kind?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["adminNotificationMute"]>
+
+  export type AdminNotificationMuteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    role?: boolean
+    kind?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["adminNotificationMute"]>
+
+  export type AdminNotificationMuteSelectScalar = {
+    companyId?: boolean
+    role?: boolean
+    kind?: boolean
+  }
+
+  export type AdminNotificationMuteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"companyId" | "role" | "kind", ExtArgs["result"]["adminNotificationMute"]>
+  export type AdminNotificationMuteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type AdminNotificationMuteIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type AdminNotificationMuteIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $AdminNotificationMutePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AdminNotificationMute"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      companyId: string
+      role: string
+      kind: string
+    }, ExtArgs["result"]["adminNotificationMute"]>
+    composites: {}
+  }
+
+  type AdminNotificationMuteGetPayload<S extends boolean | null | undefined | AdminNotificationMuteDefaultArgs> = $Result.GetResult<Prisma.$AdminNotificationMutePayload, S>
+
+  type AdminNotificationMuteCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AdminNotificationMuteFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AdminNotificationMuteCountAggregateInputType | true
+    }
+
+  export interface AdminNotificationMuteDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AdminNotificationMute'], meta: { name: 'AdminNotificationMute' } }
+    /**
+     * Find zero or one AdminNotificationMute that matches the filter.
+     * @param {AdminNotificationMuteFindUniqueArgs} args - Arguments to find a AdminNotificationMute
+     * @example
+     * // Get one AdminNotificationMute
+     * const adminNotificationMute = await prisma.adminNotificationMute.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AdminNotificationMuteFindUniqueArgs>(args: SelectSubset<T, AdminNotificationMuteFindUniqueArgs<ExtArgs>>): Prisma__AdminNotificationMuteClient<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AdminNotificationMute that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AdminNotificationMuteFindUniqueOrThrowArgs} args - Arguments to find a AdminNotificationMute
+     * @example
+     * // Get one AdminNotificationMute
+     * const adminNotificationMute = await prisma.adminNotificationMute.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AdminNotificationMuteFindUniqueOrThrowArgs>(args: SelectSubset<T, AdminNotificationMuteFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AdminNotificationMuteClient<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AdminNotificationMute that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationMuteFindFirstArgs} args - Arguments to find a AdminNotificationMute
+     * @example
+     * // Get one AdminNotificationMute
+     * const adminNotificationMute = await prisma.adminNotificationMute.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AdminNotificationMuteFindFirstArgs>(args?: SelectSubset<T, AdminNotificationMuteFindFirstArgs<ExtArgs>>): Prisma__AdminNotificationMuteClient<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AdminNotificationMute that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationMuteFindFirstOrThrowArgs} args - Arguments to find a AdminNotificationMute
+     * @example
+     * // Get one AdminNotificationMute
+     * const adminNotificationMute = await prisma.adminNotificationMute.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AdminNotificationMuteFindFirstOrThrowArgs>(args?: SelectSubset<T, AdminNotificationMuteFindFirstOrThrowArgs<ExtArgs>>): Prisma__AdminNotificationMuteClient<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AdminNotificationMutes that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationMuteFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AdminNotificationMutes
+     * const adminNotificationMutes = await prisma.adminNotificationMute.findMany()
+     * 
+     * // Get first 10 AdminNotificationMutes
+     * const adminNotificationMutes = await prisma.adminNotificationMute.findMany({ take: 10 })
+     * 
+     * // Only select the `companyId`
+     * const adminNotificationMuteWithCompanyIdOnly = await prisma.adminNotificationMute.findMany({ select: { companyId: true } })
+     * 
+     */
+    findMany<T extends AdminNotificationMuteFindManyArgs>(args?: SelectSubset<T, AdminNotificationMuteFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AdminNotificationMute.
+     * @param {AdminNotificationMuteCreateArgs} args - Arguments to create a AdminNotificationMute.
+     * @example
+     * // Create one AdminNotificationMute
+     * const AdminNotificationMute = await prisma.adminNotificationMute.create({
+     *   data: {
+     *     // ... data to create a AdminNotificationMute
+     *   }
+     * })
+     * 
+     */
+    create<T extends AdminNotificationMuteCreateArgs>(args: SelectSubset<T, AdminNotificationMuteCreateArgs<ExtArgs>>): Prisma__AdminNotificationMuteClient<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AdminNotificationMutes.
+     * @param {AdminNotificationMuteCreateManyArgs} args - Arguments to create many AdminNotificationMutes.
+     * @example
+     * // Create many AdminNotificationMutes
+     * const adminNotificationMute = await prisma.adminNotificationMute.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AdminNotificationMuteCreateManyArgs>(args?: SelectSubset<T, AdminNotificationMuteCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AdminNotificationMutes and returns the data saved in the database.
+     * @param {AdminNotificationMuteCreateManyAndReturnArgs} args - Arguments to create many AdminNotificationMutes.
+     * @example
+     * // Create many AdminNotificationMutes
+     * const adminNotificationMute = await prisma.adminNotificationMute.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AdminNotificationMutes and only return the `companyId`
+     * const adminNotificationMuteWithCompanyIdOnly = await prisma.adminNotificationMute.createManyAndReturn({
+     *   select: { companyId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AdminNotificationMuteCreateManyAndReturnArgs>(args?: SelectSubset<T, AdminNotificationMuteCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AdminNotificationMute.
+     * @param {AdminNotificationMuteDeleteArgs} args - Arguments to delete one AdminNotificationMute.
+     * @example
+     * // Delete one AdminNotificationMute
+     * const AdminNotificationMute = await prisma.adminNotificationMute.delete({
+     *   where: {
+     *     // ... filter to delete one AdminNotificationMute
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AdminNotificationMuteDeleteArgs>(args: SelectSubset<T, AdminNotificationMuteDeleteArgs<ExtArgs>>): Prisma__AdminNotificationMuteClient<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AdminNotificationMute.
+     * @param {AdminNotificationMuteUpdateArgs} args - Arguments to update one AdminNotificationMute.
+     * @example
+     * // Update one AdminNotificationMute
+     * const adminNotificationMute = await prisma.adminNotificationMute.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AdminNotificationMuteUpdateArgs>(args: SelectSubset<T, AdminNotificationMuteUpdateArgs<ExtArgs>>): Prisma__AdminNotificationMuteClient<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AdminNotificationMutes.
+     * @param {AdminNotificationMuteDeleteManyArgs} args - Arguments to filter AdminNotificationMutes to delete.
+     * @example
+     * // Delete a few AdminNotificationMutes
+     * const { count } = await prisma.adminNotificationMute.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AdminNotificationMuteDeleteManyArgs>(args?: SelectSubset<T, AdminNotificationMuteDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AdminNotificationMutes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationMuteUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AdminNotificationMutes
+     * const adminNotificationMute = await prisma.adminNotificationMute.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AdminNotificationMuteUpdateManyArgs>(args: SelectSubset<T, AdminNotificationMuteUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AdminNotificationMutes and returns the data updated in the database.
+     * @param {AdminNotificationMuteUpdateManyAndReturnArgs} args - Arguments to update many AdminNotificationMutes.
+     * @example
+     * // Update many AdminNotificationMutes
+     * const adminNotificationMute = await prisma.adminNotificationMute.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AdminNotificationMutes and only return the `companyId`
+     * const adminNotificationMuteWithCompanyIdOnly = await prisma.adminNotificationMute.updateManyAndReturn({
+     *   select: { companyId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AdminNotificationMuteUpdateManyAndReturnArgs>(args: SelectSubset<T, AdminNotificationMuteUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AdminNotificationMute.
+     * @param {AdminNotificationMuteUpsertArgs} args - Arguments to update or create a AdminNotificationMute.
+     * @example
+     * // Update or create a AdminNotificationMute
+     * const adminNotificationMute = await prisma.adminNotificationMute.upsert({
+     *   create: {
+     *     // ... data to create a AdminNotificationMute
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AdminNotificationMute we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AdminNotificationMuteUpsertArgs>(args: SelectSubset<T, AdminNotificationMuteUpsertArgs<ExtArgs>>): Prisma__AdminNotificationMuteClient<$Result.GetResult<Prisma.$AdminNotificationMutePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AdminNotificationMutes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationMuteCountArgs} args - Arguments to filter AdminNotificationMutes to count.
+     * @example
+     * // Count the number of AdminNotificationMutes
+     * const count = await prisma.adminNotificationMute.count({
+     *   where: {
+     *     // ... the filter for the AdminNotificationMutes we want to count
+     *   }
+     * })
+    **/
+    count<T extends AdminNotificationMuteCountArgs>(
+      args?: Subset<T, AdminNotificationMuteCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AdminNotificationMuteCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AdminNotificationMute.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationMuteAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AdminNotificationMuteAggregateArgs>(args: Subset<T, AdminNotificationMuteAggregateArgs>): Prisma.PrismaPromise<GetAdminNotificationMuteAggregateType<T>>
+
+    /**
+     * Group by AdminNotificationMute.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationMuteGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AdminNotificationMuteGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AdminNotificationMuteGroupByArgs['orderBy'] }
+        : { orderBy?: AdminNotificationMuteGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AdminNotificationMuteGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAdminNotificationMuteGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AdminNotificationMute model
+   */
+  readonly fields: AdminNotificationMuteFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AdminNotificationMute.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AdminNotificationMuteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AdminNotificationMute model
+   */
+  interface AdminNotificationMuteFieldRefs {
+    readonly companyId: FieldRef<"AdminNotificationMute", 'String'>
+    readonly role: FieldRef<"AdminNotificationMute", 'String'>
+    readonly kind: FieldRef<"AdminNotificationMute", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AdminNotificationMute findUnique
+   */
+  export type AdminNotificationMuteFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotificationMute to fetch.
+     */
+    where: AdminNotificationMuteWhereUniqueInput
+  }
+
+  /**
+   * AdminNotificationMute findUniqueOrThrow
+   */
+  export type AdminNotificationMuteFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotificationMute to fetch.
+     */
+    where: AdminNotificationMuteWhereUniqueInput
+  }
+
+  /**
+   * AdminNotificationMute findFirst
+   */
+  export type AdminNotificationMuteFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotificationMute to fetch.
+     */
+    where?: AdminNotificationMuteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminNotificationMutes to fetch.
+     */
+    orderBy?: AdminNotificationMuteOrderByWithRelationInput | AdminNotificationMuteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AdminNotificationMutes.
+     */
+    cursor?: AdminNotificationMuteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminNotificationMutes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminNotificationMutes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminNotificationMutes.
+     */
+    distinct?: AdminNotificationMuteScalarFieldEnum | AdminNotificationMuteScalarFieldEnum[]
+  }
+
+  /**
+   * AdminNotificationMute findFirstOrThrow
+   */
+  export type AdminNotificationMuteFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotificationMute to fetch.
+     */
+    where?: AdminNotificationMuteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminNotificationMutes to fetch.
+     */
+    orderBy?: AdminNotificationMuteOrderByWithRelationInput | AdminNotificationMuteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AdminNotificationMutes.
+     */
+    cursor?: AdminNotificationMuteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminNotificationMutes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminNotificationMutes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminNotificationMutes.
+     */
+    distinct?: AdminNotificationMuteScalarFieldEnum | AdminNotificationMuteScalarFieldEnum[]
+  }
+
+  /**
+   * AdminNotificationMute findMany
+   */
+  export type AdminNotificationMuteFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotificationMutes to fetch.
+     */
+    where?: AdminNotificationMuteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminNotificationMutes to fetch.
+     */
+    orderBy?: AdminNotificationMuteOrderByWithRelationInput | AdminNotificationMuteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AdminNotificationMutes.
+     */
+    cursor?: AdminNotificationMuteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminNotificationMutes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminNotificationMutes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminNotificationMutes.
+     */
+    distinct?: AdminNotificationMuteScalarFieldEnum | AdminNotificationMuteScalarFieldEnum[]
+  }
+
+  /**
+   * AdminNotificationMute create
+   */
+  export type AdminNotificationMuteCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AdminNotificationMute.
+     */
+    data: XOR<AdminNotificationMuteCreateInput, AdminNotificationMuteUncheckedCreateInput>
+  }
+
+  /**
+   * AdminNotificationMute createMany
+   */
+  export type AdminNotificationMuteCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AdminNotificationMutes.
+     */
+    data: AdminNotificationMuteCreateManyInput | AdminNotificationMuteCreateManyInput[]
+  }
+
+  /**
+   * AdminNotificationMute createManyAndReturn
+   */
+  export type AdminNotificationMuteCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * The data used to create many AdminNotificationMutes.
+     */
+    data: AdminNotificationMuteCreateManyInput | AdminNotificationMuteCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AdminNotificationMute update
+   */
+  export type AdminNotificationMuteUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AdminNotificationMute.
+     */
+    data: XOR<AdminNotificationMuteUpdateInput, AdminNotificationMuteUncheckedUpdateInput>
+    /**
+     * Choose, which AdminNotificationMute to update.
+     */
+    where: AdminNotificationMuteWhereUniqueInput
+  }
+
+  /**
+   * AdminNotificationMute updateMany
+   */
+  export type AdminNotificationMuteUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AdminNotificationMutes.
+     */
+    data: XOR<AdminNotificationMuteUpdateManyMutationInput, AdminNotificationMuteUncheckedUpdateManyInput>
+    /**
+     * Filter which AdminNotificationMutes to update
+     */
+    where?: AdminNotificationMuteWhereInput
+    /**
+     * Limit how many AdminNotificationMutes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminNotificationMute updateManyAndReturn
+   */
+  export type AdminNotificationMuteUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * The data used to update AdminNotificationMutes.
+     */
+    data: XOR<AdminNotificationMuteUpdateManyMutationInput, AdminNotificationMuteUncheckedUpdateManyInput>
+    /**
+     * Filter which AdminNotificationMutes to update
+     */
+    where?: AdminNotificationMuteWhereInput
+    /**
+     * Limit how many AdminNotificationMutes to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AdminNotificationMute upsert
+   */
+  export type AdminNotificationMuteUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AdminNotificationMute to update in case it exists.
+     */
+    where: AdminNotificationMuteWhereUniqueInput
+    /**
+     * In case the AdminNotificationMute found by the `where` argument doesn't exist, create a new AdminNotificationMute with this data.
+     */
+    create: XOR<AdminNotificationMuteCreateInput, AdminNotificationMuteUncheckedCreateInput>
+    /**
+     * In case the AdminNotificationMute was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AdminNotificationMuteUpdateInput, AdminNotificationMuteUncheckedUpdateInput>
+  }
+
+  /**
+   * AdminNotificationMute delete
+   */
+  export type AdminNotificationMuteDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+    /**
+     * Filter which AdminNotificationMute to delete.
+     */
+    where: AdminNotificationMuteWhereUniqueInput
+  }
+
+  /**
+   * AdminNotificationMute deleteMany
+   */
+  export type AdminNotificationMuteDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AdminNotificationMutes to delete
+     */
+    where?: AdminNotificationMuteWhereInput
+    /**
+     * Limit how many AdminNotificationMutes to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminNotificationMute without action
+   */
+  export type AdminNotificationMuteDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotificationMute
+     */
+    select?: AdminNotificationMuteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotificationMute
+     */
+    omit?: AdminNotificationMuteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationMuteInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -93420,7 +94596,8 @@ export namespace Prisma {
     details: 'details',
     href: 'href',
     occurredAt: 'occurredAt',
-    createdAt: 'createdAt'
+    createdAt: 'createdAt',
+    suppressed: 'suppressed'
   };
 
   export type AdminNotificationScalarFieldEnum = (typeof AdminNotificationScalarFieldEnum)[keyof typeof AdminNotificationScalarFieldEnum]
@@ -93456,6 +94633,15 @@ export namespace Prisma {
   };
 
   export type AdminPushDeliveryScalarFieldEnum = (typeof AdminPushDeliveryScalarFieldEnum)[keyof typeof AdminPushDeliveryScalarFieldEnum]
+
+
+  export const AdminNotificationMuteScalarFieldEnum: {
+    companyId: 'companyId',
+    role: 'role',
+    kind: 'kind'
+  };
+
+  export type AdminNotificationMuteScalarFieldEnum = (typeof AdminNotificationMuteScalarFieldEnum)[keyof typeof AdminNotificationMuteScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -93624,6 +94810,7 @@ export namespace Prisma {
     syncOps?: SyncOpListRelationFilter
     dailyCloses?: DailyCloseListRelationFilter
     adminNotifications?: AdminNotificationListRelationFilter
+    adminNotificationMutes?: AdminNotificationMuteListRelationFilter
     adminPushDevices?: AdminPushDeviceListRelationFilter
   }
 
@@ -93678,6 +94865,7 @@ export namespace Prisma {
     syncOps?: SyncOpOrderByRelationAggregateInput
     dailyCloses?: DailyCloseOrderByRelationAggregateInput
     adminNotifications?: AdminNotificationOrderByRelationAggregateInput
+    adminNotificationMutes?: AdminNotificationMuteOrderByRelationAggregateInput
     adminPushDevices?: AdminPushDeviceOrderByRelationAggregateInput
   }
 
@@ -93735,6 +94923,7 @@ export namespace Prisma {
     syncOps?: SyncOpListRelationFilter
     dailyCloses?: DailyCloseListRelationFilter
     adminNotifications?: AdminNotificationListRelationFilter
+    adminNotificationMutes?: AdminNotificationMuteListRelationFilter
     adminPushDevices?: AdminPushDeviceListRelationFilter
   }, "id">
 
@@ -99590,6 +100779,7 @@ export namespace Prisma {
     href?: StringFilter<"AdminNotification"> | string
     occurredAt?: DateTimeFilter<"AdminNotification"> | Date | string
     createdAt?: DateTimeFilter<"AdminNotification"> | Date | string
+    suppressed?: BoolFilter<"AdminNotification"> | boolean
     company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
     reads?: AdminNotificationReadListRelationFilter
     deliveries?: AdminPushDeliveryListRelationFilter
@@ -99603,6 +100793,7 @@ export namespace Prisma {
     href?: SortOrder
     occurredAt?: SortOrder
     createdAt?: SortOrder
+    suppressed?: SortOrder
     company?: CompanyOrderByWithRelationInput
     reads?: AdminNotificationReadOrderByRelationAggregateInput
     deliveries?: AdminPushDeliveryOrderByRelationAggregateInput
@@ -99620,6 +100811,7 @@ export namespace Prisma {
     href?: StringFilter<"AdminNotification"> | string
     occurredAt?: DateTimeFilter<"AdminNotification"> | Date | string
     createdAt?: DateTimeFilter<"AdminNotification"> | Date | string
+    suppressed?: BoolFilter<"AdminNotification"> | boolean
     company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
     reads?: AdminNotificationReadListRelationFilter
     deliveries?: AdminPushDeliveryListRelationFilter
@@ -99633,6 +100825,7 @@ export namespace Prisma {
     href?: SortOrder
     occurredAt?: SortOrder
     createdAt?: SortOrder
+    suppressed?: SortOrder
     _count?: AdminNotificationCountOrderByAggregateInput
     _max?: AdminNotificationMaxOrderByAggregateInput
     _min?: AdminNotificationMinOrderByAggregateInput
@@ -99649,6 +100842,7 @@ export namespace Prisma {
     href?: StringWithAggregatesFilter<"AdminNotification"> | string
     occurredAt?: DateTimeWithAggregatesFilter<"AdminNotification"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"AdminNotification"> | Date | string
+    suppressed?: BoolWithAggregatesFilter<"AdminNotification"> | boolean
   }
 
   export type AdminNotificationReadWhereInput = {
@@ -99827,6 +101021,52 @@ export namespace Prisma {
     attempts?: IntWithAggregatesFilter<"AdminPushDelivery"> | number
   }
 
+  export type AdminNotificationMuteWhereInput = {
+    AND?: AdminNotificationMuteWhereInput | AdminNotificationMuteWhereInput[]
+    OR?: AdminNotificationMuteWhereInput[]
+    NOT?: AdminNotificationMuteWhereInput | AdminNotificationMuteWhereInput[]
+    companyId?: StringFilter<"AdminNotificationMute"> | string
+    role?: StringFilter<"AdminNotificationMute"> | string
+    kind?: StringFilter<"AdminNotificationMute"> | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }
+
+  export type AdminNotificationMuteOrderByWithRelationInput = {
+    companyId?: SortOrder
+    role?: SortOrder
+    kind?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type AdminNotificationMuteWhereUniqueInput = Prisma.AtLeast<{
+    companyId_role_kind?: AdminNotificationMuteCompanyIdRoleKindCompoundUniqueInput
+    AND?: AdminNotificationMuteWhereInput | AdminNotificationMuteWhereInput[]
+    OR?: AdminNotificationMuteWhereInput[]
+    NOT?: AdminNotificationMuteWhereInput | AdminNotificationMuteWhereInput[]
+    companyId?: StringFilter<"AdminNotificationMute"> | string
+    role?: StringFilter<"AdminNotificationMute"> | string
+    kind?: StringFilter<"AdminNotificationMute"> | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }, "companyId_role_kind">
+
+  export type AdminNotificationMuteOrderByWithAggregationInput = {
+    companyId?: SortOrder
+    role?: SortOrder
+    kind?: SortOrder
+    _count?: AdminNotificationMuteCountOrderByAggregateInput
+    _max?: AdminNotificationMuteMaxOrderByAggregateInput
+    _min?: AdminNotificationMuteMinOrderByAggregateInput
+  }
+
+  export type AdminNotificationMuteScalarWhereWithAggregatesInput = {
+    AND?: AdminNotificationMuteScalarWhereWithAggregatesInput | AdminNotificationMuteScalarWhereWithAggregatesInput[]
+    OR?: AdminNotificationMuteScalarWhereWithAggregatesInput[]
+    NOT?: AdminNotificationMuteScalarWhereWithAggregatesInput | AdminNotificationMuteScalarWhereWithAggregatesInput[]
+    companyId?: StringWithAggregatesFilter<"AdminNotificationMute"> | string
+    role?: StringWithAggregatesFilter<"AdminNotificationMute"> | string
+    kind?: StringWithAggregatesFilter<"AdminNotificationMute"> | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -99878,6 +101118,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -99932,6 +101173,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -99986,6 +101228,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -100040,6 +101283,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -106338,6 +107582,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
     company: CompanyCreateNestedOneWithoutAdminNotificationsInput
     reads?: AdminNotificationReadCreateNestedManyWithoutNotificationInput
     deliveries?: AdminPushDeliveryCreateNestedManyWithoutNotificationInput
@@ -106351,6 +107596,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
     reads?: AdminNotificationReadUncheckedCreateNestedManyWithoutNotificationInput
     deliveries?: AdminPushDeliveryUncheckedCreateNestedManyWithoutNotificationInput
   }
@@ -106362,6 +107608,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
     company?: CompanyUpdateOneRequiredWithoutAdminNotificationsNestedInput
     reads?: AdminNotificationReadUpdateManyWithoutNotificationNestedInput
     deliveries?: AdminPushDeliveryUpdateManyWithoutNotificationNestedInput
@@ -106375,6 +107622,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
     reads?: AdminNotificationReadUncheckedUpdateManyWithoutNotificationNestedInput
     deliveries?: AdminPushDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
   }
@@ -106387,6 +107635,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
   }
 
   export type AdminNotificationUpdateManyMutationInput = {
@@ -106396,6 +107645,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type AdminNotificationUncheckedUpdateManyInput = {
@@ -106406,6 +107656,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type AdminNotificationReadCreateInput = {
@@ -106560,6 +107811,47 @@ export namespace Prisma {
     key?: StringFieldUpdateOperationsInput | string
     availableAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     attempts?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type AdminNotificationMuteCreateInput = {
+    role: string
+    kind: string
+    company: CompanyCreateNestedOneWithoutAdminNotificationMutesInput
+  }
+
+  export type AdminNotificationMuteUncheckedCreateInput = {
+    companyId: string
+    role: string
+    kind: string
+  }
+
+  export type AdminNotificationMuteUpdateInput = {
+    role?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    company?: CompanyUpdateOneRequiredWithoutAdminNotificationMutesNestedInput
+  }
+
+  export type AdminNotificationMuteUncheckedUpdateInput = {
+    companyId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AdminNotificationMuteCreateManyInput = {
+    companyId: string
+    role: string
+    kind: string
+  }
+
+  export type AdminNotificationMuteUpdateManyMutationInput = {
+    role?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AdminNotificationMuteUncheckedUpdateManyInput = {
+    companyId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -106804,6 +108096,12 @@ export namespace Prisma {
     none?: AdminNotificationWhereInput
   }
 
+  export type AdminNotificationMuteListRelationFilter = {
+    every?: AdminNotificationMuteWhereInput
+    some?: AdminNotificationMuteWhereInput
+    none?: AdminNotificationMuteWhereInput
+  }
+
   export type AdminPushDeviceListRelationFilter = {
     every?: AdminPushDeviceWhereInput
     some?: AdminPushDeviceWhereInput
@@ -106944,6 +108242,10 @@ export namespace Prisma {
   }
 
   export type AdminNotificationOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AdminNotificationMuteOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -111053,6 +112355,7 @@ export namespace Prisma {
     href?: SortOrder
     occurredAt?: SortOrder
     createdAt?: SortOrder
+    suppressed?: SortOrder
   }
 
   export type AdminNotificationMaxOrderByAggregateInput = {
@@ -111062,6 +112365,7 @@ export namespace Prisma {
     href?: SortOrder
     occurredAt?: SortOrder
     createdAt?: SortOrder
+    suppressed?: SortOrder
   }
 
   export type AdminNotificationMinOrderByAggregateInput = {
@@ -111071,6 +112375,7 @@ export namespace Prisma {
     href?: SortOrder
     occurredAt?: SortOrder
     createdAt?: SortOrder
+    suppressed?: SortOrder
   }
 
   export type AdminNotificationScalarRelationFilter = {
@@ -111170,6 +112475,30 @@ export namespace Prisma {
 
   export type AdminPushDeliverySumOrderByAggregateInput = {
     attempts?: SortOrder
+  }
+
+  export type AdminNotificationMuteCompanyIdRoleKindCompoundUniqueInput = {
+    companyId: string
+    role: string
+    kind: string
+  }
+
+  export type AdminNotificationMuteCountOrderByAggregateInput = {
+    companyId?: SortOrder
+    role?: SortOrder
+    kind?: SortOrder
+  }
+
+  export type AdminNotificationMuteMaxOrderByAggregateInput = {
+    companyId?: SortOrder
+    role?: SortOrder
+    kind?: SortOrder
+  }
+
+  export type AdminNotificationMuteMinOrderByAggregateInput = {
+    companyId?: SortOrder
+    role?: SortOrder
+    kind?: SortOrder
   }
 
   export type UserCreateNestedManyWithoutCompanyInput = {
@@ -111407,6 +112736,13 @@ export namespace Prisma {
     connectOrCreate?: AdminNotificationCreateOrConnectWithoutCompanyInput | AdminNotificationCreateOrConnectWithoutCompanyInput[]
     createMany?: AdminNotificationCreateManyCompanyInputEnvelope
     connect?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+  }
+
+  export type AdminNotificationMuteCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AdminNotificationMuteCreateWithoutCompanyInput, AdminNotificationMuteUncheckedCreateWithoutCompanyInput> | AdminNotificationMuteCreateWithoutCompanyInput[] | AdminNotificationMuteUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AdminNotificationMuteCreateOrConnectWithoutCompanyInput | AdminNotificationMuteCreateOrConnectWithoutCompanyInput[]
+    createMany?: AdminNotificationMuteCreateManyCompanyInputEnvelope
+    connect?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
   }
 
   export type AdminPushDeviceCreateNestedManyWithoutCompanyInput = {
@@ -111651,6 +112987,13 @@ export namespace Prisma {
     connectOrCreate?: AdminNotificationCreateOrConnectWithoutCompanyInput | AdminNotificationCreateOrConnectWithoutCompanyInput[]
     createMany?: AdminNotificationCreateManyCompanyInputEnvelope
     connect?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+  }
+
+  export type AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AdminNotificationMuteCreateWithoutCompanyInput, AdminNotificationMuteUncheckedCreateWithoutCompanyInput> | AdminNotificationMuteCreateWithoutCompanyInput[] | AdminNotificationMuteUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AdminNotificationMuteCreateOrConnectWithoutCompanyInput | AdminNotificationMuteCreateOrConnectWithoutCompanyInput[]
+    createMany?: AdminNotificationMuteCreateManyCompanyInputEnvelope
+    connect?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
   }
 
   export type AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput = {
@@ -112144,6 +113487,20 @@ export namespace Prisma {
     deleteMany?: AdminNotificationScalarWhereInput | AdminNotificationScalarWhereInput[]
   }
 
+  export type AdminNotificationMuteUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AdminNotificationMuteCreateWithoutCompanyInput, AdminNotificationMuteUncheckedCreateWithoutCompanyInput> | AdminNotificationMuteCreateWithoutCompanyInput[] | AdminNotificationMuteUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AdminNotificationMuteCreateOrConnectWithoutCompanyInput | AdminNotificationMuteCreateOrConnectWithoutCompanyInput[]
+    upsert?: AdminNotificationMuteUpsertWithWhereUniqueWithoutCompanyInput | AdminNotificationMuteUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AdminNotificationMuteCreateManyCompanyInputEnvelope
+    set?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
+    disconnect?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
+    delete?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
+    connect?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
+    update?: AdminNotificationMuteUpdateWithWhereUniqueWithoutCompanyInput | AdminNotificationMuteUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AdminNotificationMuteUpdateManyWithWhereWithoutCompanyInput | AdminNotificationMuteUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AdminNotificationMuteScalarWhereInput | AdminNotificationMuteScalarWhereInput[]
+  }
+
   export type AdminPushDeviceUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<AdminPushDeviceCreateWithoutCompanyInput, AdminPushDeviceUncheckedCreateWithoutCompanyInput> | AdminPushDeviceCreateWithoutCompanyInput[] | AdminPushDeviceUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: AdminPushDeviceCreateOrConnectWithoutCompanyInput | AdminPushDeviceCreateOrConnectWithoutCompanyInput[]
@@ -112628,6 +113985,20 @@ export namespace Prisma {
     update?: AdminNotificationUpdateWithWhereUniqueWithoutCompanyInput | AdminNotificationUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: AdminNotificationUpdateManyWithWhereWithoutCompanyInput | AdminNotificationUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: AdminNotificationScalarWhereInput | AdminNotificationScalarWhereInput[]
+  }
+
+  export type AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AdminNotificationMuteCreateWithoutCompanyInput, AdminNotificationMuteUncheckedCreateWithoutCompanyInput> | AdminNotificationMuteCreateWithoutCompanyInput[] | AdminNotificationMuteUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AdminNotificationMuteCreateOrConnectWithoutCompanyInput | AdminNotificationMuteCreateOrConnectWithoutCompanyInput[]
+    upsert?: AdminNotificationMuteUpsertWithWhereUniqueWithoutCompanyInput | AdminNotificationMuteUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AdminNotificationMuteCreateManyCompanyInputEnvelope
+    set?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
+    disconnect?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
+    delete?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
+    connect?: AdminNotificationMuteWhereUniqueInput | AdminNotificationMuteWhereUniqueInput[]
+    update?: AdminNotificationMuteUpdateWithWhereUniqueWithoutCompanyInput | AdminNotificationMuteUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AdminNotificationMuteUpdateManyWithWhereWithoutCompanyInput | AdminNotificationMuteUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AdminNotificationMuteScalarWhereInput | AdminNotificationMuteScalarWhereInput[]
   }
 
   export type AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput = {
@@ -118450,6 +119821,20 @@ export namespace Prisma {
     update?: XOR<XOR<AdminNotificationUpdateToOneWithWhereWithoutDeliveriesInput, AdminNotificationUpdateWithoutDeliveriesInput>, AdminNotificationUncheckedUpdateWithoutDeliveriesInput>
   }
 
+  export type CompanyCreateNestedOneWithoutAdminNotificationMutesInput = {
+    create?: XOR<CompanyCreateWithoutAdminNotificationMutesInput, CompanyUncheckedCreateWithoutAdminNotificationMutesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutAdminNotificationMutesInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutAdminNotificationMutesNestedInput = {
+    create?: XOR<CompanyCreateWithoutAdminNotificationMutesInput, CompanyUncheckedCreateWithoutAdminNotificationMutesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutAdminNotificationMutesInput
+    upsert?: CompanyUpsertWithoutAdminNotificationMutesInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutAdminNotificationMutesInput, CompanyUpdateWithoutAdminNotificationMutesInput>, CompanyUncheckedUpdateWithoutAdminNotificationMutesInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -120250,6 +121635,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
     reads?: AdminNotificationReadCreateNestedManyWithoutNotificationInput
     deliveries?: AdminPushDeliveryCreateNestedManyWithoutNotificationInput
   }
@@ -120261,6 +121647,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
     reads?: AdminNotificationReadUncheckedCreateNestedManyWithoutNotificationInput
     deliveries?: AdminPushDeliveryUncheckedCreateNestedManyWithoutNotificationInput
   }
@@ -120272,6 +121659,25 @@ export namespace Prisma {
 
   export type AdminNotificationCreateManyCompanyInputEnvelope = {
     data: AdminNotificationCreateManyCompanyInput | AdminNotificationCreateManyCompanyInput[]
+  }
+
+  export type AdminNotificationMuteCreateWithoutCompanyInput = {
+    role: string
+    kind: string
+  }
+
+  export type AdminNotificationMuteUncheckedCreateWithoutCompanyInput = {
+    role: string
+    kind: string
+  }
+
+  export type AdminNotificationMuteCreateOrConnectWithoutCompanyInput = {
+    where: AdminNotificationMuteWhereUniqueInput
+    create: XOR<AdminNotificationMuteCreateWithoutCompanyInput, AdminNotificationMuteUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AdminNotificationMuteCreateManyCompanyInputEnvelope = {
+    data: AdminNotificationMuteCreateManyCompanyInput | AdminNotificationMuteCreateManyCompanyInput[]
   }
 
   export type AdminPushDeviceCreateWithoutCompanyInput = {
@@ -121513,6 +122919,32 @@ export namespace Prisma {
     href?: StringFilter<"AdminNotification"> | string
     occurredAt?: DateTimeFilter<"AdminNotification"> | Date | string
     createdAt?: DateTimeFilter<"AdminNotification"> | Date | string
+    suppressed?: BoolFilter<"AdminNotification"> | boolean
+  }
+
+  export type AdminNotificationMuteUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: AdminNotificationMuteWhereUniqueInput
+    update: XOR<AdminNotificationMuteUpdateWithoutCompanyInput, AdminNotificationMuteUncheckedUpdateWithoutCompanyInput>
+    create: XOR<AdminNotificationMuteCreateWithoutCompanyInput, AdminNotificationMuteUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AdminNotificationMuteUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: AdminNotificationMuteWhereUniqueInput
+    data: XOR<AdminNotificationMuteUpdateWithoutCompanyInput, AdminNotificationMuteUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type AdminNotificationMuteUpdateManyWithWhereWithoutCompanyInput = {
+    where: AdminNotificationMuteScalarWhereInput
+    data: XOR<AdminNotificationMuteUpdateManyMutationInput, AdminNotificationMuteUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type AdminNotificationMuteScalarWhereInput = {
+    AND?: AdminNotificationMuteScalarWhereInput | AdminNotificationMuteScalarWhereInput[]
+    OR?: AdminNotificationMuteScalarWhereInput[]
+    NOT?: AdminNotificationMuteScalarWhereInput | AdminNotificationMuteScalarWhereInput[]
+    companyId?: StringFilter<"AdminNotificationMute"> | string
+    role?: StringFilter<"AdminNotificationMute"> | string
+    kind?: StringFilter<"AdminNotificationMute"> | string
   }
 
   export type AdminPushDeviceUpsertWithWhereUniqueWithoutCompanyInput = {
@@ -121593,6 +123025,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -121646,6 +123079,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -121715,6 +123149,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -121768,6 +123203,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -121821,6 +123257,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -121874,6 +123311,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -121943,6 +123381,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -121996,6 +123435,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -122049,6 +123489,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -122102,6 +123543,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -122421,6 +123863,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -122474,6 +123917,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -122603,6 +124047,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -122656,6 +124101,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -122943,6 +124389,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -122996,6 +124443,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -123136,6 +124584,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -123189,6 +124638,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -123295,6 +124745,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -123348,6 +124799,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -123678,6 +125130,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -123731,6 +125184,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -124066,6 +125520,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -124119,6 +125574,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -124281,6 +125737,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -124334,6 +125791,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -124801,6 +126259,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -124854,6 +126313,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -125446,6 +126906,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -125499,6 +126960,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -126241,6 +127703,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -126294,6 +127757,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -126645,6 +128109,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -126698,6 +128163,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -127022,6 +128488,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -127075,6 +128542,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -127601,6 +129069,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -127654,6 +129123,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -127823,6 +129293,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -127876,6 +129347,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -128251,6 +129723,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -128304,6 +129777,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -128521,6 +129995,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -128574,6 +130049,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -128787,6 +130263,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -128840,6 +130317,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -128909,6 +130387,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -128962,6 +130441,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -129015,6 +130495,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -129068,6 +130549,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -129525,6 +131007,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -129578,6 +131061,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -129858,6 +131342,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -129911,6 +131396,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -130232,6 +131718,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -130285,6 +131772,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -130559,6 +132047,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -130612,6 +132101,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -131195,6 +132685,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -131248,6 +132739,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -132565,6 +134057,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -132618,6 +134111,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -133222,6 +134716,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -133275,6 +134770,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -133780,6 +135276,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -133833,6 +135330,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -133902,6 +135400,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -133955,6 +135454,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -134332,6 +135832,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -134385,6 +135886,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -134718,6 +136220,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -134771,6 +136274,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -135325,6 +136829,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -135378,6 +136883,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -135710,6 +137216,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -135763,6 +137270,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -136597,6 +138105,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -136650,6 +138159,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -136882,6 +138392,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -136935,6 +138446,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -137146,6 +138658,7 @@ export namespace Prisma {
     devices?: DeviceCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -137199,6 +138712,7 @@ export namespace Prisma {
     devices?: DeviceUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -137297,6 +138811,7 @@ export namespace Prisma {
     devices?: DeviceUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -137350,6 +138865,7 @@ export namespace Prisma {
     devices?: DeviceUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -137438,6 +138954,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -137491,6 +139008,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -137718,6 +139236,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -137771,6 +139290,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -138225,6 +139745,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -138278,6 +139799,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -138575,6 +140097,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -138628,6 +140151,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -138933,6 +140457,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -138986,6 +140511,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -139164,6 +140690,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -139217,6 +140744,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -139598,6 +141126,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -139651,6 +141180,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -139818,6 +141348,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -139871,6 +141402,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -140034,6 +141566,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -140087,6 +141620,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -140295,6 +141829,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -140348,6 +141883,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -140758,6 +142294,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -140811,6 +142348,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -141088,6 +142626,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -141141,6 +142680,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -141426,6 +142966,7 @@ export namespace Prisma {
     devices?: DeviceCreateNestedManyWithoutCompanyInput
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -141479,6 +143020,7 @@ export namespace Prisma {
     devices?: DeviceUncheckedCreateNestedManyWithoutCompanyInput
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -141625,6 +143167,7 @@ export namespace Prisma {
     devices?: DeviceUpdateManyWithoutCompanyNestedInput
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -141678,6 +143221,7 @@ export namespace Prisma {
     devices?: DeviceUncheckedUpdateManyWithoutCompanyNestedInput
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -141814,6 +143358,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -141867,6 +143412,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -142013,6 +143559,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -142066,6 +143613,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -142202,6 +143750,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -142255,6 +143804,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -142454,6 +144004,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -142507,6 +144058,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -142702,6 +144254,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -142755,6 +144308,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -142849,6 +144403,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -142902,6 +144457,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -143187,6 +144743,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -143240,6 +144797,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -143537,6 +145095,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -143590,6 +145149,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -143974,6 +145534,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -144027,6 +145588,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -144255,6 +145817,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -144308,6 +145871,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -144657,6 +146221,7 @@ export namespace Prisma {
     devices?: DeviceCreateNestedManyWithoutCompanyInput
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
   }
 
@@ -144710,6 +146275,7 @@ export namespace Prisma {
     devices?: DeviceUncheckedCreateNestedManyWithoutCompanyInput
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
     adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
   }
 
@@ -144817,6 +146383,7 @@ export namespace Prisma {
     devices?: DeviceUpdateManyWithoutCompanyNestedInput
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
   }
 
@@ -144870,6 +146437,7 @@ export namespace Prisma {
     devices?: DeviceUncheckedUpdateManyWithoutCompanyNestedInput
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
@@ -144976,6 +146544,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
     company: CompanyCreateNestedOneWithoutAdminNotificationsInput
     deliveries?: AdminPushDeliveryCreateNestedManyWithoutNotificationInput
   }
@@ -144988,6 +146557,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
     deliveries?: AdminPushDeliveryUncheckedCreateNestedManyWithoutNotificationInput
   }
 
@@ -145073,6 +146643,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
     company?: CompanyUpdateOneRequiredWithoutAdminNotificationsNestedInput
     deliveries?: AdminPushDeliveryUpdateManyWithoutNotificationNestedInput
   }
@@ -145085,6 +146656,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
     deliveries?: AdminPushDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
   }
 
@@ -145139,6 +146711,7 @@ export namespace Prisma {
     syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAdminPushDevicesInput = {
@@ -145192,6 +146765,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
     dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
     adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAdminPushDevicesInput = {
@@ -145336,6 +146910,7 @@ export namespace Prisma {
     syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAdminPushDevicesInput = {
@@ -145389,6 +146964,7 @@ export namespace Prisma {
     syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
     dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
     adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutAdminPushDevicesInput = {
@@ -145496,6 +147072,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
     company: CompanyCreateNestedOneWithoutAdminNotificationsInput
     reads?: AdminNotificationReadCreateNestedManyWithoutNotificationInput
   }
@@ -145508,6 +147085,7 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
     reads?: AdminNotificationReadUncheckedCreateNestedManyWithoutNotificationInput
   }
 
@@ -145563,6 +147141,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
     company?: CompanyUpdateOneRequiredWithoutAdminNotificationsNestedInput
     reads?: AdminNotificationReadUpdateManyWithoutNotificationNestedInput
   }
@@ -145575,7 +147154,240 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
     reads?: AdminNotificationReadUncheckedUpdateManyWithoutNotificationNestedInput
+  }
+
+  export type CompanyCreateWithoutAdminNotificationMutesInput = {
+    id?: string
+    name: string
+    phone?: string | null
+    address?: string | null
+    email?: string | null
+    rc?: string | null
+    nif?: string | null
+    ai?: string | null
+    nis?: string | null
+    bankName?: string | null
+    rib?: string | null
+    logoUrl?: string | null
+    signatureUrl?: string | null
+    stampUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    stores?: StoreCreateNestedManyWithoutCompanyInput
+    customers?: CustomerCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierCreateNestedManyWithoutCompanyInput
+    products?: ProductCreateNestedManyWithoutCompanyInput
+    seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
+    units?: UnitCreateNestedManyWithoutCompanyInput
+    priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
+    expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
+    secteurs?: SecteurCreateNestedManyWithoutCompanyInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutCompanyInput
+    supplierReturns?: SupplierReturnCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchCreateNestedManyWithoutCompanyInput
+    transfers?: TransferCreateNestedManyWithoutCompanyInput
+    stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
+    stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
+    sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
+    threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
+    clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
+    closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
+    tournees?: TourneeCreateNestedManyWithoutCompanyInput
+    tourneePlans?: TourneePlanCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    versements?: VersementCreateNestedManyWithoutCompanyInput
+    distances?: ClientDistanceCreateNestedManyWithoutCompanyInput
+    deposits?: DepositCreateNestedManyWithoutCompanyInput
+    devices?: DeviceCreateNestedManyWithoutCompanyInput
+    syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
+    dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
+    adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutAdminNotificationMutesInput = {
+    id?: string
+    name: string
+    phone?: string | null
+    address?: string | null
+    email?: string | null
+    rc?: string | null
+    nif?: string | null
+    ai?: string | null
+    nis?: string | null
+    bankName?: string | null
+    rib?: string | null
+    logoUrl?: string | null
+    signatureUrl?: string | null
+    stampUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    stores?: StoreUncheckedCreateNestedManyWithoutCompanyInput
+    customers?: CustomerUncheckedCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
+    products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
+    seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
+    units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
+    priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
+    expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
+    secteurs?: SecteurUncheckedCreateNestedManyWithoutCompanyInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    supplierReturns?: SupplierReturnUncheckedCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCompanyInput
+    transfers?: TransferUncheckedCreateNestedManyWithoutCompanyInput
+    stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
+    stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
+    threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
+    clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
+    closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
+    tournees?: TourneeUncheckedCreateNestedManyWithoutCompanyInput
+    tourneePlans?: TourneePlanUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    versements?: VersementUncheckedCreateNestedManyWithoutCompanyInput
+    distances?: ClientDistanceUncheckedCreateNestedManyWithoutCompanyInput
+    deposits?: DepositUncheckedCreateNestedManyWithoutCompanyInput
+    devices?: DeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
+    dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutAdminNotificationMutesInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutAdminNotificationMutesInput, CompanyUncheckedCreateWithoutAdminNotificationMutesInput>
+  }
+
+  export type CompanyUpsertWithoutAdminNotificationMutesInput = {
+    update: XOR<CompanyUpdateWithoutAdminNotificationMutesInput, CompanyUncheckedUpdateWithoutAdminNotificationMutesInput>
+    create: XOR<CompanyCreateWithoutAdminNotificationMutesInput, CompanyUncheckedCreateWithoutAdminNotificationMutesInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutAdminNotificationMutesInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutAdminNotificationMutesInput, CompanyUncheckedUpdateWithoutAdminNotificationMutesInput>
+  }
+
+  export type CompanyUpdateWithoutAdminNotificationMutesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    rc?: NullableStringFieldUpdateOperationsInput | string | null
+    nif?: NullableStringFieldUpdateOperationsInput | string | null
+    ai?: NullableStringFieldUpdateOperationsInput | string | null
+    nis?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    rib?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    stampUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    stores?: StoreUpdateManyWithoutCompanyNestedInput
+    customers?: CustomerUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
+    products?: ProductUpdateManyWithoutCompanyNestedInput
+    seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
+    units?: UnitUpdateManyWithoutCompanyNestedInput
+    priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
+    expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
+    secteurs?: SecteurUpdateManyWithoutCompanyNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutCompanyNestedInput
+    supplierReturns?: SupplierReturnUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUpdateManyWithoutCompanyNestedInput
+    transfers?: TransferUpdateManyWithoutCompanyNestedInput
+    stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
+    stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
+    threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
+    clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
+    closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
+    tournees?: TourneeUpdateManyWithoutCompanyNestedInput
+    tourneePlans?: TourneePlanUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    versements?: VersementUpdateManyWithoutCompanyNestedInput
+    distances?: ClientDistanceUpdateManyWithoutCompanyNestedInput
+    deposits?: DepositUpdateManyWithoutCompanyNestedInput
+    devices?: DeviceUpdateManyWithoutCompanyNestedInput
+    syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
+    dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
+    adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutAdminNotificationMutesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    rc?: NullableStringFieldUpdateOperationsInput | string | null
+    nif?: NullableStringFieldUpdateOperationsInput | string | null
+    ai?: NullableStringFieldUpdateOperationsInput | string | null
+    nis?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    rib?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    stampUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    stores?: StoreUncheckedUpdateManyWithoutCompanyNestedInput
+    customers?: CustomerUncheckedUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+    products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
+    seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
+    units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
+    priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
+    expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    secteurs?: SecteurUncheckedUpdateManyWithoutCompanyNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    supplierReturns?: SupplierReturnUncheckedUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUncheckedUpdateManyWithoutCompanyNestedInput
+    transfers?: TransferUncheckedUpdateManyWithoutCompanyNestedInput
+    stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
+    stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
+    threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
+    clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
+    closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
+    tournees?: TourneeUncheckedUpdateManyWithoutCompanyNestedInput
+    tourneePlans?: TourneePlanUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    versements?: VersementUncheckedUpdateManyWithoutCompanyNestedInput
+    distances?: ClientDistanceUncheckedUpdateManyWithoutCompanyNestedInput
+    deposits?: DepositUncheckedUpdateManyWithoutCompanyNestedInput
+    devices?: DeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserCreateManyCompanyInput = {
@@ -146051,6 +147863,12 @@ export namespace Prisma {
     href: string
     occurredAt: Date | string
     createdAt?: Date | string
+    suppressed?: boolean
+  }
+
+  export type AdminNotificationMuteCreateManyCompanyInput = {
+    role: string
+    kind: string
   }
 
   export type AdminPushDeviceCreateManyCompanyInput = {
@@ -147630,6 +149448,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
     reads?: AdminNotificationReadUpdateManyWithoutNotificationNestedInput
     deliveries?: AdminPushDeliveryUpdateManyWithoutNotificationNestedInput
   }
@@ -147641,6 +149460,7 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
     reads?: AdminNotificationReadUncheckedUpdateManyWithoutNotificationNestedInput
     deliveries?: AdminPushDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
   }
@@ -147652,6 +149472,22 @@ export namespace Prisma {
     href?: StringFieldUpdateOperationsInput | string
     occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppressed?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type AdminNotificationMuteUpdateWithoutCompanyInput = {
+    role?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AdminNotificationMuteUncheckedUpdateWithoutCompanyInput = {
+    role?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AdminNotificationMuteUncheckedUpdateManyWithoutCompanyInput = {
+    role?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
   }
 
   export type AdminPushDeviceUpdateWithoutCompanyInput = {

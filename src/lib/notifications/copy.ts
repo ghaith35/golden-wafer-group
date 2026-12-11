@@ -1,4 +1,5 @@
 import { dzMoney } from "@/lib/format";
+import { resolveNotificationKind } from "./kinds";
 
 const moneyFields = new Set(["total", "paid", "due", "balance", "previousTotal", "difference", "collected"]);
 
@@ -11,5 +12,5 @@ export function adminAlertCopy(kind: string, details: unknown) {
       ? (moneyFields.has(name) ? dzMoney(value, 2) : value)
       : typeof value === "string" ? value : "—",
   ]));
-  return { values, kind: kind === "sale" && fields.offList === true ? "offListSale" : kind };
+  return { values, kind: resolveNotificationKind(kind, fields) };
 }

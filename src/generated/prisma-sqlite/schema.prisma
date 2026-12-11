@@ -32,41 +32,42 @@ model Company {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  users              User[]
-  stores             Store[]
-  customers          Customer[]
-  suppliers          Supplier[]
-  products           Product[]
-  seasons            Season[]
-  ticketPublications TicketPublication[]
-  settings           CompanySettings?
-  units              Unit[]
-  priceTiers         PriceTier[]
-  expenseTypes       ExpenseType[]
-  secteurs           Secteur[]
-  purchaseInvoices   PurchaseInvoice[]
-  supplierReturns    SupplierReturn[]
-  stockBatches       StockBatch[]
-  transfers          Transfer[]
-  stockCounts        StockCount[]
-  stockLosses        StockLoss[]
-  sales              Sale[]
-  orderGroups        OrderConfirmationGroup[]
-  threePackRules     ThreePackRule[]
-  clientReturns      ClientReturn[]
-  closedVisits       ClosedVisit[]
-  tournees           Tournee[]
-  tourneePlans       TourneePlan[]
-  expenses           Expense[]
-  employees          Employee[]
-  versements         Versement[]
-  distances          ClientDistance[]
-  deposits           Deposit[]
-  devices            Device[]
-  syncOps            SyncOp[]
-  dailyCloses        DailyClose[]
-  adminNotifications AdminNotification[]
-  adminPushDevices   AdminPushDevice[]
+  users                  User[]
+  stores                 Store[]
+  customers              Customer[]
+  suppliers              Supplier[]
+  products               Product[]
+  seasons                Season[]
+  ticketPublications     TicketPublication[]
+  settings               CompanySettings?
+  units                  Unit[]
+  priceTiers             PriceTier[]
+  expenseTypes           ExpenseType[]
+  secteurs               Secteur[]
+  purchaseInvoices       PurchaseInvoice[]
+  supplierReturns        SupplierReturn[]
+  stockBatches           StockBatch[]
+  transfers              Transfer[]
+  stockCounts            StockCount[]
+  stockLosses            StockLoss[]
+  sales                  Sale[]
+  orderGroups            OrderConfirmationGroup[]
+  threePackRules         ThreePackRule[]
+  clientReturns          ClientReturn[]
+  closedVisits           ClosedVisit[]
+  tournees               Tournee[]
+  tourneePlans           TourneePlan[]
+  expenses               Expense[]
+  employees              Employee[]
+  versements             Versement[]
+  distances              ClientDistance[]
+  deposits               Deposit[]
+  devices                Device[]
+  syncOps                SyncOp[]
+  dailyCloses            DailyClose[]
+  adminNotifications     AdminNotification[]
+  adminNotificationMutes AdminNotificationMute[]
+  adminPushDevices       AdminPushDevice[]
 
   @@map("companies")
 }
@@ -1619,6 +1620,7 @@ model AdminNotification {
   createdAt  DateTime                @default(now())
   company    Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade)
   reads      AdminNotificationRead[]
+  suppressed Boolean                 @default(false)
   deliveries AdminPushDelivery[]
 
   @@id([companyId, key])
@@ -1665,4 +1667,14 @@ model AdminPushDelivery {
   @@index([availableAt])
   @@index([companyId, key])
   @@map("admin_push_deliveries")
+}
+
+model AdminNotificationMute {
+  companyId String
+  role      String
+  kind      String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, role, kind])
+  @@map("admin_notification_mutes")
 }

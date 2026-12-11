@@ -8,19 +8,22 @@ export async function GET(request: Request) {
   const session = await getNotificationAdmin();
   if (!session) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const { companyId, userId } = session;
+  const visible = { companyId, suppressed: false };
   const before = new URL(request.url).searchParams.get("before");
   if (before && before.length > 250) return NextResponse.json({ error: "invalid_key" }, { status: 400 });
   const [notifications, unread] = await Promise.all([
     prisma.adminNotification.findMany({
-      where: { companyId },
+      where: visible,
       orderBy: [{ createdAt: "desc" }, { key: "desc" }],
       ...(before ? { cursor: { companyId_key: { companyId, key: before } }, skip: 1 } : {}),
       take: PAGE_SIZE + 1,
       include: { reads: { where: { userId }, select: { key: true } } },
     }),
-    prisma.adminNotification.count({ where: { companyId, reads: { none: { userId } } } }),
+    prisma.adminNotification.count({ where: { ...visible, reads: { none: { userId } } } }),
   ]);
-  const rows = notifications.slice(0, PAGE_SIZE).map(({ reads, ...row }) => ({ ...row, read: reads.length > 0 }));
+  const rows = notifications.slice(0, PAGE_SIZE).map(({ reads, companyId, key, kind, details, href, occurredAt, createdAt }) => ({
+    companyId, key, kind, details, href, occurredAt, createdAt, read: reads.length > 0,
+  }));
   return NextResponse.json({ rows, unread, next: notifications.length > PAGE_SIZE ? rows.at(-1)?.key : null });
 }
 
@@ -32,7 +35,10 @@ export async function POST(request: Request) {
   if (typeof key !== "string" || !key || key.length > 250) {
     return NextResponse.json({ error: "invalid_key" }, { status: 400 });
   }
-  const notification = await prisma.adminNotification.findUnique({ where: { companyId_key: { companyId, key } }, select: { key: true } });
+  const notification = await prisma.adminNotification.findUnique({
+    where: { companyId_key: { companyId, key }, suppressed: false },
+    select: { key: true },
+  });
   if (!notification) return NextResponse.json({ error: "not_found" }, { status: 404 });
   await prisma.adminNotificationRead.upsert({
     where: { companyId_userId_key: { companyId, userId, key } },

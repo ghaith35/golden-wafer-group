@@ -1,6 +1,7 @@
 import { adminWebPushConfig } from "./web-push-config";
 import type { Prisma } from "@prisma/client";
 import { algiersDayKey } from "@/lib/tournees/days";
+import { resolveNotificationKind } from "./kinds";
 
 type Db = Prisma.TransactionClient;
 type Value = string | number | boolean | null;
@@ -9,17 +10,26 @@ export async function notifyAdmin(
   db: Db, companyId: string, kind: string, id: string, occurredAt: Date, href: string, details: Record<string, Value>,
 ) {
   const key = [kind, id].join(":");
-  await db.adminNotification.upsert({
-    where: { companyId_key: { companyId, key } },
-    create: { companyId, key, kind, details, href, occurredAt },
-    update: {},
+  const resolvedKind = resolveNotificationKind(kind, details);
+  const mute = await db.adminNotificationMute.findUnique({
+    where: { companyId_role_kind: { companyId, role: "Admin", kind: resolvedKind } },
+    select: { kind: true },
   });
+  const notification = await db.adminNotification.upsert({
+    where: { companyId_key: { companyId, key } },
+    create: { companyId, key, kind: resolvedKind, details, href, occurredAt, suppressed: Boolean(mute) },
+    update: {},
+    select: { suppressed: true },
+  });
+  if (mute || notification.suppressed) return;
+
   const firebase = Boolean(process.env.FCM_PROJECT_ID);
   const web = Boolean(adminWebPushConfig());
   if (firebase || web) {
     const devices = await db.adminPushDevice.findMany({
       where: {
-        companyId, user: { isActive: true, role: "Admin" },
+        companyId,
+        user: { isActive: true, role: "Admin" },
         OR: [
           ...(firebase ? [{ webP256dh: null }] : []),
           ...(web ? [{ webP256dh: { not: null }, webAuth: { not: null } }] : []),

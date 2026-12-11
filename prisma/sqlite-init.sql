@@ -1069,6 +1069,7 @@ CREATE TABLE "admin_notifications" (
     "href" TEXT NOT NULL,
     "occurredAt" DATETIME NOT NULL,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "suppressed" BOOLEAN NOT NULL DEFAULT false,
 
     PRIMARY KEY ("companyId", "key"),
     CONSTRAINT "admin_notifications_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE
@@ -1108,6 +1109,16 @@ CREATE TABLE "admin_push_deliveries" (
     PRIMARY KEY ("token", "companyId", "key"),
     CONSTRAINT "admin_push_deliveries_token_fkey" FOREIGN KEY ("token") REFERENCES "admin_push_devices" ("token") ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT "admin_push_deliveries_companyId_key_fkey" FOREIGN KEY ("companyId", "key") REFERENCES "admin_notifications" ("companyId", "key") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "admin_notification_mutes" (
+    "companyId" TEXT NOT NULL,
+    "role" TEXT NOT NULL,
+    "kind" TEXT NOT NULL,
+
+    PRIMARY KEY ("companyId", "role", "kind"),
+    CONSTRAINT "admin_notification_mutes_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 -- CreateIndex
