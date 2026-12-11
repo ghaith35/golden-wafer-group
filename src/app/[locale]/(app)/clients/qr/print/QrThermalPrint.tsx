@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { FileDown, FileText } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { cn } from "@/lib/utils";
-import { buildQrLabelsPdf } from "@/lib/pdf/clientQrPdf";
+import { qrLabelsPdfUrl } from "@/lib/pdf/clientQrPdf";
 import { pdfBlobToPngs } from "@/lib/pdf/pdfToImages";
 
 type Label = { id: string; code: string; name: string; phone: string | null; payload?: string; dataUrl: string };
 type Company = { name: string; phone: string | null; logoUrl: string | null };
 
 /// Thermal-printer QR strip: one label under the other (58/80mm rolls).
+/// The print button opens a real PDF preview in-app (proforma-style).
 export function QrThermalPrint({
   labels,
   company,
@@ -22,13 +23,9 @@ export function QrThermalPrint({
   ui: Record<string, string>;
 }) {
   const [width, setWidth] = useState<60 | 80 | 100>(80);
-  const [preview, setPreview] = useState<{
-    blob: Blob; url: string; fileName: string;
-    label: Awaited<ReturnType<typeof pdfBlobToPngs>> | null;
-  } | null>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
-  const printFrame = useRef<HTMLIFrameElement>(null);
-  const pdfUrl = preview?.url;
+  const [fileName, setFileName] = useState("qr-labels.pdf");
 
   useEffect(() => {
     return () => {
@@ -39,39 +36,36 @@ export function QrThermalPrint({
   async function openPdf() {
     setPdfBusy(true);
     try {
-      const blob = await buildQrLabelsPdf({
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      const url = await qrLabelsPdfUrl({
         company: { name: company?.name ?? "", phone: company?.phone ?? null, logoUrl: company?.logoUrl ?? null },
         labels: labels.map((l) => ({ id: l.id, code: l.code, name: l.name, phone: l.phone, payload: l.payload, dataUrl: l.dataUrl })),
         widthMm: width,
       });
-      // The embedded PDF viewer shows a thumbnail pane even for one page.
-      const label = labels.length === 1 ? await pdfBlobToPngs(blob).catch(() => null) : null;
-      setPreview({
-        blob, label, url: URL.createObjectURL(blob),
-        fileName: `qr-labels-${width}x${width}-${labels.length}.pdf`,
-      });
+      setFileName(`qr-labels-${width}x${width}-${labels.length}.pdf`);
+      setPdfUrl(url);
     } finally {
       setPdfBusy(false);
     }
   }
 
-  async function printPreview() {
-    if (!preview) return;
+  async function printIframe() {
     // Desktop shell: print exact-size images so the paper follows the chosen
     // size (the PDF viewer would use the printer driver's default instead).
     const desk = window.distribuili;
-    if (desk?.printLabels) {
+    if (desk?.printLabels && pdfUrl) {
       try {
-        const r = await desk.printLabels(preview.label ?? await pdfBlobToPngs(preview.blob));
+        const blob = await (await fetch(pdfUrl)).blob();
+        const { images, widthMm, heightMm } = await pdfBlobToPngs(blob);
+        const r = await desk.printLabels({ images, widthMm, heightMm });
         if (r.ok || r.canceled) return;
       } catch {
-        /* Fall through to the browser print dialog. */
+        /* fall through to the in-page PDF print */
       }
     }
-    printFrame.current?.contentWindow?.print();
+    const frame = document.getElementById("qr-pdf-frame") as HTMLIFrameElement | null;
+    frame?.contentWindow?.print();
   }
-
-  const singleLabel = preview?.label;
 
   return (
     <div className="mx-auto w-full max-w-xl space-y-4">
@@ -143,53 +137,30 @@ export function QrThermalPrint({
       }`}</style>
 
       <Modal
-        open={preview !== null}
-        onClose={() => setPreview(null)}
+        open={pdfUrl !== null}
+        onClose={() => setPdfUrl(null)}
         title={ui.title}
         icon={<FileText size={18} />}
-        width={singleLabel ? "sm" : "lg"}
-      >
-        {preview && (
-          <div className="space-y-2">
-            {singleLabel ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={singleLabel.images[0]}
-                  alt={labels[0].name}
-                  className="mx-auto max-h-[55vh] w-auto max-w-full object-contain"
-                />
-                <iframe
-                  ref={printFrame}
-                  title={ui.print}
-                  aria-hidden="true"
-                  tabIndex={-1}
-                  className="pointer-events-none absolute h-px w-px border-0 opacity-0"
-                  srcDoc={`<!doctype html><style>
-                    @page { size: ${singleLabel.widthMm}mm ${singleLabel.heightMm}mm; margin: 0 }
-                    html, body { margin: 0 }
-                    img { display: block; width: ${singleLabel.widthMm}mm; height: ${singleLabel.heightMm}mm }
-                    </style><img alt="" src="${singleLabel.images[0]}">`}
-                />
-              </>
-            ) : (
-              <iframe
-                ref={printFrame}
-                src={preview.url}
-                title="PDF"
-                className="h-[min(72vh,700px)] w-full rounded-xl border border-(--border-default) bg-white"
-              />
-            )}
-            <div className="flex justify-end gap-2">
-              <a href={preview.url} download={preview.fileName}>
-                <Button variant="secondary">
-                  <FileDown size={15} className="me-1" />
-                  {ui.downloadFile}
-                </Button>
-              </a>
-              <Button onClick={() => void printPreview()}>{ui.print}</Button>
-            </div>
+        width="lg"
+        footer={pdfUrl && (
+          <div className="flex justify-end gap-2">
+            <a href={pdfUrl} download={fileName}>
+              <Button variant="secondary">
+                <FileDown size={15} className="me-1" />
+                {ui.downloadFile}
+              </Button>
+            </a>
+            <Button onClick={() => void printIframe()}>{ui.print}</Button>
           </div>
+        )}
+      >
+        {pdfUrl && (
+          <iframe
+            id="qr-pdf-frame"
+            src={labels.length === 1 ? `${pdfUrl}#navpanes=0` : pdfUrl}
+            title="PDF"
+            className="h-[min(72vh,700px)] w-full rounded-xl border border-(--border-default) bg-white"
+          />
         )}
       </Modal>
     </div>
