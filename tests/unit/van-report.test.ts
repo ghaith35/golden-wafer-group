@@ -40,6 +40,34 @@ describe("aggregateVanReport (sales by van)", () => {
     expect(report.products[0].profit).toBe(40);
   });
 
+  it("reports carton equivalents for nested packs and legacy carton-based products", () => {
+    const packed = {
+      name: "Packed", reference: null, baseUnitId: "piece",
+      conversions: [{ unitId: "outer", factor: 240 }, { unitId: "carton", factor: 24 }],
+    };
+    const legacy = {
+      name: "Legacy", reference: null, baseUnitId: "carton",
+      conversions: [{ unitId: "piece", factor: 0.125 }],
+    };
+    const report = aggregateVanReport({
+      sales: [{ total: 200, paid: 200 }],
+      lines: [
+        { productId: "p1", baseQty: 240, lineTotal: 150, unitCost: 0.5, product: packed },
+        { productId: "p1", baseQty: 12, lineTotal: 20, unitCost: 0.5, product: packed },
+        { productId: "p2", baseQty: 2.5, lineTotal: 25, unitCost: 4, product: legacy },
+        { productId: "p3", baseQty: 5, lineTotal: 5, unitCost: 0, product: { name: "Loose", reference: null } },
+      ],
+      expenses: [],
+      tournees: [],
+    });
+
+    expect(report.products).toMatchObject([
+      { qty: 252, cartonQty: 10.5, revenue: 170, profit: 44 },
+      { qty: 2.5, cartonQty: 2.5 },
+      { qty: 5, cartonQty: null },
+    ]);
+  });
+
   it("empty van → zeros, null top, never NaN on garbage", () => {
     const r = aggregateVanReport({
       sales: [], lines: [], expenses: [], tournees: [{ startedAt: "xx", finishedAt: null }],

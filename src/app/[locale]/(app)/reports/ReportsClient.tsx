@@ -215,11 +215,12 @@ function VanReport({ detail }: { detail: VanDetail }) {
             <span className="font-black">{money(detail.top.revenue)}</span>
           </div>
         )}
-        <ReportTable columns={[t("product"), t("baseQty"), t("revenue"), t("lineProfit"), t("grossMargin")]} rows={detail.products.map((product, index) => ({
+        <ReportTable columns={[t("product"), t("cartonQty"), t("revenue"), t("lineProfit"), t("grossMargin")]} rows={detail.products.map((product, index) => ({
           id: String(index),
           cells: [
             <>{product.name || "—"}{product.ref && <bdi className="ms-2 font-mono text-xs text-(--text-secondary)">{product.ref}</bdi>}</>,
-            dz(product.qty), money(product.revenue), money(product.profit), ratio(product.profit, product.revenue),
+            product.cartonQty == null ? "—" : dz(product.cartonQty, 3),
+            money(product.revenue), money(product.profit), ratio(product.profit, product.revenue),
           ],
         }))} />
       </Panel>

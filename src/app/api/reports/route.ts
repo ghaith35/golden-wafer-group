@@ -82,7 +82,12 @@ export async function GET(req: Request) {
         select: {
           id: true, number: true, date: true, total: true, paid: true, clientId: true,
           client: { select: { name: true } },
-          lines: { select: { productId: true, baseQty: true, lineTotal: true, unitCost: true, product: { select: { name: true, reference: true } } } },
+          lines: {
+            select: {
+              productId: true, baseQty: true, lineTotal: true, unitCost: true,
+              product: { select: { name: true, reference: true, baseUnitId: true, conversions: { select: { unitId: true, factor: true } } } },
+            },
+          },
         },
       }),
       prisma.expense.findMany({

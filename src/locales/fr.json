@@ -885,7 +885,7 @@
     "salesSummary": "Détail des ventes",
     "trend": "Évolution · 30 derniers jours de vente",
     "topByRevenue": "Meilleur produit par chiffre d’affaires",
-    "baseQty": "Unités de base",
+    "cartonQty": "Quantité en colis",
     "lineProfit": "Marge sur lignes",
     "clients": "Clients servis",
     "client": "Client",

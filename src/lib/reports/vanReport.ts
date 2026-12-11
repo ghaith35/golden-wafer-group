@@ -1,4 +1,5 @@
 import { BUSINESS_TZ } from "@/lib/format";
+import { colisOf } from "@/lib/threepack/match";
 
 export const reportDay = new Intl.DateTimeFormat("en-CA", { timeZone: BUSINESS_TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
@@ -11,7 +12,12 @@ export type VanLineRow = {
   baseQty: unknown;
   lineTotal: unknown;
   unitCost: unknown;
-  product: { name: string; reference: string | null } | null;
+  product: {
+    name: string;
+    reference: string | null;
+    baseUnitId?: string | null;
+    conversions?: { unitId: string; factor: unknown }[];
+  } | null;
 };
 export type VanExpenseRow = { amount: unknown };
 export type VanTourneeRow = { startedAt: unknown; finishedAt: unknown };
@@ -20,6 +26,7 @@ export type VanProductStat = {
   name: string;
   ref: string;
   qty: number;
+  cartonQty: number | null;
   revenue: number;
   profit: number;
 };
@@ -56,7 +63,7 @@ export function aggregateVanReport(args: {
     total += num(s.total);
     paid += num(s.paid);
   }
-  const byProduct = new Map<string, VanProductStat>();
+  const byProduct = new Map<string, Omit<VanProductStat, "cartonQty"> & { cartonFactor: number | null }>();
   let cost = 0;
   for (const l of lines) {
     const qty = num(l.baseQty);
@@ -67,6 +74,10 @@ export function aggregateVanReport(args: {
     const prev = byProduct.get(l.productId) ?? {
       name: l.product?.name ?? "",
       ref: l.product?.reference ?? "",
+      cartonFactor: colisOf({
+        baseUnitId: l.product?.baseUnitId ?? null,
+        conversions: (l.product?.conversions ?? []).map(({ unitId, factor }) => ({ unitId, factor: num(factor) })),
+      })?.factor ?? null,
       qty: 0,
       revenue: 0,
       profit: 0,
@@ -93,8 +104,15 @@ export function aggregateVanReport(args: {
       /* ignore malformed stamps */
     }
   }
-  const products = [...byProduct.values()].sort((a, b) => b.revenue - a.revenue);
   const round2 = (n: number) => Math.round(n * 100) / 100;
+  const products = [...byProduct.values()].sort((a, b) => b.revenue - a.revenue)
+    .map(({ cartonFactor, qty, revenue, profit, ...product }) => ({
+      ...product,
+      qty: round2(qty),
+      cartonQty: cartonFactor === null ? null : qty / cartonFactor,
+      revenue: round2(revenue),
+      profit: round2(profit),
+    }));
   return {
     sales: sales.length,
     total: round2(total),
@@ -105,8 +123,8 @@ export function aggregateVanReport(args: {
     expenses: round2(expenseTotal),
     hours: Math.round(hours * 10) / 10,
     days: days.size,
-    products: products.map((p) => ({ ...p, qty: round2(p.qty), revenue: round2(p.revenue), profit: round2(p.profit) })),
-    top: products.length ? { ...products[0], qty: round2(products[0].qty), revenue: round2(products[0].revenue), profit: round2(products[0].profit) } : null,
+    products,
+    top: products[0] ?? null,
   };
 }
 

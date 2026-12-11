@@ -885,7 +885,7 @@
     "salesSummary": "Sales breakdown",
     "trend": "Sales trend · last 30 sales days",
     "topByRevenue": "Top product by revenue",
-    "baseQty": "Base units",
+    "cartonQty": "Quantity in cartons",
     "lineProfit": "Line profit",
     "clients": "Customers served",
     "client": "Customer",
