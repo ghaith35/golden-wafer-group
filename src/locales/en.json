@@ -2075,6 +2075,7 @@
     "invalid_credentials": "Wrong username or password",
     "rate_limited": "Too many attempts, try again later",
     "overpaid": "Paid amount exceeds the total",
+    "debt_payment_allocated": "A debt payment is already applied to this document. Reconcile that payment before changing or cancelling it.",
     "overpayment": "Payment exceeds the amount due",
     "no_van": "No van assigned",
     "insufficient_stock": "Not enough stock",

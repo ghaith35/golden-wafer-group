@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/motion/EmptyState";
 import { Inbox } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ClientName } from "@/components/clients/ClientName";
+import { newOperationId } from "@/lib/sync/client";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { HandCoins, History, Truck, Wallet } from "lucide-react";
@@ -70,6 +71,7 @@ export function DettesClient({ labels, vans }: { labels: Record<string, string>;
   const [hist, setHist] = useState<HistItem[]>([]);
 
   const latestRequest = useRef(0);
+  const paymentAttempt = useRef<{ body: string; opId: string } | null>(null);
   const load = useCallback(async (signal?: AbortSignal) => {
     const requestId = ++latestRequest.current;
     const params = new URLSearchParams();
@@ -129,6 +131,7 @@ export function DettesClient({ labels, vans }: { labels: Record<string, string>;
   }
 
   function startPay(r: Row) {
+    paymentAttempt.current = null;
     setPaying({ id: r.id, name: r.name, balance: r.balance });
     setAmount(r.balance > 0 ? String(Math.round(r.balance * 100) / 100) : "");
     setDate(new Date().toISOString().slice(0, 10));
@@ -150,10 +153,12 @@ export function DettesClient({ labels, vans }: { labels: Record<string, string>;
         party === "clients"
           ? { clientId: paying.id, amount: val, date, notes: notes || null }
           : { supplierId: paying.id, amount: val, date, notes: notes || null };
+      const serialized = JSON.stringify(body);
+      if (paymentAttempt.current?.body !== serialized) paymentAttempt.current = { body: serialized, opId: newOperationId() };
       const res = await fetch(`/api/debts/${party}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        headers: { "Content-Type": "application/json", "Idempotency-Key": paymentAttempt.current.opId },
+        body: serialized,
       });
       if (!res.ok) {
         const d = await res.json().catch(() => null);

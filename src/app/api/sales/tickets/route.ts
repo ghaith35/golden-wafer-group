@@ -19,8 +19,8 @@ export async function POST(req: Request) {
   }) : null;
   const replay = (row: NonNullable<Awaited<ReturnType<typeof existing>>>) => {
     const due = row.status === "DELIVERED" && !row.sameDayPaymentPending ? Number(row.total) - Number(row.paid) : 0;
-    const newDebt = row.receiptOldDebt != null ? Number(row.receiptOldDebt) + due : row.client ? Number(row.client.balance) : null;
-    return NextResponse.json({ ...row, oldDebt: newDebt === null ? null : newDebt - due, newDebt }, { status: 201 });
+    const oldDebt = row.receiptOldDebt == null ? null : Number(row.receiptOldDebt);
+    return NextResponse.json({ ...row, oldDebt, newDebt: oldDebt === null ? null : oldDebt + due }, { status: 201 });
   };
   const prior = await existing();
   if (prior) return replay(prior);

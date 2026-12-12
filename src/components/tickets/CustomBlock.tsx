@@ -2,7 +2,7 @@ import { TicketProductName } from "@/components/sales/TicketProductName";
 import QRCode from "qrcode";
 import type { TicketLineVM, TicketVM } from "@/components/sales/TicketView";
 import type { Block, Field, Column } from "@/lib/tickets/design";
-import { fillText, quantities } from "@/lib/tickets/values";
+import { creditBalanceLabel, fillText, quantities } from "@/lib/tickets/values";
 import { dzMoney, dz } from "@/lib/format";
 import { fieldNames } from "@/lib/tickets/words";
 
@@ -145,10 +145,7 @@ export function CustomBlock(props: Props) {
           (f) =>
             values[f] &&
             !(b.hideZeroDebt && (f === "oldDebt" || f === "newDebt") && Number(ticket[f]) === 0) && (
-              <div key={f} style={{ display: "flex", justifyContent: "space-between", gap: 4 }}>
-                <span>{b.labels?.[f]?.[lang] || fieldNames[lang][f]}</span>
-                <bdi>{values[f]}</bdi>
-              </div>
+              <ReceiptField key={f} field={f} {...props} />
             ),
         )}
       </>
@@ -179,4 +176,14 @@ export function CustomBlock(props: Props) {
   if (b.kind === "signature")
     return <div style={{ paddingTop: "5mm", borderBottom: "1px solid" }}>{text || fieldNames[lang].signature}</div>;
   return <>{text}</>;
+}
+
+function ReceiptField({ field, block, ticket, lang, values }: Props & { field: Field }) {
+  const credit = (field === "oldDebt" || field === "newDebt") && Number(ticket[field]) < 0;
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 4 }}>
+      <span>{credit ? creditBalanceLabel(lang, field) : block.labels?.[field]?.[lang] || fieldNames[lang][field]}</span>
+      <bdi>{credit ? dzMoney(Math.abs(Number(ticket[field])), 2) : values[field]}</bdi>
+    </div>
+  );
 }

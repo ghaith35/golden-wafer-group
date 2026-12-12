@@ -1,7 +1,10 @@
+import { requestOperationId } from "@/lib/sync/validation";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { containsInsensitive } from "@/lib/search";
+import { recordClientPayment } from "@/lib/debts/client-payments";
+import { reconcileClientDebtDocuments } from "@/lib/debts/client-documents";
 import { getSession } from "@/lib/auth/session";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
 import { debtStatus, type DebtStatus } from "@/lib/debts";
@@ -44,8 +47,12 @@ export async function GET(req: Request) {
       id: true, code: true, name: true, phone: true, gpsLat: true, gpsLng: true, balance: true, creditLimit: true,
       sales: {
         where: { kind: { in: [...OPEN_KINDS] as never[] }, status: { in: [...OPEN_STATUS] as never[] } },
-        select: { id: true, number: true, kind: true, total: true, paid: true, date: true },
-        orderBy: { date: "asc" },
+        select: {
+          id: true, number: true, kind: true, status: true, total: true, paid: true, date: true,
+          sourceId: true, sameDayPaymentPending: true,
+          paymentAllocations: { select: { amount: true } },
+        },
+        orderBy: [{ date: "asc" }, { createdAt: "asc" }, { id: "asc" }],
       },
       versements: {
         where: { kind: "CLIENT_PAYMENT" },
@@ -60,8 +67,22 @@ export async function GET(req: Request) {
 
   const rows = customers
     .map((c) => {
-      const docsTotal = c.sales.reduce((s, x) => s + Number(x.total), 0);
       const balance = Math.max(0, Number(c.balance));
+      const linkedInvoices = new Map<string, typeof c.sales>();
+      for (const sale of c.sales) {
+        if (sale.kind !== "INVOICE" || !sale.sourceId || sale.status !== "INVOICED") continue;
+        const children = linkedInvoices.get(sale.sourceId) ?? [];
+        children.unshift(sale);
+        linkedInvoices.set(sale.sourceId, children);
+      }
+      const documents = c.sales.filter((sale) => sale.kind !== "INVOICE" || !sale.sourceId);
+      const docsTotal = documents.reduce((sum, sale) => sum + Number(sale.total), 0);
+      const openDocs = reconcileClientDebtDocuments(
+        documents.filter((sale) => !sale.sameDayPaymentPending).map((sale) => ({
+          ...sale, children: linkedInvoices.get(sale.id) ?? [],
+        })),
+        balance,
+      ).filter((doc) => doc.due > 0).length;
       const total = Math.max(docsTotal, balance);
       const paid = Math.max(0, total - balance);
       const lastDoc = c.sales.length ? Math.max(...c.sales.map((x) => new Date(x.date).getTime())) : 0;
@@ -77,7 +98,7 @@ export async function GET(req: Request) {
         paid,
         balance,
         limit: Number(c.creditLimit),
-        openDocs: c.sales.filter((x) => Number(x.total) - Number(x.paid) > 1e-9).length,
+        openDocs,
         status: debtStatus(balance, paid),
         lastActivity: Math.max(lastDoc, lastPay) || null,
       };
@@ -90,76 +111,39 @@ export async function GET(req: Request) {
 
 const paySchema = z.object({
   clientId: z.string().min(1),
-  amount: z.number().finite().positive().max(1e12),
+  amount: z.number().finite().positive().max(1e12).multipleOf(0.01),
   date: z.string().nullish(),
   notes: z.string().max(500).nullish(),
 });
 
-/// Pay a client debt, oldest invoice first (Khiata rule): one CLIENT_PAYMENT
-/// versement moves the party balance, while each open doc's paid is bumped
-/// in date order. Overpayment is rejected. Legacy balances without open docs
-/// are accepted as a plain versement.
+/// Record the collection separately from cash paid at the sale.
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = paySchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
   const { clientId, amount } = parsed.data;
+  const opId = requestOperationId(req);
+  const companyId = session.companyId;
+  const replay = async () => {
+    if (!opId) return null;
+    const payment = await prisma.versement.findUnique({ where: { companyId_opId: { companyId, opId } } });
+    return payment?.kind === "CLIENT_PAYMENT" && payment.clientId === clientId && Number(payment.amount) === amount ? payment : null;
+  };
   const date = parsed.data.date ? new Date(parsed.data.date) : new Date();
   if (Number.isNaN(date.getTime())) return NextResponse.json({ error: "bad_date" }, { status: 400 });
 
   try {
+    const existing = await replay();
+    if (existing) return NextResponse.json({ ok: true, versementId: existing.id, applied: [] }, { status: 201 });
     const season = await ensureSeasonFor(session.companyId, date);
-    const result = await prisma.$transaction(async (tx) => {
-      const c = await tx.customer.findFirst({ where: { id: clientId, companyId: session.companyId } });
-      if (!c) throw Object.assign(new Error("bad_client"), { status: 400 });
-      const balance = Number(c.balance);
-      if (amount > balance + 1e-9) throw Object.assign(new Error("overpayment"), { status: 400 });
-      if (balance <= 1e-9) throw Object.assign(new Error("no_balance"), { status: 400 });
-      const updated = await tx.customer.updateMany({
-        where: { id: c.id, companyId: session.companyId, balance: c.balance },
-        data: { balance: { decrement: amount } },
-      });
-      if (!updated.count) throw Object.assign(new Error("order_changed"), { status: 409 });
-
-      const docs = await tx.sale.findMany({
-        where: {
-          companyId: session.companyId,
-          clientId,
-          sameDayPaymentPending: false,
-          kind: { in: [...OPEN_KINDS] as never[] },
-          status: { in: [...OPEN_STATUS] as never[] },
-        },
-        select: { id: true, number: true, total: true, paid: true, date: true },
-        orderBy: [{ date: "asc" }, { createdAt: "asc" }],
-      });
-      const open = docs.filter((d) => Number(d.total) - Number(d.paid) > 1e-9);
-
-      const v = await tx.versement.create({
-        data: {
-          companyId: session.companyId,
-          seasonId: season.id,
-          kind: "CLIENT_PAYMENT",
-          clientId,
-          amount,
-          date,
-          notes: parsed.data.notes ?? null,
-        },
-      });
-      let remaining = amount;
-      const applied: Array<{ saleId: string; number: string; amount: number }> = [];
-      for (const d of open) {
-        if (remaining <= 1e-9) break;
-        const due = Number(d.total) - Number(d.paid);
-        const share = Math.min(remaining, due);
-        await tx.sale.update({ where: { id: d.id }, data: { paid: Number(d.paid) + share } });
-        applied.push({ saleId: d.id, number: d.number, amount: share });
-        remaining -= share;
-      }
-      return { versementId: v.id, applied };
-    });
-    return NextResponse.json({ ok: true, ...result }, { status: 201 });
+    const { payment, applied } = await prisma.$transaction((tx) => recordClientPayment(tx, {
+      companyId: session.companyId, clientId, seasonId: season.id, date, amount, opId, notes: parsed.data.notes ?? null,
+    }));
+    return NextResponse.json({ ok: true, versementId: payment.id, applied }, { status: 201 });
   } catch (e) {
+    const existing = await replay();
+    if (existing) return NextResponse.json({ ok: true, versementId: existing.id, applied: [] }, { status: 201 });
     const err = e as Error & { status?: number };
     return NextResponse.json({ error: err.message }, { status: err.status ?? 500 });
   }

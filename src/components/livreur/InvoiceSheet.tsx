@@ -31,7 +31,7 @@ type Line = {
 type Detail = {
   createdBy?:{ fullName:string; phone?:string|null } | null;
   receiptDesign?:string | null; receiptOldDebt?:number|string|null; channel?:string;
-  id: string; number: string; status: string; kind?: string;
+  id: string; number: string; status: string; kind?: string; sameDayPaymentPending?: boolean;
   total: unknown; paid: unknown; remise: unknown; notes: string | null; date: unknown; confirmedAt?: unknown;
   client: { id: string; name: string; code: string; phone: string | null } | null;
   location: { id: string; name: string } | null;
@@ -134,7 +134,7 @@ export function InvoiceSheet({
       remise: Number(detail.remise ?? 0),
       channel:detail.channel ?? "VAN", receiptDesign:detail.receiptDesign,
       oldDebt:detail.receiptOldDebt,
-      newDebt:detail.receiptOldDebt == null ? null : Number(detail.receiptOldDebt) + Number(detail.total) - Number(detail.paid),
+      newDebt:detail.receiptOldDebt == null ? null : Number(detail.receiptOldDebt) + (detail.sameDayPaymentPending || detail.status === "CANCELLED" ? 0 : Number(detail.total) - Number(detail.paid)),
       client: detail.client ? { name: detail.client.name, code: detail.client.code, phone: detail.client.phone, tierName: null } : null,
       location: detail.location ? { name: detail.location.name } : null,
       seller: detail.createdBy?.fullName ?? driver?.fullName ?? null,

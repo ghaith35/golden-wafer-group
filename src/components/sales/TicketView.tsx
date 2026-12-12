@@ -1,7 +1,7 @@
 import { TicketProductName } from "@/components/sales/TicketProductName";
 import { thermalLabels } from "@/lib/tickets/labels";
 import { blockVisible, designSchema, readLibrary, selectDesign, type Block, type Design } from "@/lib/tickets/design";
-import { receiptValues } from "@/lib/tickets/values";
+import { creditBalanceLabel, receiptValues } from "@/lib/tickets/values";
 import { CustomBlock } from "@/components/tickets/CustomBlock";
 import { Fragment } from "react";
 import { dz, dzMoney } from "@/lib/format";
@@ -330,9 +330,9 @@ export function TicketView({
               </div>
               {showDebts && (
                 <div className="flex items-center justify-between gap-2 border-b border-dashed border-black/60 px-2 py-1 text-sm font-bold">
-                  <span className="min-w-0">{lang === "fr" ? "DETTE ANCIENNE" : "الدين القديم"}</span>
+                  <span className="min-w-0">{num(ticket.oldDebt) < 0 ? creditBalanceLabel(language, "oldDebt") : labels.oldDebt}</span>
                   <span className="shrink-0 tabular-nums" dir="ltr">
-                    {money(num(ticket.oldDebt))}
+                    {money(Math.abs(num(ticket.oldDebt)))}
                   </span>
                 </div>
               )}
@@ -352,9 +352,9 @@ export function TicketView({
               </div>
               {showDebts && (
                 <div className="flex items-center justify-between gap-2 border-t border-dashed border-black/60 px-2 py-1 text-sm font-bold">
-                  <span className="min-w-0">{labels.newDebt}</span>
+                  <span className="min-w-0">{num(ticket.newDebt) < 0 ? creditBalanceLabel(language, "newDebt") : labels.newDebt}</span>
                   <span className="shrink-0 tabular-nums" dir="ltr">
-                    {money(num(ticket.newDebt))}
+                    {money(Math.abs(num(ticket.newDebt)))}
                   </span>
                 </div>
               )}

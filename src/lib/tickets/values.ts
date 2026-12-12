@@ -26,6 +26,11 @@ export function quantities(line: TicketLineVM) {
     piecePrice: pieces ? Number(line.lineTotal) / pieces : 0,
   };
 }
+export function creditBalanceLabel(lang: string, field: "oldDebt" | "newDebt") {
+  if (lang === "ar") return field === "oldDebt" ? "رصيد دائن سابق" : "رصيد دائن جديد";
+  if (lang === "fr") return field === "oldDebt" ? "Avoir précédent" : "Nouvel avoir";
+  return field === "oldDebt" ? "Previous customer credit" : "New customer credit";
+}
 export function receiptValues(t: TicketVM, c: TicketCompanyVM, lang: string): Record<Field, string> {
   const quantitiesByLine = t.lines.map(quantities);
   return {

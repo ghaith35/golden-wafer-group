@@ -1032,6 +1032,12 @@ exports.Prisma.AdminNotificationMuteScalarFieldEnum = {
   kind: 'kind'
 };
 
+exports.Prisma.ClientPaymentAllocationScalarFieldEnum = {
+  paymentId: 'paymentId',
+  saleId: 'saleId',
+  amount: 'amount'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1132,7 +1138,8 @@ exports.Prisma.ModelName = {
   AdminNotificationRead: 'AdminNotificationRead',
   AdminPushDevice: 'AdminPushDevice',
   AdminPushDelivery: 'AdminPushDelivery',
-  AdminNotificationMute: 'AdminNotificationMute'
+  AdminNotificationMute: 'AdminNotificationMute',
+  ClientPaymentAllocation: 'ClientPaymentAllocation'
 };
 
 /**

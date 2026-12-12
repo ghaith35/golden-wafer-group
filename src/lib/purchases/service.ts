@@ -333,6 +333,15 @@ export async function updatePurchase(companyId: string, id: string, input: Purch
   }
 
   return prisma.$transaction(async (tx) => {
+    // Serialize invoice edits with supplier collections before reading the paid amount.
+    await tx.$executeRaw`UPDATE "suppliers" SET "balance" = "balance" WHERE "id" = ${existing.supplierId} AND "companyId" = ${companyId}`;
+    const current = await tx.purchaseInvoice.findFirst({
+      where: { id, companyId }, select: { paid: true, updatedAt: true },
+    });
+    if (!current || +current.updatedAt !== +existing.updatedAt) throw Object.assign(new Error("order_changed"), { status: 409 });
+    if (Number(current.paid) > total + 1e-9 || (Number(current.paid) > 0 && supplier.id !== existing.supplierId)) {
+      throw Object.assign(new Error("debt_payment_allocated"), { status: 409 });
+    }
     // Fail fast: old batches must still cover their line quantities.
     for (const l of existing.lines) {
       if (!l.batchId) throw Object.assign(new Error("no_batch"), { status: 400 });

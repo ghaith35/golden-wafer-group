@@ -1121,6 +1121,17 @@ CREATE TABLE "admin_notification_mutes" (
     CONSTRAINT "admin_notification_mutes_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- CreateTable
+CREATE TABLE "client_payment_allocations" (
+    "paymentId" TEXT NOT NULL,
+    "saleId" TEXT NOT NULL,
+    "amount" DECIMAL NOT NULL,
+
+    PRIMARY KEY ("paymentId", "saleId"),
+    CONSTRAINT "client_payment_allocations_paymentId_fkey" FOREIGN KEY ("paymentId") REFERENCES "versements" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "client_payment_allocations_saleId_fkey" FOREIGN KEY ("saleId") REFERENCES "sales" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "company_settings_companyId_key" ON "company_settings"("companyId");
 
@@ -1462,3 +1473,6 @@ CREATE INDEX "admin_push_deliveries_availableAt_idx" ON "admin_push_deliveries"(
 
 -- CreateIndex
 CREATE INDEX "admin_push_deliveries_companyId_key_idx" ON "admin_push_deliveries"("companyId", "key");
+
+-- CreateIndex
+CREATE INDEX "client_payment_allocations_saleId_idx" ON "client_payment_allocations"("saleId");

@@ -6,7 +6,7 @@ import { Plus, ArrowDownToLine, ArrowUpFromLine, HandCoins } from "lucide-react"
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
-import { queueOp } from "@/lib/sync/client";
+import { newOperationId, queueOp } from "@/lib/sync/client";
 import { cn } from "@/lib/utils";
 import { useDataVersion } from "@/lib/data-sync";
 
@@ -70,6 +70,7 @@ export function CashClient({
   const [error, setError] = useState<string | null>(null);
   /// Synchronous double-tap guard.
   const submittingRef = useRef(false);
+  const paymentAttempt = useRef<{ body: string; opId: string } | null>(null);
 
   async function reload() {
     setRows(await fetch("/api/versements").then((r) => r.json()));
@@ -98,28 +99,26 @@ export function CashClient({
         amount: Number(amount),
         date,
       };
+      const serialized = JSON.stringify(body);
+      if (paymentAttempt.current?.body !== serialized) paymentAttempt.current = { body: serialized, opId: newOperationId() };
+      const { opId } = paymentAttempt.current;
       let res: Response;
       try {
         res = await fetch("/api/versements", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          headers: { "Content-Type": "application/json", "Idempotency-Key": opId },
+          body: serialized,
         });
       } catch {
         // Offline collection: queue the payment (client OR supplier) with its
         // real date; the server applies it with the phone's occurredAt.
         try {
-          await queueOp("versement", {
-            kind,
-            clientId: kind === "CLIENT_PAYMENT" ? party : null,
-            supplierId: kind === "SUPPLIER_PAYMENT" ? party : null,
-            amount: Number(amount),
-            date,
-          } as Record<string, unknown>);
+          await queueOp("versement", body, opId);
         } catch {
           setError("failed");
           return;
         }
+        paymentAttempt.current = null;
         setQueued(true);
         setAmount("");
         setParty("");
@@ -130,6 +129,7 @@ export function CashClient({
         setError((await res.json()).error ?? "failed");
         return;
       }
+      paymentAttempt.current = null;
       setAmount("");
       setParty("");
       setCreating(false);

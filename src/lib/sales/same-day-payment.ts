@@ -57,7 +57,8 @@ export async function collectSameDayTicketPayment(
   if (!sale?.clientId) throw Object.assign(new Error("not_found"), { status: 404 });
   const { clientId } = sale;
   return prisma.$transaction(async (tx) => {
-    // Serialize with account collections before checking this ticket's debt.
+    // Match the ticket edit lock order before checking the account balance.
+    await tx.$executeRaw`UPDATE "sales" SET "paid" = "paid" WHERE "id" = ${id} AND "companyId" = ${companyId}`;
     await tx.$executeRaw`UPDATE "customers" SET "balance" = "balance" WHERE "id" = ${clientId}`;
     const ticket = await tx.sale.findFirst({
       where: { ...where, clientId },

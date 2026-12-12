@@ -1,3 +1,4 @@
+import { assertSaleDebtCanChange } from "@/lib/debts/client-payments";
 import { notifyAdmin, notifySale } from "@/lib/notifications/service";
 import { readLibrary, issuedReceipt } from "@/lib/tickets/design";
 import type { Prisma } from "@prisma/client";
@@ -842,6 +843,10 @@ export async function updateTicket(
     if (staffUserId) checkDriverTicket(current, staffUserId);
     if (+current.updatedAt !== +sale.updatedAt) throw Object.assign(new Error("order_changed"), { status: 409 });
     await lockStockProducts(tx, companyId, [...sale.lines, ...priced].map((line) => line.productId));
+    const oldDue = ticketMoney(Number(sale.total) - Number(sale.paid));
+    if (!sale.sameDayPaymentPending && sale.clientId && oldDue > 0) {
+      await assertSaleDebtCanChange(tx, { ...sale, clientId: sale.clientId }, due);
+    }
     // 1. Reverse old postings (mirror cancelSale, without cancelling).
     if (sale.locationId) {
       for (const l of sale.lines) {
@@ -855,7 +860,6 @@ export async function updateTicket(
         await tx.product.update({ where: { id: l.productId }, data: { stockQty: { increment: Number(l.baseQty) } } });
       }
     }
-    const oldDue = Number(sale.total) - Number(sale.paid);
     if (!sale.sameDayPaymentPending && oldDue > 1e-9 && sale.clientId) {
       await tx.customer.update({ where: { id: sale.clientId }, data: { balance: { decrement: oldDue } } });
     }
@@ -1014,6 +1018,9 @@ async function reverseDelivery(
 ) {
   if (!sale.locationId) return;
   await lockStockProducts(tx, sale.companyId, sale.lines.map((line) => line.productId));
+  const due = ticketMoney(Number(sale.total) - Number(sale.paid));
+  const reversesDebt = !sale.sameDayPaymentPending && due > 0 && (sale.kind === "TICKET" || debtTrackingEnabled);
+  if (reversesDebt && sale.clientId) await assertSaleDebtCanChange(tx, { ...sale, clientId: sale.clientId }, 0);
   for (const line of sale.lines) {
     await addStock(tx, {
       companyId: sale.companyId, locationId: sale.locationId, productId: line.productId,
@@ -1021,8 +1028,7 @@ async function reverseDelivery(
     });
     await tx.product.update({ where: { id: line.productId }, data: { stockQty: { increment: Number(line.baseQty) } } });
   }
-  const due = Number(sale.total) - Number(sale.paid);
-  if (!sale.sameDayPaymentPending && due > 1e-9 && sale.clientId && (sale.kind === "TICKET" || debtTrackingEnabled)) {
+  if (reversesDebt && sale.clientId) {
     await tx.customer.update({ where: { id: sale.clientId }, data: { balance: { decrement: due } } });
   }
 }

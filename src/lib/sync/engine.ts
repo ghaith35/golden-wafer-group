@@ -1,3 +1,5 @@
+import { paymentAmountSchema } from "@/lib/cash/validation";
+import { recordClientPayment } from "@/lib/debts/client-payments";
 import { notifyAdmin, notifyPayment } from "@/lib/notifications/service";
 import { postPendingTicketDebt } from "@/lib/sales/same-day-payment";
 import crypto from "node:crypto";
@@ -233,7 +235,7 @@ async function applyOp(
     const p = op.payload;
     // Online and queued copies of the same write share an id. Resolve an
     // already committed document before consulting mutable stock or prices.
-    const previous = ["ticket", "order", "client", "expense"].includes(op.kind)
+    const previous = ["ticket", "order", "client", "expense", "versement"].includes(op.kind)
       ? await existingByOpId(companyId, op.kind, op.opId)
       : null;
     if (previous) {
@@ -473,7 +475,7 @@ async function applyOp(
       // the party MUST belong to this company.
       const kind = (p.kind as string) === "SUPPLIER_PAYMENT" ? "SUPPLIER_PAYMENT" : "CLIENT_PAYMENT";
       const amount = Number(p.amount);
-      if (!Number.isFinite(amount) || amount <= 0) throw Object.assign(new Error("bad_amount"), { status: 400 });
+      if (!paymentAmountSchema.safeParse(amount).success) throw Object.assign(new Error("bad_amount"), { status: 400 });
       const season = await ensureSeasonFor(companyId, occurredAt);
       if (kind === "CLIENT_PAYMENT") {
         const clientId = await resolveClientId(companyId, p.clientId, created);
@@ -482,12 +484,12 @@ async function applyOp(
         if (!client) throw Object.assign(new Error("bad_client"), { status: 400 });
         const till = await resolveTillAttribution(companyId, p, vanId, occurredAt);
         id = await prisma.$transaction(async (tx) => {
-          const v = await tx.versement.create({
-            data: { companyId, seasonId: season.id, kind, clientId: client.id, amount, date: occurredAt, notes: (p.notes as string) ?? null, locationId: till.locationId, tourneeId: till.tourneeId, opId: op.opId },
+          const { payment, replay } = await recordClientPayment(tx, {
+            companyId, seasonId: season.id, clientId: client.id, amount, date: occurredAt,
+            notes: (p.notes as string) ?? null, locationId: till.locationId, tourneeId: till.tourneeId, opId: op.opId,
           });
-          await tx.customer.update({ where: { id: client.id }, data: { balance: { decrement: amount } } });
-          await notifyPayment(tx, companyId, v.id, userId, client.id, amount, occurredAt, till.tourneeId ?? undefined);
-          return v.id;
+          if (!replay) await notifyPayment(tx, companyId, payment.id, userId, client.id, amount, occurredAt, till.tourneeId ?? undefined);
+          return payment.id;
         });
       } else {
         const supplierId = p.supplierId as string;
@@ -495,10 +497,18 @@ async function applyOp(
         if (!supplier) throw Object.assign(new Error("bad_supplier"), { status: 400 });
         const till = await resolveTillAttribution(companyId, p, vanId, occurredAt);
         id = await prisma.$transaction(async (tx) => {
+          const changed = await tx.supplier.updateMany({
+            where: { id: supplier.id, companyId, balance: { gte: amount } },
+            data: { balance: { decrement: amount } },
+          });
+          if (!changed.count) {
+            const prior = await tx.versement.findUnique({ where: { companyId_opId: { companyId, opId: op.opId } } });
+            if (prior?.kind === kind && prior.supplierId === supplier.id && Number(prior.amount) === amount) return prior.id;
+            throw Object.assign(new Error("overpayment"), { status: 409 });
+          }
           const v = await tx.versement.create({
             data: { companyId, seasonId: season.id, kind, supplierId: supplier.id, amount, date: occurredAt, notes: (p.notes as string) ?? null, locationId: till.locationId, tourneeId: till.tourneeId, opId: op.opId },
           });
-          await tx.supplier.update({ where: { id: supplier.id }, data: { balance: { decrement: amount } } });
           return v.id;
         });
       }

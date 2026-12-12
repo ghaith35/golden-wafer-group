@@ -398,6 +398,11 @@ export type AdminPushDelivery = $Result.DefaultSelection<Prisma.$AdminPushDelive
  * 
  */
 export type AdminNotificationMute = $Result.DefaultSelection<Prisma.$AdminNotificationMutePayload>
+/**
+ * Model ClientPaymentAllocation
+ * 
+ */
+export type ClientPaymentAllocation = $Result.DefaultSelection<Prisma.$ClientPaymentAllocationPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -1209,6 +1214,16 @@ export class PrismaClient<
     * ```
     */
   get adminNotificationMute(): Prisma.AdminNotificationMuteDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.clientPaymentAllocation`: Exposes CRUD operations for the **ClientPaymentAllocation** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ClientPaymentAllocations
+    * const clientPaymentAllocations = await prisma.clientPaymentAllocation.findMany()
+    * ```
+    */
+  get clientPaymentAllocation(): Prisma.ClientPaymentAllocationDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1724,7 +1739,8 @@ export namespace Prisma {
     AdminNotificationRead: 'AdminNotificationRead',
     AdminPushDevice: 'AdminPushDevice',
     AdminPushDelivery: 'AdminPushDelivery',
-    AdminNotificationMute: 'AdminNotificationMute'
+    AdminNotificationMute: 'AdminNotificationMute',
+    ClientPaymentAllocation: 'ClientPaymentAllocation'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1740,7 +1756,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "ticketPublication" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition" | "adminNotification" | "adminNotificationRead" | "adminPushDevice" | "adminPushDelivery" | "adminNotificationMute"
+      modelProps: "company" | "ticketPublication" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition" | "adminNotification" | "adminNotificationRead" | "adminPushDevice" | "adminPushDelivery" | "adminNotificationMute" | "clientPaymentAllocation"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6850,6 +6866,80 @@ export namespace Prisma {
           }
         }
       }
+      ClientPaymentAllocation: {
+        payload: Prisma.$ClientPaymentAllocationPayload<ExtArgs>
+        fields: Prisma.ClientPaymentAllocationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ClientPaymentAllocationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ClientPaymentAllocationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>
+          }
+          findFirst: {
+            args: Prisma.ClientPaymentAllocationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ClientPaymentAllocationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>
+          }
+          findMany: {
+            args: Prisma.ClientPaymentAllocationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>[]
+          }
+          create: {
+            args: Prisma.ClientPaymentAllocationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>
+          }
+          createMany: {
+            args: Prisma.ClientPaymentAllocationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ClientPaymentAllocationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>[]
+          }
+          delete: {
+            args: Prisma.ClientPaymentAllocationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>
+          }
+          update: {
+            args: Prisma.ClientPaymentAllocationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>
+          }
+          deleteMany: {
+            args: Prisma.ClientPaymentAllocationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ClientPaymentAllocationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ClientPaymentAllocationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>[]
+          }
+          upsert: {
+            args: Prisma.ClientPaymentAllocationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientPaymentAllocationPayload>
+          }
+          aggregate: {
+            args: Prisma.ClientPaymentAllocationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateClientPaymentAllocation>
+          }
+          groupBy: {
+            args: Prisma.ClientPaymentAllocationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ClientPaymentAllocationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ClientPaymentAllocationCountArgs<ExtArgs>
+            result: $Utils.Optional<ClientPaymentAllocationCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -7042,6 +7132,7 @@ export namespace Prisma {
     adminPushDevice?: AdminPushDeviceOmit
     adminPushDelivery?: AdminPushDeliveryOmit
     adminNotificationMute?: AdminNotificationMuteOmit
+    clientPaymentAllocation?: ClientPaymentAllocationOmit
   }
 
   /* Types for Logging */
@@ -8400,12 +8491,14 @@ export namespace Prisma {
     children: number
     lines: number
     returns: number
+    paymentAllocations: number
   }
 
   export type SaleCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     children?: boolean | SaleCountOutputTypeCountChildrenArgs
     lines?: boolean | SaleCountOutputTypeCountLinesArgs
     returns?: boolean | SaleCountOutputTypeCountReturnsArgs
+    paymentAllocations?: boolean | SaleCountOutputTypeCountPaymentAllocationsArgs
   }
 
   // Custom InputTypes
@@ -8438,6 +8531,13 @@ export namespace Prisma {
    */
   export type SaleCountOutputTypeCountReturnsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ClientReturnWhereInput
+  }
+
+  /**
+   * SaleCountOutputType without action
+   */
+  export type SaleCountOutputTypeCountPaymentAllocationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ClientPaymentAllocationWhereInput
   }
 
 
@@ -8691,6 +8791,37 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountPayslipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PayslipWhereInput
+  }
+
+
+  /**
+   * Count Type VersementCountOutputType
+   */
+
+  export type VersementCountOutputType = {
+    clientAllocations: number
+  }
+
+  export type VersementCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    clientAllocations?: boolean | VersementCountOutputTypeCountClientAllocationsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * VersementCountOutputType without action
+   */
+  export type VersementCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VersementCountOutputType
+     */
+    select?: VersementCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * VersementCountOutputType without action
+   */
+  export type VersementCountOutputTypeCountClientAllocationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ClientPaymentAllocationWhereInput
   }
 
 
@@ -44894,6 +45025,7 @@ export namespace Prisma {
     children?: boolean | Sale$childrenArgs<ExtArgs>
     lines?: boolean | Sale$linesArgs<ExtArgs>
     returns?: boolean | Sale$returnsArgs<ExtArgs>
+    paymentAllocations?: boolean | Sale$paymentAllocationsArgs<ExtArgs>
     _count?: boolean | SaleCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["sale"]>
 
@@ -45037,6 +45169,7 @@ export namespace Prisma {
     children?: boolean | Sale$childrenArgs<ExtArgs>
     lines?: boolean | Sale$linesArgs<ExtArgs>
     returns?: boolean | Sale$returnsArgs<ExtArgs>
+    paymentAllocations?: boolean | Sale$paymentAllocationsArgs<ExtArgs>
     _count?: boolean | SaleCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type SaleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -45071,6 +45204,7 @@ export namespace Prisma {
       children: Prisma.$SalePayload<ExtArgs>[]
       lines: Prisma.$SaleLinePayload<ExtArgs>[]
       returns: Prisma.$ClientReturnPayload<ExtArgs>[]
+      paymentAllocations: Prisma.$ClientPaymentAllocationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -45552,6 +45686,7 @@ export namespace Prisma {
     children<T extends Sale$childrenArgs<ExtArgs> = {}>(args?: Subset<T, Sale$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     lines<T extends Sale$linesArgs<ExtArgs> = {}>(args?: Subset<T, Sale$linesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SaleLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     returns<T extends Sale$returnsArgs<ExtArgs> = {}>(args?: Subset<T, Sale$returnsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    paymentAllocations<T extends Sale$paymentAllocationsArgs<ExtArgs> = {}>(args?: Subset<T, Sale$paymentAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -46198,6 +46333,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ClientReturnScalarFieldEnum | ClientReturnScalarFieldEnum[]
+  }
+
+  /**
+   * Sale.paymentAllocations
+   */
+  export type Sale$paymentAllocationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    where?: ClientPaymentAllocationWhereInput
+    orderBy?: ClientPaymentAllocationOrderByWithRelationInput | ClientPaymentAllocationOrderByWithRelationInput[]
+    cursor?: ClientPaymentAllocationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ClientPaymentAllocationScalarFieldEnum | ClientPaymentAllocationScalarFieldEnum[]
   }
 
   /**
@@ -75113,6 +75272,8 @@ export namespace Prisma {
     supplier?: boolean | Versement$supplierArgs<ExtArgs>
     transfer?: boolean | Versement$transferArgs<ExtArgs>
     purchaseInvoice?: boolean | Versement$purchaseInvoiceArgs<ExtArgs>
+    clientAllocations?: boolean | Versement$clientAllocationsArgs<ExtArgs>
+    _count?: boolean | VersementCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["versement"]>
 
   export type VersementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -75186,6 +75347,8 @@ export namespace Prisma {
     supplier?: boolean | Versement$supplierArgs<ExtArgs>
     transfer?: boolean | Versement$transferArgs<ExtArgs>
     purchaseInvoice?: boolean | Versement$purchaseInvoiceArgs<ExtArgs>
+    clientAllocations?: boolean | Versement$clientAllocationsArgs<ExtArgs>
+    _count?: boolean | VersementCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type VersementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -75210,6 +75373,7 @@ export namespace Prisma {
       supplier: Prisma.$SupplierPayload<ExtArgs> | null
       transfer: Prisma.$TransferPayload<ExtArgs> | null
       purchaseInvoice: Prisma.$PurchaseInvoicePayload<ExtArgs> | null
+      clientAllocations: Prisma.$ClientPaymentAllocationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -75634,6 +75798,7 @@ export namespace Prisma {
     supplier<T extends Versement$supplierArgs<ExtArgs> = {}>(args?: Subset<T, Versement$supplierArgs<ExtArgs>>): Prisma__SupplierClient<$Result.GetResult<Prisma.$SupplierPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     transfer<T extends Versement$transferArgs<ExtArgs> = {}>(args?: Subset<T, Versement$transferArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     purchaseInvoice<T extends Versement$purchaseInvoiceArgs<ExtArgs> = {}>(args?: Subset<T, Versement$purchaseInvoiceArgs<ExtArgs>>): Prisma__PurchaseInvoiceClient<$Result.GetResult<Prisma.$PurchaseInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    clientAllocations<T extends Versement$clientAllocationsArgs<ExtArgs> = {}>(args?: Subset<T, Versement$clientAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -76150,6 +76315,30 @@ export namespace Prisma {
      */
     include?: PurchaseInvoiceInclude<ExtArgs> | null
     where?: PurchaseInvoiceWhereInput
+  }
+
+  /**
+   * Versement.clientAllocations
+   */
+  export type Versement$clientAllocationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    where?: ClientPaymentAllocationWhereInput
+    orderBy?: ClientPaymentAllocationOrderByWithRelationInput | ClientPaymentAllocationOrderByWithRelationInput[]
+    cursor?: ClientPaymentAllocationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ClientPaymentAllocationScalarFieldEnum | ClientPaymentAllocationScalarFieldEnum[]
   }
 
   /**
@@ -93512,6 +93701,1083 @@ export namespace Prisma {
 
 
   /**
+   * Model ClientPaymentAllocation
+   */
+
+  export type AggregateClientPaymentAllocation = {
+    _count: ClientPaymentAllocationCountAggregateOutputType | null
+    _avg: ClientPaymentAllocationAvgAggregateOutputType | null
+    _sum: ClientPaymentAllocationSumAggregateOutputType | null
+    _min: ClientPaymentAllocationMinAggregateOutputType | null
+    _max: ClientPaymentAllocationMaxAggregateOutputType | null
+  }
+
+  export type ClientPaymentAllocationAvgAggregateOutputType = {
+    amount: Decimal | null
+  }
+
+  export type ClientPaymentAllocationSumAggregateOutputType = {
+    amount: Decimal | null
+  }
+
+  export type ClientPaymentAllocationMinAggregateOutputType = {
+    paymentId: string | null
+    saleId: string | null
+    amount: Decimal | null
+  }
+
+  export type ClientPaymentAllocationMaxAggregateOutputType = {
+    paymentId: string | null
+    saleId: string | null
+    amount: Decimal | null
+  }
+
+  export type ClientPaymentAllocationCountAggregateOutputType = {
+    paymentId: number
+    saleId: number
+    amount: number
+    _all: number
+  }
+
+
+  export type ClientPaymentAllocationAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type ClientPaymentAllocationSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type ClientPaymentAllocationMinAggregateInputType = {
+    paymentId?: true
+    saleId?: true
+    amount?: true
+  }
+
+  export type ClientPaymentAllocationMaxAggregateInputType = {
+    paymentId?: true
+    saleId?: true
+    amount?: true
+  }
+
+  export type ClientPaymentAllocationCountAggregateInputType = {
+    paymentId?: true
+    saleId?: true
+    amount?: true
+    _all?: true
+  }
+
+  export type ClientPaymentAllocationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ClientPaymentAllocation to aggregate.
+     */
+    where?: ClientPaymentAllocationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ClientPaymentAllocations to fetch.
+     */
+    orderBy?: ClientPaymentAllocationOrderByWithRelationInput | ClientPaymentAllocationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ClientPaymentAllocationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ClientPaymentAllocations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ClientPaymentAllocations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ClientPaymentAllocations
+    **/
+    _count?: true | ClientPaymentAllocationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ClientPaymentAllocationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ClientPaymentAllocationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ClientPaymentAllocationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ClientPaymentAllocationMaxAggregateInputType
+  }
+
+  export type GetClientPaymentAllocationAggregateType<T extends ClientPaymentAllocationAggregateArgs> = {
+        [P in keyof T & keyof AggregateClientPaymentAllocation]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateClientPaymentAllocation[P]>
+      : GetScalarType<T[P], AggregateClientPaymentAllocation[P]>
+  }
+
+
+
+
+  export type ClientPaymentAllocationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ClientPaymentAllocationWhereInput
+    orderBy?: ClientPaymentAllocationOrderByWithAggregationInput | ClientPaymentAllocationOrderByWithAggregationInput[]
+    by: ClientPaymentAllocationScalarFieldEnum[] | ClientPaymentAllocationScalarFieldEnum
+    having?: ClientPaymentAllocationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ClientPaymentAllocationCountAggregateInputType | true
+    _avg?: ClientPaymentAllocationAvgAggregateInputType
+    _sum?: ClientPaymentAllocationSumAggregateInputType
+    _min?: ClientPaymentAllocationMinAggregateInputType
+    _max?: ClientPaymentAllocationMaxAggregateInputType
+  }
+
+  export type ClientPaymentAllocationGroupByOutputType = {
+    paymentId: string
+    saleId: string
+    amount: Decimal
+    _count: ClientPaymentAllocationCountAggregateOutputType | null
+    _avg: ClientPaymentAllocationAvgAggregateOutputType | null
+    _sum: ClientPaymentAllocationSumAggregateOutputType | null
+    _min: ClientPaymentAllocationMinAggregateOutputType | null
+    _max: ClientPaymentAllocationMaxAggregateOutputType | null
+  }
+
+  type GetClientPaymentAllocationGroupByPayload<T extends ClientPaymentAllocationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ClientPaymentAllocationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ClientPaymentAllocationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ClientPaymentAllocationGroupByOutputType[P]>
+            : GetScalarType<T[P], ClientPaymentAllocationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ClientPaymentAllocationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    paymentId?: boolean
+    saleId?: boolean
+    amount?: boolean
+    payment?: boolean | VersementDefaultArgs<ExtArgs>
+    sale?: boolean | SaleDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["clientPaymentAllocation"]>
+
+  export type ClientPaymentAllocationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    paymentId?: boolean
+    saleId?: boolean
+    amount?: boolean
+    payment?: boolean | VersementDefaultArgs<ExtArgs>
+    sale?: boolean | SaleDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["clientPaymentAllocation"]>
+
+  export type ClientPaymentAllocationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    paymentId?: boolean
+    saleId?: boolean
+    amount?: boolean
+    payment?: boolean | VersementDefaultArgs<ExtArgs>
+    sale?: boolean | SaleDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["clientPaymentAllocation"]>
+
+  export type ClientPaymentAllocationSelectScalar = {
+    paymentId?: boolean
+    saleId?: boolean
+    amount?: boolean
+  }
+
+  export type ClientPaymentAllocationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"paymentId" | "saleId" | "amount", ExtArgs["result"]["clientPaymentAllocation"]>
+  export type ClientPaymentAllocationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    payment?: boolean | VersementDefaultArgs<ExtArgs>
+    sale?: boolean | SaleDefaultArgs<ExtArgs>
+  }
+  export type ClientPaymentAllocationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    payment?: boolean | VersementDefaultArgs<ExtArgs>
+    sale?: boolean | SaleDefaultArgs<ExtArgs>
+  }
+  export type ClientPaymentAllocationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    payment?: boolean | VersementDefaultArgs<ExtArgs>
+    sale?: boolean | SaleDefaultArgs<ExtArgs>
+  }
+
+  export type $ClientPaymentAllocationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ClientPaymentAllocation"
+    objects: {
+      payment: Prisma.$VersementPayload<ExtArgs>
+      sale: Prisma.$SalePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      paymentId: string
+      saleId: string
+      amount: Prisma.Decimal
+    }, ExtArgs["result"]["clientPaymentAllocation"]>
+    composites: {}
+  }
+
+  type ClientPaymentAllocationGetPayload<S extends boolean | null | undefined | ClientPaymentAllocationDefaultArgs> = $Result.GetResult<Prisma.$ClientPaymentAllocationPayload, S>
+
+  type ClientPaymentAllocationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ClientPaymentAllocationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ClientPaymentAllocationCountAggregateInputType | true
+    }
+
+  export interface ClientPaymentAllocationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ClientPaymentAllocation'], meta: { name: 'ClientPaymentAllocation' } }
+    /**
+     * Find zero or one ClientPaymentAllocation that matches the filter.
+     * @param {ClientPaymentAllocationFindUniqueArgs} args - Arguments to find a ClientPaymentAllocation
+     * @example
+     * // Get one ClientPaymentAllocation
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ClientPaymentAllocationFindUniqueArgs>(args: SelectSubset<T, ClientPaymentAllocationFindUniqueArgs<ExtArgs>>): Prisma__ClientPaymentAllocationClient<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ClientPaymentAllocation that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ClientPaymentAllocationFindUniqueOrThrowArgs} args - Arguments to find a ClientPaymentAllocation
+     * @example
+     * // Get one ClientPaymentAllocation
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ClientPaymentAllocationFindUniqueOrThrowArgs>(args: SelectSubset<T, ClientPaymentAllocationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ClientPaymentAllocationClient<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ClientPaymentAllocation that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientPaymentAllocationFindFirstArgs} args - Arguments to find a ClientPaymentAllocation
+     * @example
+     * // Get one ClientPaymentAllocation
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ClientPaymentAllocationFindFirstArgs>(args?: SelectSubset<T, ClientPaymentAllocationFindFirstArgs<ExtArgs>>): Prisma__ClientPaymentAllocationClient<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ClientPaymentAllocation that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientPaymentAllocationFindFirstOrThrowArgs} args - Arguments to find a ClientPaymentAllocation
+     * @example
+     * // Get one ClientPaymentAllocation
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ClientPaymentAllocationFindFirstOrThrowArgs>(args?: SelectSubset<T, ClientPaymentAllocationFindFirstOrThrowArgs<ExtArgs>>): Prisma__ClientPaymentAllocationClient<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ClientPaymentAllocations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientPaymentAllocationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ClientPaymentAllocations
+     * const clientPaymentAllocations = await prisma.clientPaymentAllocation.findMany()
+     * 
+     * // Get first 10 ClientPaymentAllocations
+     * const clientPaymentAllocations = await prisma.clientPaymentAllocation.findMany({ take: 10 })
+     * 
+     * // Only select the `paymentId`
+     * const clientPaymentAllocationWithPaymentIdOnly = await prisma.clientPaymentAllocation.findMany({ select: { paymentId: true } })
+     * 
+     */
+    findMany<T extends ClientPaymentAllocationFindManyArgs>(args?: SelectSubset<T, ClientPaymentAllocationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ClientPaymentAllocation.
+     * @param {ClientPaymentAllocationCreateArgs} args - Arguments to create a ClientPaymentAllocation.
+     * @example
+     * // Create one ClientPaymentAllocation
+     * const ClientPaymentAllocation = await prisma.clientPaymentAllocation.create({
+     *   data: {
+     *     // ... data to create a ClientPaymentAllocation
+     *   }
+     * })
+     * 
+     */
+    create<T extends ClientPaymentAllocationCreateArgs>(args: SelectSubset<T, ClientPaymentAllocationCreateArgs<ExtArgs>>): Prisma__ClientPaymentAllocationClient<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ClientPaymentAllocations.
+     * @param {ClientPaymentAllocationCreateManyArgs} args - Arguments to create many ClientPaymentAllocations.
+     * @example
+     * // Create many ClientPaymentAllocations
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ClientPaymentAllocationCreateManyArgs>(args?: SelectSubset<T, ClientPaymentAllocationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ClientPaymentAllocations and returns the data saved in the database.
+     * @param {ClientPaymentAllocationCreateManyAndReturnArgs} args - Arguments to create many ClientPaymentAllocations.
+     * @example
+     * // Create many ClientPaymentAllocations
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ClientPaymentAllocations and only return the `paymentId`
+     * const clientPaymentAllocationWithPaymentIdOnly = await prisma.clientPaymentAllocation.createManyAndReturn({
+     *   select: { paymentId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ClientPaymentAllocationCreateManyAndReturnArgs>(args?: SelectSubset<T, ClientPaymentAllocationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ClientPaymentAllocation.
+     * @param {ClientPaymentAllocationDeleteArgs} args - Arguments to delete one ClientPaymentAllocation.
+     * @example
+     * // Delete one ClientPaymentAllocation
+     * const ClientPaymentAllocation = await prisma.clientPaymentAllocation.delete({
+     *   where: {
+     *     // ... filter to delete one ClientPaymentAllocation
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ClientPaymentAllocationDeleteArgs>(args: SelectSubset<T, ClientPaymentAllocationDeleteArgs<ExtArgs>>): Prisma__ClientPaymentAllocationClient<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ClientPaymentAllocation.
+     * @param {ClientPaymentAllocationUpdateArgs} args - Arguments to update one ClientPaymentAllocation.
+     * @example
+     * // Update one ClientPaymentAllocation
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ClientPaymentAllocationUpdateArgs>(args: SelectSubset<T, ClientPaymentAllocationUpdateArgs<ExtArgs>>): Prisma__ClientPaymentAllocationClient<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ClientPaymentAllocations.
+     * @param {ClientPaymentAllocationDeleteManyArgs} args - Arguments to filter ClientPaymentAllocations to delete.
+     * @example
+     * // Delete a few ClientPaymentAllocations
+     * const { count } = await prisma.clientPaymentAllocation.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ClientPaymentAllocationDeleteManyArgs>(args?: SelectSubset<T, ClientPaymentAllocationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ClientPaymentAllocations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientPaymentAllocationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ClientPaymentAllocations
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ClientPaymentAllocationUpdateManyArgs>(args: SelectSubset<T, ClientPaymentAllocationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ClientPaymentAllocations and returns the data updated in the database.
+     * @param {ClientPaymentAllocationUpdateManyAndReturnArgs} args - Arguments to update many ClientPaymentAllocations.
+     * @example
+     * // Update many ClientPaymentAllocations
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ClientPaymentAllocations and only return the `paymentId`
+     * const clientPaymentAllocationWithPaymentIdOnly = await prisma.clientPaymentAllocation.updateManyAndReturn({
+     *   select: { paymentId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ClientPaymentAllocationUpdateManyAndReturnArgs>(args: SelectSubset<T, ClientPaymentAllocationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ClientPaymentAllocation.
+     * @param {ClientPaymentAllocationUpsertArgs} args - Arguments to update or create a ClientPaymentAllocation.
+     * @example
+     * // Update or create a ClientPaymentAllocation
+     * const clientPaymentAllocation = await prisma.clientPaymentAllocation.upsert({
+     *   create: {
+     *     // ... data to create a ClientPaymentAllocation
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ClientPaymentAllocation we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ClientPaymentAllocationUpsertArgs>(args: SelectSubset<T, ClientPaymentAllocationUpsertArgs<ExtArgs>>): Prisma__ClientPaymentAllocationClient<$Result.GetResult<Prisma.$ClientPaymentAllocationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ClientPaymentAllocations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientPaymentAllocationCountArgs} args - Arguments to filter ClientPaymentAllocations to count.
+     * @example
+     * // Count the number of ClientPaymentAllocations
+     * const count = await prisma.clientPaymentAllocation.count({
+     *   where: {
+     *     // ... the filter for the ClientPaymentAllocations we want to count
+     *   }
+     * })
+    **/
+    count<T extends ClientPaymentAllocationCountArgs>(
+      args?: Subset<T, ClientPaymentAllocationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ClientPaymentAllocationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ClientPaymentAllocation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientPaymentAllocationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ClientPaymentAllocationAggregateArgs>(args: Subset<T, ClientPaymentAllocationAggregateArgs>): Prisma.PrismaPromise<GetClientPaymentAllocationAggregateType<T>>
+
+    /**
+     * Group by ClientPaymentAllocation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientPaymentAllocationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ClientPaymentAllocationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ClientPaymentAllocationGroupByArgs['orderBy'] }
+        : { orderBy?: ClientPaymentAllocationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ClientPaymentAllocationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetClientPaymentAllocationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ClientPaymentAllocation model
+   */
+  readonly fields: ClientPaymentAllocationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ClientPaymentAllocation.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ClientPaymentAllocationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    payment<T extends VersementDefaultArgs<ExtArgs> = {}>(args?: Subset<T, VersementDefaultArgs<ExtArgs>>): Prisma__VersementClient<$Result.GetResult<Prisma.$VersementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    sale<T extends SaleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SaleDefaultArgs<ExtArgs>>): Prisma__SaleClient<$Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ClientPaymentAllocation model
+   */
+  interface ClientPaymentAllocationFieldRefs {
+    readonly paymentId: FieldRef<"ClientPaymentAllocation", 'String'>
+    readonly saleId: FieldRef<"ClientPaymentAllocation", 'String'>
+    readonly amount: FieldRef<"ClientPaymentAllocation", 'Decimal'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ClientPaymentAllocation findUnique
+   */
+  export type ClientPaymentAllocationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientPaymentAllocation to fetch.
+     */
+    where: ClientPaymentAllocationWhereUniqueInput
+  }
+
+  /**
+   * ClientPaymentAllocation findUniqueOrThrow
+   */
+  export type ClientPaymentAllocationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientPaymentAllocation to fetch.
+     */
+    where: ClientPaymentAllocationWhereUniqueInput
+  }
+
+  /**
+   * ClientPaymentAllocation findFirst
+   */
+  export type ClientPaymentAllocationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientPaymentAllocation to fetch.
+     */
+    where?: ClientPaymentAllocationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ClientPaymentAllocations to fetch.
+     */
+    orderBy?: ClientPaymentAllocationOrderByWithRelationInput | ClientPaymentAllocationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ClientPaymentAllocations.
+     */
+    cursor?: ClientPaymentAllocationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ClientPaymentAllocations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ClientPaymentAllocations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ClientPaymentAllocations.
+     */
+    distinct?: ClientPaymentAllocationScalarFieldEnum | ClientPaymentAllocationScalarFieldEnum[]
+  }
+
+  /**
+   * ClientPaymentAllocation findFirstOrThrow
+   */
+  export type ClientPaymentAllocationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientPaymentAllocation to fetch.
+     */
+    where?: ClientPaymentAllocationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ClientPaymentAllocations to fetch.
+     */
+    orderBy?: ClientPaymentAllocationOrderByWithRelationInput | ClientPaymentAllocationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ClientPaymentAllocations.
+     */
+    cursor?: ClientPaymentAllocationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ClientPaymentAllocations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ClientPaymentAllocations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ClientPaymentAllocations.
+     */
+    distinct?: ClientPaymentAllocationScalarFieldEnum | ClientPaymentAllocationScalarFieldEnum[]
+  }
+
+  /**
+   * ClientPaymentAllocation findMany
+   */
+  export type ClientPaymentAllocationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientPaymentAllocations to fetch.
+     */
+    where?: ClientPaymentAllocationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ClientPaymentAllocations to fetch.
+     */
+    orderBy?: ClientPaymentAllocationOrderByWithRelationInput | ClientPaymentAllocationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ClientPaymentAllocations.
+     */
+    cursor?: ClientPaymentAllocationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ClientPaymentAllocations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ClientPaymentAllocations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ClientPaymentAllocations.
+     */
+    distinct?: ClientPaymentAllocationScalarFieldEnum | ClientPaymentAllocationScalarFieldEnum[]
+  }
+
+  /**
+   * ClientPaymentAllocation create
+   */
+  export type ClientPaymentAllocationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ClientPaymentAllocation.
+     */
+    data: XOR<ClientPaymentAllocationCreateInput, ClientPaymentAllocationUncheckedCreateInput>
+  }
+
+  /**
+   * ClientPaymentAllocation createMany
+   */
+  export type ClientPaymentAllocationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ClientPaymentAllocations.
+     */
+    data: ClientPaymentAllocationCreateManyInput | ClientPaymentAllocationCreateManyInput[]
+  }
+
+  /**
+   * ClientPaymentAllocation createManyAndReturn
+   */
+  export type ClientPaymentAllocationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * The data used to create many ClientPaymentAllocations.
+     */
+    data: ClientPaymentAllocationCreateManyInput | ClientPaymentAllocationCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ClientPaymentAllocation update
+   */
+  export type ClientPaymentAllocationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ClientPaymentAllocation.
+     */
+    data: XOR<ClientPaymentAllocationUpdateInput, ClientPaymentAllocationUncheckedUpdateInput>
+    /**
+     * Choose, which ClientPaymentAllocation to update.
+     */
+    where: ClientPaymentAllocationWhereUniqueInput
+  }
+
+  /**
+   * ClientPaymentAllocation updateMany
+   */
+  export type ClientPaymentAllocationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ClientPaymentAllocations.
+     */
+    data: XOR<ClientPaymentAllocationUpdateManyMutationInput, ClientPaymentAllocationUncheckedUpdateManyInput>
+    /**
+     * Filter which ClientPaymentAllocations to update
+     */
+    where?: ClientPaymentAllocationWhereInput
+    /**
+     * Limit how many ClientPaymentAllocations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientPaymentAllocation updateManyAndReturn
+   */
+  export type ClientPaymentAllocationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * The data used to update ClientPaymentAllocations.
+     */
+    data: XOR<ClientPaymentAllocationUpdateManyMutationInput, ClientPaymentAllocationUncheckedUpdateManyInput>
+    /**
+     * Filter which ClientPaymentAllocations to update
+     */
+    where?: ClientPaymentAllocationWhereInput
+    /**
+     * Limit how many ClientPaymentAllocations to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ClientPaymentAllocation upsert
+   */
+  export type ClientPaymentAllocationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ClientPaymentAllocation to update in case it exists.
+     */
+    where: ClientPaymentAllocationWhereUniqueInput
+    /**
+     * In case the ClientPaymentAllocation found by the `where` argument doesn't exist, create a new ClientPaymentAllocation with this data.
+     */
+    create: XOR<ClientPaymentAllocationCreateInput, ClientPaymentAllocationUncheckedCreateInput>
+    /**
+     * In case the ClientPaymentAllocation was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ClientPaymentAllocationUpdateInput, ClientPaymentAllocationUncheckedUpdateInput>
+  }
+
+  /**
+   * ClientPaymentAllocation delete
+   */
+  export type ClientPaymentAllocationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+    /**
+     * Filter which ClientPaymentAllocation to delete.
+     */
+    where: ClientPaymentAllocationWhereUniqueInput
+  }
+
+  /**
+   * ClientPaymentAllocation deleteMany
+   */
+  export type ClientPaymentAllocationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ClientPaymentAllocations to delete
+     */
+    where?: ClientPaymentAllocationWhereInput
+    /**
+     * Limit how many ClientPaymentAllocations to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientPaymentAllocation without action
+   */
+  export type ClientPaymentAllocationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientPaymentAllocation
+     */
+    select?: ClientPaymentAllocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientPaymentAllocation
+     */
+    omit?: ClientPaymentAllocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientPaymentAllocationInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -94642,6 +95908,15 @@ export namespace Prisma {
   };
 
   export type AdminNotificationMuteScalarFieldEnum = (typeof AdminNotificationMuteScalarFieldEnum)[keyof typeof AdminNotificationMuteScalarFieldEnum]
+
+
+  export const ClientPaymentAllocationScalarFieldEnum: {
+    paymentId: 'paymentId',
+    saleId: 'saleId',
+    amount: 'amount'
+  };
+
+  export type ClientPaymentAllocationScalarFieldEnum = (typeof ClientPaymentAllocationScalarFieldEnum)[keyof typeof ClientPaymentAllocationScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -97433,6 +98708,7 @@ export namespace Prisma {
     children?: SaleListRelationFilter
     lines?: SaleLineListRelationFilter
     returns?: ClientReturnListRelationFilter
+    paymentAllocations?: ClientPaymentAllocationListRelationFilter
   }
 
   export type SaleOrderByWithRelationInput = {
@@ -97481,6 +98757,7 @@ export namespace Prisma {
     children?: SaleOrderByRelationAggregateInput
     lines?: SaleLineOrderByRelationAggregateInput
     returns?: ClientReturnOrderByRelationAggregateInput
+    paymentAllocations?: ClientPaymentAllocationOrderByRelationAggregateInput
   }
 
   export type SaleWhereUniqueInput = Prisma.AtLeast<{
@@ -97534,6 +98811,7 @@ export namespace Prisma {
     children?: SaleListRelationFilter
     lines?: SaleLineListRelationFilter
     returns?: ClientReturnListRelationFilter
+    paymentAllocations?: ClientPaymentAllocationListRelationFilter
   }, "id" | "companyId_kind_number" | "companyId_opId">
 
   export type SaleOrderByWithAggregationInput = {
@@ -99817,6 +101095,7 @@ export namespace Prisma {
     supplier?: XOR<SupplierNullableScalarRelationFilter, SupplierWhereInput> | null
     transfer?: XOR<TransferNullableScalarRelationFilter, TransferWhereInput> | null
     purchaseInvoice?: XOR<PurchaseInvoiceNullableScalarRelationFilter, PurchaseInvoiceWhereInput> | null
+    clientAllocations?: ClientPaymentAllocationListRelationFilter
   }
 
   export type VersementOrderByWithRelationInput = {
@@ -99840,6 +101119,7 @@ export namespace Prisma {
     supplier?: SupplierOrderByWithRelationInput
     transfer?: TransferOrderByWithRelationInput
     purchaseInvoice?: PurchaseInvoiceOrderByWithRelationInput
+    clientAllocations?: ClientPaymentAllocationOrderByRelationAggregateInput
   }
 
   export type VersementWhereUniqueInput = Prisma.AtLeast<{
@@ -99867,6 +101147,7 @@ export namespace Prisma {
     supplier?: XOR<SupplierNullableScalarRelationFilter, SupplierWhereInput> | null
     transfer?: XOR<TransferNullableScalarRelationFilter, TransferWhereInput> | null
     purchaseInvoice?: XOR<PurchaseInvoiceNullableScalarRelationFilter, PurchaseInvoiceWhereInput> | null
+    clientAllocations?: ClientPaymentAllocationListRelationFilter
   }, "id" | "companyId_opId">
 
   export type VersementOrderByWithAggregationInput = {
@@ -101065,6 +102346,57 @@ export namespace Prisma {
     companyId?: StringWithAggregatesFilter<"AdminNotificationMute"> | string
     role?: StringWithAggregatesFilter<"AdminNotificationMute"> | string
     kind?: StringWithAggregatesFilter<"AdminNotificationMute"> | string
+  }
+
+  export type ClientPaymentAllocationWhereInput = {
+    AND?: ClientPaymentAllocationWhereInput | ClientPaymentAllocationWhereInput[]
+    OR?: ClientPaymentAllocationWhereInput[]
+    NOT?: ClientPaymentAllocationWhereInput | ClientPaymentAllocationWhereInput[]
+    paymentId?: StringFilter<"ClientPaymentAllocation"> | string
+    saleId?: StringFilter<"ClientPaymentAllocation"> | string
+    amount?: DecimalFilter<"ClientPaymentAllocation"> | Decimal | DecimalJsLike | number | string
+    payment?: XOR<VersementScalarRelationFilter, VersementWhereInput>
+    sale?: XOR<SaleScalarRelationFilter, SaleWhereInput>
+  }
+
+  export type ClientPaymentAllocationOrderByWithRelationInput = {
+    paymentId?: SortOrder
+    saleId?: SortOrder
+    amount?: SortOrder
+    payment?: VersementOrderByWithRelationInput
+    sale?: SaleOrderByWithRelationInput
+  }
+
+  export type ClientPaymentAllocationWhereUniqueInput = Prisma.AtLeast<{
+    paymentId_saleId?: ClientPaymentAllocationPaymentIdSaleIdCompoundUniqueInput
+    AND?: ClientPaymentAllocationWhereInput | ClientPaymentAllocationWhereInput[]
+    OR?: ClientPaymentAllocationWhereInput[]
+    NOT?: ClientPaymentAllocationWhereInput | ClientPaymentAllocationWhereInput[]
+    paymentId?: StringFilter<"ClientPaymentAllocation"> | string
+    saleId?: StringFilter<"ClientPaymentAllocation"> | string
+    amount?: DecimalFilter<"ClientPaymentAllocation"> | Decimal | DecimalJsLike | number | string
+    payment?: XOR<VersementScalarRelationFilter, VersementWhereInput>
+    sale?: XOR<SaleScalarRelationFilter, SaleWhereInput>
+  }, "paymentId_saleId">
+
+  export type ClientPaymentAllocationOrderByWithAggregationInput = {
+    paymentId?: SortOrder
+    saleId?: SortOrder
+    amount?: SortOrder
+    _count?: ClientPaymentAllocationCountOrderByAggregateInput
+    _avg?: ClientPaymentAllocationAvgOrderByAggregateInput
+    _max?: ClientPaymentAllocationMaxOrderByAggregateInput
+    _min?: ClientPaymentAllocationMinOrderByAggregateInput
+    _sum?: ClientPaymentAllocationSumOrderByAggregateInput
+  }
+
+  export type ClientPaymentAllocationScalarWhereWithAggregatesInput = {
+    AND?: ClientPaymentAllocationScalarWhereWithAggregatesInput | ClientPaymentAllocationScalarWhereWithAggregatesInput[]
+    OR?: ClientPaymentAllocationScalarWhereWithAggregatesInput[]
+    NOT?: ClientPaymentAllocationScalarWhereWithAggregatesInput | ClientPaymentAllocationScalarWhereWithAggregatesInput[]
+    paymentId?: StringWithAggregatesFilter<"ClientPaymentAllocation"> | string
+    saleId?: StringWithAggregatesFilter<"ClientPaymentAllocation"> | string
+    amount?: DecimalWithAggregatesFilter<"ClientPaymentAllocation"> | Decimal | DecimalJsLike | number | string
   }
 
   export type CompanyCreateInput = {
@@ -103965,6 +105297,7 @@ export namespace Prisma {
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateInput = {
@@ -104006,6 +105339,7 @@ export namespace Prisma {
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUpdateInput = {
@@ -104047,6 +105381,7 @@ export namespace Prisma {
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateInput = {
@@ -104088,6 +105423,7 @@ export namespace Prisma {
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleCreateManyInput = {
@@ -106574,6 +107910,7 @@ export namespace Prisma {
     supplier?: SupplierCreateNestedOneWithoutVersementsInput
     transfer?: TransferCreateNestedOneWithoutVersementsInput
     purchaseInvoice?: PurchaseInvoiceCreateNestedOneWithoutPaymentsInput
+    clientAllocations?: ClientPaymentAllocationCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementUncheckedCreateInput = {
@@ -106592,6 +107929,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     opId?: string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementUpdateInput = {
@@ -106610,6 +107948,7 @@ export namespace Prisma {
     supplier?: SupplierUpdateOneWithoutVersementsNestedInput
     transfer?: TransferUpdateOneWithoutVersementsNestedInput
     purchaseInvoice?: PurchaseInvoiceUpdateOneWithoutPaymentsNestedInput
+    clientAllocations?: ClientPaymentAllocationUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateInput = {
@@ -106628,6 +107967,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementCreateManyInput = {
@@ -107852,6 +109192,46 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ClientPaymentAllocationCreateInput = {
+    amount: Decimal | DecimalJsLike | number | string
+    payment: VersementCreateNestedOneWithoutClientAllocationsInput
+    sale: SaleCreateNestedOneWithoutPaymentAllocationsInput
+  }
+
+  export type ClientPaymentAllocationUncheckedCreateInput = {
+    paymentId: string
+    saleId: string
+    amount: Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationUpdateInput = {
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    payment?: VersementUpdateOneRequiredWithoutClientAllocationsNestedInput
+    sale?: SaleUpdateOneRequiredWithoutPaymentAllocationsNestedInput
+  }
+
+  export type ClientPaymentAllocationUncheckedUpdateInput = {
+    paymentId?: StringFieldUpdateOperationsInput | string
+    saleId?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationCreateManyInput = {
+    paymentId: string
+    saleId: string
+    amount: Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationUpdateManyMutationInput = {
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationUncheckedUpdateManyInput = {
+    paymentId?: StringFieldUpdateOperationsInput | string
+    saleId?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -110137,6 +111517,16 @@ export namespace Prisma {
   export type SaleNullableScalarRelationFilter = {
     is?: SaleWhereInput | null
     isNot?: SaleWhereInput | null
+  }
+
+  export type ClientPaymentAllocationListRelationFilter = {
+    every?: ClientPaymentAllocationWhereInput
+    some?: ClientPaymentAllocationWhereInput
+    none?: ClientPaymentAllocationWhereInput
+  }
+
+  export type ClientPaymentAllocationOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type SaleCompanyIdKindNumberCompoundUniqueInput = {
@@ -112499,6 +113889,42 @@ export namespace Prisma {
     companyId?: SortOrder
     role?: SortOrder
     kind?: SortOrder
+  }
+
+  export type VersementScalarRelationFilter = {
+    is?: VersementWhereInput
+    isNot?: VersementWhereInput
+  }
+
+  export type ClientPaymentAllocationPaymentIdSaleIdCompoundUniqueInput = {
+    paymentId: string
+    saleId: string
+  }
+
+  export type ClientPaymentAllocationCountOrderByAggregateInput = {
+    paymentId?: SortOrder
+    saleId?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type ClientPaymentAllocationAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type ClientPaymentAllocationMaxOrderByAggregateInput = {
+    paymentId?: SortOrder
+    saleId?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type ClientPaymentAllocationMinOrderByAggregateInput = {
+    paymentId?: SortOrder
+    saleId?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type ClientPaymentAllocationSumOrderByAggregateInput = {
+    amount?: SortOrder
   }
 
   export type UserCreateNestedManyWithoutCompanyInput = {
@@ -117782,6 +119208,13 @@ export namespace Prisma {
     connect?: ClientReturnWhereUniqueInput | ClientReturnWhereUniqueInput[]
   }
 
+  export type ClientPaymentAllocationCreateNestedManyWithoutSaleInput = {
+    create?: XOR<ClientPaymentAllocationCreateWithoutSaleInput, ClientPaymentAllocationUncheckedCreateWithoutSaleInput> | ClientPaymentAllocationCreateWithoutSaleInput[] | ClientPaymentAllocationUncheckedCreateWithoutSaleInput[]
+    connectOrCreate?: ClientPaymentAllocationCreateOrConnectWithoutSaleInput | ClientPaymentAllocationCreateOrConnectWithoutSaleInput[]
+    createMany?: ClientPaymentAllocationCreateManySaleInputEnvelope
+    connect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+  }
+
   export type SaleUncheckedCreateNestedManyWithoutSourceInput = {
     create?: XOR<SaleCreateWithoutSourceInput, SaleUncheckedCreateWithoutSourceInput> | SaleCreateWithoutSourceInput[] | SaleUncheckedCreateWithoutSourceInput[]
     connectOrCreate?: SaleCreateOrConnectWithoutSourceInput | SaleCreateOrConnectWithoutSourceInput[]
@@ -117801,6 +119234,13 @@ export namespace Prisma {
     connectOrCreate?: ClientReturnCreateOrConnectWithoutSaleInput | ClientReturnCreateOrConnectWithoutSaleInput[]
     createMany?: ClientReturnCreateManySaleInputEnvelope
     connect?: ClientReturnWhereUniqueInput | ClientReturnWhereUniqueInput[]
+  }
+
+  export type ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput = {
+    create?: XOR<ClientPaymentAllocationCreateWithoutSaleInput, ClientPaymentAllocationUncheckedCreateWithoutSaleInput> | ClientPaymentAllocationCreateWithoutSaleInput[] | ClientPaymentAllocationUncheckedCreateWithoutSaleInput[]
+    connectOrCreate?: ClientPaymentAllocationCreateOrConnectWithoutSaleInput | ClientPaymentAllocationCreateOrConnectWithoutSaleInput[]
+    createMany?: ClientPaymentAllocationCreateManySaleInputEnvelope
+    connect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
   }
 
   export type NullableBoolFieldUpdateOperationsInput = {
@@ -117917,6 +119357,20 @@ export namespace Prisma {
     deleteMany?: ClientReturnScalarWhereInput | ClientReturnScalarWhereInput[]
   }
 
+  export type ClientPaymentAllocationUpdateManyWithoutSaleNestedInput = {
+    create?: XOR<ClientPaymentAllocationCreateWithoutSaleInput, ClientPaymentAllocationUncheckedCreateWithoutSaleInput> | ClientPaymentAllocationCreateWithoutSaleInput[] | ClientPaymentAllocationUncheckedCreateWithoutSaleInput[]
+    connectOrCreate?: ClientPaymentAllocationCreateOrConnectWithoutSaleInput | ClientPaymentAllocationCreateOrConnectWithoutSaleInput[]
+    upsert?: ClientPaymentAllocationUpsertWithWhereUniqueWithoutSaleInput | ClientPaymentAllocationUpsertWithWhereUniqueWithoutSaleInput[]
+    createMany?: ClientPaymentAllocationCreateManySaleInputEnvelope
+    set?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    disconnect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    delete?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    connect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    update?: ClientPaymentAllocationUpdateWithWhereUniqueWithoutSaleInput | ClientPaymentAllocationUpdateWithWhereUniqueWithoutSaleInput[]
+    updateMany?: ClientPaymentAllocationUpdateManyWithWhereWithoutSaleInput | ClientPaymentAllocationUpdateManyWithWhereWithoutSaleInput[]
+    deleteMany?: ClientPaymentAllocationScalarWhereInput | ClientPaymentAllocationScalarWhereInput[]
+  }
+
   export type SaleUncheckedUpdateManyWithoutSourceNestedInput = {
     create?: XOR<SaleCreateWithoutSourceInput, SaleUncheckedCreateWithoutSourceInput> | SaleCreateWithoutSourceInput[] | SaleUncheckedCreateWithoutSourceInput[]
     connectOrCreate?: SaleCreateOrConnectWithoutSourceInput | SaleCreateOrConnectWithoutSourceInput[]
@@ -117957,6 +119411,20 @@ export namespace Prisma {
     update?: ClientReturnUpdateWithWhereUniqueWithoutSaleInput | ClientReturnUpdateWithWhereUniqueWithoutSaleInput[]
     updateMany?: ClientReturnUpdateManyWithWhereWithoutSaleInput | ClientReturnUpdateManyWithWhereWithoutSaleInput[]
     deleteMany?: ClientReturnScalarWhereInput | ClientReturnScalarWhereInput[]
+  }
+
+  export type ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput = {
+    create?: XOR<ClientPaymentAllocationCreateWithoutSaleInput, ClientPaymentAllocationUncheckedCreateWithoutSaleInput> | ClientPaymentAllocationCreateWithoutSaleInput[] | ClientPaymentAllocationUncheckedCreateWithoutSaleInput[]
+    connectOrCreate?: ClientPaymentAllocationCreateOrConnectWithoutSaleInput | ClientPaymentAllocationCreateOrConnectWithoutSaleInput[]
+    upsert?: ClientPaymentAllocationUpsertWithWhereUniqueWithoutSaleInput | ClientPaymentAllocationUpsertWithWhereUniqueWithoutSaleInput[]
+    createMany?: ClientPaymentAllocationCreateManySaleInputEnvelope
+    set?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    disconnect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    delete?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    connect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    update?: ClientPaymentAllocationUpdateWithWhereUniqueWithoutSaleInput | ClientPaymentAllocationUpdateWithWhereUniqueWithoutSaleInput[]
+    updateMany?: ClientPaymentAllocationUpdateManyWithWhereWithoutSaleInput | ClientPaymentAllocationUpdateManyWithWhereWithoutSaleInput[]
+    deleteMany?: ClientPaymentAllocationScalarWhereInput | ClientPaymentAllocationScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutOrderGroupsInput = {
@@ -119143,6 +120611,20 @@ export namespace Prisma {
     connect?: PurchaseInvoiceWhereUniqueInput
   }
 
+  export type ClientPaymentAllocationCreateNestedManyWithoutPaymentInput = {
+    create?: XOR<ClientPaymentAllocationCreateWithoutPaymentInput, ClientPaymentAllocationUncheckedCreateWithoutPaymentInput> | ClientPaymentAllocationCreateWithoutPaymentInput[] | ClientPaymentAllocationUncheckedCreateWithoutPaymentInput[]
+    connectOrCreate?: ClientPaymentAllocationCreateOrConnectWithoutPaymentInput | ClientPaymentAllocationCreateOrConnectWithoutPaymentInput[]
+    createMany?: ClientPaymentAllocationCreateManyPaymentInputEnvelope
+    connect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+  }
+
+  export type ClientPaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput = {
+    create?: XOR<ClientPaymentAllocationCreateWithoutPaymentInput, ClientPaymentAllocationUncheckedCreateWithoutPaymentInput> | ClientPaymentAllocationCreateWithoutPaymentInput[] | ClientPaymentAllocationUncheckedCreateWithoutPaymentInput[]
+    connectOrCreate?: ClientPaymentAllocationCreateOrConnectWithoutPaymentInput | ClientPaymentAllocationCreateOrConnectWithoutPaymentInput[]
+    createMany?: ClientPaymentAllocationCreateManyPaymentInputEnvelope
+    connect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+  }
+
   export type CompanyUpdateOneRequiredWithoutVersementsNestedInput = {
     create?: XOR<CompanyCreateWithoutVersementsInput, CompanyUncheckedCreateWithoutVersementsInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutVersementsInput
@@ -119189,6 +120671,34 @@ export namespace Prisma {
     delete?: PurchaseInvoiceWhereInput | boolean
     connect?: PurchaseInvoiceWhereUniqueInput
     update?: XOR<XOR<PurchaseInvoiceUpdateToOneWithWhereWithoutPaymentsInput, PurchaseInvoiceUpdateWithoutPaymentsInput>, PurchaseInvoiceUncheckedUpdateWithoutPaymentsInput>
+  }
+
+  export type ClientPaymentAllocationUpdateManyWithoutPaymentNestedInput = {
+    create?: XOR<ClientPaymentAllocationCreateWithoutPaymentInput, ClientPaymentAllocationUncheckedCreateWithoutPaymentInput> | ClientPaymentAllocationCreateWithoutPaymentInput[] | ClientPaymentAllocationUncheckedCreateWithoutPaymentInput[]
+    connectOrCreate?: ClientPaymentAllocationCreateOrConnectWithoutPaymentInput | ClientPaymentAllocationCreateOrConnectWithoutPaymentInput[]
+    upsert?: ClientPaymentAllocationUpsertWithWhereUniqueWithoutPaymentInput | ClientPaymentAllocationUpsertWithWhereUniqueWithoutPaymentInput[]
+    createMany?: ClientPaymentAllocationCreateManyPaymentInputEnvelope
+    set?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    disconnect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    delete?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    connect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    update?: ClientPaymentAllocationUpdateWithWhereUniqueWithoutPaymentInput | ClientPaymentAllocationUpdateWithWhereUniqueWithoutPaymentInput[]
+    updateMany?: ClientPaymentAllocationUpdateManyWithWhereWithoutPaymentInput | ClientPaymentAllocationUpdateManyWithWhereWithoutPaymentInput[]
+    deleteMany?: ClientPaymentAllocationScalarWhereInput | ClientPaymentAllocationScalarWhereInput[]
+  }
+
+  export type ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput = {
+    create?: XOR<ClientPaymentAllocationCreateWithoutPaymentInput, ClientPaymentAllocationUncheckedCreateWithoutPaymentInput> | ClientPaymentAllocationCreateWithoutPaymentInput[] | ClientPaymentAllocationUncheckedCreateWithoutPaymentInput[]
+    connectOrCreate?: ClientPaymentAllocationCreateOrConnectWithoutPaymentInput | ClientPaymentAllocationCreateOrConnectWithoutPaymentInput[]
+    upsert?: ClientPaymentAllocationUpsertWithWhereUniqueWithoutPaymentInput | ClientPaymentAllocationUpsertWithWhereUniqueWithoutPaymentInput[]
+    createMany?: ClientPaymentAllocationCreateManyPaymentInputEnvelope
+    set?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    disconnect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    delete?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    connect?: ClientPaymentAllocationWhereUniqueInput | ClientPaymentAllocationWhereUniqueInput[]
+    update?: ClientPaymentAllocationUpdateWithWhereUniqueWithoutPaymentInput | ClientPaymentAllocationUpdateWithWhereUniqueWithoutPaymentInput[]
+    updateMany?: ClientPaymentAllocationUpdateManyWithWhereWithoutPaymentInput | ClientPaymentAllocationUpdateManyWithWhereWithoutPaymentInput[]
+    deleteMany?: ClientPaymentAllocationScalarWhereInput | ClientPaymentAllocationScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutDailyClosesInput = {
@@ -119833,6 +121343,34 @@ export namespace Prisma {
     upsert?: CompanyUpsertWithoutAdminNotificationMutesInput
     connect?: CompanyWhereUniqueInput
     update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutAdminNotificationMutesInput, CompanyUpdateWithoutAdminNotificationMutesInput>, CompanyUncheckedUpdateWithoutAdminNotificationMutesInput>
+  }
+
+  export type VersementCreateNestedOneWithoutClientAllocationsInput = {
+    create?: XOR<VersementCreateWithoutClientAllocationsInput, VersementUncheckedCreateWithoutClientAllocationsInput>
+    connectOrCreate?: VersementCreateOrConnectWithoutClientAllocationsInput
+    connect?: VersementWhereUniqueInput
+  }
+
+  export type SaleCreateNestedOneWithoutPaymentAllocationsInput = {
+    create?: XOR<SaleCreateWithoutPaymentAllocationsInput, SaleUncheckedCreateWithoutPaymentAllocationsInput>
+    connectOrCreate?: SaleCreateOrConnectWithoutPaymentAllocationsInput
+    connect?: SaleWhereUniqueInput
+  }
+
+  export type VersementUpdateOneRequiredWithoutClientAllocationsNestedInput = {
+    create?: XOR<VersementCreateWithoutClientAllocationsInput, VersementUncheckedCreateWithoutClientAllocationsInput>
+    connectOrCreate?: VersementCreateOrConnectWithoutClientAllocationsInput
+    upsert?: VersementUpsertWithoutClientAllocationsInput
+    connect?: VersementWhereUniqueInput
+    update?: XOR<XOR<VersementUpdateToOneWithWhereWithoutClientAllocationsInput, VersementUpdateWithoutClientAllocationsInput>, VersementUncheckedUpdateWithoutClientAllocationsInput>
+  }
+
+  export type SaleUpdateOneRequiredWithoutPaymentAllocationsNestedInput = {
+    create?: XOR<SaleCreateWithoutPaymentAllocationsInput, SaleUncheckedCreateWithoutPaymentAllocationsInput>
+    connectOrCreate?: SaleCreateOrConnectWithoutPaymentAllocationsInput
+    upsert?: SaleUpsertWithoutPaymentAllocationsInput
+    connect?: SaleWhereUniqueInput
+    update?: XOR<XOR<SaleUpdateToOneWithWhereWithoutPaymentAllocationsInput, SaleUpdateWithoutPaymentAllocationsInput>, SaleUncheckedUpdateWithoutPaymentAllocationsInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -121027,6 +122565,7 @@ export namespace Prisma {
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutCompanyInput = {
@@ -121067,6 +122606,7 @@ export namespace Prisma {
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutCompanyInput = {
@@ -121419,6 +122959,7 @@ export namespace Prisma {
     supplier?: SupplierCreateNestedOneWithoutVersementsInput
     transfer?: TransferCreateNestedOneWithoutVersementsInput
     purchaseInvoice?: PurchaseInvoiceCreateNestedOneWithoutPaymentsInput
+    clientAllocations?: ClientPaymentAllocationCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementUncheckedCreateWithoutCompanyInput = {
@@ -121436,6 +122977,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     opId?: string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementCreateOrConnectWithoutCompanyInput = {
@@ -124277,6 +125819,7 @@ export namespace Prisma {
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutTierInput = {
@@ -124317,6 +125860,7 @@ export namespace Prisma {
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutTierInput = {
@@ -126094,6 +127638,7 @@ export namespace Prisma {
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutCreatedByInput = {
@@ -126134,6 +127679,7 @@ export namespace Prisma {
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutCreatedByInput = {
@@ -127263,6 +128809,7 @@ export namespace Prisma {
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutLocationInput = {
@@ -127303,6 +128850,7 @@ export namespace Prisma {
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutLocationInput = {
@@ -128399,6 +129947,7 @@ export namespace Prisma {
     client?: CustomerCreateNestedOneWithoutVersementsInput
     supplier?: SupplierCreateNestedOneWithoutVersementsInput
     purchaseInvoice?: PurchaseInvoiceCreateNestedOneWithoutPaymentsInput
+    clientAllocations?: ClientPaymentAllocationCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementUncheckedCreateWithoutTransferInput = {
@@ -128416,6 +129965,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     opId?: string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementCreateOrConnectWithoutTransferInput = {
@@ -130753,6 +132303,7 @@ export namespace Prisma {
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutClientInput = {
@@ -130793,6 +132344,7 @@ export namespace Prisma {
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutClientInput = {
@@ -130889,6 +132441,7 @@ export namespace Prisma {
     supplier?: SupplierCreateNestedOneWithoutVersementsInput
     transfer?: TransferCreateNestedOneWithoutVersementsInput
     purchaseInvoice?: PurchaseInvoiceCreateNestedOneWithoutPaymentsInput
+    clientAllocations?: ClientPaymentAllocationCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementUncheckedCreateWithoutClientInput = {
@@ -130906,6 +132459,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     opId?: string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementCreateOrConnectWithoutClientInput = {
@@ -131629,6 +133183,7 @@ export namespace Prisma {
     client?: CustomerCreateNestedOneWithoutVersementsInput
     transfer?: TransferCreateNestedOneWithoutVersementsInput
     purchaseInvoice?: PurchaseInvoiceCreateNestedOneWithoutPaymentsInput
+    clientAllocations?: ClientPaymentAllocationCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementUncheckedCreateWithoutSupplierInput = {
@@ -131646,6 +133201,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     opId?: string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementCreateOrConnectWithoutSupplierInput = {
@@ -134441,6 +135997,7 @@ export namespace Prisma {
     source?: SaleCreateNestedOneWithoutChildrenInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutChildrenInput = {
@@ -134481,6 +136038,7 @@ export namespace Prisma {
     opId?: string | null
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutChildrenInput = {
@@ -134526,6 +136084,7 @@ export namespace Prisma {
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutSourceInput = {
@@ -134566,6 +136125,7 @@ export namespace Prisma {
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutSourceInput = {
@@ -134653,6 +136213,25 @@ export namespace Prisma {
 
   export type ClientReturnCreateManySaleInputEnvelope = {
     data: ClientReturnCreateManySaleInput | ClientReturnCreateManySaleInput[]
+  }
+
+  export type ClientPaymentAllocationCreateWithoutSaleInput = {
+    amount: Decimal | DecimalJsLike | number | string
+    payment: VersementCreateNestedOneWithoutClientAllocationsInput
+  }
+
+  export type ClientPaymentAllocationUncheckedCreateWithoutSaleInput = {
+    paymentId: string
+    amount: Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationCreateOrConnectWithoutSaleInput = {
+    where: ClientPaymentAllocationWhereUniqueInput
+    create: XOR<ClientPaymentAllocationCreateWithoutSaleInput, ClientPaymentAllocationUncheckedCreateWithoutSaleInput>
+  }
+
+  export type ClientPaymentAllocationCreateManySaleInputEnvelope = {
+    data: ClientPaymentAllocationCreateManySaleInput | ClientPaymentAllocationCreateManySaleInput[]
   }
 
   export type CompanyUpsertWithoutSalesInput = {
@@ -135136,6 +136715,7 @@ export namespace Prisma {
     source?: SaleUpdateOneWithoutChildrenNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutChildrenInput = {
@@ -135176,6 +136756,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUpsertWithWhereUniqueWithoutSourceInput = {
@@ -135224,6 +136805,31 @@ export namespace Prisma {
   export type ClientReturnUpdateManyWithWhereWithoutSaleInput = {
     where: ClientReturnScalarWhereInput
     data: XOR<ClientReturnUpdateManyMutationInput, ClientReturnUncheckedUpdateManyWithoutSaleInput>
+  }
+
+  export type ClientPaymentAllocationUpsertWithWhereUniqueWithoutSaleInput = {
+    where: ClientPaymentAllocationWhereUniqueInput
+    update: XOR<ClientPaymentAllocationUpdateWithoutSaleInput, ClientPaymentAllocationUncheckedUpdateWithoutSaleInput>
+    create: XOR<ClientPaymentAllocationCreateWithoutSaleInput, ClientPaymentAllocationUncheckedCreateWithoutSaleInput>
+  }
+
+  export type ClientPaymentAllocationUpdateWithWhereUniqueWithoutSaleInput = {
+    where: ClientPaymentAllocationWhereUniqueInput
+    data: XOR<ClientPaymentAllocationUpdateWithoutSaleInput, ClientPaymentAllocationUncheckedUpdateWithoutSaleInput>
+  }
+
+  export type ClientPaymentAllocationUpdateManyWithWhereWithoutSaleInput = {
+    where: ClientPaymentAllocationScalarWhereInput
+    data: XOR<ClientPaymentAllocationUpdateManyMutationInput, ClientPaymentAllocationUncheckedUpdateManyWithoutSaleInput>
+  }
+
+  export type ClientPaymentAllocationScalarWhereInput = {
+    AND?: ClientPaymentAllocationScalarWhereInput | ClientPaymentAllocationScalarWhereInput[]
+    OR?: ClientPaymentAllocationScalarWhereInput[]
+    NOT?: ClientPaymentAllocationScalarWhereInput | ClientPaymentAllocationScalarWhereInput[]
+    paymentId?: StringFilter<"ClientPaymentAllocation"> | string
+    saleId?: StringFilter<"ClientPaymentAllocation"> | string
+    amount?: DecimalFilter<"ClientPaymentAllocation"> | Decimal | DecimalJsLike | number | string
   }
 
   export type CompanyCreateWithoutOrderGroupsInput = {
@@ -135496,6 +137102,7 @@ export namespace Prisma {
     source?: SaleCreateNestedOneWithoutChildrenInput
     children?: SaleCreateNestedManyWithoutSourceInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutLinesInput = {
@@ -135536,6 +137143,7 @@ export namespace Prisma {
     opId?: string | null
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutLinesInput = {
@@ -135663,6 +137271,7 @@ export namespace Prisma {
     source?: SaleUpdateOneWithoutChildrenNestedInput
     children?: SaleUpdateManyWithoutSourceNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutLinesInput = {
@@ -135703,6 +137312,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type ProductUpsertWithoutSaleLinesInput = {
@@ -136010,6 +137620,7 @@ export namespace Prisma {
     source?: SaleCreateNestedOneWithoutChildrenInput
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutReturnsInput = {
@@ -136050,6 +137661,7 @@ export namespace Prisma {
     opId?: string | null
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutReturnsInput = {
@@ -136410,6 +138022,7 @@ export namespace Prisma {
     source?: SaleUpdateOneWithoutChildrenNestedInput
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutReturnsInput = {
@@ -136450,6 +138063,7 @@ export namespace Prisma {
     opId?: NullableStringFieldUpdateOperationsInput | string | null
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type StoreUpsertWithoutClientReturnsInput = {
@@ -137104,6 +138718,7 @@ export namespace Prisma {
     children?: SaleCreateNestedManyWithoutSourceInput
     lines?: SaleLineCreateNestedManyWithoutSaleInput
     returns?: ClientReturnCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationCreateNestedManyWithoutSaleInput
   }
 
   export type SaleUncheckedCreateWithoutTourneeInput = {
@@ -137144,6 +138759,7 @@ export namespace Prisma {
     children?: SaleUncheckedCreateNestedManyWithoutSourceInput
     lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
     returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutSaleInput
   }
 
   export type SaleCreateOrConnectWithoutTourneeInput = {
@@ -139147,6 +140763,7 @@ export namespace Prisma {
     client?: CustomerCreateNestedOneWithoutVersementsInput
     supplier?: SupplierCreateNestedOneWithoutVersementsInput
     transfer?: TransferCreateNestedOneWithoutVersementsInput
+    clientAllocations?: ClientPaymentAllocationCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementUncheckedCreateWithoutPurchaseInvoiceInput = {
@@ -139164,6 +140781,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     opId?: string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type VersementCreateOrConnectWithoutPurchaseInvoiceInput = {
@@ -142565,6 +144183,25 @@ export namespace Prisma {
     create: XOR<PurchaseInvoiceCreateWithoutPaymentsInput, PurchaseInvoiceUncheckedCreateWithoutPaymentsInput>
   }
 
+  export type ClientPaymentAllocationCreateWithoutPaymentInput = {
+    amount: Decimal | DecimalJsLike | number | string
+    sale: SaleCreateNestedOneWithoutPaymentAllocationsInput
+  }
+
+  export type ClientPaymentAllocationUncheckedCreateWithoutPaymentInput = {
+    saleId: string
+    amount: Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationCreateOrConnectWithoutPaymentInput = {
+    where: ClientPaymentAllocationWhereUniqueInput
+    create: XOR<ClientPaymentAllocationCreateWithoutPaymentInput, ClientPaymentAllocationUncheckedCreateWithoutPaymentInput>
+  }
+
+  export type ClientPaymentAllocationCreateManyPaymentInputEnvelope = {
+    data: ClientPaymentAllocationCreateManyPaymentInput | ClientPaymentAllocationCreateManyPaymentInput[]
+  }
+
   export type CompanyUpsertWithoutVersementsInput = {
     update: XOR<CompanyUpdateWithoutVersementsInput, CompanyUncheckedUpdateWithoutVersementsInput>
     create: XOR<CompanyCreateWithoutVersementsInput, CompanyUncheckedCreateWithoutVersementsInput>
@@ -142914,6 +144551,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lines?: PurchaseLineUncheckedUpdateManyWithoutInvoiceNestedInput
     returns?: SupplierReturnUncheckedUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type ClientPaymentAllocationUpsertWithWhereUniqueWithoutPaymentInput = {
+    where: ClientPaymentAllocationWhereUniqueInput
+    update: XOR<ClientPaymentAllocationUpdateWithoutPaymentInput, ClientPaymentAllocationUncheckedUpdateWithoutPaymentInput>
+    create: XOR<ClientPaymentAllocationCreateWithoutPaymentInput, ClientPaymentAllocationUncheckedCreateWithoutPaymentInput>
+  }
+
+  export type ClientPaymentAllocationUpdateWithWhereUniqueWithoutPaymentInput = {
+    where: ClientPaymentAllocationWhereUniqueInput
+    data: XOR<ClientPaymentAllocationUpdateWithoutPaymentInput, ClientPaymentAllocationUncheckedUpdateWithoutPaymentInput>
+  }
+
+  export type ClientPaymentAllocationUpdateManyWithWhereWithoutPaymentInput = {
+    where: ClientPaymentAllocationScalarWhereInput
+    data: XOR<ClientPaymentAllocationUpdateManyMutationInput, ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentInput>
   }
 
   export type CompanyCreateWithoutDailyClosesInput = {
@@ -147390,6 +149043,274 @@ export namespace Prisma {
     adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
+  export type VersementCreateWithoutClientAllocationsInput = {
+    id?: string
+    seasonId?: string | null
+    kind: string
+    locationId?: string | null
+    tourneeId?: string | null
+    amount: Decimal | DecimalJsLike | number | string
+    date?: Date | string
+    notes?: string | null
+    createdAt?: Date | string
+    opId?: string | null
+    company: CompanyCreateNestedOneWithoutVersementsInput
+    client?: CustomerCreateNestedOneWithoutVersementsInput
+    supplier?: SupplierCreateNestedOneWithoutVersementsInput
+    transfer?: TransferCreateNestedOneWithoutVersementsInput
+    purchaseInvoice?: PurchaseInvoiceCreateNestedOneWithoutPaymentsInput
+  }
+
+  export type VersementUncheckedCreateWithoutClientAllocationsInput = {
+    id?: string
+    companyId: string
+    seasonId?: string | null
+    kind: string
+    clientId?: string | null
+    supplierId?: string | null
+    transferId?: string | null
+    purchaseInvoiceId?: string | null
+    locationId?: string | null
+    tourneeId?: string | null
+    amount: Decimal | DecimalJsLike | number | string
+    date?: Date | string
+    notes?: string | null
+    createdAt?: Date | string
+    opId?: string | null
+  }
+
+  export type VersementCreateOrConnectWithoutClientAllocationsInput = {
+    where: VersementWhereUniqueInput
+    create: XOR<VersementCreateWithoutClientAllocationsInput, VersementUncheckedCreateWithoutClientAllocationsInput>
+  }
+
+  export type SaleCreateWithoutPaymentAllocationsInput = {
+    id?: string
+    receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
+    seasonId?: string | null
+    kind: string
+    status?: string
+    channel?: string
+    number: string
+    salesVanId?: string | null
+    deliveredById?: string | null
+    remise?: Decimal | DecimalJsLike | number | string
+    total?: Decimal | DecimalJsLike | number | string
+    paid?: Decimal | DecimalJsLike | number | string
+    offList?: boolean
+    qrScanned?: boolean
+    isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
+    saleLat?: number | null
+    saleLng?: number | null
+    saleDistM?: number | null
+    confirmedAt?: Date | string | null
+    notes?: string | null
+    date?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    opId?: string | null
+    company: CompanyCreateNestedOneWithoutSalesInput
+    client?: CustomerCreateNestedOneWithoutSalesInput
+    location?: StoreCreateNestedOneWithoutSalesInput
+    tier?: PriceTierCreateNestedOneWithoutSalesInput
+    createdBy?: UserCreateNestedOneWithoutCreatedSalesInput
+    tournee?: TourneeCreateNestedOneWithoutSalesInput
+    source?: SaleCreateNestedOneWithoutChildrenInput
+    children?: SaleCreateNestedManyWithoutSourceInput
+    lines?: SaleLineCreateNestedManyWithoutSaleInput
+    returns?: ClientReturnCreateNestedManyWithoutSaleInput
+  }
+
+  export type SaleUncheckedCreateWithoutPaymentAllocationsInput = {
+    id?: string
+    companyId: string
+    receiptDesign?: string | null
+    sameDayPaymentPending?: boolean
+    receiptOldDebt?: Decimal | DecimalJsLike | number | string | null
+    seasonId?: string | null
+    kind: string
+    status?: string
+    channel?: string
+    number: string
+    clientId?: string | null
+    locationId?: string | null
+    tierId?: string | null
+    createdById?: string | null
+    salesVanId?: string | null
+    deliveredById?: string | null
+    tourneeId?: string | null
+    sourceId?: string | null
+    remise?: Decimal | DecimalJsLike | number | string
+    total?: Decimal | DecimalJsLike | number | string
+    paid?: Decimal | DecimalJsLike | number | string
+    offList?: boolean
+    qrScanned?: boolean
+    isPortal?: boolean
+    staffDraftEditable?: boolean | null
+    orderPricingMode?: string | null
+    saleLat?: number | null
+    saleLng?: number | null
+    saleDistM?: number | null
+    confirmedAt?: Date | string | null
+    notes?: string | null
+    date?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    opId?: string | null
+    children?: SaleUncheckedCreateNestedManyWithoutSourceInput
+    lines?: SaleLineUncheckedCreateNestedManyWithoutSaleInput
+    returns?: ClientReturnUncheckedCreateNestedManyWithoutSaleInput
+  }
+
+  export type SaleCreateOrConnectWithoutPaymentAllocationsInput = {
+    where: SaleWhereUniqueInput
+    create: XOR<SaleCreateWithoutPaymentAllocationsInput, SaleUncheckedCreateWithoutPaymentAllocationsInput>
+  }
+
+  export type VersementUpsertWithoutClientAllocationsInput = {
+    update: XOR<VersementUpdateWithoutClientAllocationsInput, VersementUncheckedUpdateWithoutClientAllocationsInput>
+    create: XOR<VersementCreateWithoutClientAllocationsInput, VersementUncheckedCreateWithoutClientAllocationsInput>
+    where?: VersementWhereInput
+  }
+
+  export type VersementUpdateToOneWithWhereWithoutClientAllocationsInput = {
+    where?: VersementWhereInput
+    data: XOR<VersementUpdateWithoutClientAllocationsInput, VersementUncheckedUpdateWithoutClientAllocationsInput>
+  }
+
+  export type VersementUpdateWithoutClientAllocationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    locationId?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    opId?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: CompanyUpdateOneRequiredWithoutVersementsNestedInput
+    client?: CustomerUpdateOneWithoutVersementsNestedInput
+    supplier?: SupplierUpdateOneWithoutVersementsNestedInput
+    transfer?: TransferUpdateOneWithoutVersementsNestedInput
+    purchaseInvoice?: PurchaseInvoiceUpdateOneWithoutPaymentsNestedInput
+  }
+
+  export type VersementUncheckedUpdateWithoutClientAllocationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    supplierId?: NullableStringFieldUpdateOperationsInput | string | null
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    locationId?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    opId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type SaleUpsertWithoutPaymentAllocationsInput = {
+    update: XOR<SaleUpdateWithoutPaymentAllocationsInput, SaleUncheckedUpdateWithoutPaymentAllocationsInput>
+    create: XOR<SaleCreateWithoutPaymentAllocationsInput, SaleUncheckedCreateWithoutPaymentAllocationsInput>
+    where?: SaleWhereInput
+  }
+
+  export type SaleUpdateToOneWithWhereWithoutPaymentAllocationsInput = {
+    where?: SaleWhereInput
+    data: XOR<SaleUpdateWithoutPaymentAllocationsInput, SaleUncheckedUpdateWithoutPaymentAllocationsInput>
+  }
+
+  export type SaleUpdateWithoutPaymentAllocationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    channel?: StringFieldUpdateOperationsInput | string
+    number?: StringFieldUpdateOperationsInput | string
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
+    remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    offList?: BoolFieldUpdateOperationsInput | boolean
+    qrScanned?: BoolFieldUpdateOperationsInput | boolean
+    isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
+    saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    opId?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: CompanyUpdateOneRequiredWithoutSalesNestedInput
+    client?: CustomerUpdateOneWithoutSalesNestedInput
+    location?: StoreUpdateOneWithoutSalesNestedInput
+    tier?: PriceTierUpdateOneWithoutSalesNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedSalesNestedInput
+    tournee?: TourneeUpdateOneWithoutSalesNestedInput
+    source?: SaleUpdateOneWithoutChildrenNestedInput
+    children?: SaleUpdateManyWithoutSourceNestedInput
+    lines?: SaleLineUpdateManyWithoutSaleNestedInput
+    returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+  }
+
+  export type SaleUncheckedUpdateWithoutPaymentAllocationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
+    sameDayPaymentPending?: BoolFieldUpdateOperationsInput | boolean
+    receiptOldDebt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    seasonId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    channel?: StringFieldUpdateOperationsInput | string
+    number?: StringFieldUpdateOperationsInput | string
+    clientId?: NullableStringFieldUpdateOperationsInput | string | null
+    locationId?: NullableStringFieldUpdateOperationsInput | string | null
+    tierId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    salesVanId?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveredById?: NullableStringFieldUpdateOperationsInput | string | null
+    tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceId?: NullableStringFieldUpdateOperationsInput | string | null
+    remise?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    paid?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    offList?: BoolFieldUpdateOperationsInput | boolean
+    qrScanned?: BoolFieldUpdateOperationsInput | boolean
+    isPortal?: BoolFieldUpdateOperationsInput | boolean
+    staffDraftEditable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    orderPricingMode?: NullableStringFieldUpdateOperationsInput | string | null
+    saleLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    saleLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    saleDistM?: NullableFloatFieldUpdateOperationsInput | number | null
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    opId?: NullableStringFieldUpdateOperationsInput | string | null
+    children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
+    lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
+    returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+  }
+
   export type UserCreateManyCompanyInput = {
     id?: string
     username: string
@@ -148735,6 +150656,7 @@ export namespace Prisma {
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutCompanyInput = {
@@ -148775,6 +150697,7 @@ export namespace Prisma {
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateManyWithoutCompanyInput = {
@@ -149202,6 +151125,7 @@ export namespace Prisma {
     supplier?: SupplierUpdateOneWithoutVersementsNestedInput
     transfer?: TransferUpdateOneWithoutVersementsNestedInput
     purchaseInvoice?: PurchaseInvoiceUpdateOneWithoutPaymentsNestedInput
+    clientAllocations?: ClientPaymentAllocationUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateWithoutCompanyInput = {
@@ -149219,6 +151143,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateManyWithoutCompanyInput = {
@@ -150131,6 +152056,7 @@ export namespace Prisma {
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutTierInput = {
@@ -150171,6 +152097,7 @@ export namespace Prisma {
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateManyWithoutTierInput = {
@@ -151330,6 +153257,7 @@ export namespace Prisma {
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutCreatedByInput = {
@@ -151370,6 +153298,7 @@ export namespace Prisma {
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateManyWithoutCreatedByInput = {
@@ -151946,6 +153875,7 @@ export namespace Prisma {
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutLocationInput = {
@@ -151986,6 +153916,7 @@ export namespace Prisma {
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateManyWithoutLocationInput = {
@@ -152513,6 +154444,7 @@ export namespace Prisma {
     client?: CustomerUpdateOneWithoutVersementsNestedInput
     supplier?: SupplierUpdateOneWithoutVersementsNestedInput
     purchaseInvoice?: PurchaseInvoiceUpdateOneWithoutPaymentsNestedInput
+    clientAllocations?: ClientPaymentAllocationUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateWithoutTransferInput = {
@@ -152530,6 +154462,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateManyWithoutTransferInput = {
@@ -152814,6 +154747,7 @@ export namespace Prisma {
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutClientInput = {
@@ -152854,6 +154788,7 @@ export namespace Prisma {
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateManyWithoutClientInput = {
@@ -152985,6 +154920,7 @@ export namespace Prisma {
     supplier?: SupplierUpdateOneWithoutVersementsNestedInput
     transfer?: TransferUpdateOneWithoutVersementsNestedInput
     purchaseInvoice?: PurchaseInvoiceUpdateOneWithoutPaymentsNestedInput
+    clientAllocations?: ClientPaymentAllocationUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateWithoutClientInput = {
@@ -153002,6 +154938,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateManyWithoutClientInput = {
@@ -153305,6 +155242,7 @@ export namespace Prisma {
     client?: CustomerUpdateOneWithoutVersementsNestedInput
     transfer?: TransferUpdateOneWithoutVersementsNestedInput
     purchaseInvoice?: PurchaseInvoiceUpdateOneWithoutPaymentsNestedInput
+    clientAllocations?: ClientPaymentAllocationUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateWithoutSupplierInput = {
@@ -153322,6 +155260,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateManyWithoutSupplierInput = {
@@ -153995,6 +155934,11 @@ export namespace Prisma {
     opId?: string | null
   }
 
+  export type ClientPaymentAllocationCreateManySaleInput = {
+    paymentId: string
+    amount: Decimal | DecimalJsLike | number | string
+  }
+
   export type SaleUpdateWithoutSourceInput = {
     id?: StringFieldUpdateOperationsInput | string
     receiptDesign?: NullableStringFieldUpdateOperationsInput | string | null
@@ -154033,6 +155977,7 @@ export namespace Prisma {
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutSourceInput = {
@@ -154073,6 +156018,7 @@ export namespace Prisma {
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateManyWithoutSourceInput = {
@@ -154199,6 +156145,21 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type ClientPaymentAllocationUpdateWithoutSaleInput = {
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    payment?: VersementUpdateOneRequiredWithoutClientAllocationsNestedInput
+  }
+
+  export type ClientPaymentAllocationUncheckedUpdateWithoutSaleInput = {
+    paymentId?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationUncheckedUpdateManyWithoutSaleInput = {
+    paymentId?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
   }
 
   export type ClientReturnLineCreateManyRetInput = {
@@ -154348,6 +156309,7 @@ export namespace Prisma {
     children?: SaleUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateWithoutTourneeInput = {
@@ -154388,6 +156350,7 @@ export namespace Prisma {
     children?: SaleUncheckedUpdateManyWithoutSourceNestedInput
     lines?: SaleLineUncheckedUpdateManyWithoutSaleNestedInput
     returns?: ClientReturnUncheckedUpdateManyWithoutSaleNestedInput
+    paymentAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutSaleNestedInput
   }
 
   export type SaleUncheckedUpdateManyWithoutTourneeInput = {
@@ -154673,6 +156636,7 @@ export namespace Prisma {
     client?: CustomerUpdateOneWithoutVersementsNestedInput
     supplier?: SupplierUpdateOneWithoutVersementsNestedInput
     transfer?: TransferUpdateOneWithoutVersementsNestedInput
+    clientAllocations?: ClientPaymentAllocationUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateWithoutPurchaseInvoiceInput = {
@@ -154690,6 +156654,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     opId?: NullableStringFieldUpdateOperationsInput | string | null
+    clientAllocations?: ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type VersementUncheckedUpdateManyWithoutPurchaseInvoiceInput = {
@@ -154875,6 +156840,26 @@ export namespace Prisma {
     paidAt?: DateTimeFieldUpdateOperationsInput | Date | string
     expenseId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientPaymentAllocationCreateManyPaymentInput = {
+    saleId: string
+    amount: Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationUpdateWithoutPaymentInput = {
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sale?: SaleUpdateOneRequiredWithoutPaymentAllocationsNestedInput
+  }
+
+  export type ClientPaymentAllocationUncheckedUpdateWithoutPaymentInput = {
+    saleId?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type ClientPaymentAllocationUncheckedUpdateManyWithoutPaymentInput = {
+    saleId?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
   }
 
   export type ThreePackItemCreateManyRuleInput = {

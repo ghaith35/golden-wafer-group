@@ -47,6 +47,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const season = await ensureSeasonFor(session.companyId, date);
     const row = await prisma.$transaction(async (tx) => {
+      const supplier = await tx.supplier.updateMany({
+        where: { id: invoice.supplierId, companyId: session.companyId, balance: { gte: d.amount } },
+        data: { balance: { decrement: d.amount } },
+      });
+      if (!supplier.count) throw Object.assign(new Error("overpayment"), { status: 409 });
+      const activeInvoice = await tx.purchaseInvoice.findFirst({
+        where: { id: invoice.id, companyId: session.companyId, supplierId: invoice.supplierId },
+        select: { total: true, paid: true },
+      });
+      if (!activeInvoice || Number(activeInvoice.paid) + d.amount > Number(activeInvoice.total) + 1e-9) {
+        throw Object.assign(new Error("overpayment"), { status: 409 });
+      }
       const v = await tx.versement.create({
         data: {
           companyId: session.companyId,
@@ -59,7 +71,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           notes: d.notes ?? null,
         },
       });
-      await tx.supplier.update({ where: { id: invoice.supplierId }, data: { balance: { decrement: d.amount } } });
       await tx.purchaseInvoice.update({ where: { id: invoice.id }, data: { paid: { increment: d.amount } } });
       return tx.versement.findUniqueOrThrow({ where: { id: v.id }, include: { supplier: true } });
     });

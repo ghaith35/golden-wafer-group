@@ -48,11 +48,15 @@ function txCapture() {
     },
     clientReturnLine: { create: vi.fn(async (a: any) => a.data) },
     product: { findMany: prisma.product.findMany, update: vi.fn(async (a: any) => { calls.prodUpdates.push(a); return {}; }) },
-    customer: { update: vi.fn(async (a: any) => { calls.custUpdates.push(a); return {}; }) },
+    customer: {
+      findUniqueOrThrow: vi.fn(async () => ({ balance: 200 })),
+      update: vi.fn(async (a: any) => { calls.custUpdates.push(a); return {}; }),
+    },
     sale: {
       findFirst: prisma.sale.findFirst,
       findUniqueOrThrow: prisma.sale.findFirst,
-      findMany: prisma.sale.findMany,
+      findMany: vi.fn(async (args) => args.select?.paymentAllocations ? [] : prisma.sale.findMany(args)),
+      fields: { paid: "paid" },
       update: vi.fn(async (a: any) => { calls.saleUpdates.push(a); return {}; }),
     },
   };

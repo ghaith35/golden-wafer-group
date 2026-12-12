@@ -1,6 +1,17 @@
 import type { Prisma } from "@prisma/client";
 import { money2 } from "@/lib/employees/payroll";
 
+type DebtDocumentRow = {
+  id: string;
+  number: string;
+  kind: string;
+  date: Date;
+  total: unknown;
+  paid: unknown;
+  paymentAllocations: { amount: unknown }[];
+  children: { id: string; number: string; kind: string; paid: unknown }[];
+};
+
 export async function clientDebtDocuments(db: Pick<Prisma.TransactionClient, "sale">, companyId: string, clientId: string, balance: number) {
   const sales = await db.sale.findMany({
     where: {
@@ -11,6 +22,7 @@ export async function clientDebtDocuments(db: Pick<Prisma.TransactionClient, "sa
     orderBy: [{ date: "asc" }, { createdAt: "asc" }, { id: "asc" }],
     select: {
       id: true, number: true, kind: true, date: true, total: true, paid: true,
+      paymentAllocations: { select: { amount: true } },
       children: {
         where: { companyId, clientId, kind: "INVOICE", status: "INVOICED" },
         select: { id: true, number: true, kind: true, paid: true },
@@ -18,15 +30,21 @@ export async function clientDebtDocuments(db: Pick<Prisma.TransactionClient, "sa
       },
     },
   });
-  const open = sales.flatMap(({ id, number, kind, date, total, paid, children }) => {
+  return reconcileClientDebtDocuments(sales, balance);
+}
+
+export function reconcileClientDebtDocuments(sales: DebtDocumentRow[], balance: number) {
+  const open = sales.flatMap(({ id, number, kind, date, total, paid, children, paymentAllocations }) => {
     const recordedPaid = Math.max(Number(paid), ...children.map((invoice) => Number(invoice.paid)));
-    const due = money2(Number(total) - recordedPaid);
-    if (due <= 0) return [];
+    const allocated = money2(paymentAllocations.reduce((sum, allocation) => sum + Number(allocation.amount), 0));
+    const unallocatedDue = money2(Number(total) - recordedPaid);
+    if (unallocatedDue <= 0) return [];
+    const due = Math.max(0, money2(unallocatedDue - allocated));
     const invoice = children[0];
     return [{
-      id: invoice?.id ?? id,
+      id: invoice?.id ?? id, saleId: id,
       number: invoice?.number ?? number, kind: invoice?.kind ?? kind, date: date.toISOString(),
-      total: Number(total), paid: recordedPaid, due,
+      total: Number(total), paid: money2(recordedPaid + allocated), due, accountPaid: allocated,
     }];
   });
   // Account collections are versements, separate from cash received at sale.
@@ -35,6 +53,6 @@ export async function clientDebtDocuments(db: Pick<Prisma.TransactionClient, "sa
   return open.map((document) => {
     const applied = Math.min(document.due, credit);
     credit = money2(credit - applied);
-    return { ...document, paid: money2(document.paid + applied), due: money2(document.due - applied) };
+    return { ...document, paid: money2(document.paid + applied), accountPaid: money2(document.accountPaid + applied), due: money2(document.due - applied) };
   });
 }

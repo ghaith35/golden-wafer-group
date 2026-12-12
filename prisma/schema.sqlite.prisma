@@ -777,6 +777,7 @@ model Sale {
 
   lines   SaleLine[]
   returns ClientReturn[]
+  paymentAllocations ClientPaymentAllocation[]
 
   /// Offline idempotency key: the sync opId that created this document.
   /// Unique per company → an offline sale can never be double-applied.
@@ -1381,6 +1382,8 @@ model Versement {
   /// Offline idempotency key: the sync opId that created this payment.
   opId String?
 
+  clientAllocations ClientPaymentAllocation[]
+
   @@unique([companyId, opId])
   @@index([companyId, date])
   @@index([companyId, clientId])
@@ -1694,4 +1697,16 @@ model AdminNotificationMute {
 
   @@id([companyId, role, kind])
   @@map("admin_notification_mutes")
+}
+
+model ClientPaymentAllocation {
+  paymentId String
+  saleId    String
+  amount    Decimal
+  payment   Versement @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  sale      Sale      @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@id([paymentId, saleId])
+  @@index([saleId])
+  @@map("client_payment_allocations")
 }

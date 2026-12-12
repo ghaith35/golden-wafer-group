@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -84,6 +85,8 @@ it("collects a scoped debt once, reconciles the oldest invoice, and keeps sale c
     ["CLIENT_PAYMENT", van.id, 100], ["CLIENT_PAYMENT", van.id, 80],
   ]);
   expect(Number((await prisma.sale.findUniqueOrThrow({ where: { id: delivery.id } })).paid)).toBe(0);
+  const settled = await adminDebts(new Request("http://localhost/api/debts/clients?search=Shop&status=settled"));
+  expect((await settled.json()).rows).toMatchObject([{ id: client.id, balance: 0, openDocs: 0, status: "settled" }]);
 });
 
 it("posts the unpaid amount on save and reduces it when the livreur records more cash", async () => {
@@ -139,6 +142,45 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
   expect(await (await collect(15)).json()).toEqual({ paid: 165, remaining: 25 });
   expect(await (await collect(15)).json()).toEqual({ paid: 165, remaining: 25 });
   expect(await (await route.GET(new Request(debtUrl))).json()).toMatchObject({ balance: 25, documents: [{ due: 25 }] });
+
+  const { handleSync } = await import("@/lib/sync/engine");
+  const deviceToken = "driver-debt-sync-test";
+  await prisma.device.create({ data: {
+    companyId, userId, locationId, label: "Phone",
+    tokenHash: createHash("sha256").update(deviceToken).digest("hex"),
+  } });
+  const syncPayment = (opId: string, amount: number) => handleSync({
+    deviceToken, pull: false,
+    ops: [{ kind: "versement", opId, payload: { kind: "CLIENT_PAYMENT", clientId, amount } }],
+  });
+  expect((await syncPayment("offline-overpayment", 26)).applied).toMatchObject([
+    { ok: false, error: "overpayment", permanent: true },
+  ]);
+  const applied = (await syncPayment("offline-clear-debt", 25)).applied;
+  expect(applied).toMatchObject([{ ok: true }]);
+  expect((await syncPayment("offline-clear-debt", 25)).applied).toEqual(applied);
+  expect((await syncPayment("offline-duplicate-collection", 25)).applied).toMatchObject([
+    { ok: false, error: "overpayment", permanent: true },
+  ]);
+  expect(Number((await prisma.customer.findUniqueOrThrow({ where: { id: clientId } })).balance)).toBe(0);
+  const payments = await prisma.versement.findMany({ where: { companyId, clientId }, orderBy: { opId: "asc" } });
+  expect(payments.map(({ opId }) => opId)).toEqual(["account-pay-1", "offline-clear-debt"]);
+  const allocations = await prisma.clientPaymentAllocation.findMany({ where: { saleId: ticket.id } });
+  expect(allocations.map(({ amount }) => Number(amount)).sort((a, b) => a - b)).toEqual([10, 25]);
+  const { updateTicket, cancelSale } = await import("@/lib/sales/service");
+  await expect(updateTicket(companyId, ticket.id, {
+    clientId, locationId, channel: "VAN", paid: 200, lines: [{ productId, qty: 2 }],
+  })).rejects.toMatchObject({ message: "debt_payment_allocated" });
+  await expect(cancelSale(companyId, ticket.id)).rejects.toMatchObject({ message: "debt_payment_allocated" });
+  expect(await prisma.sale.findUniqueOrThrow({ where: { id: ticket.id } })).toMatchObject({ status: "DELIVERED" });
+
+  const cash = await import("@/app/api/versements/route");
+  const newCash = await cash.POST(new Request("http://localhost/api/versements", {
+    method: "POST",
+    body: JSON.stringify({ kind: "CLIENT_PAYMENT", clientId, amount: 25 }),
+  }));
+  expect(newCash.status).toBe(409);
+  expect(Number((await prisma.customer.findUniqueOrThrow({ where: { id: clientId } })).balance)).toBe(0);
 });
 
 it("books a ticket pending under the old rule once even if it is still the sale day", async () => {

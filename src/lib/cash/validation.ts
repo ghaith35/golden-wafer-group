@@ -1,10 +1,12 @@
 import { z } from "zod";
 
+export const paymentAmountSchema = z.coerce.number().finite().positive().max(1e12).multipleOf(0.01);
+
 export const versementSchema = z.object({
   kind: z.enum(["CLIENT_PAYMENT", "SUPPLIER_PAYMENT"]),
   clientId: z.string().nullish(),
   supplierId: z.string().nullish(),
-  amount: z.coerce.number().finite().positive(),
+  amount: paymentAmountSchema,
   date: z.string().nullish(),
   notes: z.string().max(500).nullish(),
   /// Till attribution (set by the caller or inferred from the collector's van).

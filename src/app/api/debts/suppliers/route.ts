@@ -1,3 +1,4 @@
+import { requestOperationId } from "@/lib/sync/validation";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -70,7 +71,7 @@ export async function GET(req: Request) {
 
 const paySchema = z.object({
   supplierId: z.string().min(1),
-  amount: z.number().finite().positive().max(1e12),
+  amount: z.number().finite().positive().max(1e12).multipleOf(0.01),
   date: z.string().nullish(),
   notes: z.string().max(500).nullish(),
 });
@@ -84,17 +85,26 @@ export async function POST(req: Request) {
   const parsed = paySchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
   const { supplierId, amount } = parsed.data;
+  const opId = requestOperationId(req);
+  const companyId = session.companyId;
+  const replay = async () => {
+    if (!opId) return null;
+    const payment = await prisma.versement.findUnique({ where: { companyId_opId: { companyId, opId } } });
+    return payment?.kind === "SUPPLIER_PAYMENT" && payment.supplierId === supplierId && Number(payment.amount) === amount ? payment : null;
+  };
   const date = parsed.data.date ? new Date(parsed.data.date) : new Date();
   if (Number.isNaN(date.getTime())) return NextResponse.json({ error: "bad_date" }, { status: 400 });
 
   try {
+    const existing = await replay();
+    if (existing) return NextResponse.json({ ok: true, versementId: existing.id, applied: [] }, { status: 201 });
     const season = await ensureSeasonFor(session.companyId, date);
     const result = await prisma.$transaction(async (tx) => {
-      const s = await tx.supplier.findFirst({ where: { id: supplierId, companyId: session.companyId } });
-      if (!s) throw Object.assign(new Error("bad_supplier"), { status: 400 });
-      const balance = Number(s.balance);
-      if (amount > balance + 1e-9) throw Object.assign(new Error("overpayment"), { status: 400 });
-      if (balance <= 1e-9) throw Object.assign(new Error("no_balance"), { status: 400 });
+      const changed = await tx.supplier.updateMany({
+        where: { id: supplierId, companyId: session.companyId, balance: { gte: amount } },
+        data: { balance: { decrement: amount } },
+      });
+      if (!changed.count) throw Object.assign(new Error("overpayment"), { status: 409 });
 
       const docs = await tx.purchaseInvoice.findMany({
         where: { companyId: session.companyId, supplierId },
@@ -110,11 +120,11 @@ export async function POST(req: Request) {
           kind: "SUPPLIER_PAYMENT",
           supplierId,
           amount,
+          opId,
           date,
           notes: parsed.data.notes ?? null,
         },
       });
-      await tx.supplier.update({ where: { id: supplierId }, data: { balance: { decrement: amount } } });
 
       let remaining = amount;
       const applied: Array<{ invoiceId: string; number: string; amount: number }> = [];
@@ -130,6 +140,8 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ ok: true, ...result }, { status: 201 });
   } catch (e) {
+    const existing = await replay();
+    if (existing) return NextResponse.json({ ok: true, versementId: existing.id, applied: [] }, { status: 201 });
     const err = e as Error & { status?: number };
     return NextResponse.json({ error: err.message }, { status: err.status ?? 500 });
   }

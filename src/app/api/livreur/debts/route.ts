@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
+import { recordClientPayment } from "@/lib/debts/client-payments";
 import { clientDebtDocuments } from "@/lib/debts/client-documents";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
 import { dayBounds } from "@/lib/livreur/day-access";
@@ -78,22 +79,18 @@ export async function POST(request: Request) {
     }),
   ]);
   try {
-    const saved = await prisma.$transaction(async (tx) => {
-      const changed = await tx.customer.updateMany({
-        where: { ...where, balance: { gte: amount } },
-        data: { balance: { decrement: amount } },
-      });
-      if (!changed.count) return false;
-      const payment = await tx.versement.create({
-        data: { companyId, clientId, locationId: vanId, tourneeId: pickCurrentTour(tours)?.id, seasonId: season.id, kind: "CLIENT_PAYMENT", date, amount, opId },
-      });
-      if (sessionRole !== "Admin") await notifyPayment(tx, companyId, payment.id, access.userId, clientId, amount, date, payment.tourneeId ?? undefined);
-      return true;
+    await prisma.$transaction(async (tx) => {
+      const { payment, replay } = await recordClientPayment(tx, {
+        companyId, clientId, locationId: vanId, tourneeId: pickCurrentTour(tours)?.id, seasonId: season.id, date, amount, opId,
+      }, where);
+      if (!replay && sessionRole !== "Admin") {
+        await notifyPayment(tx, companyId, payment.id, access.userId, clientId, amount, date, payment.tourneeId ?? undefined);
+      }
     });
-    if (saved || await receipt()) return result();
-    return NextResponse.json({ error: "overpayment" }, { status: 409 });
+    return result();
   } catch (error) {
     if (await receipt()) return result();
+    if ((error as { status?: number }).status === 409) return NextResponse.json({ error: "overpayment" }, { status: 409 });
     console.error("Driver debt collection failed", error);
     return NextResponse.json({ error: "failed" }, { status: 500 });
   }

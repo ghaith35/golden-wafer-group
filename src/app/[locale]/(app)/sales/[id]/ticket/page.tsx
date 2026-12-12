@@ -36,9 +36,7 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
   const width = "80" as const; // thermal tickets are 80mm only
   const total = Number(sale.total);
   const paid = Number(sale.paid);
-  const due = sale.sameDayPaymentPending ? 0 : total - paid;
-  // Balance already includes this ticket → old debt = current − due.
-  const balance = Number(sale.client?.balance ?? 0);
+  const due = sale.sameDayPaymentPending || sale.status === "CANCELLED" ? 0 : total - paid;
   const qrDataUrl = await QRCode.toDataURL(
     JSON.stringify({ app: "distribuili", type: "ticket", n: sale.number }),
     { margin: 1, width: 160 }
@@ -57,8 +55,8 @@ export default async function TicketPrintPage({ params }: { params: Promise<{ lo
           total,
           paid,
           remise: Number(sale.remise ?? 0),
-          oldDebt: sale.receiptOldDebt != null ? Number(sale.receiptOldDebt) : sale.client ? balance - due : null,
-          newDebt: sale.receiptOldDebt != null ? Number(sale.receiptOldDebt) + due : sale.client ? balance : null,
+          oldDebt: sale.receiptOldDebt != null ? Number(sale.receiptOldDebt) : null,
+          newDebt: sale.receiptOldDebt != null ? Number(sale.receiptOldDebt) + due : null,
           client: sale.client ? { name: sale.client.name, code: sale.client.code, phone: sale.client.phone, tierName: sale.client.tier?.name ?? null } : null,
           location: sale.location ? { name: sale.location.name } : null,
           seller: sale.createdBy?.fullName ?? null,

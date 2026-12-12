@@ -2075,6 +2075,7 @@
     "invalid_credentials": "Identifiants incorrects",
     "rate_limited": "Trop de tentatives, réessayez plus tard",
     "overpaid": "Le montant payé dépasse le total",
+    "debt_payment_allocated": "Un règlement est déjà affecté à ce document. Régularisez le règlement avant de modifier ou annuler le document.",
     "overpayment": "Le paiement dépasse le dû",
     "no_van": "Aucune camionnette associée",
     "insufficient_stock": "Stock insuffisant",

@@ -1,3 +1,5 @@
+import { recordClientPayment } from "@/lib/debts/client-payments";
+import { requestOperationId } from "@/lib/sync/validation";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
@@ -36,6 +38,17 @@ export async function POST(req: Request) {
   const parsed = versementSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "validation_error", issues: parsed.error.issues }, { status: 400 });
   const d = parsed.data;
+  const opId = requestOperationId(req);
+  const companyId = session.companyId;
+  const replay = async () => {
+    if (!opId) return null;
+    const row = await prisma.versement.findUnique({
+      where: { companyId_opId: { companyId, opId } },
+      include: { client: true, supplier: true },
+    });
+    return row?.kind === d.kind && row.clientId === (d.clientId ?? null)
+      && row.supplierId === (d.supplierId ?? null) && Number(row.amount) === d.amount ? row : null;
+  };
   if (d.kind === "CLIENT_PAYMENT" && !d.clientId) return NextResponse.json({ error: "client_required" }, { status: 400 });
   if (d.kind === "SUPPLIER_PAYMENT" && !d.supplierId) return NextResponse.json({ error: "supplier_required" }, { status: 400 });
 
@@ -43,6 +56,8 @@ export async function POST(req: Request) {
   if (Number.isNaN(date.getTime())) return NextResponse.json({ error: "bad_date" }, { status: 400 });
 
   try {
+    const existing = await replay();
+    if (existing) return NextResponse.json(existing, { status: 201 });
     const season = await ensureSeasonFor(session.companyId, date);
     // Till attribution: explicit wins; else the collector's own van (+ today's tournee).
     let locationId = d.locationId ?? null;
@@ -77,37 +92,29 @@ export async function POST(req: Request) {
       if (!t) return NextResponse.json({ error: "bad_tournee" }, { status: 400 });
     }
     const row = await prisma.$transaction(async (tx) => {
-      const v = await tx.versement.create({
-        data: {
-          companyId: session.companyId,
-          seasonId: season.id,
-          kind: d.kind,
-          clientId: d.clientId ?? null,
-          supplierId: d.supplierId ?? null,
-          locationId,
-          tourneeId,
-          amount: d.amount,
-          date,
-          notes: d.notes ?? null,
-        },
-      });
+      const data = { companyId, seasonId: season.id, locationId, tourneeId, amount: d.amount, date, notes: d.notes ?? null, opId };
+      let paymentId: string;
       if (d.kind === "CLIENT_PAYMENT" && d.clientId) {
-        const c = await tx.customer.findFirst({ where: { id: d.clientId, companyId: session.companyId } });
-        if (!c) throw Object.assign(new Error("bad_client"), { status: 400 });
-        await tx.customer.update({ where: { id: c.id }, data: { balance: { decrement: d.amount } } });
-      }
-      if (d.kind === "SUPPLIER_PAYMENT" && d.supplierId) {
-        const s = await tx.supplier.findFirst({ where: { id: d.supplierId, companyId: session.companyId } });
-        if (!s) throw Object.assign(new Error("bad_supplier"), { status: 400 });
-        await tx.supplier.update({ where: { id: s.id }, data: { balance: { decrement: d.amount } } });
+        const { payment } = await recordClientPayment(tx, { ...data, clientId: d.clientId });
+        paymentId = payment.id;
+      } else {
+        const changed = await tx.supplier.updateMany({
+          where: { id: d.supplierId!, companyId, balance: { gte: d.amount } },
+          data: { balance: { decrement: d.amount } },
+        });
+        if (!changed.count) throw Object.assign(new Error("overpayment"), { status: 409 });
+        const payment = await tx.versement.create({ data: { ...data, kind: "SUPPLIER_PAYMENT", supplierId: d.supplierId } });
+        paymentId = payment.id;
       }
       return tx.versement.findUniqueOrThrow({
-        where: { id: v.id },
+        where: { id: paymentId },
         include: { client: true, supplier: true },
       });
     });
     return NextResponse.json(row, { status: 201 });
   } catch (e) {
+    const existing = await replay();
+    if (existing) return NextResponse.json(existing, { status: 201 });
     const err = e as Error & { status?: number };
     return NextResponse.json({ error: err.message }, { status: err.status ?? 500 });
   }
