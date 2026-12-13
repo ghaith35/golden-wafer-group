@@ -2,6 +2,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
+import { listClientDirectory } from "@/lib/clients/directory";
 import { ClientsClient } from "./ClientsClient";
 
 export default async function ClientsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -12,12 +13,7 @@ export default async function ClientsPage({ params }: { params: Promise<{ locale
   const t = await getTranslations("clients");
   const tc = await getTranslations("common");
   const [clients, secteurs, wilayas, tiers] = await Promise.all([
-    prisma.customer.findMany({
-      where: { companyId: session.companyId },
-      include: { tier: true, secteur: true, wilaya: true },
-      orderBy: { name: "asc" },
-      take: 500,
-    }),
+    listClientDirectory({ companyId: session.companyId }),
     prisma.secteur.findMany({ where: { companyId: session.companyId, isActive: true }, orderBy: { name: "asc" } }),
     prisma.wilaya.findMany({ orderBy: { code: "asc" } }),
     prisma.priceTier.findMany({ where: { companyId: session.companyId, isActive: true }, orderBy: { sortOrder: "asc" } }),

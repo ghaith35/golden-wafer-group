@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { FileDown, FileText } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -170,23 +171,35 @@ export function QrThermalPrint({
 
 /// Popup wrapper: fetches the batch for the given ids, then renders the strip.
 export function QrPrintModal({ ids, ui }: { ids: string[]; ui: Record<string, string> }) {
+  const t = useTranslations("errors");
   const [data, setData] = useState<{ company: Company | null; labels: Label[] } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const selection = ids.join(",");
 
   useEffect(() => {
-    let live = true;
-    const sp = new URLSearchParams();
-    sp.set("ids", ids.join(","));
-    fetch(`/api/clients/qr-batch?${sp}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (live && d) setData(d as { company: Company | null; labels: Label[] });
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [ids.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+    const controller = new AbortController();
+    async function load() {
+      const selected = selection.split(",").filter(Boolean);
+      const batchSize = 150;
+      const labels: Label[] = [];
+      let company: Company | null = null;
+      // Keep selected-ID URLs short and below the QR endpoint's batch limit.
+      for (let offset = 0; offset < selected.length; offset += batchSize) {
+        const query = new URLSearchParams({ ids: selected.slice(offset, offset + batchSize).join(",") });
+        const response = await fetch(`/api/clients/qr-batch?${query}`, { signal: controller.signal });
+        if (!response.ok) throw new Error("qr_batch_failed");
+        const batch: { company: Company | null; labels: Label[] } = await response.json();
+        company ??= batch.company;
+        labels.push(...batch.labels);
+      }
+      if (selected.length > batchSize) labels.sort((a, b) => a.name.localeCompare(b.name));
+      if (!controller.signal.aborted) setData({ company, labels });
+    }
+    void load().catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [selection]);
 
+  if (failed) return <p role="alert" className="py-10 text-center text-sm text-red-500">{t("load_failed")}</p>;
   if (!data) return <p className="py-10 text-center text-sm opacity-60">…</p>;
   return <QrThermalPrint labels={data.labels} company={data.company} ui={ui} />;
 }

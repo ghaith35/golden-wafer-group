@@ -1,6 +1,6 @@
 "use client";
 
-import { matchClient } from "@/lib/clients/display";
+import { clientSearchMatcher } from "@/lib/clients/display";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -12,7 +12,7 @@ type PickRow = {
   code: string;
   name: string;
   phone: string | null;
-  secteur: { name: string } | null;
+  secteurId: string | null;
   wilaya: { code: number; nameAr: string } | null;
 };
 
@@ -39,17 +39,14 @@ export function QrPrintWizard({
   const [wilaya, setWilaya] = useState("");
   const [secteur, setSecteur] = useState("");
 
-  const secName = secteurs.find((s) => s.id === secteur)?.name;
-  const filtered = useMemo(
-    () =>
-      rows.filter(
-        (c) =>
-          (!wilaya || c.wilaya?.code === Number(wilaya)) &&
-          (!secName || c.secteur?.name === secName) &&
-          matchClient(q, c)
-      ),
-    [rows, wilaya, secName, q]
-  );
+  const filtered = useMemo(() => {
+    const matchesSearch = clientSearchMatcher(q);
+    return rows.filter((client) =>
+      (!wilaya || client.wilaya?.code === Number(wilaya)) &&
+      (!secteur || client.secteurId === secteur) &&
+      matchesSearch(client)
+    );
+  }, [rows, wilaya, secteur, q]);
   const allShown = filtered.length > 0 && filtered.every((c) => selected.has(c.id));
 
   function toggle(id: string) {

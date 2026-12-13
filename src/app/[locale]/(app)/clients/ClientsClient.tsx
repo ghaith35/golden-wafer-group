@@ -18,7 +18,7 @@ import { dzMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useSyncedState } from "@/lib/data-sync";
 import { ClientName } from "@/components/clients/ClientName";
-import { matchClient } from "@/lib/clients/display";
+import { clientSearchMatcher } from "@/lib/clients/display";
 
 import { ErrText } from "@/components/ui/ErrText";
 type Row = {
@@ -29,6 +29,7 @@ type Row = {
   balance: unknown;
   isActive: boolean;
   tier: { name: string } | null;
+  secteurId: string | null;
   secteur: { name: string } | null;
   wilaya: { code: number; nameAr: string } | null;
   gpsLat?: number | string | null;
@@ -69,7 +70,7 @@ export function ClientsClient({
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   async function reload() {
-    const res = await fetch("/api/clients");
+    const res = await fetch("/api/clients?view=directory", { cache: "no-store" });
     if (res.ok) setRows(await res.json());
   }
 
@@ -114,16 +115,15 @@ export function ClientsClient({
     await reload();
   }
 
-  const filtered = rows.filter(
-    (c) =>
-      (!sec || c.secteur?.name === secteurs.find((s) => s.id === sec)?.name) &&
-      matchClient(q, c)
-  );
+  const filtered = useMemo(() => {
+    const matchesSearch = clientSearchMatcher(q);
+    return rows.filter((client) => (!sec || client.secteurId === sec) && matchesSearch(client));
+  }, [rows, q, sec]);
 
   const secCounts = useMemo(() => {
     const m = new Map<string, number>();
     for (const c of rows) {
-      if (c.secteur?.name) m.set(c.secteur.name, (m.get(c.secteur.name) ?? 0) + 1);
+      if (c.secteurId) m.set(c.secteurId, (m.get(c.secteurId) ?? 0) + 1);
     }
     return m;
   }, [rows]);
@@ -246,7 +246,7 @@ export function ClientsClient({
           </button>
           {secteurs.map((s) => {
             const active = sec === s.id;
-            const n = secCounts.get(s.name) ?? 0;
+            const n = secCounts.get(s.id) ?? 0;
             return (
               <button
                 key={s.id}

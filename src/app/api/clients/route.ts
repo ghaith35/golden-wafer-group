@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
+import { listClientDirectory } from "@/lib/clients/directory";
 import { clientSearchMatcher } from "@/lib/clients/display";
 import { clientSchema, generatePortalSecret } from "@/lib/clients/validation";
 import { pickDefaultTierId } from "@/lib/clients/tier-default";
@@ -24,6 +25,9 @@ export async function GET(req: Request) {
     ...(wilayaCode ? { wilayaCode: Number(wilayaCode) } : {}),
     ...(sp.get("activeOnly") === "1" ? { isActive: true } : {}),
   };
+  if (sp.get("view") === "directory") {
+    return NextResponse.json(await listClientDirectory(where, q));
+  }
   const orderBy = [{ name: "asc" }, { id: "asc" }] as const;
   const limit = 300;
   let ids: string[] | undefined;
