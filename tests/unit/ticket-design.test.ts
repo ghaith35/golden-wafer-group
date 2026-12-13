@@ -5,8 +5,10 @@ import {
   blockVisible,
   defaultDesign,
   defaultLibrary,
+  editableLibrarySchema,
   imageAsset,
   librarySchema,
+  readEditableLibrary,
   readLibrary,
   selectDesign,
   type Design,
@@ -22,6 +24,19 @@ describe("80 mm ticket designs", () => {
     expect(readLibrary("invalid").designs[0]).toEqual(defaultDesign());
     expect(defaultDesign().blocks[0].kind).toBe("logo");
     expect(defaultDesign().blocks.at(-1)?.kind).toBe("space");
+  });
+  it("restores a deleted built-in design in the editor without changing older publications", () => {
+    const designs = Array.from({ length: 16 }, (_, index) => ({
+      ...defaultDesign(), id: `custom-${index}`, name: `Custom ${index}`,
+    }));
+    const legacy = { ...defaultLibrary(), designs, assignments: { default: designs[0].id } };
+    const raw = JSON.stringify(legacy);
+    expect(editableLibrarySchema.safeParse(legacy).success).toBe(false);
+    const editable = readEditableLibrary(raw);
+    expect(editable.designs).toEqual([defaultDesign(), ...designs]);
+    expect(editable.assignments).toEqual(legacy.assignments);
+    expect(editableLibrarySchema.safeParse(editable).success).toBe(true);
+    expect(readLibrary(raw)).toEqual(legacy);
   });
   it("prefers credit, then channel, then the company default", () => {
     const lib = defaultLibrary();

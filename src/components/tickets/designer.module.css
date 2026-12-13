@@ -276,18 +276,13 @@
   width: 100%;
   object-fit: contain;
 }
-.upload {
-  position: relative;
-  display: flex !important;
-  cursor: pointer;
-  overflow: hidden;
-}
-.upload input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
+.uploadPreview {
   width: 100%;
-  cursor: pointer;
+  height: 64px;
+  object-fit: contain;
+  background: white;
+  border: 2px solid var(--accent);
+  border-radius: 7px;
 }
 .add {
   width: 100%;

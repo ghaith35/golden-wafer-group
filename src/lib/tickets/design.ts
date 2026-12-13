@@ -104,12 +104,15 @@ export const designSchema = z.object({
 });
 export type Design = z.infer<typeof designSchema>;
 export const slots = ["default", "pos", "van", "credit"] as const;
+export const ORIGINAL_TICKET_DESIGN_ID = "original";
+// Existing libraries can already have 16 designs after deleting the original.
+export const MAX_TICKET_DESIGNS = 17;
 export const librarySchema = z
   .object({
     version: z.literal(1),
     edition: z.number().int().nonnegative().optional(),
     language: z.enum(["ar", "fr"]).optional(),
-    designs: z.array(designSchema).min(1).max(16),
+    designs: z.array(designSchema).min(1).max(MAX_TICKET_DESIGNS),
     assignments: z.object({ default: id, pos: id.optional(), van: id.optional(), credit: id.optional() }),
   })
   .refine(
@@ -118,6 +121,9 @@ export const librarySchema = z
       Object.values(lib.assignments).every((v) => lib.designs.some((d) => d.id === v)),
   );
 export type Library = z.infer<typeof librarySchema>;
+export const editableLibrarySchema = librarySchema.refine(
+  (library) => library.designs.some((design) => design.id === ORIGINAL_TICKET_DESIGN_ID),
+);
 const original: Kind[] = [
   "logo",
   "header",
@@ -134,10 +140,10 @@ const original: Kind[] = [
   "space",
 ];
 export function defaultDesign(): Design {
-  return { id: "original", name: "Golden Wafer", blocks: original.map((kind, i) => ({ id: kind + i, kind })) };
+  return { id: ORIGINAL_TICKET_DESIGN_ID, name: "Golden Wafer", blocks: original.map((kind, i) => ({ id: kind + i, kind })) };
 }
 export function defaultLibrary(): Library {
-  return { version: 1, designs: [defaultDesign()], assignments: { default: "original" } };
+  return { version: 1, designs: [defaultDesign()], assignments: { default: ORIGINAL_TICKET_DESIGN_ID } };
 }
 export function readLibrary(raw: string | null | undefined): Library {
   if (raw)
@@ -148,6 +154,11 @@ export function readLibrary(raw: string | null | undefined): Library {
       /* Old or incomplete device snapshot. */
     }
   return defaultLibrary();
+}
+export function readEditableLibrary(raw: string | null | undefined): Library {
+  const library = readLibrary(raw);
+  if (library.designs.some((design) => design.id === ORIGINAL_TICKET_DESIGN_ID)) return library;
+  return { ...library, designs: [defaultDesign(), ...library.designs] };
 }
 export function selectDesign(lib: Library, channel: string | undefined, due: number) {
   const route = channel === "POS" ? "pos" : channel === "VAN" ? "van" : "default";
@@ -205,6 +216,9 @@ export function blockVisible(
   }
 }
 export function imageAsset(asset?: string | null) {
-  if (asset && upload.safeParse(asset).success) return asset;
+  if (isUploadedTicketImage(asset)) return asset;
   return ticketLogoAsset(asset);
+}
+export function isUploadedTicketImage(asset: unknown): asset is string {
+  return upload.safeParse(asset).success;
 }

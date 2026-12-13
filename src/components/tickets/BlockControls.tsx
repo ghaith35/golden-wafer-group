@@ -1,10 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUp, ArrowDown, Check, Upload } from "lucide-react";
 import { TICKET_LOGOS, ticketLogoAsset } from "@/lib/brand/ticket-logos";
 import { TICKET_HERO } from "@/lib/brand/ticketHero";
-import { columns, conditions, fields, type Block, type Field, type Column } from "@/lib/tickets/design";
+import { columns, conditions, fields, isUploadedTicketImage, type Block, type Field, type Column } from "@/lib/tickets/design";
+import { imageToWebp } from "@/lib/images/toWebp";
 import { fieldNames } from "@/lib/tickets/words";
 import { sectionFields, originalColumns } from "./CustomBlock";
 import styles from "./designer.module.css";
@@ -14,17 +15,21 @@ export function BlockControls({
   change,
   language,
   companyLogo,
+  onUploadChange,
 }: {
   block: Block;
   change: (patch: Partial<Block>) => void;
   language: "ar" | "fr";
   companyLogo?: string | null;
+  onUploadChange: (uploading: boolean) => void;
 }) {
   const t = useTranslations("ticketEditor");
   const names = fieldNames[useLocale() as keyof typeof fieldNames] ?? fieldNames.fr;
   const logoNames = useTranslations("settings.ticketLogos");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const uploadedImage = isUploadedTicketImage(b.asset) ? b.asset : null;
   const textControl = (key: "text" | "second") => (
     <fieldset>
       <legend>{t(key === "text" ? "content" : "second")}</legend>
@@ -141,18 +146,27 @@ export function BlockControls({
   async function upload(file?: File) {
     if (!file) return;
     setUploading(true);
+    onUploadChange(true);
     setError(false);
     try {
+      const supported = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+      const image = supported && file.size <= 5 * 1024 * 1024 ? file : await imageToWebp(file, 1200);
       const data = new FormData();
-      data.set("file", file);
+      data.set("file", image);
       data.set("dir", "tickets");
       const response = await fetch("/api/uploads", { method: "POST", body: data });
       if (!response.ok) throw new Error();
-      change({ asset: (await response.json()).url });
+      const { url } = await response.json();
+      if (!isUploadedTicketImage(url)) throw new Error();
+      const preview = new Image();
+      preview.src = url;
+      await preview.decode();
+      change({ asset: url });
     } catch {
       setError(true);
     } finally {
       setUploading(false);
+      onUploadChange(false);
     }
   }
   return (
@@ -175,16 +189,31 @@ export function BlockControls({
               </button>
             ))}
           </div>
-          <label className={styles.upload}>
+          {uploadedImage && (
+            // Uploaded logos use the same asset in the editor and on the printed ticket.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className={styles.uploadPreview} src={uploadedImage} alt={t("uploadedImage")} />
+          )}
+          <button
+            type="button"
+            className={styles.upload}
+            disabled={uploading}
+            onClick={() => fileInput.current?.click()}
+          >
             <Upload size={16} />
-            {t("upload")}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              disabled={uploading}
-              onChange={(e) => void upload(e.target.files?.[0])}
-            />
-          </label>
+            {t(uploading ? "uploading" : "upload")}
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              void upload(file);
+            }}
+          />
           {error && <p role="alert">{t("uploadError")}</p>}
           <label>
             {t("width")} · {b.width ?? 74}

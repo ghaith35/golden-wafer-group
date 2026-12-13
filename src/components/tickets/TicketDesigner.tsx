@@ -29,6 +29,8 @@ import { TicketView, type TicketCompanyVM } from "@/components/sales/TicketView"
 import {
   blockKinds,
   defaultDesign,
+  MAX_TICKET_DESIGNS,
+  ORIGINAL_TICKET_DESIGN_ID,
   slots,
   type Block,
   type Design,
@@ -74,6 +76,7 @@ export function TicketDesigner({
   const [rev, setRev] = useState(revision);
   const [id, setId] = useState(initial.assignments.default);
   const d = lib.designs.find((v) => v.id === id) ?? lib.designs[0];
+  const protectedDesign = d.id === ORIGINAL_TICKET_DESIGN_ID;
   const [selected, setSelected] = useState("");
   const [lang, setLang] = useState(language);
   const [scenario, setScenario] = useState("cash");
@@ -82,6 +85,7 @@ export function TicketDesigner({
   const [adding, setAdding] = useState(false);
   const [restore, setRestore] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [assetUploading, setAssetUploading] = useState(false);
   const [status, setStatus] = useState("");
   const [qr, setQr] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
@@ -149,6 +153,7 @@ export function TicketDesigner({
     setAdding(!copy);
   }
   function removeDesign() {
+    if (protectedDesign) return;
     const designs = lib.designs.filter((x) => x.id !== d.id);
     const assignments = { ...lib.assignments };
     for (const slot of slots)
@@ -161,7 +166,7 @@ export function TicketDesigner({
     setSelected("");
   }
   async function save(publish: boolean) {
-    if (busy) return;
+    if (busy || assetUploading) return;
     setBusy(true);
     setStatus("");
     try {
@@ -206,22 +211,22 @@ export function TicketDesigner({
         </div>
       </header>
       <div className={styles.actions}>
-        <button className={styles.primary} disabled={busy} onClick={() => void save(true)}>
+        <button className={styles.primary} disabled={busy || assetUploading} onClick={() => void save(true)}>
           <Send size={16} />
           {t("publish")}
         </button>
-        <button disabled={busy} onClick={() => void save(false)}>
+        <button disabled={busy || assetUploading} onClick={() => void save(false)}>
           <Save size={16} />
           {t("save")}
         </button>
-        <button disabled={printing || !d.blocks.length} onClick={() => void printSample()}>
+        <button disabled={printing || assetUploading || !d.blocks.length} onClick={() => void printSample()}>
           <Printer size={16} />
           {t("sample")}
         </button>
         <button
           aria-label={t("undo")}
           title={t("undo")}
-          disabled={!history.length || busy}
+          disabled={!history.length || busy || assetUploading}
           onClick={() => {
             setLib(history[history.length - 1]);
             setHistory(history.slice(0, -1));
@@ -244,7 +249,7 @@ export function TicketDesigner({
       </div>
       <div className={styles.workspace}>
         <div className={styles.editor} data-active={mobile === "design"}>
-          <fieldset className={styles.card} disabled={busy}>
+          <fieldset className={styles.card} disabled={busy || assetUploading}>
             <legend>{t("templates")}</legend>
             <select
               aria-label={t("templates")}
@@ -274,15 +279,20 @@ export function TicketDesigner({
               {t("showItemCurrency")}
             </label>
             <div className={styles.tools}>
-              <button disabled={lib.designs.length >= 16} onClick={() => addDesign(false)}>
+              <button disabled={lib.designs.length >= MAX_TICKET_DESIGNS} onClick={() => addDesign(false)}>
                 <Plus size={15} />
                 {t("blank")}
               </button>
-              <button disabled={lib.designs.length >= 16} onClick={() => addDesign(true)}>
+              <button disabled={lib.designs.length >= MAX_TICKET_DESIGNS} onClick={() => addDesign(true)}>
                 <Copy size={15} />
                 {t("duplicate")}
               </button>
-              <button aria-label={t("remove")} disabled={lib.designs.length < 2} onClick={removeDesign}>
+              <button
+                aria-label={t("remove")}
+                title={protectedDesign ? t("protectedDesign") : undefined}
+                disabled={protectedDesign}
+                onClick={removeDesign}
+              >
                 <Trash2 size={15} />
               </button>
             </div>
@@ -333,7 +343,7 @@ export function TicketDesigner({
               </select>
             </label>
           </fieldset>
-          <fieldset className={styles.card} disabled={busy}>
+          <fieldset className={styles.card} disabled={busy || assetUploading}>
             <legend>{t("blocks")}</legend>
             <button
               className={styles.add}
@@ -415,6 +425,7 @@ export function TicketDesigner({
                         block={b}
                         language={lang}
                         companyLogo={company.ticketLogo}
+                        onUploadChange={setAssetUploading}
                         change={(patch) => patchBlock(b.id, patch)}
                       />
                     </>
@@ -428,6 +439,7 @@ export function TicketDesigner({
               <>
                 <p>{t("restoreText")}</p>
                 <button
+                  disabled={assetUploading}
                   onClick={() => {
                     edit({ blocks: defaultDesign().blocks });
                     setRestore(false);
@@ -440,7 +452,7 @@ export function TicketDesigner({
                 <button onClick={() => setRestore(false)}>{t("cancel")}</button>
               </>
             ) : (
-              <button onClick={() => setRestore(true)}>
+              <button disabled={assetUploading} onClick={() => setRestore(true)}>
                 <RotateCcw size={16} />
                 {t("restore")}
               </button>

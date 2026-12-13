@@ -2,15 +2,15 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getOrCreateSettings, requireAdmin } from "@/lib/settings/helpers";
-import { librarySchema, readLibrary } from "@/lib/tickets/design";
+import { editableLibrarySchema, readEditableLibrary } from "@/lib/tickets/design";
 
-const changes = z.object({ revision: z.number().int().nonnegative(), publish: z.boolean(), library: librarySchema });
+const changes = z.object({ revision: z.number().int().nonnegative(), publish: z.boolean(), library: editableLibrarySchema });
 export async function GET() {
   const auth = await requireAdmin();
   if (!auth.ok) return auth.response;
   const settings = await getOrCreateSettings(auth.session.companyId);
   return NextResponse.json({
-    library: readLibrary(settings.ticketDraft ?? settings.ticketPublished),
+    library: readEditableLibrary(settings.ticketDraft ?? settings.ticketPublished),
     revision: settings.ticketRevision,
     logo: settings.ticketLogo,
     language: settings.ticketLang,
