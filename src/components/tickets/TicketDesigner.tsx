@@ -38,7 +38,7 @@ import {
   type Library,
 } from "@/lib/tickets/design";
 import { printThermalTicket } from "@/lib/print-ticket";
-import { BlockControls } from "./BlockControls";
+import { BlockControls, type TicketGalleryImage } from "./BlockControls";
 import { sampleLabels, sampleTicket } from "./sample";
 import styles from "./designer.module.css";
 
@@ -59,12 +59,14 @@ function newBlock(kind: Kind): Block {
 }
 export function TicketDesigner({
   initial,
+  initialImages,
   revision,
   company,
   language,
   previewDate,
 }: {
   initial: Library;
+  initialImages: TicketGalleryImage[];
   revision: number;
   company: TicketCompanyVM;
   language: "ar" | "fr";
@@ -72,6 +74,7 @@ export function TicketDesigner({
 }) {
   const t = useTranslations("ticketEditor");
   const [lib, setLib] = useState(initial);
+  const [images, setImages] = useState(initialImages);
   const [history, setHistory] = useState<Library[]>([]);
   const [rev, setRev] = useState(revision);
   const [id, setId] = useState(initial.assignments.default);
@@ -425,6 +428,11 @@ export function TicketDesigner({
                         block={b}
                         language={lang}
                         companyLogo={company.ticketLogo}
+                        images={images}
+                        onImageAdded={(image) => setImages((currentImages) => [
+                          image, ...currentImages.filter(({ url }) => url !== image.url),
+                        ])}
+                        onImageRemoved={(url) => setImages((currentImages) => currentImages.filter((image) => image.url !== url))}
                         onUploadChange={setAssetUploading}
                         change={(patch) => patchBlock(b.id, patch)}
                       />

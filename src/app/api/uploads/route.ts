@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { writeFile, mkdir } from "node:fs/promises";
+import { writeFile, mkdir, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomBytes } from "node:crypto";
 import { getSession } from "@/lib/auth/session";
+import { prisma } from "@/lib/db";
 import { uploadsRoot } from "@/lib/uploads/store";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -34,6 +35,19 @@ export async function POST(req: Request) {
   // there or product images break after the next update.
   const dir = join(uploadsRoot(), sub);
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, name), Buffer.from(await file.arrayBuffer()));
-  return NextResponse.json({ url: `/uploads/${sub}/${name}` }, { status: 201 });
+  const path = join(dir, name);
+  await writeFile(path, Buffer.from(await file.arrayBuffer()));
+  const url = `/uploads/${sub}/${name}`;
+  if (sub !== "tickets") return NextResponse.json({ url }, { status: 201 });
+
+  try {
+    const image = await prisma.ticketImage.create({
+      data: { companyId: session.companyId, url, name: file.name.trim().slice(0, 150) || null },
+      select: { url: true, name: true },
+    });
+    return NextResponse.json(image, { status: 201 });
+  } catch (error) {
+    await unlink(path).catch(() => {});
+    throw error;
+  }
 }

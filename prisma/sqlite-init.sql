@@ -29,6 +29,18 @@ CREATE TABLE "ticket_publications" (
 );
 
 -- CreateTable
+CREATE TABLE "ticket_images" (
+    "companyId" TEXT NOT NULL,
+    "url" TEXT NOT NULL,
+    "name" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "removedAt" DATETIME,
+
+    PRIMARY KEY ("companyId", "url"),
+    CONSTRAINT "ticket_images_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
 CREATE TABLE "company_settings" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "companyId" TEXT NOT NULL,

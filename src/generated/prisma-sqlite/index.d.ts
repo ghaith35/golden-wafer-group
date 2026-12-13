@@ -24,6 +24,11 @@ export type Company = $Result.DefaultSelection<Prisma.$CompanyPayload>
  */
 export type TicketPublication = $Result.DefaultSelection<Prisma.$TicketPublicationPayload>
 /**
+ * Model TicketImage
+ * 
+ */
+export type TicketImage = $Result.DefaultSelection<Prisma.$TicketImagePayload>
+/**
  * Model CompanySettings
  * 
  */
@@ -544,6 +549,16 @@ export class PrismaClient<
     * ```
     */
   get ticketPublication(): Prisma.TicketPublicationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.ticketImage`: Exposes CRUD operations for the **TicketImage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TicketImages
+    * const ticketImages = await prisma.ticketImage.findMany()
+    * ```
+    */
+  get ticketImage(): Prisma.TicketImageDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.companySettings`: Exposes CRUD operations for the **CompanySettings** model.
@@ -1673,6 +1688,7 @@ export namespace Prisma {
   export const ModelName: {
     Company: 'Company',
     TicketPublication: 'TicketPublication',
+    TicketImage: 'TicketImage',
     CompanySettings: 'CompanySettings',
     Unit: 'Unit',
     PriceTier: 'PriceTier',
@@ -1756,7 +1772,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "ticketPublication" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition" | "adminNotification" | "adminNotificationRead" | "adminPushDevice" | "adminPushDelivery" | "adminNotificationMute" | "clientPaymentAllocation"
+      modelProps: "company" | "ticketPublication" | "ticketImage" | "companySettings" | "unit" | "priceTier" | "expenseType" | "wilaya" | "secteur" | "user" | "userArea" | "refreshToken" | "superAdminUser" | "superAdminAudit" | "store" | "transfer" | "transferLine" | "stockCount" | "stockCountLine" | "stockLoss" | "season" | "customer" | "supplier" | "productCategory" | "product" | "productImage" | "productUnitConversion" | "productTierPrice" | "productQtyTier" | "sale" | "orderConfirmationGroup" | "saleLine" | "clientReturn" | "clientReturnLine" | "tournee" | "tourneeStop" | "machine" | "machineSubscription" | "blockedIp" | "licenseKey" | "trialIssue" | "tunnelSlot" | "clientDeployment" | "device" | "syncOp" | "purchaseInvoice" | "purchaseLine" | "stockBatch" | "supplierReturn" | "supplierReturnLine" | "expense" | "employee" | "employeeAdvance" | "payslip" | "versement" | "dailyClose" | "deposit" | "documentSequence" | "clientDistance" | "threePackRule" | "threePackItem" | "closedVisit" | "closedVisitPhoto" | "tourneePlan" | "vanPosition" | "adminNotification" | "adminNotificationRead" | "adminPushDevice" | "adminPushDelivery" | "adminNotificationMute" | "clientPaymentAllocation"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1905,6 +1921,80 @@ export namespace Prisma {
           count: {
             args: Prisma.TicketPublicationCountArgs<ExtArgs>
             result: $Utils.Optional<TicketPublicationCountAggregateOutputType> | number
+          }
+        }
+      }
+      TicketImage: {
+        payload: Prisma.$TicketImagePayload<ExtArgs>
+        fields: Prisma.TicketImageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TicketImageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TicketImageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>
+          }
+          findFirst: {
+            args: Prisma.TicketImageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TicketImageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>
+          }
+          findMany: {
+            args: Prisma.TicketImageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>[]
+          }
+          create: {
+            args: Prisma.TicketImageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>
+          }
+          createMany: {
+            args: Prisma.TicketImageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TicketImageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>[]
+          }
+          delete: {
+            args: Prisma.TicketImageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>
+          }
+          update: {
+            args: Prisma.TicketImageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>
+          }
+          deleteMany: {
+            args: Prisma.TicketImageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TicketImageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TicketImageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>[]
+          }
+          upsert: {
+            args: Prisma.TicketImageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TicketImagePayload>
+          }
+          aggregate: {
+            args: Prisma.TicketImageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTicketImage>
+          }
+          groupBy: {
+            args: Prisma.TicketImageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TicketImageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TicketImageCountArgs<ExtArgs>
+            result: $Utils.Optional<TicketImageCountAggregateOutputType> | number
           }
         }
       }
@@ -7065,6 +7155,7 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     company?: CompanyOmit
     ticketPublication?: TicketPublicationOmit
+    ticketImage?: TicketImageOmit
     companySettings?: CompanySettingsOmit
     unit?: UnitOmit
     priceTier?: PriceTierOmit
@@ -7220,6 +7311,7 @@ export namespace Prisma {
     products: number
     seasons: number
     ticketPublications: number
+    ticketImages: number
     units: number
     priceTiers: number
     expenseTypes: number
@@ -7258,6 +7350,7 @@ export namespace Prisma {
     products?: boolean | CompanyCountOutputTypeCountProductsArgs
     seasons?: boolean | CompanyCountOutputTypeCountSeasonsArgs
     ticketPublications?: boolean | CompanyCountOutputTypeCountTicketPublicationsArgs
+    ticketImages?: boolean | CompanyCountOutputTypeCountTicketImagesArgs
     units?: boolean | CompanyCountOutputTypeCountUnitsArgs
     priceTiers?: boolean | CompanyCountOutputTypeCountPriceTiersArgs
     expenseTypes?: boolean | CompanyCountOutputTypeCountExpenseTypesArgs
@@ -7346,6 +7439,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountTicketPublicationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TicketPublicationWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountTicketImagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TicketImageWhereInput
   }
 
   /**
@@ -9252,6 +9352,7 @@ export namespace Prisma {
     products?: boolean | Company$productsArgs<ExtArgs>
     seasons?: boolean | Company$seasonsArgs<ExtArgs>
     ticketPublications?: boolean | Company$ticketPublicationsArgs<ExtArgs>
+    ticketImages?: boolean | Company$ticketImagesArgs<ExtArgs>
     settings?: boolean | Company$settingsArgs<ExtArgs>
     units?: boolean | Company$unitsArgs<ExtArgs>
     priceTiers?: boolean | Company$priceTiersArgs<ExtArgs>
@@ -9350,6 +9451,7 @@ export namespace Prisma {
     products?: boolean | Company$productsArgs<ExtArgs>
     seasons?: boolean | Company$seasonsArgs<ExtArgs>
     ticketPublications?: boolean | Company$ticketPublicationsArgs<ExtArgs>
+    ticketImages?: boolean | Company$ticketImagesArgs<ExtArgs>
     settings?: boolean | Company$settingsArgs<ExtArgs>
     units?: boolean | Company$unitsArgs<ExtArgs>
     priceTiers?: boolean | Company$priceTiersArgs<ExtArgs>
@@ -9394,6 +9496,7 @@ export namespace Prisma {
       products: Prisma.$ProductPayload<ExtArgs>[]
       seasons: Prisma.$SeasonPayload<ExtArgs>[]
       ticketPublications: Prisma.$TicketPublicationPayload<ExtArgs>[]
+      ticketImages: Prisma.$TicketImagePayload<ExtArgs>[]
       settings: Prisma.$CompanySettingsPayload<ExtArgs> | null
       units: Prisma.$UnitPayload<ExtArgs>[]
       priceTiers: Prisma.$PriceTierPayload<ExtArgs>[]
@@ -9848,6 +9951,7 @@ export namespace Prisma {
     products<T extends Company$productsArgs<ExtArgs> = {}>(args?: Subset<T, Company$productsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     seasons<T extends Company$seasonsArgs<ExtArgs> = {}>(args?: Subset<T, Company$seasonsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SeasonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ticketPublications<T extends Company$ticketPublicationsArgs<ExtArgs> = {}>(args?: Subset<T, Company$ticketPublicationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPublicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ticketImages<T extends Company$ticketImagesArgs<ExtArgs> = {}>(args?: Subset<T, Company$ticketImagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     settings<T extends Company$settingsArgs<ExtArgs> = {}>(args?: Subset<T, Company$settingsArgs<ExtArgs>>): Prisma__CompanySettingsClient<$Result.GetResult<Prisma.$CompanySettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     units<T extends Company$unitsArgs<ExtArgs> = {}>(args?: Subset<T, Company$unitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UnitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     priceTiers<T extends Company$priceTiersArgs<ExtArgs> = {}>(args?: Subset<T, Company$priceTiersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PriceTierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -10478,6 +10582,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: TicketPublicationScalarFieldEnum | TicketPublicationScalarFieldEnum[]
+  }
+
+  /**
+   * Company.ticketImages
+   */
+  export type Company$ticketImagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    where?: TicketImageWhereInput
+    orderBy?: TicketImageOrderByWithRelationInput | TicketImageOrderByWithRelationInput[]
+    cursor?: TicketImageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TicketImageScalarFieldEnum | TicketImageScalarFieldEnum[]
   }
 
   /**
@@ -12256,6 +12384,1067 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: TicketPublicationInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model TicketImage
+   */
+
+  export type AggregateTicketImage = {
+    _count: TicketImageCountAggregateOutputType | null
+    _min: TicketImageMinAggregateOutputType | null
+    _max: TicketImageMaxAggregateOutputType | null
+  }
+
+  export type TicketImageMinAggregateOutputType = {
+    companyId: string | null
+    url: string | null
+    name: string | null
+    createdAt: Date | null
+    removedAt: Date | null
+  }
+
+  export type TicketImageMaxAggregateOutputType = {
+    companyId: string | null
+    url: string | null
+    name: string | null
+    createdAt: Date | null
+    removedAt: Date | null
+  }
+
+  export type TicketImageCountAggregateOutputType = {
+    companyId: number
+    url: number
+    name: number
+    createdAt: number
+    removedAt: number
+    _all: number
+  }
+
+
+  export type TicketImageMinAggregateInputType = {
+    companyId?: true
+    url?: true
+    name?: true
+    createdAt?: true
+    removedAt?: true
+  }
+
+  export type TicketImageMaxAggregateInputType = {
+    companyId?: true
+    url?: true
+    name?: true
+    createdAt?: true
+    removedAt?: true
+  }
+
+  export type TicketImageCountAggregateInputType = {
+    companyId?: true
+    url?: true
+    name?: true
+    createdAt?: true
+    removedAt?: true
+    _all?: true
+  }
+
+  export type TicketImageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TicketImage to aggregate.
+     */
+    where?: TicketImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TicketImages to fetch.
+     */
+    orderBy?: TicketImageOrderByWithRelationInput | TicketImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TicketImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TicketImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TicketImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned TicketImages
+    **/
+    _count?: true | TicketImageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TicketImageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TicketImageMaxAggregateInputType
+  }
+
+  export type GetTicketImageAggregateType<T extends TicketImageAggregateArgs> = {
+        [P in keyof T & keyof AggregateTicketImage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTicketImage[P]>
+      : GetScalarType<T[P], AggregateTicketImage[P]>
+  }
+
+
+
+
+  export type TicketImageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TicketImageWhereInput
+    orderBy?: TicketImageOrderByWithAggregationInput | TicketImageOrderByWithAggregationInput[]
+    by: TicketImageScalarFieldEnum[] | TicketImageScalarFieldEnum
+    having?: TicketImageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TicketImageCountAggregateInputType | true
+    _min?: TicketImageMinAggregateInputType
+    _max?: TicketImageMaxAggregateInputType
+  }
+
+  export type TicketImageGroupByOutputType = {
+    companyId: string
+    url: string
+    name: string | null
+    createdAt: Date
+    removedAt: Date | null
+    _count: TicketImageCountAggregateOutputType | null
+    _min: TicketImageMinAggregateOutputType | null
+    _max: TicketImageMaxAggregateOutputType | null
+  }
+
+  type GetTicketImageGroupByPayload<T extends TicketImageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TicketImageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TicketImageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TicketImageGroupByOutputType[P]>
+            : GetScalarType<T[P], TicketImageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TicketImageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    url?: boolean
+    name?: boolean
+    createdAt?: boolean
+    removedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["ticketImage"]>
+
+  export type TicketImageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    url?: boolean
+    name?: boolean
+    createdAt?: boolean
+    removedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["ticketImage"]>
+
+  export type TicketImageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    companyId?: boolean
+    url?: boolean
+    name?: boolean
+    createdAt?: boolean
+    removedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["ticketImage"]>
+
+  export type TicketImageSelectScalar = {
+    companyId?: boolean
+    url?: boolean
+    name?: boolean
+    createdAt?: boolean
+    removedAt?: boolean
+  }
+
+  export type TicketImageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"companyId" | "url" | "name" | "createdAt" | "removedAt", ExtArgs["result"]["ticketImage"]>
+  export type TicketImageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type TicketImageIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type TicketImageIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $TicketImagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TicketImage"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      companyId: string
+      url: string
+      name: string | null
+      createdAt: Date
+      removedAt: Date | null
+    }, ExtArgs["result"]["ticketImage"]>
+    composites: {}
+  }
+
+  type TicketImageGetPayload<S extends boolean | null | undefined | TicketImageDefaultArgs> = $Result.GetResult<Prisma.$TicketImagePayload, S>
+
+  type TicketImageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TicketImageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TicketImageCountAggregateInputType | true
+    }
+
+  export interface TicketImageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TicketImage'], meta: { name: 'TicketImage' } }
+    /**
+     * Find zero or one TicketImage that matches the filter.
+     * @param {TicketImageFindUniqueArgs} args - Arguments to find a TicketImage
+     * @example
+     * // Get one TicketImage
+     * const ticketImage = await prisma.ticketImage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TicketImageFindUniqueArgs>(args: SelectSubset<T, TicketImageFindUniqueArgs<ExtArgs>>): Prisma__TicketImageClient<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TicketImage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TicketImageFindUniqueOrThrowArgs} args - Arguments to find a TicketImage
+     * @example
+     * // Get one TicketImage
+     * const ticketImage = await prisma.ticketImage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TicketImageFindUniqueOrThrowArgs>(args: SelectSubset<T, TicketImageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TicketImageClient<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TicketImage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketImageFindFirstArgs} args - Arguments to find a TicketImage
+     * @example
+     * // Get one TicketImage
+     * const ticketImage = await prisma.ticketImage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TicketImageFindFirstArgs>(args?: SelectSubset<T, TicketImageFindFirstArgs<ExtArgs>>): Prisma__TicketImageClient<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TicketImage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketImageFindFirstOrThrowArgs} args - Arguments to find a TicketImage
+     * @example
+     * // Get one TicketImage
+     * const ticketImage = await prisma.ticketImage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TicketImageFindFirstOrThrowArgs>(args?: SelectSubset<T, TicketImageFindFirstOrThrowArgs<ExtArgs>>): Prisma__TicketImageClient<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TicketImages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketImageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TicketImages
+     * const ticketImages = await prisma.ticketImage.findMany()
+     * 
+     * // Get first 10 TicketImages
+     * const ticketImages = await prisma.ticketImage.findMany({ take: 10 })
+     * 
+     * // Only select the `companyId`
+     * const ticketImageWithCompanyIdOnly = await prisma.ticketImage.findMany({ select: { companyId: true } })
+     * 
+     */
+    findMany<T extends TicketImageFindManyArgs>(args?: SelectSubset<T, TicketImageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TicketImage.
+     * @param {TicketImageCreateArgs} args - Arguments to create a TicketImage.
+     * @example
+     * // Create one TicketImage
+     * const TicketImage = await prisma.ticketImage.create({
+     *   data: {
+     *     // ... data to create a TicketImage
+     *   }
+     * })
+     * 
+     */
+    create<T extends TicketImageCreateArgs>(args: SelectSubset<T, TicketImageCreateArgs<ExtArgs>>): Prisma__TicketImageClient<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TicketImages.
+     * @param {TicketImageCreateManyArgs} args - Arguments to create many TicketImages.
+     * @example
+     * // Create many TicketImages
+     * const ticketImage = await prisma.ticketImage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TicketImageCreateManyArgs>(args?: SelectSubset<T, TicketImageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many TicketImages and returns the data saved in the database.
+     * @param {TicketImageCreateManyAndReturnArgs} args - Arguments to create many TicketImages.
+     * @example
+     * // Create many TicketImages
+     * const ticketImage = await prisma.ticketImage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many TicketImages and only return the `companyId`
+     * const ticketImageWithCompanyIdOnly = await prisma.ticketImage.createManyAndReturn({
+     *   select: { companyId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TicketImageCreateManyAndReturnArgs>(args?: SelectSubset<T, TicketImageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a TicketImage.
+     * @param {TicketImageDeleteArgs} args - Arguments to delete one TicketImage.
+     * @example
+     * // Delete one TicketImage
+     * const TicketImage = await prisma.ticketImage.delete({
+     *   where: {
+     *     // ... filter to delete one TicketImage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TicketImageDeleteArgs>(args: SelectSubset<T, TicketImageDeleteArgs<ExtArgs>>): Prisma__TicketImageClient<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TicketImage.
+     * @param {TicketImageUpdateArgs} args - Arguments to update one TicketImage.
+     * @example
+     * // Update one TicketImage
+     * const ticketImage = await prisma.ticketImage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TicketImageUpdateArgs>(args: SelectSubset<T, TicketImageUpdateArgs<ExtArgs>>): Prisma__TicketImageClient<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TicketImages.
+     * @param {TicketImageDeleteManyArgs} args - Arguments to filter TicketImages to delete.
+     * @example
+     * // Delete a few TicketImages
+     * const { count } = await prisma.ticketImage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TicketImageDeleteManyArgs>(args?: SelectSubset<T, TicketImageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TicketImages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketImageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TicketImages
+     * const ticketImage = await prisma.ticketImage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TicketImageUpdateManyArgs>(args: SelectSubset<T, TicketImageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TicketImages and returns the data updated in the database.
+     * @param {TicketImageUpdateManyAndReturnArgs} args - Arguments to update many TicketImages.
+     * @example
+     * // Update many TicketImages
+     * const ticketImage = await prisma.ticketImage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more TicketImages and only return the `companyId`
+     * const ticketImageWithCompanyIdOnly = await prisma.ticketImage.updateManyAndReturn({
+     *   select: { companyId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TicketImageUpdateManyAndReturnArgs>(args: SelectSubset<T, TicketImageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one TicketImage.
+     * @param {TicketImageUpsertArgs} args - Arguments to update or create a TicketImage.
+     * @example
+     * // Update or create a TicketImage
+     * const ticketImage = await prisma.ticketImage.upsert({
+     *   create: {
+     *     // ... data to create a TicketImage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TicketImage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TicketImageUpsertArgs>(args: SelectSubset<T, TicketImageUpsertArgs<ExtArgs>>): Prisma__TicketImageClient<$Result.GetResult<Prisma.$TicketImagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TicketImages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketImageCountArgs} args - Arguments to filter TicketImages to count.
+     * @example
+     * // Count the number of TicketImages
+     * const count = await prisma.ticketImage.count({
+     *   where: {
+     *     // ... the filter for the TicketImages we want to count
+     *   }
+     * })
+    **/
+    count<T extends TicketImageCountArgs>(
+      args?: Subset<T, TicketImageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TicketImageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TicketImage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketImageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TicketImageAggregateArgs>(args: Subset<T, TicketImageAggregateArgs>): Prisma.PrismaPromise<GetTicketImageAggregateType<T>>
+
+    /**
+     * Group by TicketImage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TicketImageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TicketImageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TicketImageGroupByArgs['orderBy'] }
+        : { orderBy?: TicketImageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TicketImageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTicketImageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TicketImage model
+   */
+  readonly fields: TicketImageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TicketImage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TicketImageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TicketImage model
+   */
+  interface TicketImageFieldRefs {
+    readonly companyId: FieldRef<"TicketImage", 'String'>
+    readonly url: FieldRef<"TicketImage", 'String'>
+    readonly name: FieldRef<"TicketImage", 'String'>
+    readonly createdAt: FieldRef<"TicketImage", 'DateTime'>
+    readonly removedAt: FieldRef<"TicketImage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * TicketImage findUnique
+   */
+  export type TicketImageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketImage to fetch.
+     */
+    where: TicketImageWhereUniqueInput
+  }
+
+  /**
+   * TicketImage findUniqueOrThrow
+   */
+  export type TicketImageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketImage to fetch.
+     */
+    where: TicketImageWhereUniqueInput
+  }
+
+  /**
+   * TicketImage findFirst
+   */
+  export type TicketImageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketImage to fetch.
+     */
+    where?: TicketImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TicketImages to fetch.
+     */
+    orderBy?: TicketImageOrderByWithRelationInput | TicketImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TicketImages.
+     */
+    cursor?: TicketImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TicketImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TicketImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TicketImages.
+     */
+    distinct?: TicketImageScalarFieldEnum | TicketImageScalarFieldEnum[]
+  }
+
+  /**
+   * TicketImage findFirstOrThrow
+   */
+  export type TicketImageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketImage to fetch.
+     */
+    where?: TicketImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TicketImages to fetch.
+     */
+    orderBy?: TicketImageOrderByWithRelationInput | TicketImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TicketImages.
+     */
+    cursor?: TicketImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TicketImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TicketImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TicketImages.
+     */
+    distinct?: TicketImageScalarFieldEnum | TicketImageScalarFieldEnum[]
+  }
+
+  /**
+   * TicketImage findMany
+   */
+  export type TicketImageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * Filter, which TicketImages to fetch.
+     */
+    where?: TicketImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TicketImages to fetch.
+     */
+    orderBy?: TicketImageOrderByWithRelationInput | TicketImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing TicketImages.
+     */
+    cursor?: TicketImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TicketImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TicketImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TicketImages.
+     */
+    distinct?: TicketImageScalarFieldEnum | TicketImageScalarFieldEnum[]
+  }
+
+  /**
+   * TicketImage create
+   */
+  export type TicketImageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a TicketImage.
+     */
+    data: XOR<TicketImageCreateInput, TicketImageUncheckedCreateInput>
+  }
+
+  /**
+   * TicketImage createMany
+   */
+  export type TicketImageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TicketImages.
+     */
+    data: TicketImageCreateManyInput | TicketImageCreateManyInput[]
+  }
+
+  /**
+   * TicketImage createManyAndReturn
+   */
+  export type TicketImageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * The data used to create many TicketImages.
+     */
+    data: TicketImageCreateManyInput | TicketImageCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TicketImage update
+   */
+  export type TicketImageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a TicketImage.
+     */
+    data: XOR<TicketImageUpdateInput, TicketImageUncheckedUpdateInput>
+    /**
+     * Choose, which TicketImage to update.
+     */
+    where: TicketImageWhereUniqueInput
+  }
+
+  /**
+   * TicketImage updateMany
+   */
+  export type TicketImageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TicketImages.
+     */
+    data: XOR<TicketImageUpdateManyMutationInput, TicketImageUncheckedUpdateManyInput>
+    /**
+     * Filter which TicketImages to update
+     */
+    where?: TicketImageWhereInput
+    /**
+     * Limit how many TicketImages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TicketImage updateManyAndReturn
+   */
+  export type TicketImageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * The data used to update TicketImages.
+     */
+    data: XOR<TicketImageUpdateManyMutationInput, TicketImageUncheckedUpdateManyInput>
+    /**
+     * Filter which TicketImages to update
+     */
+    where?: TicketImageWhereInput
+    /**
+     * Limit how many TicketImages to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TicketImage upsert
+   */
+  export type TicketImageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the TicketImage to update in case it exists.
+     */
+    where: TicketImageWhereUniqueInput
+    /**
+     * In case the TicketImage found by the `where` argument doesn't exist, create a new TicketImage with this data.
+     */
+    create: XOR<TicketImageCreateInput, TicketImageUncheckedCreateInput>
+    /**
+     * In case the TicketImage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TicketImageUpdateInput, TicketImageUncheckedUpdateInput>
+  }
+
+  /**
+   * TicketImage delete
+   */
+  export type TicketImageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
+    /**
+     * Filter which TicketImage to delete.
+     */
+    where: TicketImageWhereUniqueInput
+  }
+
+  /**
+   * TicketImage deleteMany
+   */
+  export type TicketImageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TicketImages to delete
+     */
+    where?: TicketImageWhereInput
+    /**
+     * Limit how many TicketImages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TicketImage without action
+   */
+  export type TicketImageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TicketImage
+     */
+    select?: TicketImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TicketImage
+     */
+    omit?: TicketImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TicketImageInclude<ExtArgs> | null
   }
 
 
@@ -94819,6 +96008,17 @@ export namespace Prisma {
   export type TicketPublicationScalarFieldEnum = (typeof TicketPublicationScalarFieldEnum)[keyof typeof TicketPublicationScalarFieldEnum]
 
 
+  export const TicketImageScalarFieldEnum: {
+    companyId: 'companyId',
+    url: 'url',
+    name: 'name',
+    createdAt: 'createdAt',
+    removedAt: 'removedAt'
+  };
+
+  export type TicketImageScalarFieldEnum = (typeof TicketImageScalarFieldEnum)[keyof typeof TicketImageScalarFieldEnum]
+
+
   export const CompanySettingsScalarFieldEnum: {
     id: 'id',
     companyId: 'companyId',
@@ -96058,6 +97258,7 @@ export namespace Prisma {
     products?: ProductListRelationFilter
     seasons?: SeasonListRelationFilter
     ticketPublications?: TicketPublicationListRelationFilter
+    ticketImages?: TicketImageListRelationFilter
     settings?: XOR<CompanySettingsNullableScalarRelationFilter, CompanySettingsWhereInput> | null
     units?: UnitListRelationFilter
     priceTiers?: PriceTierListRelationFilter
@@ -96113,6 +97314,7 @@ export namespace Prisma {
     products?: ProductOrderByRelationAggregateInput
     seasons?: SeasonOrderByRelationAggregateInput
     ticketPublications?: TicketPublicationOrderByRelationAggregateInput
+    ticketImages?: TicketImageOrderByRelationAggregateInput
     settings?: CompanySettingsOrderByWithRelationInput
     units?: UnitOrderByRelationAggregateInput
     priceTiers?: PriceTierOrderByRelationAggregateInput
@@ -96171,6 +97373,7 @@ export namespace Prisma {
     products?: ProductListRelationFilter
     seasons?: SeasonListRelationFilter
     ticketPublications?: TicketPublicationListRelationFilter
+    ticketImages?: TicketImageListRelationFilter
     settings?: XOR<CompanySettingsNullableScalarRelationFilter, CompanySettingsWhereInput> | null
     units?: UnitListRelationFilter
     priceTiers?: PriceTierListRelationFilter
@@ -96292,6 +97495,62 @@ export namespace Prisma {
     companyId?: StringWithAggregatesFilter<"TicketPublication"> | string
     revision?: IntWithAggregatesFilter<"TicketPublication"> | number
     library?: StringWithAggregatesFilter<"TicketPublication"> | string
+  }
+
+  export type TicketImageWhereInput = {
+    AND?: TicketImageWhereInput | TicketImageWhereInput[]
+    OR?: TicketImageWhereInput[]
+    NOT?: TicketImageWhereInput | TicketImageWhereInput[]
+    companyId?: StringFilter<"TicketImage"> | string
+    url?: StringFilter<"TicketImage"> | string
+    name?: StringNullableFilter<"TicketImage"> | string | null
+    createdAt?: DateTimeFilter<"TicketImage"> | Date | string
+    removedAt?: DateTimeNullableFilter<"TicketImage"> | Date | string | null
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }
+
+  export type TicketImageOrderByWithRelationInput = {
+    companyId?: SortOrder
+    url?: SortOrder
+    name?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    removedAt?: SortOrderInput | SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type TicketImageWhereUniqueInput = Prisma.AtLeast<{
+    companyId_url?: TicketImageCompanyIdUrlCompoundUniqueInput
+    AND?: TicketImageWhereInput | TicketImageWhereInput[]
+    OR?: TicketImageWhereInput[]
+    NOT?: TicketImageWhereInput | TicketImageWhereInput[]
+    companyId?: StringFilter<"TicketImage"> | string
+    url?: StringFilter<"TicketImage"> | string
+    name?: StringNullableFilter<"TicketImage"> | string | null
+    createdAt?: DateTimeFilter<"TicketImage"> | Date | string
+    removedAt?: DateTimeNullableFilter<"TicketImage"> | Date | string | null
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }, "companyId_url">
+
+  export type TicketImageOrderByWithAggregationInput = {
+    companyId?: SortOrder
+    url?: SortOrder
+    name?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    removedAt?: SortOrderInput | SortOrder
+    _count?: TicketImageCountOrderByAggregateInput
+    _max?: TicketImageMaxOrderByAggregateInput
+    _min?: TicketImageMinOrderByAggregateInput
+  }
+
+  export type TicketImageScalarWhereWithAggregatesInput = {
+    AND?: TicketImageScalarWhereWithAggregatesInput | TicketImageScalarWhereWithAggregatesInput[]
+    OR?: TicketImageScalarWhereWithAggregatesInput[]
+    NOT?: TicketImageScalarWhereWithAggregatesInput | TicketImageScalarWhereWithAggregatesInput[]
+    companyId?: StringWithAggregatesFilter<"TicketImage"> | string
+    url?: StringWithAggregatesFilter<"TicketImage"> | string
+    name?: StringNullableWithAggregatesFilter<"TicketImage"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"TicketImage"> | Date | string
+    removedAt?: DateTimeNullableWithAggregatesFilter<"TicketImage"> | Date | string | null
   }
 
   export type CompanySettingsWhereInput = {
@@ -102423,6 +103682,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -102478,6 +103738,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -102533,6 +103794,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -102588,6 +103850,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -102715,6 +103978,61 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     revision?: IntFieldUpdateOperationsInput | number
     library?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type TicketImageCreateInput = {
+    url: string
+    name?: string | null
+    createdAt?: Date | string
+    removedAt?: Date | string | null
+    company: CompanyCreateNestedOneWithoutTicketImagesInput
+  }
+
+  export type TicketImageUncheckedCreateInput = {
+    companyId: string
+    url: string
+    name?: string | null
+    createdAt?: Date | string
+    removedAt?: Date | string | null
+  }
+
+  export type TicketImageUpdateInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    company?: CompanyUpdateOneRequiredWithoutTicketImagesNestedInput
+  }
+
+  export type TicketImageUncheckedUpdateInput = {
+    companyId?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type TicketImageCreateManyInput = {
+    companyId: string
+    url: string
+    name?: string | null
+    createdAt?: Date | string
+    removedAt?: Date | string | null
+  }
+
+  export type TicketImageUpdateManyMutationInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type TicketImageUncheckedUpdateManyInput = {
+    companyId?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type CompanySettingsCreateInput = {
@@ -109315,6 +110633,12 @@ export namespace Prisma {
     none?: TicketPublicationWhereInput
   }
 
+  export type TicketImageListRelationFilter = {
+    every?: TicketImageWhereInput
+    some?: TicketImageWhereInput
+    none?: TicketImageWhereInput
+  }
+
   export type CompanySettingsNullableScalarRelationFilter = {
     is?: CompanySettingsWhereInput | null
     isNot?: CompanySettingsWhereInput | null
@@ -109518,6 +110842,10 @@ export namespace Prisma {
   }
 
   export type TicketPublicationOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TicketImageOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -109801,6 +111129,60 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type TicketImageCompanyIdUrlCompoundUniqueInput = {
+    companyId: string
+    url: string
+  }
+
+  export type TicketImageCountOrderByAggregateInput = {
+    companyId?: SortOrder
+    url?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    removedAt?: SortOrder
+  }
+
+  export type TicketImageMaxOrderByAggregateInput = {
+    companyId?: SortOrder
+    url?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    removedAt?: SortOrder
+  }
+
+  export type TicketImageMinOrderByAggregateInput = {
+    companyId?: SortOrder
+    url?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    removedAt?: SortOrder
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -109815,17 +111197,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type CompanySettingsCountOrderByAggregateInput = {
@@ -109965,20 +111336,6 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
-  }
-
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type ProductUnitConversionListRelationFilter = {
@@ -113976,6 +115333,13 @@ export namespace Prisma {
     connect?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
   }
 
+  export type TicketImageCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<TicketImageCreateWithoutCompanyInput, TicketImageUncheckedCreateWithoutCompanyInput> | TicketImageCreateWithoutCompanyInput[] | TicketImageUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: TicketImageCreateOrConnectWithoutCompanyInput | TicketImageCreateOrConnectWithoutCompanyInput[]
+    createMany?: TicketImageCreateManyCompanyInputEnvelope
+    connect?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+  }
+
   export type CompanySettingsCreateNestedOneWithoutCompanyInput = {
     create?: XOR<CompanySettingsCreateWithoutCompanyInput, CompanySettingsUncheckedCreateWithoutCompanyInput>
     connectOrCreate?: CompanySettingsCreateOrConnectWithoutCompanyInput
@@ -114225,6 +115589,13 @@ export namespace Prisma {
     connectOrCreate?: TicketPublicationCreateOrConnectWithoutCompanyInput | TicketPublicationCreateOrConnectWithoutCompanyInput[]
     createMany?: TicketPublicationCreateManyCompanyInputEnvelope
     connect?: TicketPublicationWhereUniqueInput | TicketPublicationWhereUniqueInput[]
+  }
+
+  export type TicketImageUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<TicketImageCreateWithoutCompanyInput, TicketImageUncheckedCreateWithoutCompanyInput> | TicketImageCreateWithoutCompanyInput[] | TicketImageUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: TicketImageCreateOrConnectWithoutCompanyInput | TicketImageCreateOrConnectWithoutCompanyInput[]
+    createMany?: TicketImageCreateManyCompanyInputEnvelope
+    connect?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
   }
 
   export type CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput = {
@@ -114537,6 +115908,20 @@ export namespace Prisma {
     update?: TicketPublicationUpdateWithWhereUniqueWithoutCompanyInput | TicketPublicationUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: TicketPublicationUpdateManyWithWhereWithoutCompanyInput | TicketPublicationUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: TicketPublicationScalarWhereInput | TicketPublicationScalarWhereInput[]
+  }
+
+  export type TicketImageUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<TicketImageCreateWithoutCompanyInput, TicketImageUncheckedCreateWithoutCompanyInput> | TicketImageCreateWithoutCompanyInput[] | TicketImageUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: TicketImageCreateOrConnectWithoutCompanyInput | TicketImageCreateOrConnectWithoutCompanyInput[]
+    upsert?: TicketImageUpsertWithWhereUniqueWithoutCompanyInput | TicketImageUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: TicketImageCreateManyCompanyInputEnvelope
+    set?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+    disconnect?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+    delete?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+    connect?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+    update?: TicketImageUpdateWithWhereUniqueWithoutCompanyInput | TicketImageUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: TicketImageUpdateManyWithWhereWithoutCompanyInput | TicketImageUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: TicketImageScalarWhereInput | TicketImageScalarWhereInput[]
   }
 
   export type CompanySettingsUpdateOneWithoutCompanyNestedInput = {
@@ -115039,6 +116424,20 @@ export namespace Prisma {
     deleteMany?: TicketPublicationScalarWhereInput | TicketPublicationScalarWhereInput[]
   }
 
+  export type TicketImageUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<TicketImageCreateWithoutCompanyInput, TicketImageUncheckedCreateWithoutCompanyInput> | TicketImageCreateWithoutCompanyInput[] | TicketImageUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: TicketImageCreateOrConnectWithoutCompanyInput | TicketImageCreateOrConnectWithoutCompanyInput[]
+    upsert?: TicketImageUpsertWithWhereUniqueWithoutCompanyInput | TicketImageUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: TicketImageCreateManyCompanyInputEnvelope
+    set?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+    disconnect?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+    delete?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+    connect?: TicketImageWhereUniqueInput | TicketImageWhereUniqueInput[]
+    update?: TicketImageUpdateWithWhereUniqueWithoutCompanyInput | TicketImageUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: TicketImageUpdateManyWithWhereWithoutCompanyInput | TicketImageUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: TicketImageScalarWhereInput | TicketImageScalarWhereInput[]
+  }
+
   export type CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput = {
     create?: XOR<CompanySettingsCreateWithoutCompanyInput, CompanySettingsUncheckedCreateWithoutCompanyInput>
     connectOrCreate?: CompanySettingsCreateOrConnectWithoutCompanyInput
@@ -115463,6 +116862,24 @@ export namespace Prisma {
     update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutTicketPublicationsInput, CompanyUpdateWithoutTicketPublicationsInput>, CompanyUncheckedUpdateWithoutTicketPublicationsInput>
   }
 
+  export type CompanyCreateNestedOneWithoutTicketImagesInput = {
+    create?: XOR<CompanyCreateWithoutTicketImagesInput, CompanyUncheckedCreateWithoutTicketImagesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutTicketImagesInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
+  export type CompanyUpdateOneRequiredWithoutTicketImagesNestedInput = {
+    create?: XOR<CompanyCreateWithoutTicketImagesInput, CompanyUncheckedCreateWithoutTicketImagesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutTicketImagesInput
+    upsert?: CompanyUpsertWithoutTicketImagesInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutTicketImagesInput, CompanyUpdateWithoutTicketImagesInput>, CompanyUncheckedUpdateWithoutTicketImagesInput>
+  }
+
   export type CompanyCreateNestedOneWithoutSettingsInput = {
     create?: XOR<CompanyCreateWithoutSettingsInput, CompanyUncheckedCreateWithoutSettingsInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutSettingsInput
@@ -115479,10 +116896,6 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type CompanyUpdateOneRequiredWithoutSettingsNestedInput = {
@@ -121509,6 +122922,31 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -121523,17 +122961,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -121558,20 +122985,6 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
-  }
-
-  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -122092,6 +123505,29 @@ export namespace Prisma {
 
   export type TicketPublicationCreateManyCompanyInputEnvelope = {
     data: TicketPublicationCreateManyCompanyInput | TicketPublicationCreateManyCompanyInput[]
+  }
+
+  export type TicketImageCreateWithoutCompanyInput = {
+    url: string
+    name?: string | null
+    createdAt?: Date | string
+    removedAt?: Date | string | null
+  }
+
+  export type TicketImageUncheckedCreateWithoutCompanyInput = {
+    url: string
+    name?: string | null
+    createdAt?: Date | string
+    removedAt?: Date | string | null
+  }
+
+  export type TicketImageCreateOrConnectWithoutCompanyInput = {
+    where: TicketImageWhereUniqueInput
+    create: XOR<TicketImageCreateWithoutCompanyInput, TicketImageUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type TicketImageCreateManyCompanyInputEnvelope = {
+    data: TicketImageCreateManyCompanyInput | TicketImageCreateManyCompanyInput[]
   }
 
   export type CompanySettingsCreateWithoutCompanyInput = {
@@ -123503,6 +124939,33 @@ export namespace Prisma {
     library?: StringFilter<"TicketPublication"> | string
   }
 
+  export type TicketImageUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: TicketImageWhereUniqueInput
+    update: XOR<TicketImageUpdateWithoutCompanyInput, TicketImageUncheckedUpdateWithoutCompanyInput>
+    create: XOR<TicketImageCreateWithoutCompanyInput, TicketImageUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type TicketImageUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: TicketImageWhereUniqueInput
+    data: XOR<TicketImageUpdateWithoutCompanyInput, TicketImageUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type TicketImageUpdateManyWithWhereWithoutCompanyInput = {
+    where: TicketImageScalarWhereInput
+    data: XOR<TicketImageUpdateManyMutationInput, TicketImageUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type TicketImageScalarWhereInput = {
+    AND?: TicketImageScalarWhereInput | TicketImageScalarWhereInput[]
+    OR?: TicketImageScalarWhereInput[]
+    NOT?: TicketImageScalarWhereInput | TicketImageScalarWhereInput[]
+    companyId?: StringFilter<"TicketImage"> | string
+    url?: StringFilter<"TicketImage"> | string
+    name?: StringNullableFilter<"TicketImage"> | string | null
+    createdAt?: DateTimeFilter<"TicketImage"> | Date | string
+    removedAt?: DateTimeNullableFilter<"TicketImage"> | Date | string | null
+  }
+
   export type CompanySettingsUpsertWithoutCompanyInput = {
     update: XOR<CompanySettingsUpdateWithoutCompanyInput, CompanySettingsUncheckedUpdateWithoutCompanyInput>
     create: XOR<CompanySettingsCreateWithoutCompanyInput, CompanySettingsUncheckedCreateWithoutCompanyInput>
@@ -124540,6 +126003,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -124594,6 +126058,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -124664,6 +126129,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -124718,6 +126184,243 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
+    settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
+    units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
+    priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
+    expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    secteurs?: SecteurUncheckedUpdateManyWithoutCompanyNestedInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    supplierReturns?: SupplierReturnUncheckedUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUncheckedUpdateManyWithoutCompanyNestedInput
+    transfers?: TransferUncheckedUpdateManyWithoutCompanyNestedInput
+    stockCounts?: StockCountUncheckedUpdateManyWithoutCompanyNestedInput
+    stockLosses?: StockLossUncheckedUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUncheckedUpdateManyWithoutCompanyNestedInput
+    threePackRules?: ThreePackRuleUncheckedUpdateManyWithoutCompanyNestedInput
+    clientReturns?: ClientReturnUncheckedUpdateManyWithoutCompanyNestedInput
+    closedVisits?: ClosedVisitUncheckedUpdateManyWithoutCompanyNestedInput
+    tournees?: TourneeUncheckedUpdateManyWithoutCompanyNestedInput
+    tourneePlans?: TourneePlanUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    versements?: VersementUncheckedUpdateManyWithoutCompanyNestedInput
+    distances?: ClientDistanceUncheckedUpdateManyWithoutCompanyNestedInput
+    deposits?: DepositUncheckedUpdateManyWithoutCompanyNestedInput
+    devices?: DeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncOps?: SyncOpUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyCloses?: DailyCloseUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotifications?: AdminNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedUpdateManyWithoutCompanyNestedInput
+    adminPushDevices?: AdminPushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyCreateWithoutTicketImagesInput = {
+    id?: string
+    name: string
+    phone?: string | null
+    address?: string | null
+    email?: string | null
+    rc?: string | null
+    nif?: string | null
+    ai?: string | null
+    nis?: string | null
+    bankName?: string | null
+    rib?: string | null
+    logoUrl?: string | null
+    signatureUrl?: string | null
+    stampUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    stores?: StoreCreateNestedManyWithoutCompanyInput
+    customers?: CustomerCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierCreateNestedManyWithoutCompanyInput
+    products?: ProductCreateNestedManyWithoutCompanyInput
+    seasons?: SeasonCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
+    units?: UnitCreateNestedManyWithoutCompanyInput
+    priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
+    expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
+    secteurs?: SecteurCreateNestedManyWithoutCompanyInput
+    purchaseInvoices?: PurchaseInvoiceCreateNestedManyWithoutCompanyInput
+    supplierReturns?: SupplierReturnCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchCreateNestedManyWithoutCompanyInput
+    transfers?: TransferCreateNestedManyWithoutCompanyInput
+    stockCounts?: StockCountCreateNestedManyWithoutCompanyInput
+    stockLosses?: StockLossCreateNestedManyWithoutCompanyInput
+    sales?: SaleCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupCreateNestedManyWithoutCompanyInput
+    threePackRules?: ThreePackRuleCreateNestedManyWithoutCompanyInput
+    clientReturns?: ClientReturnCreateNestedManyWithoutCompanyInput
+    closedVisits?: ClosedVisitCreateNestedManyWithoutCompanyInput
+    tournees?: TourneeCreateNestedManyWithoutCompanyInput
+    tourneePlans?: TourneePlanCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    versements?: VersementCreateNestedManyWithoutCompanyInput
+    distances?: ClientDistanceCreateNestedManyWithoutCompanyInput
+    deposits?: DepositCreateNestedManyWithoutCompanyInput
+    devices?: DeviceCreateNestedManyWithoutCompanyInput
+    syncOps?: SyncOpCreateNestedManyWithoutCompanyInput
+    dailyCloses?: DailyCloseCreateNestedManyWithoutCompanyInput
+    adminNotifications?: AdminNotificationCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteCreateNestedManyWithoutCompanyInput
+    adminPushDevices?: AdminPushDeviceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutTicketImagesInput = {
+    id?: string
+    name: string
+    phone?: string | null
+    address?: string | null
+    email?: string | null
+    rc?: string | null
+    nif?: string | null
+    ai?: string | null
+    nis?: string | null
+    bankName?: string | null
+    rib?: string | null
+    logoUrl?: string | null
+    signatureUrl?: string | null
+    stampUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    stores?: StoreUncheckedCreateNestedManyWithoutCompanyInput
+    customers?: CustomerUncheckedCreateNestedManyWithoutCompanyInput
+    suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
+    products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
+    seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
+    ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
+    units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
+    priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
+    expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
+    secteurs?: SecteurUncheckedCreateNestedManyWithoutCompanyInput
+    purchaseInvoices?: PurchaseInvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    supplierReturns?: SupplierReturnUncheckedCreateNestedManyWithoutCompanyInput
+    stockBatches?: StockBatchUncheckedCreateNestedManyWithoutCompanyInput
+    transfers?: TransferUncheckedCreateNestedManyWithoutCompanyInput
+    stockCounts?: StockCountUncheckedCreateNestedManyWithoutCompanyInput
+    stockLosses?: StockLossUncheckedCreateNestedManyWithoutCompanyInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCompanyInput
+    orderGroups?: OrderConfirmationGroupUncheckedCreateNestedManyWithoutCompanyInput
+    threePackRules?: ThreePackRuleUncheckedCreateNestedManyWithoutCompanyInput
+    clientReturns?: ClientReturnUncheckedCreateNestedManyWithoutCompanyInput
+    closedVisits?: ClosedVisitUncheckedCreateNestedManyWithoutCompanyInput
+    tournees?: TourneeUncheckedCreateNestedManyWithoutCompanyInput
+    tourneePlans?: TourneePlanUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    versements?: VersementUncheckedCreateNestedManyWithoutCompanyInput
+    distances?: ClientDistanceUncheckedCreateNestedManyWithoutCompanyInput
+    deposits?: DepositUncheckedCreateNestedManyWithoutCompanyInput
+    devices?: DeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncOps?: SyncOpUncheckedCreateNestedManyWithoutCompanyInput
+    dailyCloses?: DailyCloseUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotifications?: AdminNotificationUncheckedCreateNestedManyWithoutCompanyInput
+    adminNotificationMutes?: AdminNotificationMuteUncheckedCreateNestedManyWithoutCompanyInput
+    adminPushDevices?: AdminPushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutTicketImagesInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutTicketImagesInput, CompanyUncheckedCreateWithoutTicketImagesInput>
+  }
+
+  export type CompanyUpsertWithoutTicketImagesInput = {
+    update: XOR<CompanyUpdateWithoutTicketImagesInput, CompanyUncheckedUpdateWithoutTicketImagesInput>
+    create: XOR<CompanyCreateWithoutTicketImagesInput, CompanyUncheckedCreateWithoutTicketImagesInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutTicketImagesInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutTicketImagesInput, CompanyUncheckedUpdateWithoutTicketImagesInput>
+  }
+
+  export type CompanyUpdateWithoutTicketImagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    rc?: NullableStringFieldUpdateOperationsInput | string | null
+    nif?: NullableStringFieldUpdateOperationsInput | string | null
+    ai?: NullableStringFieldUpdateOperationsInput | string | null
+    nis?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    rib?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    stampUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    stores?: StoreUpdateManyWithoutCompanyNestedInput
+    customers?: CustomerUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
+    products?: ProductUpdateManyWithoutCompanyNestedInput
+    seasons?: SeasonUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
+    units?: UnitUpdateManyWithoutCompanyNestedInput
+    priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
+    expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
+    secteurs?: SecteurUpdateManyWithoutCompanyNestedInput
+    purchaseInvoices?: PurchaseInvoiceUpdateManyWithoutCompanyNestedInput
+    supplierReturns?: SupplierReturnUpdateManyWithoutCompanyNestedInput
+    stockBatches?: StockBatchUpdateManyWithoutCompanyNestedInput
+    transfers?: TransferUpdateManyWithoutCompanyNestedInput
+    stockCounts?: StockCountUpdateManyWithoutCompanyNestedInput
+    stockLosses?: StockLossUpdateManyWithoutCompanyNestedInput
+    sales?: SaleUpdateManyWithoutCompanyNestedInput
+    orderGroups?: OrderConfirmationGroupUpdateManyWithoutCompanyNestedInput
+    threePackRules?: ThreePackRuleUpdateManyWithoutCompanyNestedInput
+    clientReturns?: ClientReturnUpdateManyWithoutCompanyNestedInput
+    closedVisits?: ClosedVisitUpdateManyWithoutCompanyNestedInput
+    tournees?: TourneeUpdateManyWithoutCompanyNestedInput
+    tourneePlans?: TourneePlanUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    versements?: VersementUpdateManyWithoutCompanyNestedInput
+    distances?: ClientDistanceUpdateManyWithoutCompanyNestedInput
+    deposits?: DepositUpdateManyWithoutCompanyNestedInput
+    devices?: DeviceUpdateManyWithoutCompanyNestedInput
+    syncOps?: SyncOpUpdateManyWithoutCompanyNestedInput
+    dailyCloses?: DailyCloseUpdateManyWithoutCompanyNestedInput
+    adminNotifications?: AdminNotificationUpdateManyWithoutCompanyNestedInput
+    adminNotificationMutes?: AdminNotificationMuteUpdateManyWithoutCompanyNestedInput
+    adminPushDevices?: AdminPushDeviceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutTicketImagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    rc?: NullableStringFieldUpdateOperationsInput | string | null
+    nif?: NullableStringFieldUpdateOperationsInput | string | null
+    ai?: NullableStringFieldUpdateOperationsInput | string | null
+    nis?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    rib?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    stampUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    stores?: StoreUncheckedUpdateManyWithoutCompanyNestedInput
+    customers?: CustomerUncheckedUpdateManyWithoutCompanyNestedInput
+    suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+    products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
+    seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124773,6 +126476,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
@@ -124827,6 +126531,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
@@ -124897,6 +126602,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
@@ -124951,6 +126657,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125005,6 +126712,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
@@ -125059,6 +126767,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
@@ -125379,6 +127088,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
@@ -125433,6 +127143,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125563,6 +127274,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeCreateNestedManyWithoutCompanyInput
@@ -125617,6 +127329,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     expenseTypes?: ExpenseTypeUncheckedCreateNestedManyWithoutCompanyInput
@@ -125907,6 +127620,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUpdateManyWithoutCompanyNestedInput
@@ -125961,6 +127675,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     expenseTypes?: ExpenseTypeUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126102,6 +127817,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -126156,6 +127872,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -126263,6 +127980,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -126317,6 +128035,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126648,6 +128367,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -126702,6 +128422,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -127038,6 +128759,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -127092,6 +128814,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127254,6 +128977,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -127308,6 +129032,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -127778,6 +129503,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -127832,6 +129558,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128425,6 +130152,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -128479,6 +130207,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -129224,6 +130953,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -129278,6 +131008,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129631,6 +131362,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -129685,6 +131417,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -130012,6 +131745,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -130066,6 +131800,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130593,6 +132328,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -130647,6 +132383,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -130817,6 +132554,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -130871,6 +132609,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131247,6 +132986,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -131301,6 +133041,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -131519,6 +133260,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -131573,6 +133315,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131786,6 +133529,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     products?: ProductCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -131840,6 +133584,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -131910,6 +133655,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     products?: ProductUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -131964,6 +133710,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132018,6 +133765,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -132072,6 +133820,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -132534,6 +134283,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -132588,6 +134338,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132869,6 +134620,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -132923,6 +134675,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -133247,6 +135000,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -133301,6 +135055,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133576,6 +135331,7 @@ export namespace Prisma {
     suppliers?: SupplierCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -133630,6 +135386,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -134214,6 +135971,7 @@ export namespace Prisma {
     suppliers?: SupplierUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -134268,6 +136026,7 @@ export namespace Prisma {
     suppliers?: SupplierUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -135587,6 +137346,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -135641,6 +137401,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -136269,6 +138030,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -136323,6 +138085,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -136856,6 +138619,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -136910,6 +138674,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -136980,6 +138745,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -137034,6 +138800,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -137416,6 +139183,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -137470,6 +139238,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -137806,6 +139575,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -137860,6 +139630,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -138417,6 +140188,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -138471,6 +140243,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -138806,6 +140579,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -138860,6 +140634,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -139695,6 +141470,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -139749,6 +141525,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -139982,6 +141759,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -140036,6 +141814,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -140248,6 +142027,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -140302,6 +142082,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -140401,6 +142182,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -140455,6 +142237,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -140544,6 +142327,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -140598,6 +142382,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -140828,6 +142613,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -140882,6 +142668,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -141337,6 +143124,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -141391,6 +143179,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -141689,6 +143478,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -141743,6 +143533,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -142049,6 +143840,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -142103,6 +143895,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -142282,6 +144075,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -142336,6 +144130,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -142718,6 +144513,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -142772,6 +144568,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -142940,6 +144737,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -142994,6 +144792,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -143158,6 +144957,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -143212,6 +145012,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -143421,6 +145222,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -143475,6 +145277,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -143886,6 +145689,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -143940,6 +145744,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -144237,6 +146042,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -144291,6 +146097,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -144593,6 +146400,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -144647,6 +146455,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -144794,6 +146603,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -144848,6 +146658,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -144985,6 +146796,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -145039,6 +146851,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -145186,6 +146999,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -145240,6 +147054,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -145377,6 +147192,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -145431,6 +147247,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -145631,6 +147448,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -145685,6 +147503,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -145881,6 +147700,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -145935,6 +147755,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -146030,6 +147851,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -146084,6 +147906,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -146370,6 +148193,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -146424,6 +148248,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -146722,6 +148547,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -146776,6 +148602,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -147161,6 +148988,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -147215,6 +149043,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -147444,6 +149273,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -147498,6 +149328,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -147848,6 +149679,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -147902,6 +149734,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -148010,6 +149843,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -148064,6 +149898,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -148337,6 +150172,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -148391,6 +150227,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -148536,6 +150373,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -148590,6 +150428,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -148835,6 +150674,7 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutCompanyInput
     seasons?: SeasonCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsCreateNestedOneWithoutCompanyInput
     units?: UnitCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierCreateNestedManyWithoutCompanyInput
@@ -148889,6 +150729,7 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutCompanyInput
     seasons?: SeasonUncheckedCreateNestedManyWithoutCompanyInput
     ticketPublications?: TicketPublicationUncheckedCreateNestedManyWithoutCompanyInput
+    ticketImages?: TicketImageUncheckedCreateNestedManyWithoutCompanyInput
     settings?: CompanySettingsUncheckedCreateNestedOneWithoutCompanyInput
     units?: UnitUncheckedCreateNestedManyWithoutCompanyInput
     priceTiers?: PriceTierUncheckedCreateNestedManyWithoutCompanyInput
@@ -148959,6 +150800,7 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUpdateOneWithoutCompanyNestedInput
     units?: UnitUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUpdateManyWithoutCompanyNestedInput
@@ -149013,6 +150855,7 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutCompanyNestedInput
     seasons?: SeasonUncheckedUpdateManyWithoutCompanyNestedInput
     ticketPublications?: TicketPublicationUncheckedUpdateManyWithoutCompanyNestedInput
+    ticketImages?: TicketImageUncheckedUpdateManyWithoutCompanyNestedInput
     settings?: CompanySettingsUncheckedUpdateOneWithoutCompanyNestedInput
     units?: UnitUncheckedUpdateManyWithoutCompanyNestedInput
     priceTiers?: PriceTierUncheckedUpdateManyWithoutCompanyNestedInput
@@ -149423,6 +151266,13 @@ export namespace Prisma {
   export type TicketPublicationCreateManyCompanyInput = {
     revision: number
     library: string
+  }
+
+  export type TicketImageCreateManyCompanyInput = {
+    url: string
+    name?: string | null
+    createdAt?: Date | string
+    removedAt?: Date | string | null
   }
 
   export type UnitCreateManyCompanyInput = {
@@ -150234,6 +152084,27 @@ export namespace Prisma {
   export type TicketPublicationUncheckedUpdateManyWithoutCompanyInput = {
     revision?: IntFieldUpdateOperationsInput | number
     library?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type TicketImageUpdateWithoutCompanyInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type TicketImageUncheckedUpdateWithoutCompanyInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type TicketImageUncheckedUpdateManyWithoutCompanyInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UnitUpdateWithoutCompanyInput = {

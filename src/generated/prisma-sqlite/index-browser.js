@@ -142,6 +142,14 @@ exports.Prisma.TicketPublicationScalarFieldEnum = {
   library: 'library'
 };
 
+exports.Prisma.TicketImageScalarFieldEnum = {
+  companyId: 'companyId',
+  url: 'url',
+  name: 'name',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt'
+};
+
 exports.Prisma.CompanySettingsScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
@@ -1072,6 +1080,7 @@ exports.Prisma.QueryMode = {
 exports.Prisma.ModelName = {
   Company: 'Company',
   TicketPublication: 'TicketPublication',
+  TicketImage: 'TicketImage',
   CompanySettings: 'CompanySettings',
   Unit: 'Unit',
   PriceTier: 'PriceTier',

@@ -39,6 +39,7 @@ model Company {
   products               Product[]
   seasons                Season[]
   ticketPublications     TicketPublication[]
+  ticketImages           TicketImage[]
   settings               CompanySettings?
   units                  Unit[]
   priceTiers             PriceTier[]
@@ -80,6 +81,18 @@ model TicketPublication {
 
   @@id([companyId, revision])
   @@map("ticket_publications")
+}
+
+model TicketImage {
+  companyId String
+  url       String
+  name      String?
+  createdAt DateTime  @default(now())
+  removedAt DateTime?
+  company   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, url])
+  @@map("ticket_images")
 }
 
 model CompanySettings {
