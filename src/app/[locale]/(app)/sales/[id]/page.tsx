@@ -5,6 +5,7 @@ import { orderDepotTransferWhere } from "@/lib/sales/order-load";
 import { prisma } from "@/lib/db";
 import { SaleActions } from "./SaleActions";
 import { BackButton } from "@/components/ui/BackButton";
+import { saleOutstandingAmounts } from "@/lib/sales/collections";
 
 export default async function SaleDetailPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
@@ -41,13 +42,14 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ loc
     }) : null,
   ]);
   if (!sale) notFound();
+  const outstanding = (await saleOutstandingAmounts(prisma, session.companyId, [sale])).get(sale.id);
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4 p-5 md:p-6 lg:max-w-4xl xl:max-w-5xl">
       <BackButton fallback={`/${locale}/commandes`} />
       <SaleActions
         locale={locale}
-        sale={JSON.parse(JSON.stringify({ ...sale, hasDepotTransfer: !!depotTransfer }))}
+        sale={JSON.parse(JSON.stringify({ ...sale, outstanding, hasDepotTransfer: !!depotTransfer }))}
         locations={locations.map((l) => ({ id: l.id, name: l.name, kind: l.kind, noStock: l.kind === "VAN" && l.user?.role === "Vendeur" }))}
         labels={{
           client: t("client"), walkin: t("walkin"), total: t("total"), paid: t("paid"), due: t("due"),

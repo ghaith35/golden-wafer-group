@@ -10,6 +10,7 @@ import { isStaffOrderDraft } from "@/lib/sales/staff-order-draft";
 import { canEditOwnOrders } from "@/lib/staff-permissions";
 import { requestOperationId } from "@/lib/sync/validation";
 import { algiersDayKey } from "@/lib/tournees/days";
+import { saleOutstandingAmounts } from "@/lib/sales/collections";
 
 const orderVersionSchema = z.iso.datetime().optional();
 
@@ -42,6 +43,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     },
   });
   if (!row) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  const outstanding = (await saleOutstandingAmounts(prisma, session.companyId, [row])).get(row.id);
   const depotTransfer = session.role === "Admin" && row.kind === "ORDER" ? await prisma.transfer.findFirst({
     where: orderDepotTransferWhere(session.companyId, id),
     select: { id: true },
@@ -55,6 +57,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     : null;
   return NextResponse.json({
     ...row,
+    outstanding,
     sameDayCollectible,
     hasDepotTransfer: !!depotTransfer,
     canEditDraft: canEditOwnOrders(session.role) && isStaffOrderDraft(row, session.userId, row.location),

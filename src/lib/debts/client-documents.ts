@@ -12,6 +12,31 @@ type DebtDocumentRow = {
   children: { id: string; number: string; kind: string; paid: unknown }[];
 };
 
+export const clientDebtSalesQuery = {
+  where: { kind: { in: ["DELIVERY", "TICKET", "INVOICE"] }, status: { in: ["DELIVERED", "INVOICED"] } },
+  select: {
+    id: true, number: true, kind: true, status: true, total: true, paid: true, date: true,
+    sourceId: true, sameDayPaymentPending: true,
+    paymentAllocations: { select: { amount: true } },
+  },
+  orderBy: [{ date: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+} satisfies Prisma.SaleFindManyArgs;
+
+type ClientDebtSale = Prisma.SaleGetPayload<typeof clientDebtSalesQuery>;
+
+export function reconcileClientSales(sales: ClientDebtSale[], balance: number) {
+  const linkedInvoices = new Map<string, ClientDebtSale[]>();
+  for (const sale of sales) {
+    if (sale.kind !== "INVOICE" || !sale.sourceId || sale.status !== "INVOICED") continue;
+    const children = linkedInvoices.get(sale.sourceId) ?? [];
+    children.unshift(sale);
+    linkedInvoices.set(sale.sourceId, children);
+  }
+  return reconcileClientDebtDocuments(sales
+    .filter((sale) => !sale.sameDayPaymentPending && (sale.kind !== "INVOICE" || !sale.sourceId))
+    .map((sale) => ({ ...sale, children: linkedInvoices.get(sale.id) ?? [] })), balance);
+}
+
 export async function clientDebtDocuments(db: Pick<Prisma.TransactionClient, "sale">, companyId: string, clientId: string, balance: number) {
   const sales = await db.sale.findMany({
     where: {

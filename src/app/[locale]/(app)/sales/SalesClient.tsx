@@ -26,9 +26,11 @@ type Row = {
   id: string;
   number: string;
   kind?: string;
+  sourceId: string | null;
   status: string;
   total: unknown;
   paid: unknown;
+  outstanding: number;
   date: unknown;
   isPortal: boolean;
   offList: boolean;
@@ -39,7 +41,7 @@ type Row = {
 export type SalesStats = {
   nowIso: string;
   today: { total: number; count: number; prev: number };
-  range: { total: number; paid: number; count: number; prev: number };
+  range: { total: number; paid: number; outstanding: number; count: number; prev: number };
   series: number[];
   dayCount: number[];
   byVan: Record<string, { count: number; total: number }>;
@@ -193,7 +195,7 @@ export function SalesClient({
       .filter((r) => {
         if (fVan && r.location?.id !== fVan) return false;
         if (fPay !== "all" && r.status === "CANCELLED") return false;
-        const due = Number(r.total) - Number(r.paid ?? 0) > 0.005;
+        const due = r.outstanding > 0.005;
         if (fPay === "due" && !due) return false;
         if (fPay === "settled" && due) return false;
         if (!needle) return true;
@@ -206,12 +208,18 @@ export function SalesClient({
       .sort((a, b) => new Date(b.date as string).getTime() - new Date(a.date as string).getTime());
   }, [rows, q, fVan, fPay]);
 
-  const sum = useMemo(() => {
-    const booked = visible.filter((r) => r.status !== "CANCELLED");
-    const total = booked.reduce((s, r) => s + Number(r.total), 0);
-    const paid = booked.reduce((s, r) => s + Number(r.paid ?? 0), 0);
-    return { total, due: total - paid, count: booked.length };
+  const bookedIds = useMemo(() => {
+    const liveIds = new Set(visible.filter((r) => r.status !== "CANCELLED").map((r) => r.id));
+    return new Set(visible.filter((r) => liveIds.has(r.id) &&
+      !(r.kind === "INVOICE" && r.sourceId && liveIds.has(r.sourceId))).map((r) => r.id));
   }, [visible]);
+
+  const sum = useMemo(() => {
+    const booked = visible.filter((r) => bookedIds.has(r.id));
+    const total = booked.reduce((s, r) => s + Number(r.total), 0);
+    const due = booked.reduce((s, r) => s + r.outstanding, 0);
+    return { total, due, count: booked.length };
+  }, [visible, bookedIds]);
 
   /// Rows grouped by Algiers calendar day (newest first) with per-day totals.
   /// The key AND the representative date both come from the pinned business
@@ -222,7 +230,7 @@ export function SalesClient({
     for (const r of visible) {
       const d = new Date(r.date as string);
       const k = algiersDayKey(d);
-      const booked = r.status !== "CANCELLED";
+      const booked = bookedIds.has(r.id);
       const g = m.get(k);
       if (g) {
         g.rows.push(r);
@@ -236,7 +244,7 @@ export function SalesClient({
       }
     }
     return [...m.values()];
-  }, [visible]);
+  }, [visible, bookedIds]);
 
   async function select(id: string) {
     setSelectedId(id);
@@ -288,7 +296,7 @@ export function SalesClient({
         setRows((prev) =>
           prev.map((r) =>
             r.id === d.id
-              ? { ...r, status: d.status, total: d.total, paid: d.paid, location: d.location ? { id: d.location.id, name: d.location.name, matricule: d.location.matricule ?? null, kind: d.location.kind ?? "" } : r.location }
+              ? { ...r, status: d.status, total: d.total, paid: d.paid, outstanding: d.outstanding, location: d.location ? { id: d.location.id, name: d.location.name, matricule: d.location.matricule ?? null, kind: d.location.kind ?? "" } : r.location }
               : r
           )
         );
@@ -320,7 +328,7 @@ export function SalesClient({
 
   const rangeTitle = day ? `${day} ${monthName(month)}` : monthName(month);
   const collectedPct = stats.range.total > 0 ? Math.min(100, (stats.range.paid / stats.range.total) * 100) : 0;
-  const rangeDue = Math.max(0, stats.range.total - stats.range.paid);
+  const rangeDue = stats.range.outstanding;
   const avg = stats.range.count > 0 ? stats.range.total / stats.range.count : 0;
   const filtersOn = !!(q || fVan || fPay !== "all");
   const sheetOpen = selectedId !== null;
@@ -544,8 +552,8 @@ export function SalesClient({
                   {g.rows.map((r, idx) => {
                     const cancelled = r.status === "CANCELLED";
                     const total = Number(r.total);
-                    const paid = Number(r.paid ?? 0);
-                    const due = total - paid;
+                    const due = r.outstanding;
+                    const paid = total - due;
                     const active = r.id === selectedId;
                     const name = r.client?.name ?? labels.walkin;
                     const ratio = total > 0 ? Math.min(1, paid / total) : 1;

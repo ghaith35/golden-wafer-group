@@ -73,10 +73,17 @@ it("collects a scoped debt once, reconciles the oldest invoice, and keeps sale c
   getSession.mockResolvedValue({ companyId, userId, role: "Livreur" });
   const initial = await route.GET(new Request(url(client.id)));
   expect(await initial.json()).toMatchObject({ balance: 180, documents: [{ number: "FAC-1", due: 80 }, { number: "T-2", due: 100 }] });
+  const { saleOutstandingAmounts } = await import("@/lib/sales/collections");
+  const invoice = await prisma.sale.findFirstOrThrow({ where: { companyId, number: "FAC-1" } });
+  const laterTicket = await prisma.sale.findFirstOrThrow({ where: { companyId, number: "T-2" } });
+  // The earlier delivery absorbs the legacy credit even when it is outside the selected range.
+  expect(await saleOutstandingAmounts(prisma, companyId, [laterTicket])).toEqual(new Map([[laterTicket.id, 100]]));
+  expect(await saleOutstandingAmounts(prisma, companyId, [delivery, invoice])).toEqual(new Map([[delivery.id, 80], [invoice.id, 80]]));
   expect((await post(client.id, 181, "overpayment")).status).toBe(409);
   const payment = await post(client.id, 100, "collection-1");
   expect(payment.status).toBe(200);
   expect(await payment.json()).toMatchObject({ balance: 80, documents: [{ number: "FAC-1", due: 0 }, { number: "T-2", due: 80 }] });
+  expect(await saleOutstandingAmounts(prisma, companyId, [delivery, invoice, laterTicket])).toEqual(new Map([[delivery.id, 0], [invoice.id, 0], [laterTicket.id, 80]]));
   expect((await post(client.id, 100, "collection-1")).status).toBe(200);
   expect((await post(client.id, 80, "collection-2")).status).toBe(200);
   expect(await (await post(client.id, 80, "collection-2")).json()).toEqual({ balance: 0, documents: [] });
@@ -85,6 +92,7 @@ it("collects a scoped debt once, reconciles the oldest invoice, and keeps sale c
     ["CLIENT_PAYMENT", van.id, 100], ["CLIENT_PAYMENT", van.id, 80],
   ]);
   expect(Number((await prisma.sale.findUniqueOrThrow({ where: { id: delivery.id } })).paid)).toBe(0);
+  expect(await saleOutstandingAmounts(prisma, companyId, [delivery, invoice, laterTicket])).toEqual(new Map([[delivery.id, 0], [invoice.id, 0], [laterTicket.id, 0]]));
   const settled = await adminDebts(new Request("http://localhost/api/debts/clients?search=Shop&status=settled"));
   expect((await settled.json()).rows).toMatchObject([{ id: client.id, balance: 0, openDocs: 0, status: "settled" }]);
 });
@@ -126,11 +134,12 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
   const ticketUrl = `http://localhost/api/sales/${ticket.id}`;
   const params = { params: Promise.resolve({ id: ticket.id }) };
   expect(await (await route.GET(new Request(debtUrl))).json()).toMatchObject({ balance: 50, documents: [{ due: 50 }] });
-  expect(await (await facture(new Request(ticketUrl), params)).json()).toMatchObject({ sameDayCollectible: 50 });
+  expect(await (await facture(new Request(ticketUrl), params)).json()).toMatchObject({ sameDayCollectible: 50, outstanding: 50 });
   const accountPayment = await route.POST(new Request(debtUrl, {
     method: "POST", body: JSON.stringify({ amount: 10, opId: "account-pay-1" }),
   }));
   expect(await accountPayment.json()).toMatchObject({ balance: 40 });
+  expect(await (await facture(new Request(ticketUrl), params)).json()).toMatchObject({ sameDayCollectible: 40, outstanding: 40 });
   expect(await prisma.adminNotification.findFirst({ where: { companyId, kind: "debtPaid" } })).toMatchObject({
     details: { actor: "Driver", client: "Shop", total: 10, balance: 40 },
   });
@@ -142,6 +151,7 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
   expect(await (await collect(15)).json()).toEqual({ paid: 165, remaining: 25 });
   expect(await (await collect(15)).json()).toEqual({ paid: 165, remaining: 25 });
   expect(await (await route.GET(new Request(debtUrl))).json()).toMatchObject({ balance: 25, documents: [{ due: 25 }] });
+  expect(await (await facture(new Request(ticketUrl), params)).json()).toMatchObject({ sameDayCollectible: 25, outstanding: 25 });
 
   const { handleSync } = await import("@/lib/sync/engine");
   const deviceToken = "driver-debt-sync-test";
@@ -163,6 +173,7 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
     { ok: false, error: "overpayment", permanent: true },
   ]);
   expect(Number((await prisma.customer.findUniqueOrThrow({ where: { id: clientId } })).balance)).toBe(0);
+  expect(await (await facture(new Request(ticketUrl), params)).json()).toMatchObject({ sameDayCollectible: 0, outstanding: 0 });
   const payments = await prisma.versement.findMany({ where: { companyId, clientId }, orderBy: { opId: "asc" } });
   expect(payments.map(({ opId }) => opId)).toEqual(["account-pay-1", "offline-clear-debt"]);
   const allocations = await prisma.clientPaymentAllocation.findMany({ where: { saleId: ticket.id } });
@@ -181,6 +192,44 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
   }));
   expect(newCash.status).toBe(409);
   expect(Number((await prisma.customer.findUniqueOrThrow({ where: { id: clientId } })).balance)).toBe(0);
+});
+
+it("reconciles sales outstanding amounts with the customer ledger after collections", async () => {
+  const { saleOutstandingAmounts } = await import("@/lib/sales/collections");
+  const { GET: adminDebts, POST: collect } = await import("@/app/api/debts/clients/route");
+  const { id: companyId } = await prisma.company.create({ data: { name: "Sales collections" } });
+  getSession.mockResolvedValue({ companyId, role: "Admin" });
+  const cases = [
+    { total: 22081, balance: 22000 },
+    { total: 4450, balance: 0 },
+    { total: 5290, balance: 0 },
+    { total: 13360, balance: 0 },
+    { total: 1680, balance: 0 },
+    { total: 41921, balance: 6921 },
+    { total: 10560, balance: 0 },
+  ];
+  for (const [index, { total, balance }] of cases.entries()) {
+    // Include both legacy collections without allocations and newly allocated payments.
+    const initialBalance = balance > 0 ? total : balance;
+    const client = await prisma.customer.create({ data: { companyId, name: `Shop ${index}`, code: `C${index}`, balance: initialBalance } });
+    await prisma.sale.create({ data: {
+      companyId, clientId: client.id, number: `TCK-${index}`, kind: "TICKET", status: "DELIVERED",
+      date: new Date("2026-12-12T10:00:00Z"), total, paid: 0,
+    } });
+    if (balance > 0) {
+      const payment = await collect(new Request("http://localhost/api/debts/clients", {
+        method: "POST", body: JSON.stringify({ clientId: client.id, amount: total - balance }),
+      }));
+      expect(payment.status).toBe(201);
+    }
+  }
+  const sales = await prisma.sale.findMany({ where: { companyId } });
+  expect(sales.reduce((sum, sale) => sum + Number(sale.total) - Number(sale.paid), 0)).toBe(99342);
+  const outstanding = await saleOutstandingAmounts(prisma, companyId, sales);
+  expect([...outstanding.values()].reduce((sum, due) => sum + due, 0)).toBe(28921);
+  const { rows } = await (await adminDebts(new Request("http://localhost/api/debts/clients"))).json();
+  expect(rows.reduce((sum: number, row: { balance: number }) => sum + row.balance, 0)).toBe(28921);
+  expect([...outstanding.values()].filter((due) => due > 0).sort((a, b) => a - b)).toEqual([6921, 22000]);
 });
 
 it("books a ticket pending under the old rule once even if it is still the sale day", async () => {

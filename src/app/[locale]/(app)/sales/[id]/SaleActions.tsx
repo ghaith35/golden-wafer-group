@@ -31,6 +31,7 @@ export type SaleDetail = {
   number: string;
   total: unknown;
   paid: unknown;
+  outstanding?: number;
   remise: unknown;
   locationId: string | null;
   tierId: string | null;
@@ -253,8 +254,8 @@ export function SaleActions({
 
   const cancelled = sale.status === "CANCELLED";
   const total = Number(sale.total);
-  const paid = Number(sale.paid ?? 0);
-  const due = total - paid;
+  const due = sale.outstanding ?? total - Number(sale.paid ?? 0);
+  const paid = total - due;
   const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : paid > 0 ? 100 : 0;
   const kindName = ({ TICKET: labels.kindTicket, DELIVERY: labels.kindDelivery, INVOICE: labels.kindInvoice, ORDER: labels.kindOrder } as Record<string, string | undefined>)[sale.kind] ?? sale.kind;
   const statusName = sale.status === "CANCELLED" ? t("cancelled") : labels[sale.status.toLowerCase()] ?? sale.status;

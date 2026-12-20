@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { listSeasons } from "@/lib/season/seasons";
 import { SalesClient } from "./SalesClient";
 import { getSaleFormData } from "./saleRefs";
+import { saleOutstandingAmounts } from "@/lib/sales/collections";
+import { money2 } from "@/lib/employees/payroll";
 
 /// المبيعات = real sales only (DELIVERY / TICKET / INVOICE). A commande
 /// (ORDER) is NOT a sale — it lives in الطلبات until the product is handed
@@ -53,7 +55,11 @@ export default async function SalesPage({
   const prevEnd = new Date(Math.min(prevStart.getTime() + elapsed, monthStart.getTime()));
   const real = { in: ["DELIVERY", "TICKET", "INVOICE"] as never };
   const live = { not: "CANCELLED" as never };
-  const base = { companyId: session.companyId, kind: real, status: live };
+  // An invoice created from a delivery is another document for the same sale.
+  const base = {
+    companyId: session.companyId, kind: real, status: live,
+    OR: [{ kind: { in: ["DELIVERY", "TICKET"] as never } }, { kind: "INVOICE" as const, sourceId: null }],
+  };
   const [rows, formData, monthRows, todayAgg, yAgg, prevAgg] = await Promise.all([
     prisma.sale.findMany({
       where: {
@@ -71,20 +77,21 @@ export default async function SalesPage({
     getSaleFormData(session.companyId),
     prisma.sale.findMany({
       where: { ...base, date: { gte: monthStart, lt: monthEnd } },
-      select: { date: true, total: true, paid: true, locationId: true },
+      select: { id: true, clientId: true, kind: true, status: true, sourceId: true, sameDayPaymentPending: true, date: true, total: true, paid: true, locationId: true },
       take: 60000,
     }),
     prisma.sale.aggregate({ where: { ...base, date: { gte: dayStart } }, _sum: { total: true }, _count: true }),
     prisma.sale.aggregate({ where: { ...base, date: { gte: yStart, lte: yNow } }, _sum: { total: true } }),
     prisma.sale.aggregate({ where: { ...base, date: { gte: prevStart, lt: prevEnd } }, _sum: { total: true } }),
   ]);
+  const outstanding = await saleOutstandingAmounts(prisma, session.companyId, [...monthRows, ...rows]);
 
   // Month analytics: daily series (drives the day strip + sparkline) and
   // per-van totals for the selected range (a day or the whole month).
   const series = Array.from({ length: dim }, () => 0);
   const dayCount = Array.from({ length: dim }, () => 0);
   const byVan: Record<string, { count: number; total: number }> = {};
-  let rTotal = 0, rPaid = 0, rCount = 0;
+  let rTotal = 0, rDue = 0, rCount = 0;
   for (const r of monthRows) {
     const d = r.date.getDate() - 1;
     const t = Number(r.total);
@@ -92,7 +99,7 @@ export default async function SalesPage({
     dayCount[d] += 1;
     if (day && r.date.getDate() !== day) continue;
     rTotal += t;
-    rPaid += Number(r.paid ?? 0);
+    rDue += outstanding.get(r.id)!;
     rCount += 1;
     if (r.locationId) {
       const e = byVan[r.locationId] ?? { count: 0, total: 0 };
@@ -105,8 +112,9 @@ export default async function SalesPage({
     nowIso: now.toISOString(),
     today: { total: Number(todayAgg._sum.total ?? 0), count: todayAgg._count, prev: Number(yAgg._sum.total ?? 0) },
     range: {
-      total: rTotal,
-      paid: rPaid,
+      total: money2(rTotal),
+      paid: money2(rTotal - rDue),
+      outstanding: money2(rDue),
       count: rCount,
       // Day view compares with the previous day of the series; month view with last month.
       prev: day ? (day > 1 ? series[day - 2] : 0) : Number(prevAgg._sum.total ?? 0),
@@ -126,7 +134,7 @@ export default async function SalesPage({
       days={dim}
       years={years.length ? years : [now.getFullYear()]}
       months={months}
-      rows={JSON.parse(JSON.stringify(rows))}
+      rows={JSON.parse(JSON.stringify(rows.map((row) => ({ ...row, outstanding: outstanding.get(row.id) }))))}
       stats={stats}
       formData={formData}
       formLabels={{

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { containsInsensitive } from "@/lib/search";
 import { recordClientPayment } from "@/lib/debts/client-payments";
-import { reconcileClientDebtDocuments } from "@/lib/debts/client-documents";
+import { clientDebtSalesQuery, reconcileClientSales } from "@/lib/debts/client-documents";
 import { getSession } from "@/lib/auth/session";
 import { ensureSeasonFor } from "@/lib/docs/sequences";
 import { debtStatus, type DebtStatus } from "@/lib/debts";
@@ -17,8 +17,6 @@ import { parseDay, todaySlug } from "@/app/[locale]/(app)/livreur/_days";
 /// Customer.balance stays the source of truth; per-doc paid/total give the
 /// status. Legacy balances without open docs still show (payable as a plain
 /// versement).
-const OPEN_KINDS = ["DELIVERY", "TICKET", "INVOICE"] as const;
-const OPEN_STATUS = ["DELIVERED", "INVOICED"] as const;
 
 export async function GET(req: Request) {
   const session = await getSession();
@@ -45,15 +43,7 @@ export async function GET(req: Request) {
     },
     select: {
       id: true, code: true, name: true, phone: true, gpsLat: true, gpsLng: true, balance: true, creditLimit: true,
-      sales: {
-        where: { kind: { in: [...OPEN_KINDS] as never[] }, status: { in: [...OPEN_STATUS] as never[] } },
-        select: {
-          id: true, number: true, kind: true, status: true, total: true, paid: true, date: true,
-          sourceId: true, sameDayPaymentPending: true,
-          paymentAllocations: { select: { amount: true } },
-        },
-        orderBy: [{ date: "asc" }, { createdAt: "asc" }, { id: "asc" }],
-      },
+      sales: clientDebtSalesQuery,
       versements: {
         where: { kind: "CLIENT_PAYMENT" },
         select: { date: true },
@@ -68,21 +58,9 @@ export async function GET(req: Request) {
   const rows = customers
     .map((c) => {
       const balance = Math.max(0, Number(c.balance));
-      const linkedInvoices = new Map<string, typeof c.sales>();
-      for (const sale of c.sales) {
-        if (sale.kind !== "INVOICE" || !sale.sourceId || sale.status !== "INVOICED") continue;
-        const children = linkedInvoices.get(sale.sourceId) ?? [];
-        children.unshift(sale);
-        linkedInvoices.set(sale.sourceId, children);
-      }
       const documents = c.sales.filter((sale) => sale.kind !== "INVOICE" || !sale.sourceId);
       const docsTotal = documents.reduce((sum, sale) => sum + Number(sale.total), 0);
-      const openDocs = reconcileClientDebtDocuments(
-        documents.filter((sale) => !sale.sameDayPaymentPending).map((sale) => ({
-          ...sale, children: linkedInvoices.get(sale.id) ?? [],
-        })),
-        balance,
-      ).filter((doc) => doc.due > 0).length;
+      const openDocs = reconcileClientSales(c.sales, balance).filter((doc) => doc.due > 0).length;
       const total = Math.max(docsTotal, balance);
       const paid = Math.max(0, total - balance);
       const lastDoc = c.sales.length ? Math.max(...c.sales.map((x) => new Date(x.date).getTime())) : 0;
