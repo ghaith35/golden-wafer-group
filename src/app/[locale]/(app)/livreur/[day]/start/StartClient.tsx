@@ -6,9 +6,10 @@ import { ArrowLeft, Check, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { checkGpsPermission, requestGpsPermission, type GpsPerm } from "@/lib/gps-permission";
 import { offlineFetch, queueOp, goPage, warmJourneePages } from "@/lib/sync/client";
-import { daySlug, todaySlug } from "../../_days";
+import { todaySlug } from "../../_days";
 import { useLocalDay, useSavedDayTours } from "@/lib/journee";
 import { pickCurrentTour } from "@/lib/tournees/day-tours";
+import { addDaysKey } from "@/lib/tournees/days";
 import { cn } from "@/lib/utils";
 
 /// Start-of-day gate: live clock + validate to stamp départ, then clients.
@@ -17,6 +18,8 @@ export function StartClient({
   day,
   dateIso: dateIsoP,
   vanName,
+  selectedSectors = [],
+  weekDays = [],
   tourneeId: tourneeIdP,
   startedAt: startedAtP,
   stopsCount: stopsCountP,
@@ -28,6 +31,8 @@ export function StartClient({
   day: string;
   dateIso: string;
   vanName: string;
+  selectedSectors?: string[];
+  weekDays?: Array<{ key: string; sectors: string[] }>;
   tourneeId: string | null;
   startedAt: string | null;
   stopsCount: number;
@@ -45,6 +50,15 @@ export function StartClient({
   const viewTours = shifted ? savedTours.map((tour) => ({ ...tour, secteurName: null, stopsCount: tour.stops.length })) : tours;
   const todayKey = today.split("-").map((part, index) => part.padStart(index ? 2 : 4, "0")).join("-");
   const dateIso = shifted ? `${todayKey}T12:00:00+01:00` : dateIsoP;
+  const selectedDay = shifted ? today : day;
+  const selectedKey = selectedDay.split("-").map((part, index) => part.padStart(index ? 2 : 4, "0")).join("-");
+  const selectedWeekEntry = weekDays.find((entry) => entry.key === selectedKey);
+  const sectors = shifted ? selectedWeekEntry?.sectors ?? [] : selectedSectors;
+  const monday = addDaysKey(todayKey, -((new Date(`${todayKey}T12:00:00Z`).getUTCDay() + 6) % 7));
+  const displayedDays = shifted ? Array.from({ length: 7 }, (_, i) => {
+    const key = addDaysKey(monday, i);
+    return { key, sectors: weekDays.find((entry) => entry.key === key)?.sectors ?? [] };
+  }) : weekDays;
   const multi = viewTours.length >= 2;
   const [selId, setSelId] = useState<string | null>(tourneeIdP);
   const selTour = multi ? (viewTours.find((x) => x.id === (selId ?? saved?.id)) ?? viewTours[0]) : null;
@@ -193,32 +207,34 @@ export function StartClient({
         <ArrowLeft size={18} className="rtl:rotate-180" />
       </button>
       <p className="text-lg font-black">
-        {date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}
+        {date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Algiers" })}
       </p>
       <p className="text-xs font-bold opacity-60">{vanName}</p>
+      {(!canChooseDay || !selectedWeekEntry) && sectors.length > 0 && (
+        <p className="max-w-sm text-sm font-black text-(--brand-600)">{sectors.join(" · ")}</p>
+      )}
       {/* Day picker: only when Settings > day access lets this user choose. */}
       {canChooseDay && (
         <div className="flex w-full max-w-sm flex-wrap justify-center gap-1.5">
-          {Array.from({ length: 7 }, (_, i) => {
-            const base = new Date();
-            const monday = new Date(base);
-            monday.setDate(base.getDate() - ((base.getDay() + 6) % 7));
-            const d = new Date(monday);
-            d.setDate(monday.getDate() + i);
-            const slug = daySlug(d);
-            const sel = slug === day;
+          {displayedDays.map(({ key, sectors: daySectors }) => {
+            const d = new Date(`${key}T12:00:00Z`);
+            const slug = key.split("-").map(Number).join("-");
+            const sel = key === selectedKey;
+            const names = sel ? sectors : daySectors;
             return (
               <button
                 key={slug}
                 onClick={() => !sel && goPage(router, `/${locale}/livreur/${slug}/start`)}
+                aria-pressed={sel}
                 className={cn(
-                  "min-w-[3.2rem] rounded-xl border px-2.5 py-2 text-xs font-black transition-all active:scale-95",
+                  "flex min-w-[3.2rem] max-w-full flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-black transition-all active:scale-95",
                   sel
                     ? "border-transparent bg-gradient-brand text-(--brand-contrast) shadow"
                     : "border-(--border-default) bg-(--bg-overlay) hover:border-(--brand-500)"
                 )}
               >
-                {d.toLocaleDateString(locale, { weekday: "short" })}
+                <span>{d.toLocaleDateString(locale, { weekday: "short", timeZone: "Africa/Algiers" })}</span>
+                {names.map((name) => <span key={name} className="text-[10px] leading-tight opacity-90">{name}</span>)}
               </button>
             );
           })}
