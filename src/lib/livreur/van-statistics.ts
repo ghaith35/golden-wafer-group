@@ -1,3 +1,4 @@
+import { clientPaymentScope } from "@/lib/cash/collector";
 import { salesVanFilter } from "@/lib/sales/attribution";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
@@ -32,6 +33,7 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
     status: { notIn: ["DRAFT", "CANCELLED"] },
   } satisfies Prisma.SaleWhereInput;
   const currentWindow = { gte: new Date(first), lte: now };
+  const collections = await clientPaymentScope(prisma, companyId, vanId, now);
   const [tours, sales, orders, rankings, delivered, creditDocuments, debtPayments] = await Promise.all([
     prisma.tournee.findMany({
       where: { companyId, locationId: vanId, date: { gte: new Date(first), lt: algiersDayRange(now).lt } },
@@ -94,7 +96,7 @@ export async function loadVanStatistics(companyId: string, vanId: string, now = 
       },
     }),
     prisma.versement.findMany({
-      where: { companyId, locationId: vanId, kind: "CLIENT_PAYMENT", date: currentWindow },
+      where: { companyId, ...collections, date: currentWindow },
       select: { date: true, amount: true },
     }),
   ]);

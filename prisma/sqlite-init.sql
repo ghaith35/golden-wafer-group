@@ -557,6 +557,7 @@ CREATE TABLE "tournees" (
     "secteurId" TEXT,
     "status" TEXT NOT NULL DEFAULT 'OPEN',
     "notes" TEXT,
+    "startedById" TEXT,
     "startedAt" DATETIME,
     "finishedAt" DATETIME,
     "startedLat" REAL,
@@ -900,6 +901,7 @@ CREATE TABLE "versements" (
     "supplierId" TEXT,
     "transferId" TEXT,
     "purchaseInvoiceId" TEXT,
+    "collectorId" TEXT,
     "locationId" TEXT,
     "tourneeId" TEXT,
     "amount" DECIMAL NOT NULL,
@@ -1413,6 +1415,9 @@ CREATE INDEX "versements_companyId_clientId_idx" ON "versements"("companyId", "c
 
 -- CreateIndex
 CREATE INDEX "versements_companyId_supplierId_idx" ON "versements"("companyId", "supplierId");
+
+-- CreateIndex
+CREATE INDEX "versements_companyId_collectorId_date_idx" ON "versements"("companyId", "collectorId", "date");
 
 -- CreateIndex
 CREATE INDEX "versements_companyId_locationId_date_idx" ON "versements"("companyId", "locationId", "date");

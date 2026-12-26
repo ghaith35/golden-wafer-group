@@ -1,3 +1,4 @@
+import { collectorTill } from "@/lib/cash/collector";
 import { paymentAmountSchema } from "@/lib/cash/validation";
 import { recordClientPayment } from "@/lib/debts/client-payments";
 import { notifyAdmin, notifyPayment } from "@/lib/notifications/service";
@@ -165,9 +166,7 @@ async function resolveClientId(
   throw Object.assign(new Error("bad_client"), { status: 400 });
 }
 
-/// Till attribution for offline payments — mirrors POST /api/versements:
-/// explicit payload location/tour wins (company-validated), else the device
-/// van + that day's tour. Keeps the till journal consistent online/offline.
+/// Supplier payments use the explicit company-validated till or the device van.
 async function resolveTillAttribution(
   companyId: string,
   p: Record<string, unknown>,
@@ -478,15 +477,23 @@ async function applyOp(
       if (!paymentAmountSchema.safeParse(amount).success) throw Object.assign(new Error("bad_amount"), { status: 400 });
       const season = await ensureSeasonFor(companyId, occurredAt);
       if (kind === "CLIENT_PAYMENT") {
+        // A phone can be re-paired while receipts are queued. The payload can
+        // detect a mismatch, never select a different collector.
+        if (p.collectorId != null && p.collectorId !== userId) {
+          throw Object.assign(new Error("collector_mismatch"), { status: 409 });
+        }
         const clientId = await resolveClientId(companyId, p.clientId, created);
         if (!clientId) throw Object.assign(new Error("bad_client"), { status: 400 });
         const client = await prisma.customer.findFirst({ where: { id: clientId, companyId }, select: { id: true } });
         if (!client) throw Object.assign(new Error("bad_client"), { status: 400 });
-        const till = await resolveTillAttribution(companyId, p, vanId, occurredAt);
         id = await prisma.$transaction(async (tx) => {
+          const actor = await tx.user.findFirstOrThrow({ where: { id: userId, companyId }, select: { role: true } });
+          const till = actor.role === "Admin"
+            ? { locationId: null, tourneeId: null }
+            : await collectorTill(tx, companyId, userId, occurredAt);
           const { payment, replay } = await recordClientPayment(tx, {
             companyId, seasonId: season.id, clientId: client.id, amount, date: occurredAt,
-            notes: (p.notes as string) ?? null, locationId: till.locationId, tourneeId: till.tourneeId, opId: op.opId,
+            notes: (p.notes as string) ?? null, ...till, opId: op.opId,
           });
           if (!replay) await notifyPayment(tx, companyId, payment.id, userId, client.id, amount, occurredAt, till.tourneeId ?? undefined);
           return payment.id;

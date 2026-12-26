@@ -73,7 +73,7 @@ export function ClientView({
   invLabels: Labels;
   ticketLabels: TicketLabels;
   ticketLang: "ar" | "fr";
-  driver: { fullName: string; phone: string | null } | null;
+  driver: { id: string; fullName: string; phone: string | null } | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -305,7 +305,7 @@ export function ClientView({
           </section>
 
 
-          <CustomerAccountActions key={c.id} client={c} locale={locale} day={day} refs={editRefs} onUpdated={clientUpdated} />
+          <CustomerAccountActions key={c.id} collectorId={driver?.id} client={c} locale={locale} day={day} refs={editRefs} onUpdated={clientUpdated} />
 
           {/* Statistics */}
           {stats ? (

@@ -1,3 +1,4 @@
+import { collectorTill } from "@/lib/cash/collector";
 import { requestOperationId } from "@/lib/sync/validation";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -115,9 +116,12 @@ export async function POST(req: Request) {
     const existing = await replay();
     if (existing) return NextResponse.json({ ok: true, versementId: existing.id, applied: [] }, { status: 201 });
     const season = await ensureSeasonFor(session.companyId, date);
-    const { payment, applied } = await prisma.$transaction((tx) => recordClientPayment(tx, {
-      companyId: session.companyId, clientId, seasonId: season.id, date, amount, opId, notes: parsed.data.notes ?? null,
-    }));
+    const { payment, applied } = await prisma.$transaction(async (tx) => {
+      const till = session.role === "Admin" ? {} : await collectorTill(tx, companyId, session.userId, date);
+      return recordClientPayment(tx, {
+        companyId, clientId, seasonId: season.id, date, amount, opId, notes: parsed.data.notes ?? null, ...till,
+      });
+    });
     return NextResponse.json({ ok: true, versementId: payment.id, applied }, { status: 201 });
   } catch (e) {
     const existing = await replay();

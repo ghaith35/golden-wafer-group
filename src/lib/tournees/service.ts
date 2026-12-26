@@ -273,7 +273,7 @@ export async function startDay(
   return prisma.$transaction(async (tx) => {
     const changed = await tx.tournee.updateMany({
       where: { id: tournee.id, startedAt: null },
-      data: { startedAt, ...(lat != null && lng != null ? { startedLat: lat, startedLng: lng } : {}) },
+      data: { startedAt, startedById: role === "Admin" ? null : userId, ...(lat != null && lng != null ? { startedLat: lat, startedLng: lng } : {}) },
     });
     const row = await tx.tournee.findUniqueOrThrow({ where: { id: tournee.id } });
     if (changed.count && role !== "Admin") {

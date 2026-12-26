@@ -900,6 +900,7 @@ model Tournee {
   status     String @default("OPEN")
   notes      String?
   /// Day tracking set by the livreur/vendeur: départ → fin de journée.
+  startedById String?
   startedAt  DateTime?
   finishedAt DateTime?
   /// GPS position captured at each stamp (best-effort, null when denied).
@@ -1385,6 +1386,8 @@ model Versement {
   /// Van/day attribution (till reconciliation): set when the money moves on
   /// a van — client payment collected on tour, or handover to the depot.
   /// Plain scalars (no FK): history must survive van/tournee cleanup.
+  /// Authenticated collector. Older and office payments can have no driver.
+  collectorId       String?
   locationId        String?
   tourneeId         String?
   amount            Decimal
@@ -1401,6 +1404,7 @@ model Versement {
   @@index([companyId, date])
   @@index([companyId, clientId])
   @@index([companyId, supplierId])
+  @@index([companyId, collectorId, date])
   @@index([companyId, locationId, date])
   @@map("versements")
 }

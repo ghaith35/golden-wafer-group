@@ -52279,6 +52279,7 @@ export namespace Prisma {
     secteurId: string | null
     status: string | null
     notes: string | null
+    startedById: string | null
     startedAt: Date | null
     finishedAt: Date | null
     startedLat: number | null
@@ -52299,6 +52300,7 @@ export namespace Prisma {
     secteurId: string | null
     status: string | null
     notes: string | null
+    startedById: string | null
     startedAt: Date | null
     finishedAt: Date | null
     startedLat: number | null
@@ -52319,6 +52321,7 @@ export namespace Prisma {
     secteurId: number
     status: number
     notes: number
+    startedById: number
     startedAt: number
     finishedAt: number
     startedLat: number
@@ -52357,6 +52360,7 @@ export namespace Prisma {
     secteurId?: true
     status?: true
     notes?: true
+    startedById?: true
     startedAt?: true
     finishedAt?: true
     startedLat?: true
@@ -52377,6 +52381,7 @@ export namespace Prisma {
     secteurId?: true
     status?: true
     notes?: true
+    startedById?: true
     startedAt?: true
     finishedAt?: true
     startedLat?: true
@@ -52397,6 +52402,7 @@ export namespace Prisma {
     secteurId?: true
     status?: true
     notes?: true
+    startedById?: true
     startedAt?: true
     finishedAt?: true
     startedLat?: true
@@ -52504,6 +52510,7 @@ export namespace Prisma {
     secteurId: string | null
     status: string
     notes: string | null
+    startedById: string | null
     startedAt: Date | null
     finishedAt: Date | null
     startedLat: number | null
@@ -52543,6 +52550,7 @@ export namespace Prisma {
     secteurId?: boolean
     status?: boolean
     notes?: boolean
+    startedById?: boolean
     startedAt?: boolean
     finishedAt?: boolean
     startedLat?: boolean
@@ -52570,6 +52578,7 @@ export namespace Prisma {
     secteurId?: boolean
     status?: boolean
     notes?: boolean
+    startedById?: boolean
     startedAt?: boolean
     finishedAt?: boolean
     startedLat?: boolean
@@ -52594,6 +52603,7 @@ export namespace Prisma {
     secteurId?: boolean
     status?: boolean
     notes?: boolean
+    startedById?: boolean
     startedAt?: boolean
     finishedAt?: boolean
     startedLat?: boolean
@@ -52618,6 +52628,7 @@ export namespace Prisma {
     secteurId?: boolean
     status?: boolean
     notes?: boolean
+    startedById?: boolean
     startedAt?: boolean
     finishedAt?: boolean
     startedLat?: boolean
@@ -52630,7 +52641,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type TourneeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "date" | "locationId" | "secteurId" | "status" | "notes" | "startedAt" | "finishedAt" | "startedLat" | "startedLng" | "finishedLat" | "finishedLng" | "autoClosed" | "planId" | "slot" | "createdAt", ExtArgs["result"]["tournee"]>
+  export type TourneeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "date" | "locationId" | "secteurId" | "status" | "notes" | "startedById" | "startedAt" | "finishedAt" | "startedLat" | "startedLng" | "finishedLat" | "finishedLng" | "autoClosed" | "planId" | "slot" | "createdAt", ExtArgs["result"]["tournee"]>
   export type TourneeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     location?: boolean | StoreDefaultArgs<ExtArgs>
@@ -52674,6 +52685,7 @@ export namespace Prisma {
       /**
        * Day tracking set by the livreur/vendeur: départ → fin de journée.
        */
+      startedById: string | null
       startedAt: Date | null
       finishedAt: Date | null
       /**
@@ -53133,6 +53145,7 @@ export namespace Prisma {
     readonly secteurId: FieldRef<"Tournee", 'String'>
     readonly status: FieldRef<"Tournee", 'String'>
     readonly notes: FieldRef<"Tournee", 'String'>
+    readonly startedById: FieldRef<"Tournee", 'String'>
     readonly startedAt: FieldRef<"Tournee", 'DateTime'>
     readonly finishedAt: FieldRef<"Tournee", 'DateTime'>
     readonly startedLat: FieldRef<"Tournee", 'Float'>
@@ -76207,6 +76220,7 @@ export namespace Prisma {
     supplierId: string | null
     transferId: string | null
     purchaseInvoiceId: string | null
+    collectorId: string | null
     locationId: string | null
     tourneeId: string | null
     amount: Decimal | null
@@ -76225,6 +76239,7 @@ export namespace Prisma {
     supplierId: string | null
     transferId: string | null
     purchaseInvoiceId: string | null
+    collectorId: string | null
     locationId: string | null
     tourneeId: string | null
     amount: Decimal | null
@@ -76243,6 +76258,7 @@ export namespace Prisma {
     supplierId: number
     transferId: number
     purchaseInvoiceId: number
+    collectorId: number
     locationId: number
     tourneeId: number
     amount: number
@@ -76271,6 +76287,7 @@ export namespace Prisma {
     supplierId?: true
     transferId?: true
     purchaseInvoiceId?: true
+    collectorId?: true
     locationId?: true
     tourneeId?: true
     amount?: true
@@ -76289,6 +76306,7 @@ export namespace Prisma {
     supplierId?: true
     transferId?: true
     purchaseInvoiceId?: true
+    collectorId?: true
     locationId?: true
     tourneeId?: true
     amount?: true
@@ -76307,6 +76325,7 @@ export namespace Prisma {
     supplierId?: true
     transferId?: true
     purchaseInvoiceId?: true
+    collectorId?: true
     locationId?: true
     tourneeId?: true
     amount?: true
@@ -76412,6 +76431,7 @@ export namespace Prisma {
     supplierId: string | null
     transferId: string | null
     purchaseInvoiceId: string | null
+    collectorId: string | null
     locationId: string | null
     tourneeId: string | null
     amount: Decimal
@@ -76449,6 +76469,7 @@ export namespace Prisma {
     supplierId?: boolean
     transferId?: boolean
     purchaseInvoiceId?: boolean
+    collectorId?: boolean
     locationId?: boolean
     tourneeId?: boolean
     amount?: boolean
@@ -76474,6 +76495,7 @@ export namespace Prisma {
     supplierId?: boolean
     transferId?: boolean
     purchaseInvoiceId?: boolean
+    collectorId?: boolean
     locationId?: boolean
     tourneeId?: boolean
     amount?: boolean
@@ -76497,6 +76519,7 @@ export namespace Prisma {
     supplierId?: boolean
     transferId?: boolean
     purchaseInvoiceId?: boolean
+    collectorId?: boolean
     locationId?: boolean
     tourneeId?: boolean
     amount?: boolean
@@ -76520,6 +76543,7 @@ export namespace Prisma {
     supplierId?: boolean
     transferId?: boolean
     purchaseInvoiceId?: boolean
+    collectorId?: boolean
     locationId?: boolean
     tourneeId?: boolean
     amount?: boolean
@@ -76529,7 +76553,7 @@ export namespace Prisma {
     opId?: boolean
   }
 
-  export type VersementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "kind" | "clientId" | "supplierId" | "transferId" | "purchaseInvoiceId" | "locationId" | "tourneeId" | "amount" | "date" | "notes" | "createdAt" | "opId", ExtArgs["result"]["versement"]>
+  export type VersementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "seasonId" | "kind" | "clientId" | "supplierId" | "transferId" | "purchaseInvoiceId" | "collectorId" | "locationId" | "tourneeId" | "amount" | "date" | "notes" | "createdAt" | "opId", ExtArgs["result"]["versement"]>
   export type VersementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | Versement$clientArgs<ExtArgs>
@@ -76577,7 +76601,9 @@ export namespace Prisma {
        * Van/day attribution (till reconciliation): set when the money moves on
        * a van — client payment collected on tour, or handover to the depot.
        * Plain scalars (no FK): history must survive van/tournee cleanup.
+       * Authenticated collector. Older and office payments can have no driver.
        */
+      collectorId: string | null
       locationId: string | null
       tourneeId: string | null
       amount: Prisma.Decimal
@@ -77025,6 +77051,7 @@ export namespace Prisma {
     readonly supplierId: FieldRef<"Versement", 'String'>
     readonly transferId: FieldRef<"Versement", 'String'>
     readonly purchaseInvoiceId: FieldRef<"Versement", 'String'>
+    readonly collectorId: FieldRef<"Versement", 'String'>
     readonly locationId: FieldRef<"Versement", 'String'>
     readonly tourneeId: FieldRef<"Versement", 'String'>
     readonly amount: FieldRef<"Versement", 'Decimal'>
@@ -96535,6 +96562,7 @@ export namespace Prisma {
     secteurId: 'secteurId',
     status: 'status',
     notes: 'notes',
+    startedById: 'startedById',
     startedAt: 'startedAt',
     finishedAt: 'finishedAt',
     startedLat: 'startedLat',
@@ -96884,6 +96912,7 @@ export namespace Prisma {
     supplierId: 'supplierId',
     transferId: 'transferId',
     purchaseInvoiceId: 'purchaseInvoiceId',
+    collectorId: 'collectorId',
     locationId: 'locationId',
     tourneeId: 'tourneeId',
     amount: 'amount',
@@ -100494,6 +100523,7 @@ export namespace Prisma {
     secteurId?: StringNullableFilter<"Tournee"> | string | null
     status?: StringFilter<"Tournee"> | string
     notes?: StringNullableFilter<"Tournee"> | string | null
+    startedById?: StringNullableFilter<"Tournee"> | string | null
     startedAt?: DateTimeNullableFilter<"Tournee"> | Date | string | null
     finishedAt?: DateTimeNullableFilter<"Tournee"> | Date | string | null
     startedLat?: FloatNullableFilter<"Tournee"> | number | null
@@ -100520,6 +100550,7 @@ export namespace Prisma {
     secteurId?: SortOrderInput | SortOrder
     status?: SortOrder
     notes?: SortOrderInput | SortOrder
+    startedById?: SortOrderInput | SortOrder
     startedAt?: SortOrderInput | SortOrder
     finishedAt?: SortOrderInput | SortOrder
     startedLat?: SortOrderInput | SortOrder
@@ -100550,6 +100581,7 @@ export namespace Prisma {
     secteurId?: StringNullableFilter<"Tournee"> | string | null
     status?: StringFilter<"Tournee"> | string
     notes?: StringNullableFilter<"Tournee"> | string | null
+    startedById?: StringNullableFilter<"Tournee"> | string | null
     startedAt?: DateTimeNullableFilter<"Tournee"> | Date | string | null
     finishedAt?: DateTimeNullableFilter<"Tournee"> | Date | string | null
     startedLat?: FloatNullableFilter<"Tournee"> | number | null
@@ -100576,6 +100608,7 @@ export namespace Prisma {
     secteurId?: SortOrderInput | SortOrder
     status?: SortOrder
     notes?: SortOrderInput | SortOrder
+    startedById?: SortOrderInput | SortOrder
     startedAt?: SortOrderInput | SortOrder
     finishedAt?: SortOrderInput | SortOrder
     startedLat?: SortOrderInput | SortOrder
@@ -100604,6 +100637,7 @@ export namespace Prisma {
     secteurId?: StringNullableWithAggregatesFilter<"Tournee"> | string | null
     status?: StringWithAggregatesFilter<"Tournee"> | string
     notes?: StringNullableWithAggregatesFilter<"Tournee"> | string | null
+    startedById?: StringNullableWithAggregatesFilter<"Tournee"> | string | null
     startedAt?: DateTimeNullableWithAggregatesFilter<"Tournee"> | Date | string | null
     finishedAt?: DateTimeNullableWithAggregatesFilter<"Tournee"> | Date | string | null
     startedLat?: FloatNullableWithAggregatesFilter<"Tournee"> | number | null
@@ -102342,6 +102376,7 @@ export namespace Prisma {
     supplierId?: StringNullableFilter<"Versement"> | string | null
     transferId?: StringNullableFilter<"Versement"> | string | null
     purchaseInvoiceId?: StringNullableFilter<"Versement"> | string | null
+    collectorId?: StringNullableFilter<"Versement"> | string | null
     locationId?: StringNullableFilter<"Versement"> | string | null
     tourneeId?: StringNullableFilter<"Versement"> | string | null
     amount?: DecimalFilter<"Versement"> | Decimal | DecimalJsLike | number | string
@@ -102366,6 +102401,7 @@ export namespace Prisma {
     supplierId?: SortOrderInput | SortOrder
     transferId?: SortOrderInput | SortOrder
     purchaseInvoiceId?: SortOrderInput | SortOrder
+    collectorId?: SortOrderInput | SortOrder
     locationId?: SortOrderInput | SortOrder
     tourneeId?: SortOrderInput | SortOrder
     amount?: SortOrder
@@ -102394,6 +102430,7 @@ export namespace Prisma {
     supplierId?: StringNullableFilter<"Versement"> | string | null
     transferId?: StringNullableFilter<"Versement"> | string | null
     purchaseInvoiceId?: StringNullableFilter<"Versement"> | string | null
+    collectorId?: StringNullableFilter<"Versement"> | string | null
     locationId?: StringNullableFilter<"Versement"> | string | null
     tourneeId?: StringNullableFilter<"Versement"> | string | null
     amount?: DecimalFilter<"Versement"> | Decimal | DecimalJsLike | number | string
@@ -102418,6 +102455,7 @@ export namespace Prisma {
     supplierId?: SortOrderInput | SortOrder
     transferId?: SortOrderInput | SortOrder
     purchaseInvoiceId?: SortOrderInput | SortOrder
+    collectorId?: SortOrderInput | SortOrder
     locationId?: SortOrderInput | SortOrder
     tourneeId?: SortOrderInput | SortOrder
     amount?: SortOrder
@@ -102444,6 +102482,7 @@ export namespace Prisma {
     supplierId?: StringNullableWithAggregatesFilter<"Versement"> | string | null
     transferId?: StringNullableWithAggregatesFilter<"Versement"> | string | null
     purchaseInvoiceId?: StringNullableWithAggregatesFilter<"Versement"> | string | null
+    collectorId?: StringNullableWithAggregatesFilter<"Versement"> | string | null
     locationId?: StringNullableWithAggregatesFilter<"Versement"> | string | null
     tourneeId?: StringNullableWithAggregatesFilter<"Versement"> | string | null
     amount?: DecimalWithAggregatesFilter<"Versement"> | Decimal | DecimalJsLike | number | string
@@ -107187,6 +107226,7 @@ export namespace Prisma {
     date: Date | string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -107212,6 +107252,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -107231,6 +107272,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -107256,6 +107298,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -107278,6 +107321,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -107295,6 +107339,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -107314,6 +107359,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -109216,6 +109262,7 @@ export namespace Prisma {
     id?: string
     seasonId?: string | null
     kind: string
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -109240,6 +109287,7 @@ export namespace Prisma {
     supplierId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -109254,6 +109302,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -109278,6 +109327,7 @@ export namespace Prisma {
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -109297,6 +109347,7 @@ export namespace Prisma {
     supplierId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -109310,6 +109361,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -109328,6 +109380,7 @@ export namespace Prisma {
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -113301,6 +113354,7 @@ export namespace Prisma {
     secteurId?: SortOrder
     status?: SortOrder
     notes?: SortOrder
+    startedById?: SortOrder
     startedAt?: SortOrder
     finishedAt?: SortOrder
     startedLat?: SortOrder
@@ -113329,6 +113383,7 @@ export namespace Prisma {
     secteurId?: SortOrder
     status?: SortOrder
     notes?: SortOrder
+    startedById?: SortOrder
     startedAt?: SortOrder
     finishedAt?: SortOrder
     startedLat?: SortOrder
@@ -113349,6 +113404,7 @@ export namespace Prisma {
     secteurId?: SortOrder
     status?: SortOrder
     notes?: SortOrder
+    startedById?: SortOrder
     startedAt?: SortOrder
     finishedAt?: SortOrder
     startedLat?: SortOrder
@@ -114450,6 +114506,7 @@ export namespace Prisma {
     supplierId?: SortOrder
     transferId?: SortOrder
     purchaseInvoiceId?: SortOrder
+    collectorId?: SortOrder
     locationId?: SortOrder
     tourneeId?: SortOrder
     amount?: SortOrder
@@ -114472,6 +114529,7 @@ export namespace Prisma {
     supplierId?: SortOrder
     transferId?: SortOrder
     purchaseInvoiceId?: SortOrder
+    collectorId?: SortOrder
     locationId?: SortOrder
     tourneeId?: SortOrder
     amount?: SortOrder
@@ -114490,6 +114548,7 @@ export namespace Prisma {
     supplierId?: SortOrder
     transferId?: SortOrder
     purchaseInvoiceId?: SortOrder
+    collectorId?: SortOrder
     locationId?: SortOrder
     tourneeId?: SortOrder
     amount?: SortOrder
@@ -124199,6 +124258,7 @@ export namespace Prisma {
     date: Date | string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -124222,6 +124282,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -124384,6 +124445,7 @@ export namespace Prisma {
     id?: string
     seasonId?: string | null
     kind: string
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -124406,6 +124468,7 @@ export namespace Prisma {
     supplierId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -125570,6 +125633,7 @@ export namespace Prisma {
     secteurId?: StringNullableFilter<"Tournee"> | string | null
     status?: StringFilter<"Tournee"> | string
     notes?: StringNullableFilter<"Tournee"> | string | null
+    startedById?: StringNullableFilter<"Tournee"> | string | null
     startedAt?: DateTimeNullableFilter<"Tournee"> | Date | string | null
     finishedAt?: DateTimeNullableFilter<"Tournee"> | Date | string | null
     startedLat?: FloatNullableFilter<"Tournee"> | number | null
@@ -125721,6 +125785,7 @@ export namespace Prisma {
     supplierId?: StringNullableFilter<"Versement"> | string | null
     transferId?: StringNullableFilter<"Versement"> | string | null
     purchaseInvoiceId?: StringNullableFilter<"Versement"> | string | null
+    collectorId?: StringNullableFilter<"Versement"> | string | null
     locationId?: StringNullableFilter<"Versement"> | string | null
     tourneeId?: StringNullableFilter<"Versement"> | string | null
     amount?: DecimalFilter<"Versement"> | Decimal | DecimalJsLike | number | string
@@ -128614,6 +128679,7 @@ export namespace Prisma {
     date: Date | string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -128637,6 +128703,7 @@ export namespace Prisma {
     locationId: string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -130678,6 +130745,7 @@ export namespace Prisma {
     date: Date | string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -130701,6 +130769,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -131669,6 +131738,7 @@ export namespace Prisma {
     id?: string
     seasonId?: string | null
     kind: string
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -131691,6 +131761,7 @@ export namespace Prisma {
     clientId?: string | null
     supplierId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -134179,6 +134250,7 @@ export namespace Prisma {
     id?: string
     seasonId?: string | null
     kind: string
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -134201,6 +134273,7 @@ export namespace Prisma {
     supplierId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -134925,6 +134998,7 @@ export namespace Prisma {
     id?: string
     seasonId?: string | null
     kind: string
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -134947,6 +135021,7 @@ export namespace Prisma {
     clientId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -137678,6 +137753,7 @@ export namespace Prisma {
     date: Date | string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -137702,6 +137778,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -138392,6 +138469,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -138416,6 +138494,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -140865,6 +140944,7 @@ export namespace Prisma {
     date: Date | string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -140889,6 +140969,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -141000,6 +141081,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -141024,6 +141106,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -142537,6 +142620,7 @@ export namespace Prisma {
     id?: string
     seasonId?: string | null
     kind: string
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -142559,6 +142643,7 @@ export namespace Prisma {
     clientId?: string | null
     supplierId?: string | null
     transferId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -149192,6 +149277,7 @@ export namespace Prisma {
     date: Date | string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -149216,6 +149302,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -150890,6 +150977,7 @@ export namespace Prisma {
     id?: string
     seasonId?: string | null
     kind: string
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -150913,6 +151001,7 @@ export namespace Prisma {
     supplierId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -151029,6 +151118,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -151052,6 +151142,7 @@ export namespace Prisma {
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -151480,6 +151571,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -151551,6 +151643,7 @@ export namespace Prisma {
     supplierId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -152766,6 +152859,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -152789,6 +152883,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -152810,6 +152905,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -152985,6 +153081,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -153007,6 +153104,7 @@ export namespace Prisma {
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -153025,6 +153123,7 @@ export namespace Prisma {
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -154383,6 +154482,7 @@ export namespace Prisma {
     locationId: string
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -154576,6 +154676,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -154599,6 +154700,7 @@ export namespace Prisma {
     locationId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -154620,6 +154722,7 @@ export namespace Prisma {
     locationId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -155394,6 +155497,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -155926,6 +156030,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -155949,6 +156054,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -155970,6 +156076,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -156232,6 +156339,7 @@ export namespace Prisma {
     clientId?: string | null
     supplierId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -156304,6 +156412,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -156326,6 +156435,7 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -156344,6 +156454,7 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -156478,6 +156589,7 @@ export namespace Prisma {
     supplierId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -156780,6 +156892,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -156802,6 +156915,7 @@ export namespace Prisma {
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -156820,6 +156934,7 @@ export namespace Prisma {
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -156914,6 +157029,7 @@ export namespace Prisma {
     clientId?: string | null
     transferId?: string | null
     purchaseInvoiceId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -157102,6 +157218,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -157124,6 +157241,7 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -157142,6 +157260,7 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseInvoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -158403,6 +158522,7 @@ export namespace Prisma {
     clientId?: string | null
     supplierId?: string | null
     transferId?: string | null
+    collectorId?: string | null
     locationId?: string | null
     tourneeId?: string | null
     amount: Decimal | DecimalJsLike | number | string
@@ -158496,6 +158616,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     seasonId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -158518,6 +158639,7 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -158536,6 +158658,7 @@ export namespace Prisma {
     clientId?: NullableStringFieldUpdateOperationsInput | string | null
     supplierId?: NullableStringFieldUpdateOperationsInput | string | null
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    collectorId?: NullableStringFieldUpdateOperationsInput | string | null
     locationId?: NullableStringFieldUpdateOperationsInput | string | null
     tourneeId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -158797,6 +158920,7 @@ export namespace Prisma {
     secteurId?: string | null
     status?: string
     notes?: string | null
+    startedById?: string | null
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     startedLat?: number | null
@@ -158813,6 +158937,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -158837,6 +158962,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -158858,6 +158984,7 @@ export namespace Prisma {
     secteurId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    startedById?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startedLat?: NullableFloatFieldUpdateOperationsInput | number | null

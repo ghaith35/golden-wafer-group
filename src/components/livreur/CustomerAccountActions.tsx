@@ -27,7 +27,8 @@ type EditableCustomer = {
   tierId: string | null; wilayaCode: number | null; secteurId: string | null; legacyQr?: string | null;
 };
 
-export function CustomerAccountActions({ client, locale, day, refs, onUpdated }: {
+export function CustomerAccountActions({ client, collectorId, locale, day, refs, onUpdated }: {
+  collectorId?: string;
   client: EditableCustomer; locale: string; day: string; refs: CustomerEditRefs;
   onUpdated: (patch: Record<string, unknown>) => void;
 }) {
@@ -67,6 +68,7 @@ export function CustomerAccountActions({ client, locale, day, refs, onUpdated }:
     try {
       await queueOp("versement", {
         kind: "CLIENT_PAYMENT",
+        collectorId,
         clientId: client.id,
         amount,
         date: day,

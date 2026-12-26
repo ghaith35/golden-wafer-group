@@ -1,3 +1,4 @@
+import { clientPaymentScope } from "./collector";
 import { notifyAdmin } from "@/lib/notifications/service";
 import { algiersDayRange } from "@/lib/tournees/days";
 import { prisma } from "@/lib/db";
@@ -56,6 +57,10 @@ export async function vanDayCash(
 }> {
   const { s } = dayRange(day);
   const range = algiersDayRange(new Date(`${iso(day)}T12:00:00Z`));
+  const now = new Date();
+  const collections = range.gte <= now && now < range.lt
+    ? await clientPaymentScope(prisma, companyId, vanId, now)
+    : { kind: "CLIENT_PAYMENT" as const, locationId: vanId };
   const [sales, versements, expenseRows, returnRows, closeRow] = await Promise.all([
     prisma.sale.findMany({
       where: {
@@ -68,7 +73,7 @@ export async function vanDayCash(
       select: { total: true, paid: true },
     }),
     prisma.versement.findMany({
-      where: { companyId, locationId: vanId, date: range },
+      where: { companyId, date: range, OR: [collections, { kind: "CASH_COLLECTION", locationId: vanId }] },
       select: { kind: true, amount: true, transferId: true },
     }),
     prisma.expense.findMany({

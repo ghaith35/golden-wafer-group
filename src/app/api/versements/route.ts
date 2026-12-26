@@ -1,3 +1,4 @@
+import { collectorTill } from "@/lib/cash/collector";
 import { recordClientPayment } from "@/lib/debts/client-payments";
 import { requestOperationId } from "@/lib/sync/validation";
 import { NextResponse } from "next/server";
@@ -59,10 +60,10 @@ export async function POST(req: Request) {
     const existing = await replay();
     if (existing) return NextResponse.json(existing, { status: 201 });
     const season = await ensureSeasonFor(session.companyId, date);
-    // Till attribution: explicit wins; else the collector's own van (+ today's tournee).
-    let locationId = d.locationId ?? null;
-    let tourneeId = d.tourneeId ?? null;
-    if (!locationId && session.role !== "Admin") {
+    const driverCollection = d.kind === "CLIENT_PAYMENT" && session.role !== "Admin";
+    let locationId = driverCollection ? null : d.locationId ?? null;
+    let tourneeId = driverCollection ? null : d.tourneeId ?? null;
+    if (!driverCollection && !locationId && session.role !== "Admin") {
       const van = await prisma.store.findFirst({
         where: { companyId: session.companyId, kind: "VAN", isActive: true, userId: session.userId },
         select: { id: true },
@@ -95,7 +96,8 @@ export async function POST(req: Request) {
       const data = { companyId, seasonId: season.id, locationId, tourneeId, amount: d.amount, date, notes: d.notes ?? null, opId };
       let paymentId: string;
       if (d.kind === "CLIENT_PAYMENT" && d.clientId) {
-        const { payment } = await recordClientPayment(tx, { ...data, clientId: d.clientId });
+        const till = driverCollection ? await collectorTill(tx, companyId, session.userId, date) : {};
+        const { payment } = await recordClientPayment(tx, { ...data, ...till, clientId: d.clientId });
         paymentId = payment.id;
       } else {
         const changed = await tx.supplier.updateMany({

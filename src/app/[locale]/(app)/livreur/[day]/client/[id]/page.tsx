@@ -37,7 +37,7 @@ export default async function LivreurClientPage({
   const settings = await getOrCreateSettings(session.companyId);
   const ticketLang = settings.ticketLang === "ar" ? "ar" : "fr";
   const tt = await getTranslations({ locale: ticketLang, namespace: "sales" });
-  const driver = await prisma.user.findFirst({ where: { id: session.userId, companyId: session.companyId }, select: { fullName: true, phone: true } });
+  const driver = await prisma.user.findFirst({ where: { id: session.userId, companyId: session.companyId }, select: { id: true, fullName: true, phone: true } });
 
   // A client registered on this phone and not synced yet has no server row:
   // the view resolves it on-device and shows an empty history.

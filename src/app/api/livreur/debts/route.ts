@@ -1,3 +1,4 @@
+import { collectorTill } from "@/lib/cash/collector";
 import { notifyPayment } from "@/lib/notifications/service";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -9,8 +10,6 @@ import { ensureSeasonFor } from "@/lib/docs/sequences";
 import { dayBounds } from "@/lib/livreur/day-access";
 import { vanDebtors } from "@/lib/livreur/van-clients";
 import { operationIdSchema } from "@/lib/sync/validation";
-import { algiersDayRange } from "@/lib/tournees/days";
-import { pickCurrentTour } from "@/lib/tournees/day-tours";
 import { getLivreurVan } from "@/app/[locale]/(app)/livreur/_data";
 import { parseDay } from "@/app/[locale]/(app)/livreur/_days";
 
@@ -54,7 +53,7 @@ export async function POST(request: Request) {
   const receipt = async () => {
     const payment = await prisma.versement.findUnique({ where: { companyId_opId: { companyId, opId } } });
     return payment?.kind === "CLIENT_PAYMENT" && payment.clientId === clientId
-      && payment.locationId === vanId && Number(payment.amount) === amount ? payment : null;
+      && (payment.collectorId ? payment.collectorId === access.userId : payment.locationId === vanId) && Number(payment.amount) === amount ? payment : null;
   };
   const result = async () => {
     const client = await prisma.customer.findFirst({ where: { id: clientId, companyId }, select: { balance: true } });
@@ -71,17 +70,12 @@ export async function POST(request: Request) {
   }
 
   const date = new Date();
-  const [season, tours] = await Promise.all([
-    ensureSeasonFor(companyId, date),
-    prisma.tournee.findMany({
-      where: { companyId, locationId: vanId, date: algiersDayRange(date) },
-      select: { id: true, slot: true, createdAt: true, startedAt: true, finishedAt: true, status: true },
-    }),
-  ]);
+  const season = await ensureSeasonFor(companyId, date);
   try {
     await prisma.$transaction(async (tx) => {
+      const till = await collectorTill(tx, companyId, access.userId, date);
       const { payment, replay } = await recordClientPayment(tx, {
-        companyId, clientId, locationId: vanId, tourneeId: pickCurrentTour(tours)?.id, seasonId: season.id, date, amount, opId,
+        companyId, clientId, ...till, seasonId: season.id, date, amount, opId,
       }, where);
       if (!replay && sessionRole !== "Admin") {
         await notifyPayment(tx, companyId, payment.id, access.userId, clientId, amount, date, payment.tourneeId ?? undefined);
@@ -90,6 +84,7 @@ export async function POST(request: Request) {
     return result();
   } catch (error) {
     if (await receipt()) return result();
+    if ((error as Error).message === "collector_unassigned") return NextResponse.json({ error: "forbidden" }, { status: 403 });
     if ((error as { status?: number }).status === 409) return NextResponse.json({ error: "overpayment" }, { status: 409 });
     console.error("Driver debt collection failed", error);
     return NextResponse.json({ error: "failed" }, { status: 500 });

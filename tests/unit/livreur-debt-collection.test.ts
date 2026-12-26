@@ -88,6 +88,7 @@ it("collects a scoped debt once, reconciles the oldest invoice, and keeps sale c
   expect((await post(client.id, 80, "collection-2")).status).toBe(200);
   expect(await (await post(client.id, 80, "collection-2")).json()).toEqual({ balance: 0, documents: [] });
   const collected = await prisma.versement.findMany({ where: { companyId, clientId: client.id }, orderBy: { opId: "asc" } });
+  expect(collected.map((row) => row.collectorId)).toEqual([userId, userId]);
   expect(collected.map((row) => [row.kind, row.locationId, Number(row.amount)])).toEqual([
     ["CLIENT_PAYMENT", van.id, 100], ["CLIENT_PAYMENT", van.id, 80],
   ]);
@@ -192,6 +193,86 @@ it("posts the unpaid amount on save and reduces it when the livreur records more
   }));
   expect(newCash.status).toBe(409);
   expect(Number((await prisma.customer.findUniqueOrThrow({ where: { id: clientId } })).balance)).toBe(0);
+});
+
+it("credits the collecting driver once despite a stale phone, original sale van and delayed sync", async () => {
+  const { handleSync } = await import("@/lib/sync/engine");
+  const { vanDayCash } = await import("@/lib/cash/daily");
+  const { algiersDayKey } = await import("@/lib/tournees/days");
+  const { startDay } = await import("@/lib/tournees/service");
+  const { id: companyId } = await prisma.company.create({ data: { name: "Driver swap" } });
+  const [collector, seller] = await Promise.all(["V03", "V02"].map((username) => prisma.user.create({
+    data: { companyId, username, fullName: username, role: "Livreur", passwordHash: "test" },
+  })));
+  const old = await prisma.store.create({ data: { companyId, name: "BOXER3 2014", kind: "VAN", userId: seller.id } });
+  const current = await prisma.store.create({ data: { companyId, name: "BOXER3 2013", kind: "VAN", userId: collector.id } });
+  const customer = await prisma.customer.create({ data: { companyId, name: "Shop", code: "C", balance: 22000 } });
+  await prisma.sale.create({ data: {
+    companyId, clientId: customer.id, number: "TCK-0523", kind: "TICKET", status: "DELIVERED",
+    locationId: old.id, createdById: seller.id, total: 22000, paid: 0, date: new Date(Date.now() - 7 * 86400000),
+  } });
+  const deviceToken = "stale-van-collection";
+  await prisma.device.create({ data: {
+    companyId, userId: collector.id, locationId: old.id, label: "Old pairing",
+    tokenHash: createHash("sha256").update(deviceToken).digest("hex"),
+  } });
+  const now = new Date();
+  const day = new Date(algiersDayKey(now) + "T00:00:00Z");
+  const tour = await prisma.tournee.create({ data: { companyId, date: day, locationId: current.id } });
+  await startDay(companyId, collector.id, "Livreur", tour.id, now);
+  const sync = () => handleSync({
+    deviceToken, pull: false, locationId: old.id, ops: [{
+      kind: "versement", opId: "swapped-van-collection", occurredAt: now.getTime(),
+      payload: { kind: "CLIENT_PAYMENT", clientId: customer.id, amount: 22000, locationId: old.id, collectorId: collector.id },
+    }],
+  });
+  const mismatch = await handleSync({
+    deviceToken, pull: false, ops: [{
+      kind: "versement", opId: "different-collector", payload: {
+        kind: "CLIENT_PAYMENT", clientId: customer.id, amount: 22000, collectorId: seller.id,
+      },
+    }],
+  });
+  expect(mismatch.applied).toMatchObject([{ ok: false, error: "collector_mismatch" }]);
+  expect((await sync()).applied).toMatchObject([{ ok: true }]);
+  expect((await sync()).applied).toMatchObject([{ ok: true }]);
+  const where = { companyId, clientId: customer.id };
+  expect(await prisma.versement.findMany({ where })).toEqual([
+    expect.objectContaining({ collectorId: collector.id, locationId: current.id, tourneeId: tour.id }),
+  ]);
+  const dayLocal = new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
+  const collected = async (id: string) => (await vanDayCash(companyId, id, dayLocal)).clientPayments;
+  expect(await collected(old.id)).toBe(0);
+  expect(await collected(current.id)).toBe(22000);
+  expect(Number((await prisma.customer.findUniqueOrThrow({ where: { id: customer.id } })).balance)).toBe(0);
+  await prisma.store.update({ where: { id: current.id }, data: { userId: null } });
+  await prisma.store.update({ where: { id: old.id }, data: { userId: collector.id } });
+  expect(await collected(current.id)).toBe(0);
+  expect(await collected(old.id)).toBe(22000);
+  expect((await sync()).applied).toMatchObject([{ ok: true }]);
+  expect(await prisma.versement.count({ where })).toBe(1);
+
+  // Yesterday's offline payment arrives after the driver has switched vans.
+  const yesterday = new Date(now.getTime() - 86400000);
+  const previousTour = await prisma.tournee.create({ data: {
+    companyId, date: new Date(algiersDayKey(yesterday) + "T00:00:00Z"), locationId: current.id,
+    startedById: collector.id, startedAt: yesterday, finishedAt: yesterday, status: "CLOSED",
+  } });
+  const other = await prisma.customer.create({ data: { companyId, name: "Second shop", code: "D", balance: 500 } });
+  const delayed = await handleSync({
+    deviceToken, pull: false, ops: [{
+      kind: "versement", opId: "previous-shift-payment", occurredAt: yesterday.getTime(),
+      payload: { kind: "CLIENT_PAYMENT", clientId: other.id, amount: 500 },
+    }],
+  });
+  expect(delayed.applied).toMatchObject([{ ok: true }]);
+  expect(await prisma.versement.findFirstOrThrow({ where: { companyId, clientId: other.id } })).toMatchObject({
+    collectorId: collector.id, locationId: current.id, tourneeId: previousTour.id,
+  });
+  const previousDay = new Date(dayLocal);
+  previousDay.setDate(previousDay.getDate() - 1);
+  expect((await vanDayCash(companyId, current.id, previousDay)).clientPayments).toBe(500);
+  expect((await vanDayCash(companyId, old.id, previousDay)).clientPayments).toBe(0);
 });
 
 it("reconciles sales outstanding amounts with the customer ledger after collections", async () => {
